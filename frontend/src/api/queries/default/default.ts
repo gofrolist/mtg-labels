@@ -117,6 +117,13 @@ export type ApiSetsApiSetsGetQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ApiSetsApiSetsGetQueryError = unknown
 
 
+/**
+ * API endpoint to get filtered sets.
+ *
+ * Returns:
+ *     List of filtered set dictionaries
+ * @summary Api Sets
+ */
 export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -127,6 +134,13 @@ export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsAp
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * API endpoint to get filtered sets.
+ *
+ * Returns:
+ *     List of filtered set dictionaries
+ * @summary Api Sets
+ */
 export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -137,14 +151,24 @@ export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsAp
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * API endpoint to get filtered sets.
+ *
+ * Returns:
+ *     List of filtered set dictionaries
+ * @summary Api Sets
+ */
 export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * API endpoint to get filtered sets.
+ *
+ * Returns:
+ *     List of filtered set dictionaries
  * @summary Api Sets
  */
-
 export function useApiSetsApiSetsGet<TData = Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiSetsApiSetsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -233,6 +257,13 @@ export type ApiCardTypesApiCardTypesGetQueryResult = NonNullable<Awaited<ReturnT
 export type ApiCardTypesApiCardTypesGetQueryError = unknown
 
 
+/**
+ * API endpoint to get card types organized by color.
+ *
+ * Returns:
+ *     Dictionary mapping color names to lists of card types
+ * @summary Api Card Types
+ */
 export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -243,6 +274,13 @@ export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * API endpoint to get card types organized by color.
+ *
+ * Returns:
+ *     Dictionary mapping color names to lists of card types
+ * @summary Api Card Types
+ */
 export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -253,14 +291,24 @@ export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * API endpoint to get card types organized by color.
+ *
+ * Returns:
+ *     Dictionary mapping color names to lists of card types
+ * @summary Api Card Types
+ */
 export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * API endpoint to get card types organized by color.
+ *
+ * Returns:
+ *     Dictionary mapping color names to lists of card types
  * @summary Api Card Types
  */
-
 export function useApiCardTypesApiCardTypesGet<TData = Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiCardTypesApiCardTypesGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
