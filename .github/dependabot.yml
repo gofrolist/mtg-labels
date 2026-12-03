@@ -24,9 +24,15 @@ updates:
     groups:
       backend:
         patterns: ["*"]
+        # uv-build is the [build-system] range in pyproject.toml. Dependabot can't
+        # compute a "previous version" for it and then drops the whole group.
+        exclude-patterns: ["uv-build"]
       backend-security:
         applies-to: security-updates
         patterns: ["*"]
+        # uv-build is the [build-system] range in pyproject.toml. Dependabot can't
+        # compute a "previous version" for it and then drops the whole group.
+        exclude-patterns: ["uv-build"]
 
   - package-ecosystem: "docker"
     directory: "/backend"
