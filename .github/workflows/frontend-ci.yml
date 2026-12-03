@@ -1,5 +1,6 @@
 name: Frontend CI
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [ main ]
@@ -19,7 +20,7 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      frontend: ${{ github.event_name == 'push' || steps.filter.outputs.frontend == 'true' }}
+      frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
