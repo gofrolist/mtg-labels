@@ -1,18 +1,51 @@
 version: 2
+
+# One grouped PR per ecosystem per week (version updates), plus one grouped PR
+# per ecosystem for security updates. Majors are grouped too: fixes that depend
+# on each other (e.g. pip-audit needing several bumps at once) land in the same
+# PR instead of blocking each other. The auto-merge workflow merges a group once
+# the required CI checks pass.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: "uv"
     directory: "/backend"
     schedule:
       interval: "weekly"
+    groups:
+      backend:
+        patterns: ["*"]
+      backend-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: "docker"
     directory: "/backend"
     schedule:
       interval: "weekly"
+    groups:
+      docker:
+        patterns: ["*"]
+      docker-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: "bun"
     directory: "/frontend"
     schedule:
       interval: "weekly"
+    groups:
+      frontend:
+        patterns: ["*"]
+      frontend-security:
+        applies-to: security-updates
+        patterns: ["*"]
