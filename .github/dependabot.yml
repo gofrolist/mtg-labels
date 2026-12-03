@@ -60,3 +60,11 @@ updates:
       frontend-security:
         applies-to: security-updates
         patterns: ["*"]
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      pre-commit:
+        patterns: ["*"]
