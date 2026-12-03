@@ -29,12 +29,12 @@ make test                        # Run all tests
 
 ## Environment
 
-- Python 3.13+ (`.python-version`)
+- Python 3.15+ (`.python-version`)
 - System dependency: `brew install cairo pkg-config` (for cairosvg/pycairo)
 
 ## Code Style
 
-Ruff linter+formatter, line length 100, double quotes, Python 3.13 target. Pyright for types (basic mode). Pre-commit hooks configured at repo root.
+Ruff linter+formatter, line length 100, double quotes, Python 3.15 target. Pyright for types (basic mode). Pre-commit hooks configured at repo root.
 
 ## Testing
 
