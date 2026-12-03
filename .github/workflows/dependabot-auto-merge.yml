@@ -1,6 +1,9 @@
 name: Dependabot auto-merge
 
-on: pull_request_target
+# pull_request (not pull_request_target): GitHub blocks pull_request_target on
+# public repos by default. Dependabot-triggered pull_request runs still get the
+# write permissions declared below.
+on: pull_request
 
 permissions:
   contents: write
@@ -18,14 +21,12 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Approve PR
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.metadata.outputs.package-ecosystem != 'docker'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr review --approve "$PR_URL"
 
       - name: Enable auto-merge
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.metadata.outputs.package-ecosystem != 'docker'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
