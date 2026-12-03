@@ -12,7 +12,7 @@ A Magic: The Gathering Printable Label Generator using FastAPI, ReportLab, and B
 
 ## Requirements
 
-- Python 3.13+
+- Python 3.15+
 - UV package manager
 
 ## Installation

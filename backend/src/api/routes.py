@@ -399,7 +399,7 @@ def _parse_custom_template(custom_template: str) -> dict[str, float]:
             "label_margin_x": float(parsed.get("label_margin_x", 7.2)),
             "label_margin_y": float(parsed.get("label_margin_y", 7.2)),
         }
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise HTTPException(status_code=400, detail="Custom template fields must be numeric.")
 
     # Gaps may legitimately be zero; everything else must be strictly positive.
