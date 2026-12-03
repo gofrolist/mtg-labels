@@ -17,7 +17,7 @@
     "api:gen:watch": "orval --watch"
   },
   "dependencies": {
-    "@sentry/react": "^11.20.0",
+    "@sentry/react": "^11.21.0",
     "@tanstack/react-query": "^5.108.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
