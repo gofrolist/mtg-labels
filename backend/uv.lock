@@ -34,11 +34,11 @@ wheels = [
 
 [[package]]
 name = "cachetools"
-version = "8.0.4"
+version = "8.0.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/23/c0/8b8604ddbcc52916e4ee0753b921376d8f56eb7788ed08c0e204a1beda1a/cachetools-8.0.4.tar.gz", hash = "sha256:ce520d6f857f34d792847328f1a55f567650c34f86be6a99ba720330f14b9abd", size = 54309, upload-time = "2026-11-29T21:22:47.518Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/8f/a366660659cbbb76e9667021694495a74d4078074320cd6d757aeaa79fa2/cachetools-8.0.5.tar.gz", hash = "sha256:cc2dbc2ee6c37e275b479eb2d3600582ac084a2018c19d2365be32f039264300", size = 55050, upload-time = "2026-12-01T22:56:24.833Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/ba/8185433edc823452ffd60e89ebdcb74c7b9279a7c897e4efff5f60dbc7cd/cachetools-8.0.4-py3-none-any.whl", hash = "sha256:848260eb4bd6dd7da26989f087080d8f08a745b1d3a6e1a27f64f0efe11a9a26", size = 19664, upload-time = "2026-11-29T21:22:46.083Z" },
+    { url = "https://files.pythonhosted.org/packages/57/5b/ccd719f903d8b6afef153162b51d90fb39fd3fa839203f717b61b6bf1594/cachetools-8.0.5-py3-none-any.whl", hash = "sha256:bfde872a3964b249d4d8ff61a426010e44b2fa95c1984685831f84ceb678dca6", size = 19843, upload-time = "2026-12-01T22:56:23.294Z" },
 ]
 
 [[package]]
@@ -194,7 +194,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.165.0"
+version = "0.165.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -205,9 +205,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/27/f9/e7820ef181026fea100bde02d811445bf8e883362d7092b6928767147056/fastapi-0.165.0.tar.gz", hash = "sha256:dd94d4128319c1e1d50535ab023ab698f850a4d2822f0e181747b46f4ff3c0ab", size = 557984, upload-time = "2026-11-18T19:15:37.076Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/c9/de721ad29209ed50c8a364d119462c02ff49e53c9116f31586f2b8443766/fastapi-0.165.2.tar.gz", hash = "sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16", size = 558982, upload-time = "2026-12-05T12:53:15.935Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl", hash = "sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b", size = 159475, upload-time = "2026-11-18T19:15:35.345Z" },
+    { url = "https://files.pythonhosted.org/packages/47/8b/384714796410f3b953ecd5487ba70d0df8ee5dd9021dd9165e598f962e16/fastapi-0.165.2-py3-none-any.whl", hash = "sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1", size = 160295, upload-time = "2026-12-05T12:53:14.663Z" },
 ]
 
 [[package]]
@@ -624,11 +624,11 @@ wheels = [
 
 [[package]]
 name = "pypdf"
-version = "7.2.0"
+version = "7.3.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/89/7b/5dff016bef001c3556c5fdd7645ec80251b78bb496b049d2ab9ec497b087/pypdf-7.2.0.tar.gz", hash = "sha256:b2c637b6f0be3def1f762fd8be20118736bafdffc75badab80db003d7a9ed110", size = 7253070, upload-time = "2026-11-26T15:38:53.825Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/70/6318f3d9d1319228403230a14fc7ffca5b111f33cd1d3257bbc35154b1c2/pypdf-7.3.0.tar.gz", hash = "sha256:770c1297fdaf07e9a9070f835a7342cc3baf0addca7507c2dbc7bb06fa4efd3d", size = 7287270, upload-time = "2026-12-06T14:43:20.234Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9d/b5/36b52010264f40f35fcd469f62586c0d88753c16682f2e156c42347f884b/pypdf-7.2.0-py3-none-any.whl", hash = "sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1", size = 428449, upload-time = "2026-11-26T15:38:52.262Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/62/0194fc291a32e91697edb7634ea359dbd2bddc4dbc791e5d0259400f2518/pypdf-7.3.0-py3-none-any.whl", hash = "sha256:bbd889459bc177355eac656becfcfc17ea80f8e6f89d988326c9da360c1cd6eb", size = 436212, upload-time = "2026-12-06T14:43:18.492Z" },
 ]
 
 [[package]]
@@ -747,15 +747,15 @@ wheels = [
 
 [[package]]
 name = "reportlab"
-version = "5.1.2"
+version = "5.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "charset-normalizer" },
     { name = "pillow" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c8/b8/9fa1c49fbc6fb9f4c9f2445123af346792b7fef220152004b13ec51b37ee/reportlab-5.1.2.tar.gz", hash = "sha256:2d2785281fc435e39fb33eee7f8c10b10ffee626dad9de360310390aacaf2f38", size = 3794521, upload-time = "2026-11-25T16:08:24.398Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/03/60e7eff172e60f468638dc1c025e379dcca36c045ba2f12ad75b6a5fe410/reportlab-5.1.3.tar.gz", hash = "sha256:8e6a2d0fb4841072f214a147dcc4ea639e8e276f34e9742fbd1028495bd7aa6a", size = 3789869, upload-time = "2026-12-01T09:55:11.19Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/bb/603afbaa72589bd9519bef5d631c099407a6853465814e6a22b77a7b12d3/reportlab-5.1.2-py3-none-any.whl", hash = "sha256:8ec602de18aff4db94f3b5846f877e66edbcb42969c4100b2ae5dd69a7f3e84e", size = 2017267, upload-time = "2026-11-25T16:07:57.882Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/83/2aad21e8b33e2a3e04e20cf2b3d59bbd5951fce9e35a7818618f0b0a65ae/reportlab-5.1.3-py3-none-any.whl", hash = "sha256:1e2f6879aa1c62c329620f2658204a2bf48dd4203d03d2b221b43aa466deb372", size = 2017595, upload-time = "2026-12-01T09:55:08.624Z" },
 ]
 
 [[package]]
