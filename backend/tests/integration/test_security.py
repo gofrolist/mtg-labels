@@ -92,6 +92,19 @@ class TestCorsConfiguration:
         # allow_credentials=False -> header must be absent
         assert "access-control-allow-credentials" not in response.headers
 
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            # v0.app preview pages: no longer allowed (any v0 user could host one).
+            "https://abc123.vusercontent.net",
+            "https://evil.example.com",
+        ],
+    )
+    def test_cors_rejects_unlisted_origin(self, client, origin):
+        """Only the configured origins get CORS headers; there is no wildcard."""
+        response = client.get("/", headers={"Origin": origin}, follow_redirects=False)
+        assert "access-control-allow-origin" not in response.headers
+
 
 class TestCustomTemplateBounds:
     """Custom template dimensions must be bounded to prevent DoS."""
