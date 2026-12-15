@@ -59,7 +59,6 @@ addopts = [
     "--strict-markers",
     "--strict-config",
     "--cov=src",
-    "--cov-report=html",
     "--cov-report=term-missing",
     "--cov-fail-under=80",
 ]

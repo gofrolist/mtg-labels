@@ -6,6 +6,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    // One jsdom environment per worker, with a fresh window per test file.
+    // The default pool rebuilt jsdom for each file, about 2/3 of the run.
+    pool: 'vmThreads',
     setupFiles: ['./src/__tests__/setup.ts'],
     coverage: {
       provider: 'v8',
