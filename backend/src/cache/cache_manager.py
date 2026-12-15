@@ -1,7 +1,7 @@
 """Cache manager for MTG Label Generator.
 
 Provides multi-layer caching:
-- In-memory cache for set data (TTL-based)
+- In-memory cache for set data (TTL-based, stale-while-revalidate)
 - File-based cache for SVG symbols
 - Cache hit rate monitoring
 """
@@ -9,6 +9,7 @@ Provides multi-layer caching:
 import json
 import os
 import threading
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -17,7 +18,13 @@ from urllib.parse import urlparse
 
 from cachetools import TTLCache
 
-from src.config import CACHE_MAX_SIZE, CACHE_TTL_SECONDS, SYMBOL_CACHE_DIR, logger
+from src.config import (
+    CACHE_MAX_SIZE,
+    CACHE_TTL_SECONDS,
+    STALE_REFRESH_RETRY_SECONDS,
+    SYMBOL_CACHE_DIR,
+    logger,
+)
 
 
 class CacheManager:
@@ -54,6 +61,15 @@ class CacheManager:
         # cachetools caches aren't thread-safe, and request worker threads and
         # the icon-preload thread all use this one, so every access holds this.
         self._memory_lock = threading.Lock()
+
+        # Stale-while-revalidate state for get_or_fetch (see there). The last
+        # value fetched per key outlives the TTL; per-key locks make one thread
+        # do each fetch; a failed background refresh waits until _retry_at.
+        self._last_good: dict[str, Any] = {}
+        self._key_locks: dict[str, threading.Lock] = {}
+        self._refresh_threads: dict[str, threading.Thread] = {}
+        self._retry_at: dict[str, float] = {}
+        self._swr_lock = threading.Lock()
 
         # Lazily-loaded symbol version manifest ({symbol_id: version}). Shared
         # between the background icon-preload thread and request threads, so all
@@ -151,6 +167,9 @@ class CacheManager:
         """Clear all cache entries."""
         with self._memory_lock:
             self._memory_cache.clear()
+        with self._swr_lock:
+            self._last_good.clear()
+            self._retry_at.clear()
         self._hits = 0
         self._misses = 0
         self._errors = 0
@@ -158,7 +177,16 @@ class CacheManager:
 
     def get_or_fetch(self, key: str, fetch_func: Callable[[], Any]) -> Any:
         """
-        Get value from cache or fetch if not cached.
+        Get value from cache, fetching it if needed (stale-while-revalidate).
+
+        - Fresh entry: returned.
+        - Expired entry with an earlier value: that stale value is returned
+          right away and one background thread refreshes it. If the refresh
+          fails, the stale value keeps being served and the next attempt waits
+          ``STALE_REFRESH_RETRY_SECONDS``. So once a key has been fetched, a
+          request never waits on, or fails because of, the upstream again.
+        - Never fetched: fetched synchronously; concurrent callers share the
+          one fetch. A failure raises.
 
         Args:
             key: Cache key
@@ -171,14 +199,63 @@ class CacheManager:
         if value is not None:
             return value
 
-        # Fetch and cache
+        with self._swr_lock:
+            stale = self._last_good.get(key)
+        if stale is not None:
+            self._start_refresh(key, fetch_func)
+            return stale
+
+        with self._key_lock(key):
+            # Another caller may have fetched it while this one waited.
+            with self._memory_lock:
+                value = self._memory_cache.get(key)
+            if value is not None:
+                return value
+            try:
+                return self._fetch_and_store(key, fetch_func)
+            except Exception as e:
+                logger.error(f"Error fetching value for key {key}: {e}")
+                raise
+
+    def _key_lock(self, key: str) -> threading.Lock:
+        with self._swr_lock:
+            return self._key_locks.setdefault(key, threading.Lock())
+
+    def _fetch_and_store(self, key: str, fetch_func: Callable[[], Any]) -> Any:
+        value = fetch_func()
+        self.set(key, value)
+        with self._swr_lock:
+            self._last_good[key] = value
+            self._retry_at.pop(key, None)
+        return value
+
+    def _start_refresh(self, key: str, fetch_func: Callable[[], Any]) -> None:
+        """Refresh ``key`` on a background thread unless one is running or backing off."""
+        with self._swr_lock:
+            running = self._refresh_threads.get(key)
+            if running is not None and running.is_alive():
+                return
+            if time.monotonic() < self._retry_at.get(key, 0.0):
+                return
+            thread = threading.Thread(
+                target=self._refresh, args=(key, fetch_func), name=f"refresh-{key}", daemon=True
+            )
+            self._refresh_threads[key] = thread
+        thread.start()
+
+    def _refresh(self, key: str, fetch_func: Callable[[], Any]) -> None:
         try:
-            value = fetch_func()
-            self.set(key, value)
-            return value
+            with self._key_lock(key):
+                self._fetch_and_store(key, fetch_func)
+            logger.info(f"Refreshed cache key: {key}")
         except Exception as e:
-            logger.error(f"Error fetching value for key {key}: {e}")
-            raise
+            with self._swr_lock:
+                self._retry_at[key] = time.monotonic() + STALE_REFRESH_RETRY_SECONDS
+            self._errors += 1
+            logger.warning(
+                f"Refreshing cache key {key} failed, serving the stale value "
+                f"(next attempt in {STALE_REFRESH_RETRY_SECONDS}s): {e}"
+            )
 
     # Symbol cache methods
 
