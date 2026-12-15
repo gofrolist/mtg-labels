@@ -24,10 +24,19 @@ concurrency:
 
 jobs:
   fly-deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' || startsWith(github.ref, 'refs/tags/v') }}
+    # Backend Build only runs its job for trusted upstream events (see its `if:`);
+    # also require that this run came from it on this repo.
+    if: >-
+      ${{ startsWith(github.ref, 'refs/tags/v') || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'workflow_run'
+      ) }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     - name: Install Flyctl
       uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1
@@ -35,16 +44,11 @@ jobs:
     - name: Determine image tag
       id: meta
       env:
-        WF_SHA: ${{ github.event.workflow_run.head_sha }}
-      run: |
-        if [ -n "$WF_SHA" ]; then
-          echo "sha=$WF_SHA" >> "$GITHUB_OUTPUT"
-        else
-          echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
-        fi
+        SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      run: echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
     - name: Deploy to Fly
       env:
         FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      run: |
-        flyctl deploy --image ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.sha }}
+        IMAGE: ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.sha }}
+      run: flyctl deploy --image "$IMAGE"
