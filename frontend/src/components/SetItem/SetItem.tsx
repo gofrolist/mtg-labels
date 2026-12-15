@@ -6,8 +6,10 @@ interface SetItemProps {
   isSelected: boolean
   quantity: number
   showQuantityInput: boolean
-  onToggle: () => void
-  onQuantityChange: (quantity: number) => void
+  // Called with the set's id, so the list can pass one stable callback to every
+  // item: an inline `() => onToggle(set.id)` per item would defeat `memo`.
+  onToggle: (setId: string) => void
+  onQuantityChange: (setId: string, quantity: number) => void
   iconSvg?: string
   iconsLoaded?: boolean
 }
@@ -30,7 +32,7 @@ export const SetItem = memo(function SetItem({
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10)
     if (!isNaN(value) && value >= 1 && value <= 100) {
-      onQuantityChange(value)
+      onQuantityChange(set.id, value)
     }
   }
 
@@ -42,7 +44,7 @@ export const SetItem = memo(function SetItem({
         name="set_ids"
         value={set.id}
         checked={isSelected}
-        onChange={onToggle}
+        onChange={() => onToggle(set.id)}
         className="w-4 h-4 mr-2 accent-mtg-accent rounded focus:ring-2 focus:ring-mtg-accent cursor-pointer flex-shrink-0"
       />
       <label

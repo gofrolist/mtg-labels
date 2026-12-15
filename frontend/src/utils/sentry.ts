@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react'
+type SentryModule = typeof import('./sentrySdk')
 
 const dsn = import.meta.env.VITE_SENTRY_DSN
 
@@ -8,9 +8,33 @@ const dsn = import.meta.env.VITE_SENTRY_DSN
  */
 export const sentryEnabled = Boolean(dsn)
 
-/** Initialize Sentry once at startup. Safe to call when no DSN is set. */
+let sentryModule: Promise<SentryModule> | undefined
+
+/**
+ * The SDK lives in its own chunk: it never sits on the critical path to first
+ * render, and without a DSN it is never downloaded at all. Callers only reach
+ * this after checking `sentryEnabled`.
+ */
+export function loadSentry(): Promise<SentryModule> {
+  sentryModule ??= import('./sentrySdk')
+  return sentryModule
+}
+
+/**
+ * Initialize Sentry once at startup. Safe to call when no DSN is set.
+ * Errors thrown before the chunk finishes loading are not reported; that's the
+ * trade for keeping the SDK out of the main bundle.
+ */
 export function initSentry(): void {
   if (!dsn) return
+  loadSentry()
+    .then(Sentry => initWith(Sentry, dsn))
+    .catch(() => {
+      // Chunk failed to load (offline, blocked by an ad blocker): run without it.
+    })
+}
+
+function initWith(Sentry: SentryModule, dsn: string): void {
   Sentry.init({
     dsn,
     integrations: [Sentry.browserTracingIntegration()],
@@ -52,7 +76,11 @@ export function initSentry(): void {
 /** Capture an uncaught render error along with its React component stack. */
 export function reportRenderError(error: Error, componentStack?: string | null): void {
   if (!sentryEnabled) return
-  Sentry.captureException(error, {
-    contexts: componentStack ? { react: { componentStack } } : undefined,
-  })
+  loadSentry()
+    .then(Sentry =>
+      Sentry.captureException(error, {
+        contexts: componentStack ? { react: { componentStack } } : undefined,
+      })
+    )
+    .catch(() => {})
 }

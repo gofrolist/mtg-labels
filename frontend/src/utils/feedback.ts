@@ -1,5 +1,4 @@
-import * as Sentry from '@sentry/react'
-import { sentryEnabled } from './sentry'
+import { loadSentry, sentryEnabled } from './sentry'
 
 export type FeedbackType = 'bug' | 'idea' | 'other'
 
@@ -34,6 +33,7 @@ export async function submitFeedback(input: FeedbackInput): Promise<void> {
   // `sendFeedback` applies `tags` via `getCurrentScope().setTags()` and never
   // reverts it, which would leave `feedback.type` stuck on every later event in
   // the session. A forked scope keeps the tag on this entry alone.
+  const Sentry = await loadSentry()
   await Sentry.withScope(() =>
     Sentry.sendFeedback({
       message: input.message,

@@ -56,8 +56,8 @@ export function SetList({
                     isSelected={selectedSet.has(set.id)}
                     quantity={quantities[set.id] || 1}
                     showQuantityInput={useCustomQuantity}
-                    onToggle={() => onToggleSet(set.id)}
-                    onQuantityChange={quantity => onQuantityChange(set.id, quantity)}
+                    onToggle={onToggleSet}
+                    onQuantityChange={onQuantityChange}
                     iconSvg={setIconsMap?.[set.id]}
                     iconsLoaded={setIconsMap !== undefined}
                   />

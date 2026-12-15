@@ -65,8 +65,8 @@ export function TypeList({
                     isSelected={selectedSet.has(type.id)}
                     quantity={quantities[type.id] || 1}
                     showQuantityInput={useCustomQuantity}
-                    onToggle={() => onToggleType(type.id)}
-                    onQuantityChange={quantity => onQuantityChange(type.id, quantity)}
+                    onToggle={onToggleType}
+                    onQuantityChange={onQuantityChange}
                   />
                 </div>
               ))}

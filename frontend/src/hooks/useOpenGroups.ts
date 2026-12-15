@@ -14,9 +14,10 @@ export function useOpenGroups(
     }
     if (manualOpenGroups !== null) return manualOpenGroups
     if (selectedSetIds.length > 0) {
+      const selected = new Set(selectedSetIds)
       const groupsToOpen = new Set<string>()
       for (const [groupName, groupSets] of Object.entries(groupedSets)) {
-        if (groupSets.some(set => selectedSetIds.includes(set.id))) {
+        if (groupSets.some(set => selected.has(set.id))) {
           groupsToOpen.add(groupName)
         }
       }

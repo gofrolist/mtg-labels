@@ -58,6 +58,7 @@ describe('SetItem', () => {
     )
     fireEvent.click(screen.getByRole('checkbox'))
     expect(onToggle).toHaveBeenCalledTimes(1)
+    expect(onToggle).toHaveBeenCalledWith(mockSet.id)
   })
 
   it('shows quantity input when selected and showQuantityInput is true', () => {
@@ -89,6 +90,6 @@ describe('SetItem', () => {
     )
     const input = screen.getByDisplayValue('1')
     fireEvent.change(input, { target: { value: '10' } })
-    expect(onQuantityChange).toHaveBeenCalledWith(10)
+    expect(onQuantityChange).toHaveBeenCalledWith(mockSet.id, 10)
   })
 })
