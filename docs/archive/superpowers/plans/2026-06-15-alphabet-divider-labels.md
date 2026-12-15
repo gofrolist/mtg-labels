@@ -8,7 +8,7 @@
 
 **Tech Stack:** Backend — Python 3.13, FastAPI, ReportLab, pytest. Frontend — React 19 + TypeScript + Vite + Tailwind 4, Vitest + Testing Library.
 
-**Spec:** `docs/superpowers/specs/2026-06-15-alphabet-divider-labels-design.md`
+**Spec:** `docs/archive/superpowers/specs/2026-06-15-alphabet-divider-labels-design.md`
 
 **Conventions:**
 - Backend tests: `cd backend && uv run pytest <path> -v`. Coverage ≥80% enforced by `pyproject.toml`.
