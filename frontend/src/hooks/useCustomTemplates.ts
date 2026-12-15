@@ -1,12 +1,17 @@
 import { useState, useCallback } from 'react'
 import type { CustomTemplateDimensions, SavedCustomTemplate } from '../types'
 import { getStorageItem, setStorageItem } from '../utils/localStorage'
+import { isSavedCustomTemplate } from '../utils/guards'
 
 const STORAGE_KEY = 'custom-templates'
 
 export function useCustomTemplates() {
   const [templates, setTemplates] = useState<SavedCustomTemplate[]>(() => {
-    return getStorageItem<SavedCustomTemplate[]>(STORAGE_KEY) ?? []
+    const stored = getStorageItem(STORAGE_KEY)
+    if (!Array.isArray(stored)) return []
+    // Keep every template that still parses; one corrupt entry shouldn't cost
+    // the user all their saved templates.
+    return stored.filter(isSavedCustomTemplate)
   })
 
   const persist = (updated: SavedCustomTemplate[]) => {

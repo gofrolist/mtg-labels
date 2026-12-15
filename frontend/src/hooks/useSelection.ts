@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { AlphabetSelection, CustomTemplateDimensions, SelectionState } from '../types'
 import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
+import {
+  isAlphabetSelection,
+  isCustomTemplateDimensions,
+  isFiniteNumber,
+  isNumberRecord,
+  isRecord,
+  isStringArray,
+} from '../utils/guards'
 import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
 
 const SELECTION_STORAGE_KEY = 'selection-state'
@@ -16,13 +24,33 @@ const initialState: SelectionState = {
   alphabet: { mode: 'off', customInput: '' },
 }
 
+/**
+ * Keep only the fields of a stored selection that still have the right type, so
+ * state saved by an older version (missing or reshaped fields) falls back to the
+ * defaults field by field instead of crashing on e.g. `selectedSetIds.filter`.
+ */
+function parseStoredSelection(value: unknown): Partial<SelectionState> {
+  if (!isRecord(value)) return {}
+  const parsed: Partial<SelectionState> = {}
+  if (isStringArray(value.selectedSetIds)) parsed.selectedSetIds = value.selectedSetIds
+  if (isNumberRecord(value.quantities)) parsed.quantities = value.quantities
+  if (typeof value.templateId === 'string' || value.templateId === null)
+    parsed.templateId = value.templateId
+  if (isFiniteNumber(value.placeholders)) parsed.placeholders = value.placeholders
+  if (value.customTemplate === null || isCustomTemplateDimensions(value.customTemplate))
+    parsed.customTemplate = value.customTemplate
+  if (typeof value.useCustomTemplate === 'boolean')
+    parsed.useCustomTemplate = value.useCustomTemplate
+  if (typeof value.useCustomQuantity === 'boolean')
+    parsed.useCustomQuantity = value.useCustomQuantity
+  if (isAlphabetSelection(value.alphabet)) parsed.alphabet = value.alphabet
+  return parsed
+}
+
 export function useSelection() {
   const [selection, setSelection] = useState<SelectionState>(() => {
     if (isStorageAvailable()) {
-      const saved = getStorageItem<SelectionState>(SELECTION_STORAGE_KEY)
-      if (saved) {
-        return { ...initialState, ...saved }
-      }
+      return { ...initialState, ...parseStoredSelection(getStorageItem(SELECTION_STORAGE_KEY)) }
     }
     return initialState
   })

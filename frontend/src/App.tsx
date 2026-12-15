@@ -435,7 +435,7 @@ function App() {
           <LoadingSkeleton />
         ) : error ? (
           <div className="text-center py-12">
-            <ErrorDisplay message={(error as Error).message} />
+            <ErrorDisplay message={error instanceof Error ? error.message : String(error)} />
           </div>
         ) : viewMode === 'matrix' ? (
           <Suspense fallback={<LoadingSkeleton />}>
