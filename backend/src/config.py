@@ -292,6 +292,9 @@ SCRYFALL_API_HEADERS = {
 # Scryfall recommends caching data for at least 24 hours
 CACHE_TTL_SECONDS = int(os.getenv("CACHE_TTL_SECONDS", "86400"))  # 24 hours default (was 1 hour)
 CACHE_MAX_SIZE = int(os.getenv("CACHE_MAX_SIZE", "100"))
+# After a background refresh of an expired entry fails (Scryfall down), the
+# stale value keeps being served and the next refresh waits this long.
+STALE_REFRESH_RETRY_SECONDS = float(os.getenv("STALE_REFRESH_RETRY_SECONDS", "60"))
 # Symbol cache is in backend/static/images/
 _DEFAULT_SYMBOL_CACHE_DIR = _BACKEND_ROOT / "static" / "images"
 SYMBOL_CACHE_DIR = Path(os.getenv("SYMBOL_CACHE_DIR", str(_DEFAULT_SYMBOL_CACHE_DIR)))
