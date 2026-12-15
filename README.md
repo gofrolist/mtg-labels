@@ -1,6 +1,6 @@
 # MTG Label Generator
 
-A Magic: The Gathering Printable Label Generator using FastAPI, ReportLab, and Bootstrap 5.
+A Magic: The Gathering Printable Label Generator: a React + Vite frontend and a FastAPI + ReportLab backend.
 
 ## Features
 

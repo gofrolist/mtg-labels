@@ -3,9 +3,9 @@
 app = "mtg-labels"
 primary_region = "lax"
 
-# Note: Images are built by GitHub Actions and pushed to GHCR
-# Deployment uses: ghcr.io/gofrolist/mtg-labels:latest
-# See .github/workflows/build.yml and deploy.yml
+# Images are built by GitHub Actions, pushed to GHCR, and deployed by commit
+# tag (ghcr.io/gofrolist/mtg-labels:<sha>).
+# See .github/workflows/backend-build.yml
 
 [http_service]
   internal_port = 8080
