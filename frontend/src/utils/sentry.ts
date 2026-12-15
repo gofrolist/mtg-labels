@@ -17,6 +17,18 @@ let sentryModule: Promise<SentryModule> | undefined
  */
 export function loadSentry(): Promise<SentryModule> {
   sentryModule ??= import('./sentrySdk')
+    .then(Sentry => {
+      // Init on the first successful load, wherever it happens, so a later
+      // retry (e.g. from the feedback modal) still gets an initialized client.
+      if (dsn) initWith(Sentry, dsn)
+      return Sentry
+    })
+    .catch((error: unknown) => {
+      // Don't cache a failed chunk load (flaky network at startup): the next
+      // caller retries instead of failing for the rest of the session.
+      sentryModule = undefined
+      throw error
+    })
   return sentryModule
 }
 
@@ -27,11 +39,9 @@ export function loadSentry(): Promise<SentryModule> {
  */
 export function initSentry(): void {
   if (!dsn) return
-  loadSentry()
-    .then(Sentry => initWith(Sentry, dsn))
-    .catch(() => {
-      // Chunk failed to load (offline, blocked by an ad blocker): run without it.
-    })
+  loadSentry().catch(() => {
+    // Chunk failed to load (offline, blocked by an ad blocker): run without it.
+  })
 }
 
 function initWith(Sentry: SentryModule, dsn: string): void {
