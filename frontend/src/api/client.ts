@@ -10,11 +10,33 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Pull the human-readable message out of an error response.
+ *
+ * The backend wraps errors as `{ error: { detail } }`; a top-level `detail`
+ * (FastAPI's default shape) is accepted too. Falls back to the status text,
+ * then to `fallback`, when the body isn't JSON or carries no string detail.
+ */
+async function readErrorDetail(response: Response, fallback: string): Promise<string> {
+  const body: unknown = await response.json().catch(() => null)
+  const detail =
+    isRecord(body) && isRecord(body.error)
+      ? body.error.detail
+      : isRecord(body)
+        ? body.detail
+        : undefined
+  if (typeof detail === 'string' && detail) return detail
+  return response.statusText || fallback
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export async function customFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${url}`, init)
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({ detail: response.statusText }))
-    throw new ApiError(response.status, errorBody.detail ?? 'Request failed')
+    throw new ApiError(response.status, await readErrorDetail(response, 'Request failed'))
   }
 
   const data = response.status === 204 ? undefined : await response.json()
@@ -82,8 +104,7 @@ export async function generatePDF({
   })
 
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({ detail: response.statusText }))
-    throw new ApiError(response.status, errorBody.detail ?? 'Failed to generate PDF')
+    throw new ApiError(response.status, await readErrorDetail(response, 'Failed to generate PDF'))
   }
 
   return response.blob()
