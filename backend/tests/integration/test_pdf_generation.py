@@ -242,7 +242,7 @@ class TestGeneratePdfEndpoint:
         template_file.write_bytes(b"%PDF-1.4\nfake template\n%%EOF")
 
         # Patch TEMPLATE_PDF_FILES to point to our test file
-        with patch("src.api.routes.TEMPLATE_PDF_FILES", {"avery5160": str(template_file)}):
+        with patch("src.api.pdf_request.TEMPLATE_PDF_FILES", {"avery5160": str(template_file)}):
             mock_generator_instance = Mock()
             mock_buffer = BytesIO(b"%PDF-1.4 fake pdf content")
             mock_generator_instance.generate.return_value = mock_buffer
@@ -269,7 +269,9 @@ class TestGeneratePdfEndpoint:
     def test_generate_pdf_template_not_found(self, mock_pdf_gen, client):
         """Test PDF generation when template file doesn't exist."""
         # Patch TEMPLATE_PDF_FILES to point to nonexistent file
-        with patch("src.api.routes.TEMPLATE_PDF_FILES", {"avery5160": "/nonexistent/template.pdf"}):
+        with patch(
+            "src.api.pdf_request.TEMPLATE_PDF_FILES", {"avery5160": "/nonexistent/template.pdf"}
+        ):
             mock_generator_instance = Mock()
             mock_buffer = BytesIO(b"%PDF-1.4 fake pdf content")
             mock_generator_instance.generate.return_value = mock_buffer
@@ -296,7 +298,7 @@ class TestGeneratePdfEndpoint:
     def test_generate_pdf_no_template_mapping(self, mock_pdf_gen, client):
         """Test PDF generation when no template mapping exists."""
         # Patch TEMPLATE_PDF_FILES to not have the nonexistent template
-        with patch("src.api.routes.TEMPLATE_PDF_FILES", {}):
+        with patch("src.api.pdf_request.TEMPLATE_PDF_FILES", {}):
             mock_generator_instance = Mock()
             mock_buffer = BytesIO(b"%PDF-1.4 fake pdf content")
             mock_generator_instance.generate.return_value = mock_buffer

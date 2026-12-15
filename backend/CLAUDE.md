@@ -8,7 +8,7 @@ FastAPI app for generating printable Avery label sheets for Magic: The Gathering
 
 ## Architecture
 
-Layered: `src/api/` (routes, dependencies) → `src/services/` (scryfall_client, pdf_generator, helpers) → `src/models/` (set_data). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Entry point: `main.py`.
+Layered: `src/api/` (`routes` app factory + endpoints, `middleware`, `form_parsing`, `pdf_request`, `rate_limit`, `dependencies` error handlers) → `src/services/` (scryfall_client, pdf_generator, helpers) → `src/models/` (set_data). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Entry point: `main.py`.
 
 ## Commands
 
