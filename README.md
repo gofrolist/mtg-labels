@@ -236,7 +236,12 @@ Configure the following secrets in your GitHub repository settings (`Settings` â
 
 #### Manual Deployment
 
-See [quickstart.md](specs/001-optimize-project/quickstart.md) for manual deployment instructions.
+With [flyctl](https://fly.io/docs/flyctl/) installed and logged in:
+
+```bash
+cd backend
+fly deploy    # builds the Dockerfile and deploys using fly.toml
+```
 
 ## Troubleshooting
 
