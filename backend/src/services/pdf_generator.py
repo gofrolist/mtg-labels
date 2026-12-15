@@ -40,8 +40,12 @@ from src.services.helpers import (
 from src.services.scryfall_client import ScryfallClient
 
 # LRU cache for SVG drawings to avoid re-parsing (memory-efficient)
-# Uses OrderedDict for O(1) access and LRU eviction
+# Uses OrderedDict for O(1) access and LRU eviction. PDFs render on worker
+# threads, so every access holds the lock (an OrderedDict reordered from two
+# threads at once can corrupt). The drawings themselves are only read while
+# rendering (transforms go to the canvas), so sharing them is safe.
 _svg_drawing_cache: OrderedDict[str, Any] = OrderedDict()
+_svg_drawing_cache_lock = threading.Lock()
 _cache_max_size = SVG_DRAWING_CACHE_MAX_SIZE  # Configurable cache size
 
 
@@ -154,13 +158,6 @@ class PDFGenerator:
             self._draw_label(set_data)
             self.current_label += 1
             self.labels_processed += 1
-
-            # Periodically clear SVG cache if it's getting large
-            if len(_svg_drawing_cache) > _cache_max_size * 0.8:
-                items_to_remove = _cache_max_size // 2
-                for _ in range(items_to_remove):
-                    if _svg_drawing_cache:
-                        _svg_drawing_cache.popitem(last=False)
 
         # Font subsetting runs here, on shared global state (see the lock).
         with _font_subset_lock:
@@ -678,11 +675,12 @@ class PDFGenerator:
         Returns:
             Cached drawing object or None
         """
-        if file_path in _svg_drawing_cache:
-            # Move to end (most recently used) for LRU behavior
-            _svg_drawing_cache.move_to_end(file_path)
-            return _svg_drawing_cache[file_path]
-        return None
+        with _svg_drawing_cache_lock:
+            if file_path in _svg_drawing_cache:
+                # Move to end (most recently used) for LRU behavior
+                _svg_drawing_cache.move_to_end(file_path)
+                return _svg_drawing_cache[file_path]
+            return None
 
     def _cache_svg_drawing(self, file_path: str, drawing: Any) -> None:
         """Cache SVG drawing for reuse with LRU eviction.
@@ -691,13 +689,18 @@ class PDFGenerator:
             file_path: Path to SVG file
             drawing: Drawing object to cache
         """
-        # Limit cache size to prevent memory issues
-        if len(_svg_drawing_cache) >= _cache_max_size:
-            # Remove oldest entry (LRU eviction - removes least recently used)
-            _svg_drawing_cache.popitem(last=False)
+        with _svg_drawing_cache_lock:
+            if file_path in _svg_drawing_cache:
+                # Another thread parsed it first; keep one copy.
+                _svg_drawing_cache.move_to_end(file_path)
+                return
+            # Limit cache size to prevent memory issues
+            if len(_svg_drawing_cache) >= _cache_max_size:
+                # Remove oldest entry (LRU eviction - removes least recently used)
+                _svg_drawing_cache.popitem(last=False)
 
-        # Add new entry at end (most recently used)
-        _svg_drawing_cache[file_path] = drawing
+            # Add new entry at end (most recently used)
+            _svg_drawing_cache[file_path] = drawing
 
     def _merge_with_template(self) -> io.BytesIO:
         """
