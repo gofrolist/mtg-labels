@@ -876,9 +876,11 @@ def create_app(
             logger.warning("Template debug feature is disabled. Ignoring use_template request.")
             use_template_bool = False
 
+        # Counts, not the IDs themselves: a request can carry up to
+        # MAX_INPUT_ITEMS of them, which floods the log for no diagnostic gain.
         logger.info(
             f"Generating PDF for view_mode: {view_mode}, "
-            f"set_ids: {set_ids}, card_type_ids: {card_type_ids}, "
+            f"{len(set_ids or [])} set IDs, {len(card_type_ids or [])} card type IDs, "
             f"template: {label_template}, use_template: {use_template_bool}, "
             f"placeholders: {placeholders}"
         )
@@ -917,7 +919,7 @@ def create_app(
         )
         if not selected_items_data:
             item_type = "card types" if view_mode == "types" else "sets"
-            logger.error(f"No valid {item_type} selected")
+            logger.warning(f"No valid {item_type} selected")
             raise HTTPException(status_code=400, detail=f"No valid {item_type} selected.")
 
         template_path = _resolve_template_path(use_template_bool, label_template)
