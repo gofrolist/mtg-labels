@@ -1,0 +1,60 @@
+import { useMemo } from 'react'
+import type { MTGSet } from '../types'
+import { filterSetsByQuery, groupSetsByType } from '../utils/grouping'
+import { useOpenGroups } from './useOpenGroups'
+
+interface SetSelectionActions {
+  selectedSetIds: string[]
+  selectSets: (ids: string[]) => void
+  deselectSets: (ids: string[]) => void
+  selectAllSets: (ids: string[]) => void
+  deselectAllSets: () => void
+  isAllSetsSelected: (ids: string[]) => boolean
+}
+
+/**
+ * The Sets tab: the sets matching the search, grouped by type, which groups are
+ * open, and the group / select-all toggles.
+ */
+export function useSetBrowser(sets: MTGSet[], query: string, actions: SetSelectionActions) {
+  const {
+    selectedSetIds,
+    selectSets,
+    deselectSets,
+    selectAllSets,
+    deselectAllSets,
+    isAllSetsSelected,
+  } = actions
+  const filteredSets = useMemo(() => filterSetsByQuery(sets, query), [sets, query])
+  const groupedSets = useMemo(() => groupSetsByType(filteredSets), [filteredSets])
+  const { openGroups, toggleGroup, resetManualGroups } = useOpenGroups(
+    query,
+    groupedSets,
+    selectedSetIds
+  )
+
+  const allSelected = isAllSetsSelected(filteredSets.map(s => s.id))
+
+  const toggleAll = () => {
+    const allSetIds = filteredSets.map(set => set.id)
+    resetManualGroups()
+    if (isAllSetsSelected(allSetIds)) {
+      deselectAllSets()
+    } else {
+      selectAllSets(allSetIds)
+    }
+    resetManualGroups()
+  }
+
+  const selectGroup = (_groupName: string, setIds: string[]) => {
+    const groupSelected = setIds.every(id => selectedSetIds.includes(id))
+    if (groupSelected) {
+      deselectSets(setIds)
+    } else {
+      selectSets(setIds)
+    }
+    resetManualGroups()
+  }
+
+  return { filteredSets, groupedSets, openGroups, toggleGroup, selectGroup, toggleAll, allSelected }
+}

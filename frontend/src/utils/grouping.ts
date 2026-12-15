@@ -33,3 +33,25 @@ export function filterSetsByQuery(sets: MTGSet[], query: string): MTGSet[] {
       set.name.toLowerCase().includes(lowerQuery) || set.code.toLowerCase().includes(lowerQuery)
   )
 }
+
+/**
+ * Filter card types by search query (case-insensitive). A color name match
+ * keeps all of that color's types; colors left with no types are dropped.
+ */
+export function filterTypesByQuery(
+  cardTypes: Record<string, string[]>,
+  query: string
+): Record<string, string[]> {
+  if (!query.trim()) return cardTypes
+  const lowerQuery = query.toLowerCase()
+  const result: Record<string, string[]> = {}
+  for (const [color, types] of Object.entries(cardTypes)) {
+    const filtered = types.filter(
+      type => type.toLowerCase().includes(lowerQuery) || color.toLowerCase().includes(lowerQuery)
+    )
+    if (filtered.length > 0) {
+      result[color] = filtered
+    }
+  }
+  return result
+}

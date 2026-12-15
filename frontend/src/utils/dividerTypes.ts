@@ -38,3 +38,10 @@ export function sortDividerTypeIds(
   }
   return [...ids].sort((a, b) => (rank.get(a) ?? Infinity) - (rank.get(b) ?? Infinity))
 }
+
+/** Every `Color:Type` id the card types offer, in picker order. */
+export function allDividerTypeIds(cardTypes: Record<string, string[]>): string[] {
+  return Object.entries(cardTypes).flatMap(([color, types]) =>
+    types.map(type => `${color}:${type}`)
+  )
+}

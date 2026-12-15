@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useId } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
-import { LABEL_TEMPLATES, DEFAULT_TEMPLATE_ID } from '../../constants/templates'
-import { convertValue } from '../../utils/unitConversion'
-import { round2, presetToCustom, getPresetUnit } from '../../utils/templateUtils'
+import { LABEL_TEMPLATES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
+import { PAGE_SIZES, useTemplateEditor } from '../../hooks/useTemplateEditor'
 import { PagePreview } from './PagePreview'
 import { PlaceholdersInput } from './PlaceholdersInput'
 import { NumField, inputClasses } from './NumField'
@@ -23,14 +22,6 @@ interface TemplateCustomizerProps {
   onTemplateChange: (templateId: string | null) => void
 }
 
-const PAGE_SIZES: Record<
-  string,
-  { width: number; height: number; unit: TemplateMeasurementUnit; label: string }
-> = {
-  letter: { width: 8.5, height: 11, unit: 'in', label: 'Letter (8.5" x 11")' },
-  a4: { width: 210, height: 297, unit: 'mm', label: 'A4 (210 x 297 mm)' },
-}
-
 export function TemplateCustomizer({
   isOpen,
   customTemplate,
@@ -48,11 +39,6 @@ export function TemplateCustomizer({
   const loadTemplateId = useId()
   const unitId = useId()
   const quickSizeId = useId()
-  const [saveName, setSaveName] = useState('')
-  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
-  const [confirmOverwrite, setConfirmOverwrite] = useState<{ id: string; name: string } | null>(
-    null
-  )
   const [showFullPreview, setShowFullPreview] = useState(false)
   const [previewContainerSize, setPreviewContainerSize] = useState<{
     width: number
@@ -60,135 +46,31 @@ export function TemplateCustomizer({
   } | null>(null)
   const previewContainerRef = useRef<HTMLDivElement>(null)
   const {
-    templates: savedTemplates,
-    saveTemplate,
-    updateTemplate,
-    deleteTemplate,
-    loadTemplate,
-  } = customTemplatesApi
-
-  const effectivePresetId = templateId ?? DEFAULT_TEMPLATE_ID
-  const template =
-    customTemplate ?? presetToCustom(effectivePresetId, getPresetUnit(effectivePresetId))
-
-  const handleToggle = (checked: boolean) => {
-    if (checked && !customTemplate) {
-      onCustomTemplateChange(presetToCustom(effectivePresetId, getPresetUnit(effectivePresetId)))
-    }
-    onUseCustomTemplateChange(checked)
-  }
-
-  const update = (partial: Partial<CustomTemplateDimensions>) => {
-    onCustomTemplateChange({ ...template, ...partial })
-    onUseCustomTemplateChange(true)
-    onTemplateChange(null)
-  }
-
-  const handleUnitChange = (newUnit: TemplateMeasurementUnit) => {
-    const oldUnit = template.unit
-    if (oldUnit === newUnit) return
-    onCustomTemplateChange({
-      ...template,
-      unit: newUnit,
-      pageWidth: round2(convertValue(template.pageWidth, oldUnit, newUnit)),
-      pageHeight: round2(convertValue(template.pageHeight, oldUnit, newUnit)),
-      marginLeft: round2(convertValue(template.marginLeft, oldUnit, newUnit)),
-      marginTop: round2(convertValue(template.marginTop, oldUnit, newUnit)),
-      horizontalGap: round2(convertValue(template.horizontalGap, oldUnit, newUnit)),
-      verticalGap: round2(convertValue(template.verticalGap, oldUnit, newUnit)),
-      labelWidth: round2(convertValue(template.labelWidth, oldUnit, newUnit)),
-      labelHeight: round2(convertValue(template.labelHeight, oldUnit, newUnit)),
-    })
-    onUseCustomTemplateChange(true)
-    onTemplateChange(null)
-  }
-
-  const handlePageSize = (key: string) => {
-    const size = PAGE_SIZES[key]
-    if (!size) return
-    const newUnit = size.unit
-    const oldUnit = template.unit
-    if (newUnit !== oldUnit) {
-      onCustomTemplateChange({
-        ...template,
-        unit: newUnit,
-        pageWidth: size.width,
-        pageHeight: size.height,
-        marginLeft: round2(convertValue(template.marginLeft, oldUnit, newUnit)),
-        marginTop: round2(convertValue(template.marginTop, oldUnit, newUnit)),
-        horizontalGap: round2(convertValue(template.horizontalGap, oldUnit, newUnit)),
-        verticalGap: round2(convertValue(template.verticalGap, oldUnit, newUnit)),
-        labelWidth: round2(convertValue(template.labelWidth, oldUnit, newUnit)),
-        labelHeight: round2(convertValue(template.labelHeight, oldUnit, newUnit)),
-      })
-      onUseCustomTemplateChange(true)
-      onTemplateChange(null)
-    } else {
-      update({ pageWidth: size.width, pageHeight: size.height })
-    }
-  }
-
-  const handlePresetLoad = (presetId: string) => {
-    onCustomTemplateChange(null)
-    onUseCustomTemplateChange(false)
-    onTemplateChange(presetId)
-  }
-
-  const handleSave = () => {
-    const name = saveName.trim()
-    if (!name) return
-    const existing = savedTemplates.find(t => t.name.toLowerCase() === name.toLowerCase())
-    if (existing) {
-      setConfirmOverwrite({ id: existing.id, name: existing.name })
-      return
-    }
-    const saved = saveTemplate(name, template)
-    onTemplateChange('saved:' + saved.id)
-    setSaveName('')
-  }
-
-  const handleConfirmOverwrite = () => {
-    if (!confirmOverwrite) return
-    updateTemplate(confirmOverwrite.id, template)
-    onTemplateChange('saved:' + confirmOverwrite.id)
-    setSaveName('')
-    setConfirmOverwrite(null)
-  }
-
-  const handleLoadSaved = (id: string) => {
-    const loaded = loadTemplate(id)
-    if (loaded) {
-      onCustomTemplateChange(loaded)
-      onUseCustomTemplateChange(true)
-      onTemplateChange('saved:' + id)
-    }
-  }
-
-  const handleTemplateSelect = (value: string) => {
-    if (!value) return
-    if (value.startsWith('saved:')) {
-      handleLoadSaved(value.slice(6))
-    } else {
-      handlePresetLoad(value)
-    }
-  }
-
-  const handleDeleteSaved = (id: string) => {
-    if (confirmingDeleteId === id) {
-      deleteTemplate(id)
-      setConfirmingDeleteId(null)
-      if (templateId === 'saved:' + id) {
-        onCustomTemplateChange(null)
-        onUseCustomTemplateChange(false)
-        onTemplateChange(DEFAULT_TEMPLATE_ID)
-      }
-    } else {
-      setConfirmingDeleteId(id)
-    }
-  }
-
-  const isSavedTemplateSelected = templateId?.startsWith('saved:') ?? false
-  const selectedSavedId = isSavedTemplateSelected ? templateId!.slice(6) : null
+    template,
+    savedTemplates,
+    setConfirmingDeleteId,
+    setConfirmOverwrite,
+    saveName,
+    setSaveName,
+    confirmingDeleteId,
+    confirmOverwrite,
+    selectedSavedId,
+    handleToggle,
+    update,
+    handleUnitChange,
+    handlePageSize,
+    handleSave,
+    handleConfirmOverwrite,
+    handleTemplateSelect,
+    handleDeleteSaved,
+  } = useTemplateEditor({
+    customTemplate,
+    templateId,
+    customTemplatesApi,
+    onCustomTemplateChange,
+    onUseCustomTemplateChange,
+    onTemplateChange,
+  })
 
   useEffect(() => {
     const el = previewContainerRef.current
