@@ -93,13 +93,13 @@ Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
 
 ### Step 6: Offer to Install
 
-If the user wants to proceed, you can install the skill for them:
+If the user wants to proceed, read the skill's SKILL.md (and any files it references) first and summarize what it instructs the agent to do, so the user can approve the content and not only the name. Then install it into the current project:
 
 ```bash
-npx skills add <owner/repo@skill> -g -y
+npx skills add <owner/repo@skill> -p
 ```
 
-The `-g` flag installs globally (user-level) and `-y` skips confirmation prompts.
+The `-p` flag keeps the install project-scoped, so it is pinned in `skills-lock.json` and reviewed with the rest of the change. Do not pass `-g` (global install, applies to every project on the machine) or `-y` (skips the confirmation prompt) unless the user explicitly asks for them.
 
 ## Common Skill Categories
 
