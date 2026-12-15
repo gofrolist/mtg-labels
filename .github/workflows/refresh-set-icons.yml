@@ -1,0 +1,82 @@
+name: Refresh set icons
+
+# Icons the app downloads at runtime live only on the Fly machine's disk and
+# are gone after the next deploy, so the committed cache (backend/static/images)
+# drifts behind Scryfall: new sets miss their icon until someone refreshes it
+# by hand. This runs the same preload the app runs on startup and opens (or
+# updates) a PR when the cache changed. Merging it ships the icons with the
+# next image.
+#
+# PRs opened with GITHUB_TOKEN don't trigger other workflows, so CI won't run
+# on the PR by itself: close and reopen it to start CI, or add a fine-grained
+# PAT (contents + pull requests: write on this repo) as the
+# ICON_REFRESH_TOKEN Actions secret.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'  # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh-set-icons
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: chore/refresh-set-icons
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: backend/.python-version
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    - name: Refresh the icon cache
+      working-directory: backend
+      run: uv run --frozen --no-dev python -m src.services.icon_preload
+
+    - name: Open or update the PR
+      env:
+        GH_TOKEN: ${{ secrets.ICON_REFRESH_TOKEN || secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        if [ -z "$(git status --porcelain -- backend/static/images)" ]; then
+          echo "Icon cache is up to date."
+          exit 0
+        fi
+        new_icons="$(git status --porcelain -- 'backend/static/images/*.svg' | grep -c '^??' || true)"
+        changed_icons="$(git status --porcelain -- 'backend/static/images/*.svg' | grep -c '^ M' || true)"
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        # Push with GH_TOKEN via gh's credential helper; checkout kept none.
+        gh auth setup-git
+        git switch -C "$BRANCH"
+        git add -- backend/static/images
+        git commit -q -m "chore(backend): refresh cached set icons" \
+          -m "$new_icons new and $changed_icons changed icons; the rest of the diff is versions.json."
+        git push --force origin "HEAD:refs/heads/$BRANCH"
+
+        body="Weekly refresh of \`backend/static/images\` from Scryfall: $new_icons new and $changed_icons changed icons. The rest of the diff updates \`versions.json\` (icon versions and validators), so the next boot finds every icon current instead of revalidating it.
+
+        Opened by the \`Refresh set icons\` workflow. If no checks ran, close and reopen this PR to start CI."
+        if [ "$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null || true)" = "OPEN" ]; then
+          gh pr edit "$BRANCH" --body "$body"
+          echo "Updated the open PR for $BRANCH."
+        else
+          gh pr create --base main --head "$BRANCH" --title "Refresh cached set icons" --body "$body"
+        fi
