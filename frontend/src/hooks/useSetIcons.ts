@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://mtg-labels.fly.dev'
+import { API_BASE_URL } from '../api/baseUrl'
 
 export const SET_ICONS_QUERY_KEY = ['set-icons'] as const
 
