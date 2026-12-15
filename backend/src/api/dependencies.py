@@ -1,5 +1,7 @@
 """Dependency injection and error handling for FastAPI application."""
 
+import logging
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -25,7 +27,11 @@ def setup_error_handlers(app: FastAPI) -> None:
         Returns:
             JSONResponse with error details
         """
-        logger.error(
+        # 4xx is the caller's mistake (bad input, rate limit): WARNING, so ERROR
+        # stays reserved for failures on our side worth alerting on.
+        level = logging.ERROR if exc.status_code >= 500 else logging.WARNING
+        logger.log(
+            level,
             f"HTTP {exc.status_code} error: {exc.detail}",
             extra={"path": request.url.path, "method": request.method},
         )
