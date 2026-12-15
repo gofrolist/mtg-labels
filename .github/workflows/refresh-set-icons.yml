@@ -7,10 +7,12 @@ name: Refresh set icons
 # updates) a PR when the cache changed. Merging it ships the icons with the
 # next image.
 #
-# PRs opened with GITHUB_TOKEN don't trigger other workflows, so CI won't run
-# on the PR by itself: close and reopen it to start CI, or add a fine-grained
-# PAT (contents + pull requests: write on this repo) as the
-# ICON_REFRESH_TOKEN Actions secret.
+# Pushes and PRs made with GITHUB_TOKEN don't start CI on their own (the PR's
+# pull_request runs wait for a maintainer's approval), but workflow_dispatch
+# events always run. So after pushing, this dispatches Backend CI and Frontend
+# CI on the branch: their checks land on the PR's head commit and satisfy the
+# required checks, with no personal access token. Neither deploy workflow
+# follows these runs: both only deploy after CI runs on main.
 
 on:
   schedule:
@@ -30,6 +32,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write  # dispatch CI on the PR branch
     env:
       BRANCH: chore/refresh-set-icons
     steps:
@@ -51,7 +54,7 @@ jobs:
 
     - name: Open or update the PR
       env:
-        GH_TOKEN: ${{ secrets.ICON_REFRESH_TOKEN || secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
         if [ -z "$(git status --porcelain -- backend/static/images)" ]; then
@@ -73,10 +76,15 @@ jobs:
 
         body="Weekly refresh of \`backend/static/images\` from Scryfall: $new_icons new and $changed_icons changed icons. The rest of the diff updates \`versions.json\` (icon versions and validators), so the next boot finds every icon current instead of revalidating it.
 
-        Opened by the \`Refresh set icons\` workflow. If no checks ran, close and reopen this PR to start CI."
+        Opened by the \`Refresh set icons\` workflow, which also starts Backend CI and Frontend CI on this branch."
         if [ "$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null || true)" = "OPEN" ]; then
           gh pr edit "$BRANCH" --body "$body"
           echo "Updated the open PR for $BRANCH."
         else
           gh pr create --base main --head "$BRANCH" --title "Refresh cached set icons" --body "$body"
         fi
+
+        # Required checks come from these two; a dispatched run reports them
+        # on the pushed commit, which is the PR's head.
+        gh workflow run backend-ci.yml --ref "$BRANCH"
+        gh workflow run frontend-ci.yml --ref "$BRANCH"
