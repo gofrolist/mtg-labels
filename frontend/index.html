@@ -33,29 +33,21 @@
         if (dark) document.documentElement.classList.add('dark')
       })()
     </script>
-    <script>
-      // Prefetch API data while JS bundles load (production only)
-      if (location.hostname !== 'localhost') {
-        window.__prefetch = {
-          sets: fetch('%VITE_API_BASE_URL%/api/sets')
-            .then(function (r) {
-              return r.ok ? r.json() : null
-            })
-            .catch(function () {
-              return null
-            }),
-          // ~300 KB of SVGs for collapsed groups: low priority so it doesn't
-          // compete with the JS bundle and /api/sets on the critical path.
-          setIcons: fetch('%VITE_API_BASE_URL%/api/set-icons?v=2', { priority: 'low' })
-            .then(function (r) {
-              return r.ok ? r.json() : null
-            })
-            .catch(function () {
-              return null
-            }),
-        }
-      }
-    </script>
+    <!--
+      Fetch the API data while the JS bundle loads. The app's own fetch() of
+      the same URL (cors mode, same-origin credentials: what crossorigin
+      matches) picks up the preloaded response instead of starting a new one.
+      The ~300 KB of set icons is low priority so it doesn't compete with the
+      bundle and /api/sets on the critical path.
+    -->
+    <link rel="preload" as="fetch" href="%VITE_API_BASE_URL%/api/sets" crossorigin />
+    <link
+      rel="preload"
+      as="fetch"
+      href="%VITE_API_BASE_URL%/api/set-icons?v=2"
+      crossorigin
+      fetchpriority="low"
+    />
   </head>
   <body>
     <div id="root">
