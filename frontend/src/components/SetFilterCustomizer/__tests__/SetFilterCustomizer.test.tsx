@@ -111,4 +111,15 @@ describe('SetFilterCustomizer', () => {
     const collapsibleRoot = container.firstElementChild as HTMLElement
     expect(collapsibleRoot.style.gridTemplateRows).toBe('0fr')
   })
+
+  it('makes the collapsed panel inert so its controls leave the tab order', () => {
+    const { container, rerender } = render(
+      <SetFilterCustomizer {...makeProps({ isOpen: false })} />
+    )
+    const collapsibleRoot = container.firstElementChild as HTMLElement
+    expect(collapsibleRoot.hasAttribute('inert')).toBe(true)
+
+    rerender(<SetFilterCustomizer {...makeProps({ isOpen: true })} />)
+    expect(collapsibleRoot.hasAttribute('inert')).toBe(false)
+  })
 })

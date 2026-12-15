@@ -211,6 +211,9 @@ export function TemplateCustomizer({
     <div
       className="overflow-hidden grid transition-[grid-template-rows] duration-200 ease-out bg-mtg-card-bg border-b border-mtg-border"
       style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+      // The collapsed panel stays in the DOM (0fr) so it can animate open;
+      // inert keeps its controls out of the tab order and accessibility tree.
+      inert={!isOpen}
     >
       <div className="min-h-0 overflow-hidden">
         <div className="container mx-auto px-4 py-4">

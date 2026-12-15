@@ -27,7 +27,9 @@
             .catch(function () {
               return null
             }),
-          setIcons: fetch('https://mtg-labels.fly.dev/api/set-icons')
+          // ~400 KB of SVGs for collapsed groups: low priority so it doesn't
+          // compete with the JS bundle and /api/sets on the critical path.
+          setIcons: fetch('https://mtg-labels.fly.dev/api/set-icons', { priority: 'low' })
             .then(function (r) {
               return r.ok ? r.json() : null
             })
