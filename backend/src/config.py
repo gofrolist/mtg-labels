@@ -26,9 +26,6 @@ _DEFAULT_CORS_ORIGINS = (
 CORS_ORIGINS_STR = os.getenv("CORS_ORIGINS", _DEFAULT_CORS_ORIGINS)
 CORS_ORIGINS = [origin.strip() for origin in CORS_ORIGINS_STR.split(",") if origin.strip()]
 
-# Regex pattern for wildcard CORS origins (e.g., *.vusercontent.net for v0.app previews)
-CORS_ORIGIN_REGEX = r"https://.*\.vusercontent\.net"
-
 # --- Frontend Redirect Configuration ---
 # URL to redirect root path (/) to when frontend is hosted separately (e.g., on Vercel)
 # Set this to your Vercel deployment URL in production

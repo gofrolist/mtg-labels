@@ -22,7 +22,6 @@ from src.cache.cache_manager import get_cache_manager
 from src.config import (
     _BACKEND_ROOT,
     APP_NAME,
-    CORS_ORIGIN_REGEX,
     CORS_ORIGINS,
     CURRENT_LABEL_TEMPLATE,
     DEBUG,
@@ -657,16 +656,13 @@ def create_app(
     app.add_middleware(_BodySizeLimitMiddleware, max_bytes=body_cap)
 
     # Configure CORS.
-    # This API is stateless and uses no cookies, Authorization headers, or any
-    # other credentials, so credentials are disabled. This is important because
-    # allow_origin_regex matches a broad set of preview origins
-    # (*.vusercontent.net); pairing that with allow_credentials=True would let
-    # those origins make authenticated cross-site requests.
+    # Only the explicit CORS_ORIGINS list; there is deliberately no wildcard
+    # regex. This API is stateless and uses no cookies, Authorization headers,
+    # or any other credentials, so credentials are disabled.
     # Registered LAST so CORS is the OUTERMOST middleware.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ORIGINS,
-        allow_origin_regex=CORS_ORIGIN_REGEX,
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
