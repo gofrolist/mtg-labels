@@ -11,7 +11,7 @@ export function useTheme() {
   const [theme, setTheme] = useState<ThemePreference>(() => {
     // Try to get saved theme from localStorage
     if (isStorageAvailable()) {
-      const saved = getStorageItem<ThemePreference>(THEME_STORAGE_KEY)
+      const saved = getStorageItem(THEME_STORAGE_KEY)
       if (saved === 'light' || saved === 'dark') {
         return saved
       }

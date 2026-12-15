@@ -32,7 +32,7 @@ function isValid(value: unknown): value is TypeSelectionState {
 export function useTypeSelection() {
   const [typeSelection, setTypeSelection] = useState<TypeSelectionState>(() => {
     if (!isStorageAvailable()) return initialState
-    const saved = getStorageItem<unknown>(TYPE_SELECTION_STORAGE_KEY)
+    const saved = getStorageItem(TYPE_SELECTION_STORAGE_KEY)
     if (saved === null) return initialState
     if (!isValid(saved)) {
       console.warn('Invalid type selection in localStorage; starting empty')

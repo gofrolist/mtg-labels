@@ -28,6 +28,27 @@ describe('useSelection', () => {
     localStorageMock.clear()
   })
 
+  it('keeps valid stored fields and drops mistyped ones', () => {
+    localStorageMock.setItem(
+      'mtg-label-selection-state',
+      JSON.stringify({
+        selectedSetIds: 'not-an-array',
+        quantities: { abc: 3 },
+        placeholders: 'oops',
+        alphabet: { mode: 'bogus', customInput: '' },
+      })
+    )
+    const { result } = renderHook(() => useSelection())
+
+    expect(result.current.selection.selectedSetIds).toEqual([])
+    expect(result.current.selection.quantities).toEqual({ abc: 3 })
+    expect(result.current.selection.placeholders).toBe(0)
+    expect(result.current.selection.alphabet).toEqual({ mode: 'off', customInput: '' })
+    // The hook still works after loading corrupt state.
+    act(() => result.current.toggleSetSelection('set-1'))
+    expect(result.current.selection.selectedSetIds).toEqual(['set-1'])
+  })
+
   it('initializes with default state', () => {
     const { result } = renderHook(() => useSelection())
     expect(result.current.selection.selectedSetIds).toEqual([])

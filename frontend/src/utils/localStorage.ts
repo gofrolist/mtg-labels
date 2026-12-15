@@ -8,14 +8,18 @@ export const STORAGE_PREFIX = 'mtg-label-'
 /**
  * Get a value from localStorage.
  * Returns null if key doesn't exist or if localStorage is unavailable.
+ *
+ * The result is `unknown` on purpose: stored data may be stale (an older shape)
+ * or hand-edited, so callers must narrow it with a type guard (see
+ * `utils/guards.ts`) rather than trust a cast.
  */
-export function getStorageItem<T>(key: string): T | null {
+export function getStorageItem(key: string): unknown {
   try {
     const item = localStorage.getItem(`${STORAGE_PREFIX}${key}`)
     if (item === null) {
       return null
     }
-    return JSON.parse(item) as T
+    return JSON.parse(item) as unknown
   } catch (error) {
     console.warn(`Failed to get localStorage item "${key}":`, error)
     return null

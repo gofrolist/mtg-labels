@@ -32,7 +32,7 @@ function isValid(value: unknown): value is SetFilterPreferences {
 
 export function useSetFilterPreferences() {
   const [preferences, setPreferences] = useState<SetFilterPreferences>(() => {
-    const stored = getStorageItem<unknown>(STORAGE_KEY)
+    const stored = getStorageItem(STORAGE_KEY)
     if (stored === null) return buildDefaults()
     if (!isValid(stored)) {
       console.warn('Invalid set filter preferences in localStorage; using defaults')

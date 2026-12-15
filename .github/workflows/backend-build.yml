@@ -1,4 +1,4 @@
-name: Backend Build
+name: Backend Build & Deploy
 on:
   workflow_run:
     workflows: ["Backend CI"]
@@ -6,24 +6,43 @@ on:
     branches: [ main ]
   push:
     tags: [ 'v*' ]
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend-build.yml'
 
-permissions:
-  contents: read
-  packages: write
+# Build and deploy live in one workflow so the deploy job always uses the exact
+# tag the build job pushed. (As two chained workflow_run workflows, the deploy
+# read the build run's own head_sha — main's HEAD at trigger time — which can
+# differ from the commit CI tested, so it went looking for a tag that didn't
+# exist yet. A `v*` tag also started both at once, racing the push.)
 
-concurrency:
-  group: backend-build
-  cancel-in-progress: true
+permissions: {}
 
 jobs:
   docker:
-    if: ${{ github.event.workflow_run.conclusion == 'success' || startsWith(github.ref, 'refs/tags/v') }}
+    # workflow_run `branches:` matches the triggering run's head branch NAME, so a
+    # fork PR opened from the fork's own `main` would also match. Only continue for
+    # runs of this repo's own push/dispatch events.
+    if: >-
+      ${{ startsWith(github.ref, 'refs/tags/v') || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event)
+      ) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: backend-build
+      cancel-in-progress: true
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        # Build the commit CI tested (the image is tagged with it), not whatever
+        # main's HEAD is by the time this run starts.
+        ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+        persist-credentials: false
 
     - name: Login to GHCR
       uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -38,13 +57,8 @@ jobs:
     - name: Determine image tag
       id: meta
       env:
-        WF_SHA: ${{ github.event.workflow_run.head_sha }}
-      run: |
-        if [ -n "$WF_SHA" ]; then
-          echo "sha=$WF_SHA" >> "$GITHUB_OUTPUT"
-        else
-          echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
-        fi
+        IMAGE: ghcr.io/${{ github.repository }}:${{ github.event.workflow_run.head_sha || github.sha }}
+      run: echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
     - name: Build & push image
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -53,6 +67,35 @@ jobs:
         push: true
         tags: |
           ghcr.io/${{ github.repository }}:latest
-          ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.sha }}
+          ${{ steps.meta.outputs.image }}
         cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
         cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max
+
+  fly-deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # Never cancel a deploy mid-flight; a newer pending deploy still supersedes an
+    # older pending one.
+    concurrency:
+      group: backend-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+        persist-credentials: false
+
+    - name: Install Flyctl
+      uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1
+
+    - name: Deploy to Fly
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        IMAGE: ${{ needs.docker.outputs.image }}
+      run: flyctl deploy --image "$IMAGE"

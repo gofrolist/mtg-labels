@@ -12,7 +12,10 @@ vi.mock('@sentry/react', () => ({
 // `sentryEnabled` is computed at module load from the DSN, so each test picks
 // its value before importing the module under test.
 async function importFeedback(enabled: boolean) {
-  vi.doMock('../sentry', () => ({ sentryEnabled: enabled }))
+  vi.doMock('../sentry', () => ({
+    sentryEnabled: enabled,
+    loadSentry: () => import('@sentry/react'),
+  }))
   vi.resetModules()
   return import('../feedback')
 }

@@ -6,8 +6,10 @@ interface TypeItemProps {
   isSelected: boolean
   quantity: number
   showQuantityInput: boolean
-  onToggle: () => void
-  onQuantityChange: (quantity: number) => void
+  // Called with the type's id so the list can pass one stable callback to every
+  // item (see SetItem).
+  onToggle: (typeId: string) => void
+  onQuantityChange: (typeId: string, quantity: number) => void
 }
 
 export const TypeItem = memo(function TypeItem({
@@ -22,7 +24,7 @@ export const TypeItem = memo(function TypeItem({
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10)
     if (!isNaN(value) && value >= 1 && value <= 100) {
-      onQuantityChange(value)
+      onQuantityChange(typeId, value)
     }
   }
 
@@ -32,8 +34,8 @@ export const TypeItem = memo(function TypeItem({
         type="checkbox"
         id={`type-${typeId}`}
         checked={isSelected}
-        onChange={onToggle}
-        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus:ring-2 focus:ring-mtg-accent cursor-pointer flex-shrink-0"
+        onChange={() => onToggle(typeId)}
+        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer flex-shrink-0"
       />
       <label
         className="flex items-center cursor-pointer flex-1 min-w-0"

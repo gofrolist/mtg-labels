@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from 'react'
+import { useState, useMemo, useDeferredValue, lazy, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { useApiSetsApiSetsGet, useApiCardTypesApiCardTypesGet } from './api/queries/default/default'
@@ -90,6 +90,9 @@ function App() {
     [typesResponse?.data]
   )
   const [searchQuery, setSearchQuery] = useState('')
+  // The input renders `searchQuery` immediately; the (large) filtered lists
+  // render from the deferred copy, so typing never waits on a list re-render.
+  const deferredSearchQuery = useDeferredValue(searchQuery)
   const [templateCustomizerOpen, setTemplateCustomizerOpen] = useState(false)
   const [templateCustomizerMounted, setTemplateCustomizerMounted] = useState(false)
   if (templateCustomizerOpen && !templateCustomizerMounted) setTemplateCustomizerMounted(true)
@@ -120,10 +123,13 @@ function App() {
       )
   )
 
-  const filteredSets = useMemo(() => filterSetsByQuery(sets, searchQuery), [sets, searchQuery])
+  const filteredSets = useMemo(
+    () => filterSetsByQuery(sets, deferredSearchQuery),
+    [sets, deferredSearchQuery]
+  )
   const groupedSets = useMemo(() => groupSetsByType(filteredSets), [filteredSets])
   const { openGroups, toggleGroup, resetManualGroups } = useOpenGroups(
-    searchQuery,
+    deferredSearchQuery,
     groupedSets,
     selection.selectedSetIds
   )
@@ -279,8 +285,8 @@ function App() {
 
   // Filter types by search query
   const filteredTypes = useMemo(() => {
-    if (!searchQuery.trim()) return cardTypes
-    const query = searchQuery.toLowerCase()
+    if (!deferredSearchQuery.trim()) return cardTypes
+    const query = deferredSearchQuery.toLowerCase()
     const result: Record<string, string[]> = {}
     for (const [color, types] of Object.entries(cardTypes)) {
       const filtered = types.filter(
@@ -291,7 +297,7 @@ function App() {
       }
     }
     return result
-  }, [cardTypes, searchQuery])
+  }, [cardTypes, deferredSearchQuery])
 
   // Count total type labels
   const totalTypeLabels = useMemo(() => {
@@ -387,7 +393,7 @@ function App() {
               {viewMode === 'sets' ? (
                 <>
                   {totalLabels} labels / {pageCount} {pageCount === 1 ? 'page' : 'pages'}
-                  {searchQuery.trim() && (
+                  {deferredSearchQuery.trim() && (
                     <span className="ml-2">
                       ({filteredSets.length} {filteredSets.length === 1 ? 'set' : 'sets'} found)
                     </span>
@@ -401,7 +407,7 @@ function App() {
                 <>
                   {totalTypeLabels} labels / {typePageCount}{' '}
                   {typePageCount === 1 ? 'page' : 'pages'}
-                  {searchQuery.trim() && (
+                  {deferredSearchQuery.trim() && (
                     <span className="ml-2">
                       ({Object.values(filteredTypes).flat().length} types found)
                     </span>
@@ -435,7 +441,7 @@ function App() {
           <LoadingSkeleton />
         ) : error ? (
           <div className="text-center py-12">
-            <ErrorDisplay message={(error as Error).message} />
+            <ErrorDisplay message={error instanceof Error ? error.message : String(error)} />
           </div>
         ) : viewMode === 'matrix' ? (
           <Suspense fallback={<LoadingSkeleton />}>
@@ -454,7 +460,7 @@ function App() {
             />
           </Suspense>
         ) : viewMode === 'sets' ? (
-          filteredSets.length === 0 && searchQuery.trim() ? (
+          filteredSets.length === 0 && deferredSearchQuery.trim() ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -474,7 +480,7 @@ function App() {
               </svg>
               <p className="text-lg font-medium text-mtg-text mb-1">No sets found</p>
               <p className="text-sm text-mtg-text-muted mb-4">
-                No results for &ldquo;{searchQuery.trim()}&rdquo;
+                No results for &ldquo;{deferredSearchQuery.trim()}&rdquo;
               </p>
               <button
                 onClick={() => setSearchQuery('')}
@@ -533,14 +539,14 @@ function App() {
               quantities={selection.quantities}
               useCustomQuantity={selection.useCustomQuantity}
               onToggleSet={toggleSetSelection}
-              onQuantityChange={(setId, quantity) => setQuantity(setId, quantity)}
+              onQuantityChange={setQuantity}
               openGroups={openGroups}
               onToggleGroup={toggleGroup}
               onSelectGroup={handleSelectGroup}
               setIconsMap={setIconsMap}
             />
           )
-        ) : Object.keys(filteredTypes).length === 0 && searchQuery.trim() ? (
+        ) : Object.keys(filteredTypes).length === 0 && deferredSearchQuery.trim() ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -560,7 +566,7 @@ function App() {
             </svg>
             <p className="text-lg font-medium text-mtg-text mb-1">No types found</p>
             <p className="text-sm text-mtg-text-muted mb-4">
-              No results for &ldquo;{searchQuery.trim()}&rdquo;
+              No results for &ldquo;{deferredSearchQuery.trim()}&rdquo;
             </p>
             <button
               onClick={() => setSearchQuery('')}
