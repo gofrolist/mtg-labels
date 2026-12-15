@@ -1,0 +1,123 @@
+import { describe, it, expect, vi } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import { useTemplateEditor, type TemplateEditorOptions } from '../useTemplateEditor'
+import type { CustomTemplatesApi } from '../useCustomTemplates'
+import { presetToCustom } from '../../utils/templateUtils'
+import type { CustomTemplateDimensions } from '../../types'
+
+const PRESET = presetToCustom('avery5160', 'in')
+
+function setup(
+  overrides: Partial<TemplateEditorOptions> = {},
+  saved: { id: string; name: string }[] = []
+) {
+  const api = {
+    templates: saved.map(s => ({ ...s, template: PRESET })),
+    saveTemplate: vi.fn((name: string, template: CustomTemplateDimensions) => ({
+      id: 'new',
+      name,
+      template,
+    })),
+    updateTemplate: vi.fn(),
+    deleteTemplate: vi.fn(),
+    loadTemplate: vi.fn((id: string) => (saved.some(s => s.id === id) ? PRESET : null)),
+  } satisfies CustomTemplatesApi
+  const onCustomTemplateChange = vi.fn<(t: CustomTemplateDimensions | null) => void>()
+  const onUseCustomTemplateChange = vi.fn<(v: boolean) => void>()
+  const onTemplateChange = vi.fn<(id: string | null) => void>()
+  const opts: TemplateEditorOptions = {
+    customTemplate: null,
+    templateId: 'avery5160',
+    customTemplatesApi: api,
+    onCustomTemplateChange,
+    onUseCustomTemplateChange,
+    onTemplateChange,
+    ...overrides,
+  }
+  const { result } = renderHook(() => useTemplateEditor(opts))
+  return { result, api, onCustomTemplateChange, onUseCustomTemplateChange, onTemplateChange }
+}
+
+describe('useTemplateEditor', () => {
+  it('edits the selected preset until a custom template exists', () => {
+    const { result } = setup()
+    expect(result.current.template).toEqual(PRESET)
+  })
+
+  it('turning the custom template on seeds it from the preset', () => {
+    const { result, onCustomTemplateChange, onUseCustomTemplateChange } = setup()
+    act(() => result.current.handleToggle(true))
+    expect(onCustomTemplateChange).toHaveBeenCalledWith(PRESET)
+    expect(onUseCustomTemplateChange).toHaveBeenCalledWith(true)
+  })
+
+  it('an edit switches to a custom template and clears the preset', () => {
+    const { result, onCustomTemplateChange, onTemplateChange } = setup()
+    act(() => result.current.update({ columns: 4 }))
+    expect(onCustomTemplateChange).toHaveBeenCalledWith({ ...PRESET, columns: 4 })
+    expect(onTemplateChange).toHaveBeenCalledWith(null)
+  })
+
+  it('a page size in another unit converts the rest of the template', () => {
+    const { result, onCustomTemplateChange } = setup()
+    act(() => result.current.handlePageSize('a4'))
+    const next = onCustomTemplateChange.mock.calls[0][0]!
+    expect([next.unit, next.pageWidth, next.pageHeight]).toEqual(['mm', 210, 297])
+    expect(next.labelWidth).toBeCloseTo(PRESET.labelWidth * 25.4, 1)
+  })
+
+  it('a unit change to the current unit does nothing', () => {
+    const { result, onCustomTemplateChange } = setup()
+    act(() => result.current.handleUnitChange('in'))
+    expect(onCustomTemplateChange).not.toHaveBeenCalled()
+  })
+
+  it('saving under an existing name asks before overwriting', () => {
+    const { result, api, onTemplateChange } = setup({}, [{ id: 's1', name: 'Mine' }])
+    act(() => result.current.setSaveName('mine'))
+    act(() => result.current.handleSave())
+    expect(api.saveTemplate).not.toHaveBeenCalled()
+    expect(result.current.confirmOverwrite).toEqual({ id: 's1', name: 'Mine' })
+
+    act(() => result.current.handleConfirmOverwrite())
+    expect(api.updateTemplate).toHaveBeenCalledWith('s1', PRESET)
+    expect(onTemplateChange).toHaveBeenCalledWith('saved:s1')
+    expect(result.current.confirmOverwrite).toBeNull()
+  })
+
+  it('saving under a new name selects the saved template', () => {
+    const { result, api, onTemplateChange } = setup()
+    act(() => result.current.setSaveName('  Fresh '))
+    act(() => result.current.handleSave())
+    expect(api.saveTemplate).toHaveBeenCalledWith('Fresh', PRESET)
+    expect(onTemplateChange).toHaveBeenCalledWith('saved:new')
+    expect(result.current.saveName).toBe('')
+  })
+
+  it('selecting a saved template loads it; selecting a preset drops the custom one', () => {
+    const { result, onCustomTemplateChange, onTemplateChange } = setup({}, [
+      { id: 's1', name: 'Mine' },
+    ])
+    act(() => result.current.handleTemplateSelect('saved:s1'))
+    expect(onCustomTemplateChange).toHaveBeenLastCalledWith(PRESET)
+    expect(onTemplateChange).toHaveBeenLastCalledWith('saved:s1')
+
+    act(() => result.current.handleTemplateSelect('averyl7160'))
+    expect(onCustomTemplateChange).toHaveBeenLastCalledWith(null)
+    expect(onTemplateChange).toHaveBeenLastCalledWith('averyl7160')
+  })
+
+  it('deleting takes two clicks and resets to the default if it was selected', () => {
+    const { result, api, onTemplateChange } = setup({ templateId: 'saved:s1' }, [
+      { id: 's1', name: 'Mine' },
+    ])
+    expect(result.current.selectedSavedId).toBe('s1')
+    act(() => result.current.handleDeleteSaved('s1'))
+    expect(api.deleteTemplate).not.toHaveBeenCalled()
+    expect(result.current.confirmingDeleteId).toBe('s1')
+
+    act(() => result.current.handleDeleteSaved('s1'))
+    expect(api.deleteTemplate).toHaveBeenCalledWith('s1')
+    expect(onTemplateChange).toHaveBeenCalledWith('avery5160')
+  })
+})

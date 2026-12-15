@@ -1,6 +1,6 @@
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
 import { LABEL_TEMPLATES } from '../constants/templates'
-import { fromPoints } from './unitConversion'
+import { convertValue, fromPoints } from './unitConversion'
 
 export function round2(n: number): number {
   return Math.round(n * 100) / 100
@@ -46,4 +46,55 @@ export function presetToCustom(
     labelWidth: round2(fromPoints(t.label_width, unit)),
     labelHeight: round2(fromPoints(t.label_height, unit)),
   }
+}
+
+/** Name for the header's template badge: the preset, the saved template, or "custom". */
+export function templateBadgeLabel(
+  templateId: string | null,
+  useCustomTemplate: boolean,
+  savedTemplates: readonly { id: string; name: string }[]
+): string | undefined {
+  if (useCustomTemplate) {
+    if (!templateId?.startsWith('saved:')) return 'custom'
+    const savedId = templateId.slice(6)
+    return savedTemplates.find(t => t.id === savedId)?.name ?? 'custom'
+  }
+  return templateId ? LABEL_TEMPLATES[templateId]?.name : undefined
+}
+
+/** The labels a page holds under the active (custom or preset) template. */
+export function labelsPerPage(
+  templateId: string | null,
+  useCustomTemplate: boolean,
+  customTemplate: CustomTemplateDimensions | null
+): number {
+  if (useCustomTemplate && customTemplate) return customTemplate.columns * customTemplate.rows
+  const t =
+    templateId && LABEL_TEMPLATES[templateId]
+      ? LABEL_TEMPLATES[templateId]
+      : LABEL_TEMPLATES.avery5160
+  return t.labels_per_page
+}
+
+const LENGTH_FIELDS = [
+  'pageWidth',
+  'pageHeight',
+  'marginLeft',
+  'marginTop',
+  'horizontalGap',
+  'verticalGap',
+  'labelWidth',
+  'labelHeight',
+] as const
+
+/** The same template measured in another unit, each length rounded to 2 places. */
+export function convertTemplateUnit(
+  template: CustomTemplateDimensions,
+  unit: TemplateMeasurementUnit
+): CustomTemplateDimensions {
+  const converted = { ...template, unit }
+  for (const field of LENGTH_FIELDS) {
+    converted[field] = round2(convertValue(template[field], template.unit, unit))
+  }
+  return converted
 }

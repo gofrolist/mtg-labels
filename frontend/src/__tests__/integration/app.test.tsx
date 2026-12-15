@@ -1,0 +1,130 @@
+/**
+ * App-level behaviour as a user sees it: counts, select-all, search, empty
+ * states and tab switching. Pins App's wiring so its logic can move into hooks
+ * and helpers without changing what renders.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import App from '../../App'
+
+vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }))
+vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }))
+
+const SETS = [
+  { id: 'a', name: 'Alpha Set', code: 'alp', set_type: 'expansion', card_count: 250 },
+  { id: 'b', name: 'Beta Set', code: 'bet', set_type: 'expansion', card_count: 250 },
+  { id: 'c', name: 'Gamma Core', code: 'gam', set_type: 'core', card_count: 250 },
+].map(s => ({ released_at: '2024-01-01', icon_svg_uri: null, scryfall_uri: null, ...s }))
+
+const CARD_TYPES = { White: ['Creature', 'Instant'], Blue: ['Creature'] }
+
+function stubApi(sets: unknown[] = SETS) {
+  const body = (url: string): unknown =>
+    url.includes('/api/sets') ? sets : url.includes('/api/card-types') ? CARD_TYPES : {}
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => ({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: async () => body(url),
+    }))
+  )
+}
+
+function renderApp() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>
+  )
+  return userEvent.setup()
+}
+
+const counter = () => screen.getByText(/labels \/ \d+ pages?/)
+// The header renders its search box (and template badge) in both the desktop
+// and the mobile layout; either copy drives the same state.
+const searchBox = () => screen.getAllByRole('textbox', { name: 'Search sets' })[0]
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('counts labels and pages as sets are selected and deselected', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    expect(counter()).toHaveTextContent('3 labels / 1 page')
+
+    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
+    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+  })
+
+  it('searches sets and offers to clear a search with no results', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    const search = searchBox()
+
+    await user.type(search, 'alp')
+    expect(await screen.findByText('(1 set found)')).toBeInTheDocument()
+
+    await user.clear(search)
+    await user.type(search, 'zzz')
+    expect(await screen.findByText('No sets found')).toBeInTheDocument()
+    const emptyState = screen.getByText('No sets found').parentElement!
+    await user.click(within(emptyState).getByRole('button', { name: 'Clear search' }))
+    expect(search).toHaveValue('')
+    expect(screen.queryByText('No sets found')).not.toBeInTheDocument()
+  })
+
+  it('shows a reset action when the set filter hides every set', async () => {
+    stubApi(SETS.map(s => ({ ...s, card_count: 1 })))
+    renderApp()
+    expect(await screen.findByText('No sets match your filters')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset filters to defaults' })).toBeInTheDocument()
+  })
+
+  it('counts, selects and searches card types on the Types tab', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    await user.click(screen.getByRole('button', { name: /Types/ }))
+    expect(await screen.findByText('White')).toBeInTheDocument()
+    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    expect(counter()).toHaveTextContent('3 labels / 1 page')
+    expect(screen.getByRole('button', { name: 'Deselect All' })).toBeInTheDocument()
+
+    await user.type(searchBox(), 'zzz')
+    expect(await screen.findByText('No types found')).toBeInTheDocument()
+  })
+
+  it('carries the set selection into the Matrix tab totals', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    await user.click(screen.getByRole('button', { name: /Matrix/ }))
+    expect(counter()).toHaveTextContent('3 labels / 1 page')
+    expect(screen.queryByRole('button', { name: 'Select All' })).not.toBeInTheDocument()
+  })
+
+  it('shows the selected template in the header', async () => {
+    stubApi()
+    renderApp()
+    await screen.findByText('expansion', { exact: false })
+    expect(screen.getAllByText('Avery 5160/8460').length).toBeGreaterThan(0)
+  })
+})
