@@ -39,6 +39,8 @@ def setup_error_handlers(app: FastAPI) -> None:
                     "path": request.url.path,
                 }
             },
+            # Keep headers the raiser set, e.g. Retry-After on a 503.
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

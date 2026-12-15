@@ -51,6 +51,9 @@ class CacheManager:
 
         # In-memory cache using TTLCache
         self._memory_cache: TTLCache[str, Any] = TTLCache[str, Any](maxsize=max_size, ttl=ttl)
+        # cachetools caches aren't thread-safe, and request worker threads and
+        # the icon-preload thread all use this one, so every access holds this.
+        self._memory_lock = threading.Lock()
 
         # Lazily-loaded symbol version manifest ({symbol_id: version}). Shared
         # between the background icon-preload thread and request threads, so all
@@ -87,7 +90,8 @@ class CacheManager:
             Cached value or None if not found/expired
         """
         try:
-            value = self._memory_cache.get(key)
+            with self._memory_lock:
+                value = self._memory_cache.get(key)
             if value is not None:
                 self._hits += 1
                 logger.debug(f"Cache hit for key: {key}")
@@ -110,7 +114,8 @@ class CacheManager:
             value: Value to cache
         """
         try:
-            self._memory_cache[key] = value
+            with self._memory_lock:
+                self._memory_cache[key] = value
             logger.debug(f"Cached value for key: {key}")
         except Exception as e:
             self._errors += 1
@@ -124,8 +129,9 @@ class CacheManager:
             key: Cache key to invalidate
         """
         try:
-            if key in self._memory_cache:
-                del self._memory_cache[key]
+            with self._memory_lock:
+                removed = self._memory_cache.pop(key, None) is not None
+            if removed:
                 logger.debug(f"Invalidated cache key: {key}")
         except Exception as e:
             logger.error(f"Error invalidating cache key {key}: {e}")
@@ -143,7 +149,8 @@ class CacheManager:
 
     def clear(self) -> None:
         """Clear all cache entries."""
-        self._memory_cache.clear()
+        with self._memory_lock:
+            self._memory_cache.clear()
         self._hits = 0
         self._misses = 0
         self._errors = 0

@@ -13,7 +13,6 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -34,6 +33,8 @@ from src.config import (
     MAX_LABELS_PER_AXIS,
     MAX_REQUEST_BODY_BYTES,
     MAX_TEMPLATE_DIMENSION,
+    PDF_MAX_CONCURRENT,
+    PDF_QUEUE_TIMEOUT_SECONDS,
     RATE_LIMIT_API_MAX_REQUESTS,
     RATE_LIMIT_MAX_KEYS,
     RATE_LIMIT_PDF_MAX_REQUESTS,
@@ -572,6 +573,11 @@ def create_app(
         )
     body_cap = max_body_bytes if max_body_bytes is not None else MAX_REQUEST_BODY_BYTES
 
+    # Rendering is CPU- and memory-heavy and the VM is small, so only a few PDFs
+    # render at once; the rest wait for a slot (on their worker thread) and get
+    # a 503 if none frees up in time.
+    pdf_slots = threading.BoundedSemaphore(PDF_MAX_CONCURRENT)
+
     app = FastAPI(
         title=APP_NAME,
         debug=DEBUG,
@@ -671,7 +677,12 @@ def create_app(
     if static_dir.exists():
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
-    # Register routes
+    # Register routes.
+    #
+    # Routes that do blocking work (Scryfall over `requests`, file reads, PDF
+    # rendering) are plain `def`: FastAPI runs those on its worker threads. As
+    # `async def` the same work would run on the event loop and stall every
+    # other request on the instance until it finished.
 
     @app.get("/", include_in_schema=False)
     async def root_redirect(request: Request):
@@ -722,7 +733,7 @@ def create_app(
         return RedirectResponse(url=VERCEL_FRONTEND_URL, status_code=301)
 
     @app.get("/api/sets")
-    async def api_sets(response: Response) -> list[MTGSetResponse]:
+    def api_sets(response: Response) -> list[MTGSetResponse]:
         """
         API endpoint to get filtered sets.
 
@@ -737,7 +748,7 @@ def create_app(
         return [MTGSetResponse(**s) for s in filtered]
 
     @app.get("/api/card-types")
-    async def api_card_types(response: Response) -> dict[str, list[str]]:
+    def api_card_types(response: Response) -> dict[str, list[str]]:
         """
         API endpoint to get card types organized by color.
 
@@ -749,7 +760,7 @@ def create_app(
         return types
 
     @app.get("/api/set-icons")
-    async def api_set_icons(request: Request, v: int = 1) -> Response:
+    def api_set_icons(request: Request, v: int = 1) -> Response:
         """
         API endpoint to get all cached set icon SVGs in a single response.
 
@@ -767,8 +778,7 @@ def create_app(
         """
         all_sets = scryfall_client.fetch_sets()
         filtered = scryfall_client.filter_non_digital(all_sets)
-        # A cache miss reads ~1000 files: keep that off the event loop.
-        payloads = await run_in_threadpool(set_icons_cache.get, get_cache_manager(), filtered)
+        payloads = set_icons_cache.get(get_cache_manager(), filtered)
         payload = payloads.deduped if v >= 2 else payloads.legacy
 
         headers = {
@@ -789,7 +799,7 @@ def create_app(
         return Response(content=body, media_type="application/json", headers=headers)
 
     @app.post("/generate-pdf", include_in_schema=False)
-    async def generate_pdf(
+    def generate_pdf(
         set_ids: list[str] | None = Form(None),
         card_type_ids: list[str] | None = Form(None),
         use_template: str | None = Form(None),
@@ -912,14 +922,24 @@ def create_app(
 
         template_path = _resolve_template_path(use_template_bool, label_template)
 
-        pdf_generator = PDFGenerator(
-            selected_items_data,
-            template_name=label_template,
-            template_path=template_path,
-            view_mode=view_mode,
-            template_config=custom_template_config,
-        )
-        pdf_buffer = pdf_generator.generate()
+        if not pdf_slots.acquire(timeout=PDF_QUEUE_TIMEOUT_SECONDS):
+            logger.warning("PDF generation rejected: all render slots busy")
+            raise HTTPException(
+                status_code=503,
+                detail="The server is busy generating other PDFs. Please retry shortly.",
+                headers={"Retry-After": "10"},
+            )
+        try:
+            pdf_generator = PDFGenerator(
+                selected_items_data,
+                template_name=label_template,
+                template_path=template_path,
+                view_mode=view_mode,
+                template_config=custom_template_config,
+            )
+            pdf_buffer = pdf_generator.generate()
+        finally:
+            pdf_slots.release()
         filename = "mtg_labels.pdf" if not use_template_bool else "mtg_labels_with_template.pdf"
 
         return StreamingResponse(

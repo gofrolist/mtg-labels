@@ -256,7 +256,7 @@ ENABLE_TEMPLATE_DEBUG = os.getenv("ENABLE_TEMPLATE_DEBUG", "false").lower() == "
 
 # --- API Hardening / Abuse Limits ---
 # Per-IP rate limits (in-memory, per app instance). PDF generation is the most
-# expensive endpoint (Scryfall I/O + cairosvg + ReportLab) so it is tighter.
+# expensive endpoint (Scryfall I/O + svglib + ReportLab) so it is tighter.
 RATE_LIMIT_PDF_MAX_REQUESTS = int(os.getenv("RATE_LIMIT_PDF_MAX_REQUESTS", "10"))
 RATE_LIMIT_API_MAX_REQUESTS = int(os.getenv("RATE_LIMIT_API_MAX_REQUESTS", "60"))
 RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
@@ -271,6 +271,10 @@ MAX_ITEM_LENGTH = int(os.getenv("MAX_ITEM_LENGTH", "64"))
 # Custom-template dimension ceilings (resource-exhaustion guard). 5000pt ~= 69in.
 MAX_TEMPLATE_DIMENSION = float(os.getenv("MAX_TEMPLATE_DIMENSION", "5000"))
 MAX_LABELS_PER_AXIS = float(os.getenv("MAX_LABELS_PER_AXIS", "100"))
+# PDFs rendered at once per instance (CPU- and memory-bound on a 1-CPU, 256 MB
+# VM), and how long a request waits for a free slot before getting a 503.
+PDF_MAX_CONCURRENT = int(os.getenv("PDF_MAX_CONCURRENT", "2"))
+PDF_QUEUE_TIMEOUT_SECONDS = float(os.getenv("PDF_QUEUE_TIMEOUT_SECONDS", "30"))
 
 # --- Scryfall API Settings ---
 SCRYFALL_API_BASE_URL = os.getenv("SCRYFALL_API_BASE_URL", "https://api.scryfall.com/sets")

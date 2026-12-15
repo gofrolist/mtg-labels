@@ -1,5 +1,6 @@
 """Scryfall API client for fetching and processing MTG set data."""
 
+import threading
 import time
 
 import requests
@@ -60,6 +61,9 @@ class ScryfallClient:
 
         # Track last request time for rate limiting
         self._last_request_time: float | None = None
+        # Requests arrive on several worker threads; serialize the spacing so
+        # concurrent callers queue up instead of all sleeping the same gap.
+        self._rate_limit_lock = threading.Lock()
 
         self.cache_manager = get_cache_manager()
         self.logger = logger
@@ -306,10 +310,11 @@ class ScryfallClient:
         Scryfall API guidelines recommend 50-100ms delay between requests
         (approximately 10 requests per second).
         """
-        if self._last_request_time is not None:
-            elapsed = time.time() - self._last_request_time
-            if elapsed < SCRYFALL_API_RATE_LIMIT_DELAY:
-                sleep_time = SCRYFALL_API_RATE_LIMIT_DELAY - elapsed
-                time.sleep(sleep_time)
+        with self._rate_limit_lock:
+            if self._last_request_time is not None:
+                elapsed = time.time() - self._last_request_time
+                if elapsed < SCRYFALL_API_RATE_LIMIT_DELAY:
+                    sleep_time = SCRYFALL_API_RATE_LIMIT_DELAY - elapsed
+                    time.sleep(sleep_time)
 
-        self._last_request_time = time.time()
+            self._last_request_time = time.time()
