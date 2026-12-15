@@ -13,8 +13,8 @@
       name="description"
       content="Generate printable Avery label sheets for your Magic: The Gathering collection. Select sets, customize templates, and download ready-to-print PDFs."
     />
-    <link rel="preconnect" href="https://mtg-labels.fly.dev" crossorigin />
-    <link rel="dns-prefetch" href="https://mtg-labels.fly.dev" />
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
+    <link rel="dns-prefetch" href="%VITE_API_BASE_URL%" />
     <title>MTG Label Generator</title>
     <script>
       // Apply the saved or system theme before first paint, so the static
@@ -37,7 +37,7 @@
       // Prefetch API data while JS bundles load (production only)
       if (location.hostname !== 'localhost') {
         window.__prefetch = {
-          sets: fetch('https://mtg-labels.fly.dev/api/sets')
+          sets: fetch('%VITE_API_BASE_URL%/api/sets')
             .then(function (r) {
               return r.ok ? r.json() : null
             })
@@ -46,7 +46,7 @@
             }),
           // ~300 KB of SVGs for collapsed groups: low priority so it doesn't
           // compete with the JS bundle and /api/sets on the critical path.
-          setIcons: fetch('https://mtg-labels.fly.dev/api/set-icons?v=2', { priority: 'low' })
+          setIcons: fetch('%VITE_API_BASE_URL%/api/set-icons?v=2', { priority: 'low' })
             .then(function (r) {
               return r.ok ? r.json() : null
             })
