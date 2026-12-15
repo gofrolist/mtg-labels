@@ -9,7 +9,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 overscroll-contain"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -64,6 +64,8 @@ export function DonateModal({ onClose }: DonateModalProps) {
               <img
                 src="/venmo-qr.png"
                 alt="Donate with Venmo @evasilenko"
+                width={224}
+                height={224}
                 className="w-56 rounded"
               />
             </a>
@@ -80,6 +82,8 @@ export function DonateModal({ onClose }: DonateModalProps) {
                 <img
                   src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"
                   alt="Donate with PayPal"
+                  width={92}
+                  height={26}
                   title="PayPal - The safer, easier way to pay online!"
                 />
               </button>

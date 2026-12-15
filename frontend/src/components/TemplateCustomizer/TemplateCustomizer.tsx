@@ -266,7 +266,7 @@ export function TemplateCustomizer({
                   className={inputClasses + ' flex-1'}
                 >
                   <option value="" disabled>
-                    Select a template...
+                    Select a template…
                   </option>
                   <optgroup label="Presets">
                     {Object.values(LABEL_TEMPLATES).map(t => (
@@ -322,7 +322,8 @@ export function TemplateCustomizer({
                 <div className="flex h-9">
                   <input
                     type="text"
-                    placeholder="Template name..."
+                    placeholder="Template name…"
+                    autoComplete="off"
                     value={saveName}
                     onChange={e => setSaveName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleSave()}
@@ -653,7 +654,7 @@ export function TemplateCustomizer({
       {/* Fullscreen overlay */}
       {showFullPreview && (
         <div
-          className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center"
+          className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center overscroll-contain"
           onClick={() => setShowFullPreview(false)}
         >
           <div className="bg-mtg-bg p-6 rounded-lg shadow-xl" onClick={e => e.stopPropagation()}>

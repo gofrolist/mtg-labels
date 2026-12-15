@@ -19,6 +19,8 @@
 }
 
 :root {
+  /* Native controls & scrollbars follow the app theme, not the OS one. */
+  color-scheme: light;
   --mtg-bg: #f8f9fa;
   --mtg-card-bg: #ffffff;
   --mtg-text: #212529;
@@ -35,6 +37,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --mtg-bg: #121212;
   --mtg-card-bg: #1e1e1e;
   --mtg-text: #e0e0e0;
@@ -136,7 +139,9 @@ input[type='radio'] {
   justify-content: center;
   cursor: pointer;
   color: #fff;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .theme-toggle:hover {
@@ -150,4 +155,16 @@ input[type='radio'] {
 }
 .dark .set-icon {
   filter: brightness(0) saturate(100%) invert(1);
+}
+
+/* Honor the OS "reduce motion" setting: keep state changes, drop the motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

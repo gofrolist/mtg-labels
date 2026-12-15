@@ -35,7 +35,7 @@ export const TypeItem = memo(function TypeItem({
         id={`type-${typeId}`}
         checked={isSelected}
         onChange={() => onToggle(typeId)}
-        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus:ring-2 focus:ring-mtg-accent cursor-pointer flex-shrink-0"
+        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer flex-shrink-0"
       />
       <label
         className="flex items-center cursor-pointer flex-1 min-w-0"

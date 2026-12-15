@@ -86,7 +86,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 overscroll-contain"
       onMouseDown={e => {
         backdropArmed.current = e.target === e.currentTarget
       }}

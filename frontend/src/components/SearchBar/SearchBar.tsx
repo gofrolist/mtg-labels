@@ -20,7 +20,9 @@ export function SearchBar({
     <div className={`relative flex items-center ${className ?? ''}`}>
       <input
         type="text"
-        placeholder="Search sets..."
+        placeholder="Search sets…"
+        autoComplete="off"
+        spellCheck={false}
         value={value}
         onChange={e => onChange(e.target.value)}
         className={`w-full h-9 pl-3 pr-9 rounded text-sm focus:outline-none focus:ring-2 ${
