@@ -50,6 +50,11 @@ from src.services.scryfall_client import ScryfallClient
 # Global Scryfall client instance
 scryfall_client = ScryfallClient()
 
+# Browser caching for the read-only Scryfall-derived endpoints. Set data changes
+# a few times a month, so an hour fresh plus a day of background revalidation
+# lets repeat visits render the set list without waiting on the network.
+API_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400"
+
 
 def _preload_icon_cache() -> None:
     """Preload SVG icon cache in background.
@@ -699,7 +704,7 @@ def create_app(
         return RedirectResponse(url=VERCEL_FRONTEND_URL, status_code=301)
 
     @app.get("/api/sets")
-    async def api_sets() -> list[MTGSetResponse]:
+    async def api_sets(response: Response) -> list[MTGSetResponse]:
         """
         API endpoint to get filtered sets.
 
@@ -708,17 +713,22 @@ def create_app(
         """
         all_sets = scryfall_client.fetch_sets()
         filtered = scryfall_client.filter_non_digital(all_sets)
+        # Set only on success: an HTTPException builds a fresh response in the
+        # error handler, so failures are never cached by the browser.
+        response.headers["Cache-Control"] = API_CACHE_CONTROL
         return [MTGSetResponse(**s) for s in filtered]
 
     @app.get("/api/card-types")
-    async def api_card_types() -> dict[str, list[str]]:
+    async def api_card_types(response: Response) -> dict[str, list[str]]:
         """
         API endpoint to get card types organized by color.
 
         Returns:
             Dictionary mapping color names to lists of card types
         """
-        return scryfall_client.get_card_types_by_color()
+        types = scryfall_client.get_card_types_by_color()
+        response.headers["Cache-Control"] = API_CACHE_CONTROL
+        return types
 
     @app.get("/api/set-icons")
     async def api_set_icons() -> Response:
@@ -754,9 +764,7 @@ def create_app(
         return Response(
             content=json.dumps(icons),
             media_type="application/json",
-            headers={
-                "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-            },
+            headers={"Cache-Control": API_CACHE_CONTROL},
         )
 
     @app.post("/generate-pdf", include_in_schema=False)

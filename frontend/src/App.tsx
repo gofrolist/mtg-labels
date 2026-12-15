@@ -355,20 +355,22 @@ function App() {
       />
 
       <Suspense fallback={null}>
-        <TemplateCustomizer
-          isOpen={templateCustomizerOpen}
-          customTemplate={selection.customTemplate}
-          useCustomTemplate={selection.useCustomTemplate}
-          useCustomQuantity={selection.useCustomQuantity}
-          templateId={selection.templateId}
-          placeholders={selection.placeholders}
-          customTemplatesApi={customTemplatesApi}
-          onCustomTemplateChange={setCustomTemplate}
-          onUseCustomTemplateChange={setUseCustomTemplate}
-          onUseCustomQuantityChange={setUseCustomQuantity}
-          onPlaceholdersChange={setPlaceholders}
-          onTemplateChange={setTemplate}
-        />
+        {templateCustomizerMounted && (
+          <TemplateCustomizer
+            isOpen={templateCustomizerOpen}
+            customTemplate={selection.customTemplate}
+            useCustomTemplate={selection.useCustomTemplate}
+            useCustomQuantity={selection.useCustomQuantity}
+            templateId={selection.templateId}
+            placeholders={selection.placeholders}
+            customTemplatesApi={customTemplatesApi}
+            onCustomTemplateChange={setCustomTemplate}
+            onUseCustomTemplateChange={setUseCustomTemplate}
+            onUseCustomQuantityChange={setUseCustomQuantity}
+            onPlaceholdersChange={setPlaceholders}
+            onTemplateChange={setTemplate}
+          />
+        )}
       </Suspense>
 
       <Suspense fallback={null}>
