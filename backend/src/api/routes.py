@@ -13,6 +13,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -46,6 +47,7 @@ from src.mtg_labels import __version__
 from src.services.helpers import fetch_symbol
 from src.services.pdf_generator import PDFGenerator
 from src.services.scryfall_client import ScryfallClient
+from src.services.set_icons import SetIconsCache
 
 # Global Scryfall client instance
 scryfall_client = ScryfallClient()
@@ -54,6 +56,21 @@ scryfall_client = ScryfallClient()
 # a few times a month, so an hour fresh plus a day of background revalidation
 # lets repeat visits render the set list without waiting on the network.
 API_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400"
+
+# Serialized /api/set-icons payload, rebuilt only when sets or icons change.
+set_icons_cache = SetIconsCache()
+
+
+def _etag_matches(if_none_match: str | None, etag: str) -> bool:
+    """Weak comparison of an ``If-None-Match`` header against ``etag``."""
+    if not if_none_match:
+        return False
+
+    def opaque(tag: str) -> str:
+        return tag.strip().removeprefix("W/")
+
+    target = opaque(etag)
+    return any(t.strip() == "*" or opaque(t) == target for t in if_none_match.split(","))
 
 
 def _preload_icon_cache() -> None:
@@ -586,7 +603,8 @@ def create_app(
     # applies the hardening headers to those responses directly (see _reject);
     # the security-header middleware wraps the rate limiter so 429s carry them.
 
-    # GZip compression for large responses (e.g. /api/set-icons ~650KB → ~150KB)
+    # GZip compression for large responses such as /api/sets. /api/set-icons
+    # sends its own pre-compressed body, which this middleware passes through.
     app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     # Per-IP rate limiting on the expensive PDF endpoint and the public /api
@@ -731,41 +749,44 @@ def create_app(
         return types
 
     @app.get("/api/set-icons")
-    async def api_set_icons() -> Response:
+    async def api_set_icons(request: Request, v: int = 1) -> Response:
         """
         API endpoint to get all cached set icon SVGs in a single response.
 
-        Returns a JSON dict mapping set_id → raw SVG string for all icons
-        that are already cached on disk. Missing icons are omitted.
+        With ``v=2``, each distinct SVG appears once in ``icons`` and ``sets``
+        maps a set id to its index there. Without it, the response is the older
+        flat map, kept for frontend bundles from before ``v=2`` existed. Sets
+        whose icon isn't cached yet are omitted.
+
+        Args:
+            v: Response format version: 2 for the deduplicated format
 
         Returns:
-            JSON response with Cache-Control headers
+            JSON ``{"icons": [svg, ...], "sets": {set_id: index}}`` (``v=2``) or
+            ``{set_id: svg}``, gzipped when the client accepts it, with an ETag
         """
-        cache_manager = get_cache_manager()
         all_sets = scryfall_client.fetch_sets()
         filtered = scryfall_client.filter_non_digital(all_sets)
+        # A cache miss reads ~1000 files: keep that off the event loop.
+        payloads = await run_in_threadpool(set_icons_cache.get, get_cache_manager(), filtered)
+        payload = payloads.deduped if v >= 2 else payloads.legacy
 
-        icons: dict[str, str] = {}
-        for s in filtered:
-            set_id = s.get("id")
-            if not set_id:
-                continue
-            # Display endpoint: serve whatever icon is cached rather than
-            # dropping it during a version-bump window. Freshness is the
-            # background preload's job (it re-downloads on a version change).
-            cached_path = cache_manager.get_symbol(set_id)
-            if cached_path:
-                try:
-                    svg_content = Path(cached_path).read_text(encoding="utf-8")
-                    icons[set_id] = svg_content
-                except Exception as e:
-                    logger.warning(f"Failed to read cached symbol for {set_id}: {e}")
+        headers = {
+            "Cache-Control": API_CACHE_CONTROL,
+            "ETag": payload.etag,
+            "Vary": "Accept-Encoding",
+        }
+        if _etag_matches(request.headers.get("if-none-match"), payload.etag):
+            return Response(status_code=304, headers=headers)
 
-        return Response(
-            content=json.dumps(icons),
-            media_type="application/json",
-            headers={"Cache-Control": API_CACHE_CONTROL},
-        )
+        # Pre-compressed once per build. GZipMiddleware passes a response
+        # through untouched when it already carries Content-Encoding.
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            headers["Content-Encoding"] = "gzip"
+            body = payload.gzip_body
+        else:
+            body = payload.body
+        return Response(content=body, media_type="application/json", headers=headers)
 
     @app.post("/generate-pdf", include_in_schema=False)
     async def generate_pdf(

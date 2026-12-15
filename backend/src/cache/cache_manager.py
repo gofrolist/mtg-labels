@@ -61,6 +61,11 @@ class CacheManager:
         self._symbol_lock = threading.RLock()
         self._batch = threading.local()
 
+        # Bumped whenever a symbol file is written or removed, so callers that
+        # derive data from the whole symbol cache (the /api/set-icons payload)
+        # can cache it and rebuild only when the files actually changed.
+        self._symbol_generation = 0
+
         # Cache statistics
         self._hits = 0
         self._misses = 0
@@ -353,6 +358,7 @@ class CacheManager:
             if symbol_file.stat().st_size == 0:
                 logger.warning(f"Symbol file {symbol_file} is empty, invalidating")
                 symbol_file.unlink()
+                self._bump_symbol_generation()
                 return None
 
             # Basic SVG validation (check if it starts with SVG content)
@@ -362,6 +368,7 @@ class CacheManager:
             if not header.startswith(b"<svg") and not header.startswith(b"<?xml"):
                 logger.warning(f"Symbol file {symbol_file} appears invalid, invalidating")
                 symbol_file.unlink()
+                self._bump_symbol_generation()
                 return None
 
             return str(symbol_file)
@@ -406,6 +413,7 @@ class CacheManager:
             tmp.write_bytes(content)
             tmp.replace(symbol_file)  # atomic on POSIX
             logger.debug(f"Saved symbol to cache: {symbol_file}")
+            self._bump_symbol_generation()
         except Exception as e:
             logger.error(f"Error saving symbol to cache {symbol_file}: {e}")
             try:
@@ -470,6 +478,15 @@ class CacheManager:
             manifest[safe_id] = entry
         self._save_symbol_versions()
 
+    @property
+    def symbol_generation(self) -> int:
+        """Counter that changes whenever a cached symbol file is written or removed."""
+        return self._symbol_generation
+
+    def _bump_symbol_generation(self) -> None:
+        with self._symbol_lock:
+            self._symbol_generation += 1
+
     def invalidate_symbol(self, set_id: str) -> None:
         """
         Invalidate cached symbol file.
@@ -484,6 +501,7 @@ class CacheManager:
         try:
             if symbol_file.exists():
                 symbol_file.unlink()
+                self._bump_symbol_generation()
                 logger.debug(f"Invalidated symbol cache: {symbol_file}")
         except Exception as e:
             logger.error(f"Error invalidating symbol cache {symbol_file}: {e}")

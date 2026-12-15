@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getApiSetsApiSetsGetQueryKey } from './api/queries/default/default'
-import { SET_ICONS_QUERY_KEY } from './hooks/useSetIcons'
+import { SET_ICONS_QUERY_KEY, toSetIconsMap } from './hooks/useSetIcons'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary.tsx'
 import { initSentry } from './utils/sentry'
@@ -24,7 +24,7 @@ const prefetch = (
   window as unknown as {
     __prefetch?: {
       sets?: Promise<unknown[] | null>
-      setIcons?: Promise<Record<string, string> | null>
+      setIcons?: Promise<unknown>
     }
   }
 ).__prefetch
@@ -50,7 +50,7 @@ if (prefetch?.setIcons) {
       queryFn: async () => {
         const data = await prefetch.setIcons
         if (!data) throw new Error('prefetch failed')
-        return data
+        return toSetIconsMap(data)
       },
       retry: false,
     })

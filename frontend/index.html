@@ -17,6 +17,23 @@
     <link rel="dns-prefetch" href="https://mtg-labels.fly.dev" />
     <title>MTG Label Generator</title>
     <script>
+      // Apply the saved or system theme before first paint, so the static
+      // header below (and React's first render) don't flash light mode.
+      // Mirrors useTheme: localStorage key 'mtg-label-theme', JSON-encoded.
+      ;(function () {
+        var saved = null
+        try {
+          saved = JSON.parse(localStorage.getItem('mtg-label-theme'))
+        } catch (e) {}
+        var dark =
+          saved === 'dark' ||
+          (saved !== 'light' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark')
+      })()
+    </script>
+    <script>
       // Prefetch API data while JS bundles load (production only)
       if (location.hostname !== 'localhost') {
         window.__prefetch = {
@@ -27,9 +44,9 @@
             .catch(function () {
               return null
             }),
-          // ~400 KB of SVGs for collapsed groups: low priority so it doesn't
+          // ~300 KB of SVGs for collapsed groups: low priority so it doesn't
           // compete with the JS bundle and /api/sets on the critical path.
-          setIcons: fetch('https://mtg-labels.fly.dev/api/set-icons', { priority: 'low' })
+          setIcons: fetch('https://mtg-labels.fly.dev/api/set-icons?v=2', { priority: 'low' })
             .then(function (r) {
               return r.ok ? r.json() : null
             })
@@ -41,7 +58,25 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Static copy of the header's outer markup, painted as soon as the CSS
+        arrives instead of after the JS bundle: the brand text is the page's
+        LCP element. React replaces all of #root on mount. Keep the classes in
+        sync with App.tsx and Layout/Header.tsx (staticShell.test.tsx checks).
+      -->
+      <div class="min-h-screen flex flex-col bg-mtg-bg text-mtg-text transition-colors">
+        <nav
+          class="sticky top-0 z-50 bg-gradient-to-r from-mtg-nav-from to-mtg-nav-to text-white shadow-lg"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 min-h-[40px]">
+            <div class="flex items-center gap-2 min-h-[40px]">
+              <a href="#" class="navbar-brand fw-bold text-xl text-mtg-accent">MTG Labels</a>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
