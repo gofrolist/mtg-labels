@@ -117,6 +117,29 @@ class TestApiSetsEndpoint:
         ids = {s["id"] for s in response.json()}
         assert ids == {"promo-1", "ignored-1", "small-1"}
 
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_api_sets_sets_cache_control(self, mock_fetch, client, sample_set_data):
+        """Successful /api/sets responses are browser-cacheable."""
+        mock_fetch.return_value = sample_set_data
+
+        response = client.get("/api/sets")
+
+        assert response.status_code == 200
+        assert "max-age=3600" in response.headers["cache-control"]
+        assert "stale-while-revalidate=86400" in response.headers["cache-control"]
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_api_sets_error_not_cached(self, mock_fetch, client):
+        """A failed /api/sets response must not carry the cache header."""
+        from fastapi import HTTPException
+
+        mock_fetch.side_effect = HTTPException(status_code=500, detail="API Error")
+
+        response = client.get("/api/sets")
+
+        assert response.status_code == 500
+        assert "cache-control" not in response.headers
+
 
 class TestApiCardTypesEndpoint:
     """Tests for GET /api/card-types endpoint."""
@@ -152,3 +175,26 @@ class TestApiCardTypesEndpoint:
 
         # Should handle error gracefully
         assert response.status_code == 500
+
+    @patch("src.api.routes.scryfall_client.get_card_types_by_color")
+    def test_api_card_types_sets_cache_control(self, mock_get_types, client):
+        """Successful /api/card-types responses are browser-cacheable."""
+        mock_get_types.return_value = {"White": ["Creature"]}
+
+        response = client.get("/api/card-types")
+
+        assert response.status_code == 200
+        assert "max-age=3600" in response.headers["cache-control"]
+        assert "stale-while-revalidate=86400" in response.headers["cache-control"]
+
+    @patch("src.api.routes.scryfall_client.get_card_types_by_color")
+    def test_api_card_types_error_not_cached(self, mock_get_types, client):
+        """A failed /api/card-types response must not carry the cache header."""
+        from fastapi import HTTPException
+
+        mock_get_types.side_effect = HTTPException(status_code=500, detail="API Error")
+
+        response = client.get("/api/card-types")
+
+        assert response.status_code == 500
+        assert "cache-control" not in response.headers
