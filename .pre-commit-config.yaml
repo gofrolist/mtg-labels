@@ -3,9 +3,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: '(\.tsbuildinfo$|frontend/src/api/|backend/static/images/)'
+        exclude: '(\.tsbuildinfo$|frontend/src/api/|backend/static/images/|^\.agents/skills/)'
       - id: trailing-whitespace
-        exclude: '(frontend/src/api/|backend/static/images/)'
+        exclude: '(frontend/src/api/|backend/static/images/|^\.agents/skills/)'
       - id: check-merge-conflict
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
