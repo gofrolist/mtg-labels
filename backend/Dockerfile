@@ -100,10 +100,9 @@ USER appuser
 
 EXPOSE 8080
 
-# Liveness probe against the LOCAL app. The root route 301-redirects browser
-# UAs to Vercel; a User-Agent containing "health" makes routes.py return a
-# local 200 with no outbound call. timeout=5 stays below Docker's --timeout=10s.
+# Liveness probe against the LOCAL app's /healthz, which answers with no
+# outbound call. timeout=5 stays below Docker's --timeout=10s.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request as u; u.urlopen(u.Request('http://localhost:8080/', headers={'User-Agent': 'healthcheck'}), timeout=5)" || exit 1
+    CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8080/healthz', timeout=5)" || exit 1
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]

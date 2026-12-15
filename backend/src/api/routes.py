@@ -684,6 +684,16 @@ def create_app(
     # `async def` the same work would run on the event loop and stall every
     # other request on the instance until it finished.
 
+    @app.get("/healthz", include_in_schema=False)
+    async def healthz() -> JSONResponse:
+        """Liveness probe for Fly's health check and the Docker HEALTHCHECK.
+
+        Answers from the process alone (no Scryfall call, no disk read), so a
+        Scryfall outage can't mark the instance unhealthy and get it restarted.
+        Not rate limited: only ``/api/*`` and ``/generate-pdf`` are.
+        """
+        return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
+
     @app.get("/", include_in_schema=False)
     async def root_redirect(request: Request):
         """
