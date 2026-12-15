@@ -59,11 +59,6 @@ jobs:
       with:
         python-version-file: backend/.python-version
 
-    - name: Install system dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libcairo2-dev pkg-config
-
     - name: Install uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
@@ -127,7 +122,16 @@ jobs:
         [ "$(docker inspect -f '{{.State.Health.Status}}' mtg-ci)" = "healthy" ] || { docker logs mtg-ci; exit 1; }
         # Must run as the unprivileged user baked into the image.
         [ "$(docker exec mtg-ci id -u)" = "1000" ] || { echo "expected uid 1000"; exit 1; }
-        # The PDF render path's shared libs must resolve against the runtime base
-        # (a broken Alpine/cairo bump would fail here, not silently at deploy time).
-        docker exec mtg-ci python -c "import cairosvg, reportlab, svglib, fastapi; print('render libs OK')"
+        # Render a real PDF inside the image: proves the render path (ReportLab,
+        # svglib, fonts) works against the runtime base, not just that it imports.
+        # Types view needs no set data; if the Scryfall symbol fetch fails the
+        # label still renders, so this doesn't depend on Scryfall being up.
+        docker exec mtg-ci python -c "
+        import urllib.parse as p, urllib.request as u
+        body = p.urlencode({'view_mode': 'types', 'card_type_ids': 'White:Creature'}).encode()
+        r = u.urlopen(u.Request('http://localhost:8080/generate-pdf', data=body), timeout=60)
+        pdf = r.read()
+        assert r.status == 200 and pdf.startswith(b'%PDF'), (r.status, pdf[:20])
+        print(f'PDF render OK ({len(pdf)} bytes)')
+        "
         docker rm -f mtg-ci

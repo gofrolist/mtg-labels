@@ -247,15 +247,6 @@ If you see `Error: Expected a Python module at: src/mtg_label_generator/__init__
 - ✅ This has been fixed by creating the required package structure
 - The package is now properly configured for `uv_build`
 
-#### pycairo Build Failures
-If `uv sync` fails while building `pycairo`:
-- `pycairo` is a dependency of `cairosvg` (which may not be actively used)
-- Install system dependencies:
-  - **macOS**: `brew install cairo pkg-config`
-  - **Linux (Debian/Ubuntu)**: `sudo apt-get install libcairo2-dev pkg-config`
-  - **Linux (Fedora/RHEL)**: `sudo dnf install cairo-devel pkg-config`
-- Alternatively, you can remove `cairosvg` from dependencies if not needed
-
 ### UV Installation Issues
 
 ```bash

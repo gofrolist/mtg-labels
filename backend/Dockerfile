@@ -5,11 +5,11 @@
 #   pybase  : the pinned Python/Alpine base, shared by builder and runtime so
 #             the venv's compiled .so files stay ABI-compatible with the
 #             runtime interpreter (one digest — the two stages can't drift).
-#   builder : compiles the pycairo / cairosvg C extensions and resolves the
-#             locked dependency set with uv. Compilers and -dev headers live
-#             here and are thrown away.
-#   runtime : minimal Alpine image carrying only the runtime shared libs, the
-#             prebuilt virtualenv, and the application assets. Runs non-root.
+#   builder : resolves the locked dependency set with uv into a virtualenv.
+#             Every runtime dependency ships a musllinux wheel (or is pure
+#             Python), so no compiler toolchain is installed.
+#   runtime : minimal Alpine image carrying only the prebuilt virtualenv and
+#             the application assets. Runs non-root.
 #
 # Base images are pinned by literal tag + immutable @sha256 digest, so builds
 # are reproducible and supply-chain-safe. The tags are LITERAL (not built from
@@ -40,9 +40,6 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=0 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-
-# Build-only toolchain for the C extensions (discarded with this stage).
-RUN apk add --no-cache gcc g++ musl-dev pkgconfig cairo-dev
 
 WORKDIR /app
 
@@ -76,10 +73,8 @@ LABEL org.opencontainers.image.title="mtg-labels" \
       org.opencontainers.image.source="https://github.com/gofrolist/mtg-labels" \
       org.opencontainers.image.description="Printable Avery label sheet generator for Magic: The Gathering sets"
 
-# Runtime shared lib for cairosvg/pycairo (the -dev headers stay in builder).
-# Create an unprivileged user in the same layer to keep the image lean.
-RUN apk add --no-cache cairo \
-    && addgroup -g 1000 -S appgroup \
+# Unprivileged user to run the app.
+RUN addgroup -g 1000 -S appgroup \
     && adduser -u 1000 -S appuser -G appgroup
 
 # Put the venv on PATH so `python` / `uvicorn` resolve without absolute paths.

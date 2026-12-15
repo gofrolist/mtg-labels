@@ -256,7 +256,7 @@ ENABLE_TEMPLATE_DEBUG = os.getenv("ENABLE_TEMPLATE_DEBUG", "false").lower() == "
 
 # --- API Hardening / Abuse Limits ---
 # Per-IP rate limits (in-memory, per app instance). PDF generation is the most
-# expensive endpoint (Scryfall I/O + cairosvg + ReportLab) so it is tighter.
+# expensive endpoint (Scryfall I/O + svglib + ReportLab) so it is tighter.
 RATE_LIMIT_PDF_MAX_REQUESTS = int(os.getenv("RATE_LIMIT_PDF_MAX_REQUESTS", "10"))
 RATE_LIMIT_API_MAX_REQUESTS = int(os.getenv("RATE_LIMIT_API_MAX_REQUESTS", "60"))
 RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))

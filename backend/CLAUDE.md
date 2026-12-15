@@ -30,7 +30,7 @@ make test                        # Run all tests
 ## Environment
 
 - Python 3.15+ (`.python-version`)
-- System dependency: `brew install cairo pkg-config` (for cairosvg/pycairo)
+- No system dependencies: SVG symbols render through svglib + ReportLab (pure Python / prebuilt wheels)
 
 ## Code Style
 
