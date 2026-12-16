@@ -1,0 +1,51 @@
+import { describe, it, expect } from 'vitest'
+import { clampGridAxis, customTemplateError } from '../templateValidation'
+import { labelsPerPage, presetToCustom } from '../templateUtils'
+
+const VALID = presetToCustom('avery5160', 'in')
+
+describe('customTemplateError', () => {
+  it('accepts a preset-derived template', () => {
+    expect(customTemplateError(VALID)).toBeNull()
+  })
+
+  it.each([0, -1, 2.5, 101, NaN])('rejects %s columns', columns => {
+    expect(customTemplateError({ ...VALID, columns })).toMatch(/Columns must be a whole number/)
+  })
+
+  it('rejects a zero label size but allows zero margins and gaps', () => {
+    expect(customTemplateError({ ...VALID, labelWidth: 0 })).toMatch(/Label width/)
+    expect(
+      customTemplateError({
+        ...VALID,
+        marginLeft: 0,
+        marginTop: 0,
+        horizontalGap: 0,
+        verticalGap: 0,
+      })
+    ).toBeNull()
+  })
+
+  it('rejects negative or non-finite lengths', () => {
+    expect(customTemplateError({ ...VALID, verticalGap: -0.1 })).toMatch(/Vertical gap/)
+    expect(customTemplateError({ ...VALID, pageWidth: Infinity })).toMatch(/Page width/)
+  })
+
+  it('rejects a length over the backend maximum, in any unit', () => {
+    // 5000 pt is about 69.4 in / 1763.9 mm.
+    expect(customTemplateError({ ...VALID, pageHeight: 70 })).toMatch(/too large/)
+    expect(customTemplateError({ ...VALID, pageHeight: 69 })).toBeNull()
+  })
+})
+
+describe('clampGridAxis', () => {
+  it('keeps a grid axis between 1 and 100', () => {
+    expect([0, -3, 2.7, 100000, NaN].map(clampGridAxis)).toEqual([1, 1, 2, 100, 1])
+  })
+})
+
+describe('labelsPerPage with a grid being edited', () => {
+  it('never returns 0 (which would show "Infinity pages")', () => {
+    expect(labelsPerPage(null, true, { ...VALID, columns: 0 })).toBe(VALID.rows)
+  })
+})

@@ -1,6 +1,7 @@
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
 import { LABEL_TEMPLATES } from '../constants/templates'
 import { convertValue, fromPoints } from './unitConversion'
+import { clampGridAxis } from './templateValidation'
 
 export function round2(n: number): number {
   return Math.round(n * 100) / 100
@@ -68,7 +69,10 @@ export function labelsPerPage(
   useCustomTemplate: boolean,
   customTemplate: CustomTemplateDimensions | null
 ): number {
-  if (useCustomTemplate && customTemplate) return customTemplate.columns * customTemplate.rows
+  if (useCustomTemplate && customTemplate) {
+    // Clamped: a template being edited can briefly hold 0 or a huge grid.
+    return clampGridAxis(customTemplate.columns) * clampGridAxis(customTemplate.rows)
+  }
   const t =
     templateId && LABEL_TEMPLATES[templateId]
       ? LABEL_TEMPLATES[templateId]

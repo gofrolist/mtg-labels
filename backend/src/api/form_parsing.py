@@ -5,6 +5,7 @@ input, and bounds sizes so a small request can't turn into a huge PDF.
 """
 
 import json
+import math
 
 from fastapi import HTTPException
 
@@ -127,68 +128,86 @@ def parse_divider_types(raw: str | None) -> list[tuple[str, str]]:
     return pairs
 
 
+_CUSTOM_TEMPLATE_REQUIRED = (
+    "page_width",
+    "page_height",
+    "labels_per_row",
+    "label_rows",
+    "label_width",
+    "label_height",
+    "left_margin",
+    "top_margin",
+    "horizontal_gap",
+    "vertical_gap",
+)
+_CUSTOM_TEMPLATE_OPTIONAL = ("label_margin_x", "label_margin_y")
+_CUSTOM_TEMPLATE_DEFAULTS: dict[str, object] = {"label_margin_x": 7.2, "label_margin_y": 7.2}
+_GRID_FIELDS = ("labels_per_row", "label_rows")
+_MAY_BE_ZERO = ("horizontal_gap", "vertical_gap", "left_margin", "top_margin")
+
+
 def parse_custom_template(custom_template: str) -> dict[str, float]:
     """Parse and validate the ``custom_template`` JSON blob into a config dict.
 
     Raises:
-        HTTPException(400): on invalid JSON, missing/non-numeric fields,
-            non-positive dimensions, or values exceeding the safe maximums.
+        HTTPException(400): on invalid JSON or a non-object, missing,
+            non-numeric or non-finite fields, a fractional grid, a negative
+            (or, outside gaps and margins, zero) measurement, or values
+            exceeding the safe maximums.
     """
     try:
         parsed = json.loads(custom_template)
     except json.JSONDecodeError:
         raise HTTPException(status_code=400, detail="Invalid JSON in custom_template field.")
 
-    required_fields = [
-        "page_width",
-        "page_height",
-        "labels_per_row",
-        "label_rows",
-        "label_width",
-        "label_height",
-        "left_margin",
-        "top_margin",
-        "horizontal_gap",
-        "vertical_gap",
-    ]
-    missing = [f for f in required_fields if f not in parsed]
+    if not isinstance(parsed, dict):
+        raise HTTPException(status_code=400, detail="custom_template must be a JSON object.")
+
+    missing = [f for f in _CUSTOM_TEMPLATE_REQUIRED if f not in parsed]
     if missing:
         raise HTTPException(
             status_code=400,
             detail=f"Custom template missing fields: {', '.join(missing)}",
         )
 
-    try:
-        config: dict[str, float] = {
-            "page_width": float(parsed["page_width"]),
-            "page_height": float(parsed["page_height"]),
-            "labels_per_row": float(parsed["labels_per_row"]),
-            "label_rows": float(parsed["label_rows"]),
-            "label_width": float(parsed["label_width"]),
-            "label_height": float(parsed["label_height"]),
-            "left_margin": float(parsed["left_margin"]),
-            "top_margin": float(parsed["top_margin"]),
-            "horizontal_gap": float(parsed["horizontal_gap"]),
-            "vertical_gap": float(parsed["vertical_gap"]),
-            "label_margin_x": float(parsed.get("label_margin_x", 7.2)),
-            "label_margin_y": float(parsed.get("label_margin_y", 7.2)),
-        }
-    except TypeError, ValueError:
-        raise HTTPException(status_code=400, detail="Custom template fields must be numeric.")
+    raw = {**_CUSTOM_TEMPLATE_DEFAULTS, **{f: parsed[f] for f in _CUSTOM_TEMPLATE_REQUIRED}}
+    for field in _CUSTOM_TEMPLATE_OPTIONAL:
+        if field in parsed:
+            raw[field] = parsed[field]
 
-    # Gaps may legitimately be zero; everything else must be strictly positive.
-    gap_fields = ("horizontal_gap", "vertical_gap")
-    for field, value in config.items():
-        if field not in gap_fields and value <= 0:
+    config: dict[str, float] = {}
+    for field, value in raw.items():
+        # bool is an int subclass, and json.loads accepts NaN / Infinity:
+        # neither is a usable measurement.
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            raise HTTPException(status_code=400, detail="Custom template fields must be numeric.")
+        if not math.isfinite(value):
             raise HTTPException(
-                status_code=400, detail=f"Custom template field '{field}' must be positive."
+                status_code=400, detail=f"Custom template field '{field}' must be a finite number."
+            )
+        config[field] = float(value)
+
+    # The grid is a count of labels: a fractional count never fills a page.
+    for field in _GRID_FIELDS:
+        if not config[field].is_integer():
+            raise HTTPException(
+                status_code=400, detail=f"Custom template field '{field}' must be a whole number."
+            )
+
+    # Gaps and outer margins may be zero (a sheet can start at its edge);
+    # every other measurement must be strictly positive.
+    for field, value in config.items():
+        minimum_ok = value >= 0 if field in _MAY_BE_ZERO else value > 0
+        if not minimum_ok:
+            qualifier = "zero or positive" if field in _MAY_BE_ZERO else "positive"
+            raise HTTPException(
+                status_code=400, detail=f"Custom template field '{field}' must be {qualifier}."
             )
 
     # Bound every dimension to prevent resource exhaustion (DoS): an oversized
     # page/label or a huge grid would force the PDF generator into an enormous
     # label layout. Grid counts and physical dimensions have separate ceilings.
-    grid_fields = ("labels_per_row", "label_rows")
-    for field in grid_fields:
+    for field in _GRID_FIELDS:
         if config[field] > MAX_LABELS_PER_AXIS:
             raise HTTPException(
                 status_code=400,
@@ -196,7 +215,7 @@ def parse_custom_template(custom_template: str) -> dict[str, float]:
                 f"of {int(MAX_LABELS_PER_AXIS)}.",
             )
     for field, value in config.items():
-        if field not in grid_fields and value > MAX_TEMPLATE_DIMENSION:
+        if field not in _GRID_FIELDS and value > MAX_TEMPLATE_DIMENSION:
             raise HTTPException(
                 status_code=400,
                 detail=f"Custom template field '{field}' exceeds maximum "

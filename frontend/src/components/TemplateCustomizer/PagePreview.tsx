@@ -1,5 +1,6 @@
 import type { CustomTemplateDimensions } from '../../types'
 import { toPoints } from '../../utils/unitConversion'
+import { clampGridAxis } from '../../utils/templateValidation'
 
 interface PagePreviewProps {
   template: CustomTemplateDimensions
@@ -25,6 +26,10 @@ export function PagePreview({
   const labelH = toPoints(template.labelHeight, u)
   const hGap = toPoints(template.horizontalGap, u)
   const vGap = toPoints(template.verticalGap, u)
+  // A grid being typed can briefly be 0 or 100000: draw at most the backend's
+  // per-axis maximum so the preview never renders an unbounded number of cells.
+  const columns = clampGridAxis(template.columns)
+  const rows = clampGridAxis(template.rows)
 
   // Scale to fit container
   const maxWidth = fullscreen ? 500 : containerSize ? containerSize.width : 280
@@ -34,8 +39,8 @@ export function PagePreview({
   const scaledW = pageW * scale
   const scaledH = pageH * scale
 
-  const gridW = template.columns * labelW + (template.columns - 1) * hGap
-  const gridH = template.rows * labelH + (template.rows - 1) * vGap
+  const gridW = columns * labelW + (columns - 1) * hGap
+  const gridH = rows * labelH + (rows - 1) * vGap
 
   const scaledLabelW = labelW * scale
   const scaledLabelH = labelH * scale
@@ -60,13 +65,13 @@ export function PagePreview({
         <div
           className="grid h-full w-full"
           style={{
-            gridTemplateColumns: `repeat(${template.columns}, ${scaledLabelW}px)`,
-            gridTemplateRows: `repeat(${template.rows}, ${scaledLabelH}px)`,
+            gridTemplateColumns: `repeat(${columns}, ${scaledLabelW}px)`,
+            gridTemplateRows: `repeat(${rows}, ${scaledLabelH}px)`,
             columnGap: hGap * scale,
             rowGap: vGap * scale,
           }}
         >
-          {Array.from({ length: template.columns * template.rows }).map((_, i) => {
+          {Array.from({ length: columns * rows }).map((_, i) => {
             const isEmpty = i < placeholders
             return (
               <div

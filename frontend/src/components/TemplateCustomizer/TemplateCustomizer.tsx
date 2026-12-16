@@ -3,6 +3,7 @@ import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../ty
 import { LABEL_TEMPLATES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { PAGE_SIZES, useTemplateEditor } from '../../hooks/useTemplateEditor'
+import { customTemplateError } from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
 import { PlaceholdersInput } from './PlaceholdersInput'
 import { NumField, inputClasses } from './NumField'
@@ -88,6 +89,7 @@ export function TemplateCustomizer({
   }, [isOpen])
 
   const totalLabels = template.columns * template.rows
+  const templateError = useCustomTemplate ? customTemplateError(template) : null
 
   return (
     <div
@@ -526,6 +528,11 @@ export function TemplateCustomizer({
                   customTemplate={customTemplate}
                   useCustomTemplate={useCustomTemplate}
                 />
+                {templateError ? (
+                  <p role="status" className="text-xs text-red-500">
+                    {templateError}
+                  </p>
+                ) : null}
                 <p className="text-xs text-mtg-text-muted">
                   {totalLabels} labels ({template.columns}&times;{template.rows}) •{' '}
                   {template.pageWidth}&times;{template.pageHeight} {template.unit}

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { PDFGenerator } from './PDFGenerator'
 import { generatePDF } from '../../api/client'
+import { presetToCustom } from '../../utils/templateUtils'
 
 vi.mock('../../api/client')
 
@@ -97,5 +98,39 @@ describe('PDFGenerator', () => {
     await waitFor(() => {
       expect(screen.queryByText(/generating/i)).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('PDFGenerator with an invalid custom template', () => {
+  it('disables the button and says why, without calling the API', () => {
+    render(
+      <PDFGenerator
+        selectedSetIds={['set-1']}
+        quantities={{}}
+        useCustomQuantity={false}
+        templateId={null}
+        placeholders={0}
+        useCustomTemplate
+        customTemplate={{ ...presetToCustom('avery5160', 'in'), columns: 0 }}
+      />
+    )
+    expect(screen.getByRole('button', { name: /pdf/i })).toBeDisabled()
+    expect(screen.getByText(/Custom template: Columns must be a whole number/)).toBeInTheDocument()
+    expect(generatePDF).not.toHaveBeenCalled()
+  })
+
+  it('ignores an invalid custom template that is switched off', () => {
+    render(
+      <PDFGenerator
+        selectedSetIds={['set-1']}
+        quantities={{}}
+        useCustomQuantity={false}
+        templateId="avery5160"
+        placeholders={0}
+        useCustomTemplate={false}
+        customTemplate={{ ...presetToCustom('avery5160', 'in'), columns: 0 }}
+      />
+    )
+    expect(screen.getByRole('button', { name: /pdf/i })).toBeEnabled()
   })
 })
