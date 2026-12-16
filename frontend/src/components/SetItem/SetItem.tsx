@@ -9,17 +9,18 @@ interface SetItemProps {
   showQuantityInput: boolean
   onToggle: (setId: string) => void
   onQuantityChange: (setId: string, quantity: number) => void
-  iconSvg?: string
+  /** The set symbol as a `data:` URI (see useSetIcons). */
+  iconUri?: string
   iconsLoaded?: boolean
 }
 
 /** A set's checkbox row, with the set symbol beside its name. */
-export const SetItem = memo(function SetItem({ set, iconSvg, iconsLoaded, ...rest }: SetItemProps) {
-  const iconSrc = iconSvg
-    ? `data:image/svg+xml,${encodeURIComponent(iconSvg)}`
-    : iconsLoaded
+export const SetItem = memo(function SetItem({ set, iconUri, iconsLoaded, ...rest }: SetItemProps) {
+  const iconSrc =
+    iconUri ??
+    (iconsLoaded
       ? set.icon_svg_uri // icons loaded but this set wasn't cached — use fallback
-      : undefined // still loading — don't trigger Scryfall requests
+      : undefined) // still loading — don't trigger Scryfall requests
 
   return (
     <ChecklistItem

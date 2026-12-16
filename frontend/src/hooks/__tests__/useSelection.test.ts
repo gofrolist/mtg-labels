@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useSelection } from '../useSelection'
 
@@ -26,6 +26,25 @@ Object.defineProperty(window, 'localStorage', {
 describe('useSelection', () => {
   beforeEach(() => {
     localStorageMock.clear()
+  })
+
+  it('works, unsaved, when localStorage throws', () => {
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError')
+    }
+    const getItem = vi.spyOn(localStorage, 'getItem').mockImplementation(blocked)
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(blocked)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { result } = renderHook(() => useSelection())
+      expect(result.current.selection.selectedSetIds).toEqual([])
+      act(() => result.current.toggleSetSelection('set-1'))
+      expect(result.current.selection.selectedSetIds).toEqual(['set-1'])
+    } finally {
+      getItem.mockRestore()
+      setItem.mockRestore()
+      warn.mockRestore()
+    }
   })
 
   it('keeps valid stored fields and drops mistyped ones', () => {

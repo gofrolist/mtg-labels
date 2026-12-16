@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
+import { getStorageItem, setStorageItem } from '../utils/localStorage'
 import { isRecord, isStringArray } from '../utils/guards'
 import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../utils/selection'
 
@@ -31,7 +31,6 @@ function parseStored(value: unknown): TypeSelectionState | null {
 
 export function useTypeSelection() {
   const [typeSelection, setTypeSelection] = useState<TypeSelectionState>(() => {
-    if (!isStorageAvailable()) return initialState
     const saved = getStorageItem(TYPE_SELECTION_STORAGE_KEY)
     if (saved === null) return initialState
     const parsed = parseStored(saved)
@@ -43,9 +42,7 @@ export function useTypeSelection() {
   })
 
   useEffect(() => {
-    if (isStorageAvailable()) {
-      setStorageItem(TYPE_SELECTION_STORAGE_KEY, typeSelection)
-    }
+    setStorageItem(TYPE_SELECTION_STORAGE_KEY, typeSelection)
   }, [typeSelection])
 
   const toggleTypeSelection = useCallback((typeId: string) => {

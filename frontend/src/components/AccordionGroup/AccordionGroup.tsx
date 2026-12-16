@@ -1,4 +1,4 @@
-import { memo, ReactNode, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronIcon } from '../icons'
 
 interface AccordionGroupProps {
@@ -10,7 +10,8 @@ interface AccordionGroupProps {
   children: ReactNode
 }
 
-export const AccordionGroup = memo(function AccordionGroup({
+// Not memoized: every caller passes a fresh onToggle and children each render.
+export function AccordionGroup({
   title,
   isOpen,
   onToggle,
@@ -66,4 +67,4 @@ export const AccordionGroup = memo(function AccordionGroup({
       </div>
     </div>
   )
-})
+}

@@ -12,6 +12,7 @@ interface SetListProps {
   openGroups?: Set<string>
   onToggleGroup?: (groupName: string) => void
   onSelectGroup?: (groupName: string, setIds: string[]) => void
+  /** Set id → icon data URI; undefined while the icons are loading. */
   setIconsMap?: Record<string, string>
 }
 
@@ -45,7 +46,7 @@ export function SetList({
           showQuantityInput={useCustomQuantity}
           onToggle={onToggleSet}
           onQuantityChange={onQuantityChange}
-          iconSvg={setIconsMap?.[set.id]}
+          iconUri={setIconsMap?.[set.id]}
           iconsLoaded={setIconsMap !== undefined}
         />
       )}
