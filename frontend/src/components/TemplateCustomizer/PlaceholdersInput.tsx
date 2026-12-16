@@ -1,5 +1,6 @@
 import { getTemplate, getDefaultTemplate } from '../../constants/templates'
 import type { CustomTemplateDimensions } from '../../types'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface PlaceholdersInputProps {
   templateId: string | null
@@ -21,13 +22,6 @@ export function PlaceholdersInput({
       ? customTemplate.columns * customTemplate.rows - 1
       : (getTemplate(templateId) ?? getDefaultTemplate()).labels_per_page - 1
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10)
-    if (!isNaN(value) && value >= 0 && value <= maxPlaceholders) {
-      onPlaceholdersChange(value)
-    }
-  }
-
   return (
     <div className="flex items-center gap-2">
       <label
@@ -42,14 +36,13 @@ export function PlaceholdersInput({
           ?
         </span>
       </label>
-      <input
+      <NumberInput
         id="placeholders-input"
-        type="number"
-        inputMode="numeric"
-        min="0"
+        integer
+        min={0}
         max={maxPlaceholders}
         value={placeholders}
-        onChange={handleChange}
+        onValueChange={onPlaceholdersChange}
         className="w-16 px-2 py-1 border border-mtg-border rounded bg-mtg-card-bg text-mtg-text focus:outline-none focus:ring-2 focus:ring-mtg-accent text-sm"
         aria-label={`Number of labels to skip (0 to ${maxPlaceholders})`}
       />

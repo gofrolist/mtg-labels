@@ -101,8 +101,10 @@ describe('SetFilterCustomizer', () => {
     render(<SetFilterCustomizer {...makeProps({ onMinimumSetSizeChange })} />)
     const input = screen.getByLabelText(/minimum set size/i) as HTMLInputElement
     fireEvent.change(input, { target: { value: '-5' } })
+    fireEvent.blur(input)
     expect(onMinimumSetSizeChange).toHaveBeenLastCalledWith(0)
     fireEvent.change(input, { target: { value: '99999' } })
+    fireEvent.blur(input)
     expect(onMinimumSetSizeChange).toHaveBeenLastCalledWith(1000)
   })
 

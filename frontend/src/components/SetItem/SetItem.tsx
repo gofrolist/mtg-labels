@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { MTGSet } from '../../types'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface SetItemProps {
   set: MTGSet
@@ -29,12 +30,6 @@ export const SetItem = memo(function SetItem({
     : iconsLoaded
       ? set.icon_svg_uri // icons loaded but this set wasn't cached — use fallback
       : undefined // still loading — don't trigger Scryfall requests
-  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10)
-    if (!isNaN(value) && value >= 1 && value <= 100) {
-      onQuantityChange(set.id, value)
-    }
-  }
 
   return (
     <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
@@ -65,13 +60,12 @@ export const SetItem = memo(function SetItem({
         <span className="truncate text-base">{set.name}</span>
       </label>
       {isSelected && showQuantityInput && (
-        <input
-          type="number"
-          inputMode="numeric"
-          min="1"
-          max="100"
+        <NumberInput
+          integer
+          min={1}
+          max={100}
           value={quantity}
-          onChange={handleQuantityChange}
+          onValueChange={value => onQuantityChange(set.id, value)}
           className="w-12 ml-auto px-1 py-0.5 text-xs border border-mtg-border rounded bg-mtg-card-bg text-mtg-text flex-shrink-0"
           aria-label={`Quantity for ${set.name}`}
         />
