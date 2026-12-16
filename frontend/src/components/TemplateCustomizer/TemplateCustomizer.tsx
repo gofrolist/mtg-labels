@@ -12,6 +12,7 @@ import { NumField, inputClasses } from './NumField'
 import { NumberInput } from '../NumberInput/NumberInput'
 import { SettingsCard } from './SettingsCard'
 import { ToggleSwitch } from './ToggleSwitch'
+import { StrokeIcon } from '../icons'
 
 interface TemplateCustomizerProps {
   isOpen: boolean
@@ -408,22 +409,10 @@ export function TemplateCustomizer({
             <div className="rounded-lg border border-mtg-border bg-mtg-section-bg overflow-hidden flex flex-col min-h-0">
               <div className="flex items-center justify-between p-4 border-b border-mtg-border">
                 <h3 className="font-semibold text-mtg-text flex items-center gap-2">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-mtg-accent shrink-0"
-                    aria-hidden="true"
-                  >
+                  <StrokeIcon className="text-mtg-accent shrink-0">
                     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
-                  </svg>{' '}
+                  </StrokeIcon>{' '}
                   Page Preview
                 </h3>
                 <button
