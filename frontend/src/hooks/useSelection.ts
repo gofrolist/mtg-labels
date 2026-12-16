@@ -135,11 +135,15 @@ export function useSelection() {
     setSelection(prev => ({ ...prev, selectedSetIds: [] }))
   }, [])
 
-  const isAllSetsSelected = useCallback(
-    (setIds: string[]) => {
-      return setIds.length > 0 && setIds.every(id => selection.selectedSetIds.includes(id))
-    },
+  // Checked on every render of the set list against ~1000 ids: a Set keeps it
+  // linear instead of scanning the selection once per listed set.
+  const selectedSetIdLookup = useMemo(
+    () => new Set(selection.selectedSetIds),
     [selection.selectedSetIds]
+  )
+  const isAllSetsSelected = useCallback(
+    (setIds: string[]) => setIds.length > 0 && setIds.every(id => selectedSetIdLookup.has(id)),
+    [selectedSetIdLookup]
   )
 
   const setCustomTemplate = useCallback((customTemplate: CustomTemplateDimensions | null) => {
