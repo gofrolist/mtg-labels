@@ -44,6 +44,7 @@ from src.config import (
 from src.models.set_data import MTGSetResponse
 from src.mtg_labels import __version__
 from src.services.icon_preload import run_icon_refresh
+from src.services.json_payload import JsonPayload, SetsPayloadCache
 from src.services.pdf_generator import PDFGenerator
 from src.services.scryfall_client import ScryfallClient
 from src.services.set_icons import SetIconsCache
@@ -58,6 +59,7 @@ API_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400"
 
 # Serialized /api/set-icons payload, rebuilt only when sets or icons change.
 set_icons_cache = SetIconsCache()
+sets_payload_cache = SetsPayloadCache()
 
 
 def _etag_matches(if_none_match: str | None, etag: str) -> bool:
@@ -70,6 +72,26 @@ def _etag_matches(if_none_match: str | None, etag: str) -> bool:
 
     target = opaque(etag)
     return any(t.strip() == "*" or opaque(t) == target for t in if_none_match.split(","))
+
+
+def _json_payload_response(request: Request, payload: JsonPayload) -> Response:
+    """Send a pre-serialized body: 304 on a matching ETag, gzip when accepted."""
+    headers = {
+        "Cache-Control": API_CACHE_CONTROL,
+        "ETag": payload.etag,
+        "Vary": "Accept-Encoding",
+    }
+    if _etag_matches(request.headers.get("if-none-match"), payload.etag):
+        return Response(status_code=304, headers=headers)
+
+    # Pre-compressed once per build. GZipMiddleware passes a response through
+    # untouched when it already carries Content-Encoding.
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        headers["Content-Encoding"] = "gzip"
+        body = payload.gzip_body
+    else:
+        body = payload.body
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
 def _preload_icon_cache() -> None:
@@ -220,20 +242,22 @@ def create_app(
         # Redirect browser requests to Vercel frontend
         return RedirectResponse(url=VERCEL_FRONTEND_URL, status_code=301)
 
-    @app.get("/api/sets")
-    def api_sets(response: Response) -> list[MTGSetResponse]:
+    # response_model documents the shape in the OpenAPI spec (the generated
+    # client reads it); the body itself is pre-serialized.
+    @app.get("/api/sets", response_model=list[MTGSetResponse])
+    def api_sets(request: Request) -> Response:
         """
         API endpoint to get filtered sets.
 
         Returns:
             List of filtered set dictionaries
         """
-        all_sets = scryfall_client.fetch_sets()
-        filtered = scryfall_client.filter_non_digital(all_sets)
-        # Set only on success: an HTTPException builds a fresh response in the
-        # error handler, so failures are never cached by the browser.
-        response.headers["Cache-Control"] = API_CACHE_CONTROL
-        return [MTGSetResponse(**s) for s in filtered]
+        # Serialized once per set-list refresh, not per request; sent with an
+        # ETag and gzipped when the client accepts it.
+        payload = sets_payload_cache.get(scryfall_client.fetch_sets())
+        # An HTTPException from fetch_sets builds a fresh response in the error
+        # handler, so failures never carry the cache headers.
+        return _json_payload_response(request, payload)
 
     @app.get("/api/card-types")
     def api_card_types(response: Response) -> dict[str, list[str]]:
@@ -269,22 +293,7 @@ def create_app(
         payloads = set_icons_cache.get(get_cache_manager(), filtered)
         payload = payloads.deduped if v >= 2 else payloads.legacy
 
-        headers = {
-            "Cache-Control": API_CACHE_CONTROL,
-            "ETag": payload.etag,
-            "Vary": "Accept-Encoding",
-        }
-        if _etag_matches(request.headers.get("if-none-match"), payload.etag):
-            return Response(status_code=304, headers=headers)
-
-        # Pre-compressed once per build. GZipMiddleware passes a response
-        # through untouched when it already carries Content-Encoding.
-        if "gzip" in request.headers.get("accept-encoding", ""):
-            headers["Content-Encoding"] = "gzip"
-            body = payload.gzip_body
-        else:
-            body = payload.body
-        return Response(content=body, media_type="application/json", headers=headers)
+        return _json_payload_response(request, payload)
 
     @app.post("/generate-pdf", include_in_schema=False)
     async def generate_pdf(

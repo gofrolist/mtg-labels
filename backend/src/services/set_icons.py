@@ -16,33 +16,22 @@ result is kept in memory with its gzip encoding and ETag, and rebuilt only when
 the set list or the symbol cache changes.
 """
 
-import gzip
-import hashlib
-import json
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 
 from src.cache.cache_manager import CacheManager
 from src.config import logger
-
-
-@dataclass(frozen=True)
-class SetIconsPayload:
-    """Serialized ``/api/set-icons`` response, ready to send."""
-
-    body: bytes
-    gzip_body: bytes
-    etag: str
+from src.services.json_payload import JsonPayload, serialize_payload
 
 
 @dataclass(frozen=True)
 class SetIconsPayloads:
     """Both formats of the response, built from one read of the icon files."""
 
-    deduped: SetIconsPayload
+    deduped: JsonPayload
     """``?v=2``: each distinct SVG once, sets map to an index."""
-    legacy: SetIconsPayload
+    legacy: JsonPayload
     """Bare URL: flat set id → SVG map, for bundles from before ``?v=2``."""
 
 
@@ -52,14 +41,6 @@ class _Entry:
     generation: int
     set_ids: tuple[str, ...]
     payloads: SetIconsPayloads
-
-
-def _serialize(data: object) -> SetIconsPayload:
-    body = json.dumps(data, separators=(",", ":")).encode()
-    # Weak: the same ETag covers the identity and gzip encodings of this body.
-    etag = f'W/"{hashlib.sha256(body).hexdigest()[:32]}"'
-    # mtime=0 keeps the gzip bytes deterministic for identical content.
-    return SetIconsPayload(body=body, gzip_body=gzip.compress(body, mtime=0), etag=etag)
 
 
 def build_set_icons_payloads(cache_manager: CacheManager, sets: list[dict]) -> SetIconsPayloads:
@@ -98,8 +79,8 @@ def build_set_icons_payloads(cache_manager: CacheManager, sets: list[dict]) -> S
         flat[set_id] = svg
 
     return SetIconsPayloads(
-        deduped=_serialize({"icons": icons, "sets": set_index}),
-        legacy=_serialize(flat),
+        deduped=serialize_payload({"icons": icons, "sets": set_index}),
+        legacy=serialize_payload(flat),
     )
 
 
