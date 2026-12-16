@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface NumFieldProps {
   label: string
@@ -19,17 +20,13 @@ export function NumField({ label, value, onChange, min = 0, step = 0.01, integer
       <label htmlFor={id} className="text-xs text-mtg-text-muted">
         {label}
       </label>
-      <input
+      <NumberInput
         id={id}
-        type="number"
-        inputMode={integer ? 'numeric' : 'decimal'}
+        integer={integer}
         value={value}
         min={min}
         step={step}
-        onChange={e => {
-          const v = integer ? parseInt(e.target.value, 10) : parseFloat(e.target.value)
-          if (!isNaN(v)) onChange(v)
-        }}
+        onValueChange={onChange}
         className={inputClasses}
       />
     </div>
