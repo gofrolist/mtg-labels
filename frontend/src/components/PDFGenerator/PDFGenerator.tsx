@@ -5,7 +5,7 @@ import { MAX_LABEL_ITEMS } from '../../constants/limits'
 import { presetTemplate } from '../../constants/templates'
 import { customTemplateError } from '../../utils/templateValidation'
 import { labelsPerPage as labelsPerPageFor } from '../../utils/templateUtils'
-import type { AlphabetSelection, CustomTemplateDimensions } from '../../types'
+import type { AlphabetSelection, CustomTemplateDimensions, ViewMode } from '../../types'
 import { countDividersPerSet, countLabelItems, expandByQuantity } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 import { customTemplateToBackendFormat } from '../../utils/unitConversion'
@@ -16,7 +16,7 @@ const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.
 interface PDFGeneratorProps {
   selectedSetIds: string[]
   selectedTypeIds?: string[]
-  viewMode?: 'sets' | 'types' | 'matrix'
+  viewMode?: ViewMode
   quantities: Record<string, number>
   useCustomQuantity: boolean
   templateId: string | null

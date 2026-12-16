@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
 import { ChecklistItem } from '../GroupedChecklist/ChecklistItem'
+import { dividerTypeId } from '../../utils/dividerTypes'
 
 interface TypeListProps {
   groupedTypes: Record<string, string[]> // color -> types
@@ -36,7 +37,7 @@ export function TypeList({
   const groups = useMemo(() => {
     const result: Record<string, TypeEntry[]> = {}
     for (const [color, types] of Object.entries(groupedTypes)) {
-      result[color] = types.map(type => ({ id: `${color}:${type}`, name: type }))
+      result[color] = types.map(type => ({ id: dividerTypeId(color, type), name: type }))
     }
     return result
   }, [groupedTypes])

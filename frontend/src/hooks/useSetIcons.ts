@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE_URL } from '../api/baseUrl'
+import { isRecord } from '../utils/guards'
 
 const SET_ICONS_QUERY_KEY = ['set-icons'] as const
 
@@ -35,10 +36,6 @@ export function toSetIconsMap(body: unknown): SetIconsMap {
     if (typeof svg === 'string') map[setId] = svg
   }
   return map
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 async function fetchSetIcons(): Promise<SetIconsMap> {

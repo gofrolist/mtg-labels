@@ -16,7 +16,8 @@ export function applyFilters(sets: MTGSet[], prefs: SetFilterPreferences): MTGSe
   })
 }
 
-function sameElements(a: readonly string[], b: readonly string[]): boolean {
+/** Whether `a` and `b` hold the same strings, in any order (neither has duplicates). */
+export function sameElements(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false
   const setB = new Set(b)
   return a.every(x => setB.has(x))

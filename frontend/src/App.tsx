@@ -19,7 +19,7 @@ import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
 import { Footer } from './components/Layout/Footer'
 import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
-import { ViewToggle, type ViewMode } from './components/ViewToggle/ViewToggle'
+import { ViewToggle } from './components/ViewToggle/ViewToggle'
 const MatrixBuilder = lazy(() =>
   import('./components/MatrixBuilder/MatrixBuilder').then(m => ({ default: m.MatrixBuilder }))
 )
@@ -36,7 +36,7 @@ const SetFilterCustomizer = lazy(() =>
 import { ErrorDisplay } from './components/ErrorDisplay'
 import { EmptyState, NoSearchResults } from './components/EmptyState/EmptyState'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
-import type { MTGSet } from './types'
+import type { MTGSet, ViewMode } from './types'
 
 function SelectAllButton({
   hidden,
