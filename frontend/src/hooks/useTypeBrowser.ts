@@ -13,6 +13,7 @@ interface TypeSelectionActions {
 /**
  * The Types tab: the card types matching the search, which color groups are
  * open, and the group / select-all toggles (which also open or close groups).
+ * During a search every matching group is shown open, as on the Sets tab.
  */
 export function useTypeBrowser(
   cardTypes: Record<string, string[]>,
@@ -22,7 +23,7 @@ export function useTypeBrowser(
   const { selectedTypeIds, selectTypes, deselectTypes, selectAllTypes, deselectAllTypes } = actions
   // Open the colors holding a restored selection, so a reload shows the ticked
   // types rather than a wall of collapsed groups (the Sets tab does the same).
-  const [openGroups, setOpenGroups] = useState<Set<string>>(
+  const [manualOpenGroups, setManualOpenGroups] = useState<Set<string>>(
     () =>
       new Set(
         selectedTypeIds
@@ -37,9 +38,13 @@ export function useTypeBrowser(
   const listedTypeIds = useMemo(() => allDividerTypeIds(filteredTypes), [filteredTypes])
   const allSelected =
     listedTypeIds.length > 0 && listedTypeIds.every(id => selectedTypeIds.includes(id))
+  const openGroups = useMemo(
+    () => (searching ? new Set(Object.keys(filteredTypes)) : manualOpenGroups),
+    [searching, filteredTypes, manualOpenGroups]
+  )
 
   const toggleGroup = (groupName: string) => {
-    setOpenGroups(prev => {
+    setManualOpenGroups(prev => {
       const next = new Set(prev)
       if (next.has(groupName)) {
         next.delete(groupName)
@@ -55,7 +60,7 @@ export function useTypeBrowser(
     if (groupSelected) {
       deselectTypes(typeIds)
       // Close the group when deselecting
-      setOpenGroups(prev => {
+      setManualOpenGroups(prev => {
         const next = new Set(prev)
         next.delete(groupName)
         return next
@@ -63,7 +68,7 @@ export function useTypeBrowser(
     } else {
       selectTypes(typeIds)
       // Open the group when selecting
-      setOpenGroups(prev => new Set([...prev, groupName]))
+      setManualOpenGroups(prev => new Set([...prev, groupName]))
     }
   }
 
@@ -76,12 +81,12 @@ export function useTypeBrowser(
         deselectTypes(listedTypeIds)
       } else {
         deselectAllTypes()
-        setOpenGroups(new Set())
+        setManualOpenGroups(new Set())
       }
     } else {
       if (searching) selectTypes(listedTypeIds)
       else selectAllTypes(listedTypeIds)
-      setOpenGroups(prev => new Set([...prev, ...listedColors]))
+      setManualOpenGroups(prev => new Set([...prev, ...listedColors]))
     }
   }
 

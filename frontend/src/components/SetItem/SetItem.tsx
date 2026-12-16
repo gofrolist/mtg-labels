@@ -1,31 +1,20 @@
 import { memo } from 'react'
 import type { MTGSet } from '../../types'
-import { NumberInput } from '../NumberInput/NumberInput'
-import { MAX_QUANTITY, MIN_QUANTITY } from '../../utils/selection'
+import { ChecklistItem } from '../GroupedChecklist/ChecklistItem'
 
 interface SetItemProps {
   set: MTGSet
   isSelected: boolean
   quantity: number
   showQuantityInput: boolean
-  // Called with the set's id, so the list can pass one stable callback to every
-  // item: an inline `() => onToggle(set.id)` per item would defeat `memo`.
   onToggle: (setId: string) => void
   onQuantityChange: (setId: string, quantity: number) => void
   iconSvg?: string
   iconsLoaded?: boolean
 }
 
-export const SetItem = memo(function SetItem({
-  set,
-  isSelected,
-  quantity,
-  showQuantityInput,
-  onToggle,
-  onQuantityChange,
-  iconSvg,
-  iconsLoaded,
-}: SetItemProps) {
+/** A set's checkbox row, with the set symbol beside its name. */
+export const SetItem = memo(function SetItem({ set, iconSvg, iconsLoaded, ...rest }: SetItemProps) {
   const iconSrc = iconSvg
     ? `data:image/svg+xml,${encodeURIComponent(iconSvg)}`
     : iconsLoaded
@@ -33,22 +22,12 @@ export const SetItem = memo(function SetItem({
       : undefined // still loading — don't trigger Scryfall requests
 
   return (
-    <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
-      <input
-        type="checkbox"
-        id={`set-${set.id}`}
-        name="set_ids"
-        value={set.id}
-        checked={isSelected}
-        onChange={() => onToggle(set.id)}
-        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer flex-shrink-0"
-      />
-      <label
-        className="flex items-center cursor-pointer flex-1 min-w-0"
-        htmlFor={`set-${set.id}`}
-        title={set.name}
-      >
-        {iconSrc && (
+    <ChecklistItem
+      id={set.id}
+      inputId={`set-${set.id}`}
+      name={set.name}
+      icon={
+        iconSrc && (
           <img
             src={iconSrc}
             alt=""
@@ -57,20 +36,9 @@ export const SetItem = memo(function SetItem({
             loading="lazy"
             className="set-icon w-5 h-5 mr-1 flex-shrink-0"
           />
-        )}
-        <span className="truncate text-base">{set.name}</span>
-      </label>
-      {isSelected && showQuantityInput && (
-        <NumberInput
-          integer
-          min={MIN_QUANTITY}
-          max={MAX_QUANTITY}
-          value={quantity}
-          onValueChange={value => onQuantityChange(set.id, value)}
-          className="w-12 ml-auto px-1 py-0.5 text-xs border border-mtg-border rounded bg-mtg-card-bg text-mtg-text flex-shrink-0"
-          aria-label={`Quantity for ${set.name}`}
-        />
-      )}
-    </div>
+        )
+      }
+      {...rest}
+    />
   )
 })
