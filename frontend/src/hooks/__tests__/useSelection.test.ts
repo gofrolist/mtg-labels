@@ -95,6 +95,19 @@ describe('useSelection', () => {
 
     expect(result.current.selection.quantities['set-1']).toBe(1)
   })
+
+  it('reports whether every listed set is selected', () => {
+    const { result } = renderHook(() => useSelection())
+    expect(result.current.isAllSetsSelected([])).toBe(false)
+
+    act(() => result.current.selectAllSets(['a', 'b']))
+    expect(result.current.isAllSetsSelected(['a', 'b'])).toBe(true)
+    expect(result.current.isAllSetsSelected(['b'])).toBe(true)
+    expect(result.current.isAllSetsSelected(['a', 'c'])).toBe(false)
+
+    act(() => result.current.toggleSetSelection('a'))
+    expect(result.current.isAllSetsSelected(['a', 'b'])).toBe(false)
+  })
 })
 
 describe('useSelection skip labels', () => {
