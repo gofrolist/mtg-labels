@@ -136,11 +136,11 @@ class TestScryfallAPIContract:
 
             assert exc_info.value.status_code == 502
 
-    @pytest.mark.integration
+    @pytest.mark.network
     def test_scryfall_api_real_connection(self):
-        """Integration test: Verify we can connect to real Scryfall API.
+        """Talks to the real Scryfall API, so it is deselected by default.
 
-        This test is marked as integration and may be skipped in unit test runs.
+        Run it with ``uv run pytest -m network``.
         """
         client = ScryfallClient()
 

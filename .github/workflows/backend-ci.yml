@@ -76,7 +76,7 @@ jobs:
       run: uv run --locked bandit -q -r src
 
     - name: Pytest
-      run: uv run pytest -q --cov --cov-report=term-missing
+      run: uv run pytest -q --cov --cov-report=term-missing --cov-fail-under=80
 
   # Runs for every backend change, not only Dockerfile / lockfile ones: the
   # image is built --no-dev and copies only listed folders, so a source change

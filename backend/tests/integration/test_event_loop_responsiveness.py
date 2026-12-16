@@ -167,6 +167,10 @@ async def test_requests_queued_for_a_render_slot_hold_no_worker_thread():
                 "src.api.routes.PDFGenerator.generate",
                 new=_blocking(release, started, io.BytesIO(b"%PDF-1.4")),
             ),
+            patch(
+                "src.api.routes.scryfall_client.get_card_types_by_color",
+                return_value={"White": ["Creature"]},
+            ),
         ):
             app = create_app()
             transport = httpx.ASGITransport(app=app)

@@ -98,13 +98,14 @@ class TestPreloadIconCache:
 
     def test_startup_preload_handles_errors_gracefully(self):
         """The app's startup preload logs a failure instead of raising."""
-        with patch("src.api.routes.scryfall_client") as mock_client:
-            mock_client.fetch_sets.side_effect = Exception("Network error")
-
+        with patch(
+            "src.api.routes.run_icon_refresh", side_effect=Exception("Network error")
+        ) as refresh:
             from src.api.routes import _preload_icon_cache
 
             # Should not raise
             _preload_icon_cache()
+        refresh.assert_called_once()
 
 
 @pytest.mark.unit

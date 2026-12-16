@@ -57,18 +57,21 @@ testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+# Coverage (and its 80% floor) is added by CI and `make test`, not here, so
+# running one test file doesn't fail on the floor. Tests that need the
+# internet are deselected; run them with `-m network`.
 addopts = [
     "--strict-markers",
     "--strict-config",
-    "--cov=src",
-    "--cov-report=term-missing",
-    "--cov-fail-under=80",
+    "-m",
+    "not network",
 ]
 markers = [
     "unit: Unit tests",
     "integration: Integration tests",
     "contract: Contract tests",
     "performance: Performance tests",
+    "network: Needs the internet (real Scryfall); deselected by default",
 ]
 
 [tool.coverage.run]

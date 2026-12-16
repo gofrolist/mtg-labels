@@ -19,7 +19,8 @@ uv run pytest                    # All tests
 uv run pytest tests/unit/ -v     # Unit tests only
 uv run pytest tests/unit/test_scryfall_client.py::TestClassName::test_name -v  # Single test
 uv run pytest -m unit            # By marker (unit, integration, contract, performance)
-uv run pytest --cov=src --cov-report=term-missing  # With coverage
+uv run pytest -m network         # Tests that call the real Scryfall API (deselected by default)
+uv run pytest --cov --cov-fail-under=80  # With coverage and CI's floor (same as make test)
 uv run ruff check                # Lint
 uv run ruff format .             # Format
 uv run pyright                   # Type check
@@ -38,7 +39,9 @@ Ruff linter+formatter, line length 100, double quotes, Python 3.15 target. Pyrig
 
 ## Testing
 
-pytest with markers (`@pytest.mark.unit`, `integration`, `contract`, `performance`). Tests in `tests/{unit,integration,contract}/`. 80% minimum coverage target. Coverage config in `pyproject.toml`.
+pytest with markers (`@pytest.mark.unit`, `integration`, `contract`, `performance`, `network`). Tests in `tests/{unit,integration,contract}/`. 80% minimum coverage, enforced by CI and `make test` (not by plain `uv run pytest`, so single files run clean). Coverage config in `pyproject.toml`.
+
+Tests run offline: `tests/conftest.py` fails any connection or DNS lookup off this machine and stubs the startup icon preload. Mock `ScryfallClient` instead of hitting Scryfall; a test that truly needs the internet gets `@pytest.mark.network` and is deselected by default.
 
 ## Domain Details
 
