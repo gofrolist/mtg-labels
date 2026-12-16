@@ -8,6 +8,7 @@ import { PagePreview } from './PagePreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
 import { NumField, inputClasses } from './NumField'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface TemplateCustomizerProps {
   isOpen: boolean
@@ -279,32 +280,22 @@ export function TemplateCustomizer({
                 <div className="flex items-end gap-2 mb-3">
                   <div className="flex-1">
                     <label className="text-xs text-mtg-text-muted block mb-1">Width</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
+                    <NumberInput
                       value={template.pageWidth}
                       min={1}
                       step={0.01}
-                      onChange={e => {
-                        const v = parseFloat(e.target.value)
-                        if (!isNaN(v)) update({ pageWidth: v })
-                      }}
+                      onValueChange={v => update({ pageWidth: v })}
                       aria-label="Page width"
                       className={inputClasses}
                     />
                   </div>
                   <div className="flex-1">
                     <label className="text-xs text-mtg-text-muted block mb-1">Height</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
+                    <NumberInput
                       value={template.pageHeight}
                       min={1}
                       step={0.01}
-                      onChange={e => {
-                        const v = parseFloat(e.target.value)
-                        if (!isNaN(v)) update({ pageHeight: v })
-                      }}
+                      onValueChange={v => update({ pageHeight: v })}
                       aria-label="Page height"
                       className={inputClasses}
                     />
