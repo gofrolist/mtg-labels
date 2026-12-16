@@ -53,10 +53,62 @@
           }
         }
       }
+    },
+    "/api/set-icons": {
+      "get": {
+        "summary": "Api Set Icons",
+        "description": "API endpoint to get all cached set icon SVGs in a single response.\n\nWith ``v=2``, each distinct SVG appears once in ``icons`` and ``sets``\nmaps a set id to its index there. Without it, the response is the older\nflat map, kept for frontend bundles from before ``v=2`` existed. Sets\nwhose icon isn't cached yet are omitted.\n\nArgs:\n    v: Response format version: 2 for the deduplicated format\n\nReturns:\n    JSON ``{\"icons\": [svg, ...], \"sets\": {set_id: index}}`` (``v=2``) or\n    ``{set_id: svg}``, gzipped when the client accepts it, with an ETag",
+        "operationId": "api_set_icons_api_set_icons_get",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "title": "V"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "MTGSetResponse": {
         "properties": {
           "id": {
@@ -123,6 +175,46 @@
         ],
         "title": "MTGSetResponse",
         "description": "Response model for an MTG set."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

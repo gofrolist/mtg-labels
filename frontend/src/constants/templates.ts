@@ -1,5 +1,7 @@
 import type { LabelTemplate } from '../types'
 
+// Must match LABEL_TEMPLATES in backend/src/config.py (points); Backend CI
+// checks every numeric field (backend/tests/unit/test_frontend_contract.py).
 export const LABEL_TEMPLATES: Record<string, LabelTemplate> = {
   avery5160: {
     id: 'avery5160',
