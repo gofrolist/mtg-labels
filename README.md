@@ -78,11 +78,19 @@ Per-side commands (single tests, API client generation, …) are in
 Secrets: `FLY_API_TOKEN`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
 (Actions), and `DEPENDABOT_AUTOMERGE_TOKEN` (Dependabot).
 
-### Manual deployment
+### Rolling back
+
+The backend deploy checks `https://mtg-labels.fly.dev/healthz` afterwards and
+redeploys the previous image by itself if the check fails. To go back to an
+older release by hand, re-run an earlier **Backend Build & Deploy** run, or:
 
 ```bash
-cd backend && fly deploy    # builds the Dockerfile and deploys using fly.toml
+cd backend
+fly releases --image                          # find the image of a good release
+fly deploy --image ghcr.io/gofrolist/mtg-labels@sha256:<digest>
 ```
+
+Avoid a plain `fly deploy`: it builds locally and skips CI and GHCR.
 
 ## License
 
