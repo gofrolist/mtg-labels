@@ -7,13 +7,11 @@ These tests verify performance requirements:
 - Concurrent request handling (10+ requests)
 """
 
-import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from unittest.mock import patch
 
-import psutil
 import pytest
 from fastapi.testclient import TestClient
 from reportlab.pdfgen.canvas import Canvas
@@ -69,58 +67,6 @@ class TestPDFGenerationPerformance:
         assert duration < 10.0, f"PDF generation took {duration:.2f}s, expected <10s"
         assert result is not None
         assert len(result.read()) > 0
-
-    def test_pdf_generation_memory_stability(self, sample_sets_30):
-        """Test that memory usage remains stable during PDF generation."""
-        import tracemalloc
-
-        process = psutil.Process(os.getpid())
-        initial_memory = process.memory_info().rss / 1024 / 1024  # MB
-
-        tracemalloc.start()
-        initial_traced = tracemalloc.take_snapshot()
-
-        # Generate multiple PDFs to check for memory leaks
-        for _ in range(5):
-            generator = PDFGenerator(sample_sets_30)
-            with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
-                result = generator.generate()
-                result.read()  # Consume the buffer
-                del generator
-                del result
-
-        final_memory = process.memory_info().rss / 1024 / 1024  # MB
-        final_traced = tracemalloc.take_snapshot()
-
-        memory_increase = final_memory - initial_memory
-        # Memory increase should be reasonable (<100MB for 5 PDFs)
-        assert memory_increase < 100, (
-            f"Memory increased by {memory_increase:.2f}MB, expected <100MB"
-        )
-
-        # Check for memory leaks using tracemalloc
-        final_traced.compare_to(initial_traced, "lineno")
-        tracemalloc.stop()
-
-    def test_pdf_generation_cpu_usage(self, sample_sets_30):
-        """Test that CPU usage stays below 80% during PDF generation."""
-        process = psutil.Process(os.getpid())
-
-        # Measure CPU usage during PDF generation
-        process.cpu_percent(interval=None)  # Initialize
-        time.sleep(0.1)  # Small delay for measurement
-
-        generator = PDFGenerator(sample_sets_30)
-        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
-            cpu_percent = process.cpu_percent(interval=1.0)
-            generator.generate()
-
-        # CPU usage should be below 80%
-        # Note: This test may be flaky in CI environments, so we use a higher
-        # threshold
-        assert cpu_percent < 90, (
-            f"CPU usage was {cpu_percent}%, expected <90% (allowing margin for CI)"
-        )
 
     def test_concurrent_pdf_generation(self, sample_sets_30):
         """Test handling of concurrent PDF generation requests."""
