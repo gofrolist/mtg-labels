@@ -62,7 +62,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
               className="block"
             >
               <img
-                src="/venmo-qr.png"
+                src="/venmo-qr.webp"
                 alt="Donate with Venmo @evasilenko"
                 width={224}
                 height={224}
