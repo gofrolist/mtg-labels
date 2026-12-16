@@ -17,7 +17,7 @@ test: ## Run all tests
 	@$(MAKE) -C backend test
 	@$(MAKE) -C frontend test
 
-check: ## Lint + typecheck backend and frontend
+check: ## Run CI's checks for backend and frontend (make test runs the tests)
 	@$(MAKE) -C backend check
 	@$(MAKE) -C frontend check
 

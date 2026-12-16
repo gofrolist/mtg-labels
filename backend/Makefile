@@ -1,12 +1,12 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev test check run clean pre-commit openapi-export
+.PHONY: help install dev test check format run clean pre-commit openapi-export
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Install dependencies
-	uv sync
+install: ## Install dependencies (from uv.lock, as CI does)
+	uv sync --locked
 
 dev: ## Start dev server with hot reload
 	uv run uvicorn main:app --host 0.0.0.0 --port 8080 --reload
@@ -14,10 +14,16 @@ dev: ## Start dev server with hot reload
 test: ## Run all tests with coverage (80% floor, as in CI)
 	uv run pytest --cov --cov-report=term-missing --cov-fail-under=80
 
-check: ## Lint + format + typecheck
-	uv run ruff check
-	uv run ruff format .
+check: ## What CI checks: lint, format, types, dependency + security scans
+	uv run ruff check .
+	uv run ruff format --check .
 	uv run pyright
+	uv run --locked pip-audit
+	uv run --locked bandit -q -r src
+
+format: ## Fix lint issues and format the code
+	uv run ruff check --fix .
+	uv run ruff format .
 
 run: ## Run the app
 	uv run python main.py
