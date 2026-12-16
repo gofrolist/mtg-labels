@@ -4,9 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary.tsx'
 import { initSentry } from './utils/sentry'
+import { installChunkReloadHandler } from './utils/chunkReload'
 import './index.css'
 
 initSentry()
+installChunkReloadHandler()
 
 const queryClient = new QueryClient({
   defaultOptions: {
