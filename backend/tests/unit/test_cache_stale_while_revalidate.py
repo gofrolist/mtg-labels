@@ -41,6 +41,73 @@ class TestStaleWhileRevalidate:
         with pytest.raises(RuntimeError):
             cm.get_or_fetch("k", boom)
 
+    def test_cold_miss_failure_fails_fast_for_a_while(self, cm: CacheManager):
+        calls = 0
+
+        def boom() -> str:
+            nonlocal calls
+            calls += 1
+            raise RuntimeError("upstream down")
+
+        for _ in range(3):
+            with pytest.raises(RuntimeError, match="upstream down"):
+                cm.get_or_fetch("k", boom)
+        assert calls == 1  # the later callers didn't hit the upstream again
+
+    def test_cold_miss_failure_is_retried_after_the_window(self, cm: CacheManager):
+        def boom() -> str:
+            raise RuntimeError("upstream down")
+
+        with patch("src.cache.cache_manager.COLD_FETCH_FAILURE_SECONDS", 0):
+            with pytest.raises(RuntimeError):
+                cm.get_or_fetch("k", boom)
+            assert cm.get_or_fetch("k", lambda: "v1") == "v1"
+        assert "k" not in cm._cold_failures
+
+    def test_callers_queued_behind_a_failing_cold_fetch_fail_without_refetching(
+        self, cm: CacheManager
+    ):
+        started = threading.Event()
+        release = threading.Event()
+        calls = 0
+
+        def slow_failure() -> str:
+            nonlocal calls
+            calls += 1
+            started.set()
+            release.wait(5)
+            raise RuntimeError("upstream down")
+
+        errors: list[BaseException] = []
+
+        def caller() -> None:
+            try:
+                cm.get_or_fetch("k", slow_failure)
+            except RuntimeError as e:
+                errors.append(e)
+
+        first = threading.Thread(target=caller)
+        first.start()
+        assert started.wait(5)
+        waiters = [threading.Thread(target=caller) for _ in range(4)]
+        for t in waiters:
+            t.start()
+        time.sleep(0.1)  # let them queue on the key lock
+        release.set()
+        for t in [first, *waiters]:
+            t.join(timeout=5)
+
+        assert calls == 1
+        assert len(errors) == 5
+
+    def test_failure_window_is_per_key(self, cm: CacheManager):
+        def boom() -> str:
+            raise RuntimeError("upstream down")
+
+        with pytest.raises(RuntimeError):
+            cm.get_or_fetch("a", boom)
+        assert cm.get_or_fetch("b", lambda: "vb") == "vb"
+
     def test_expired_entry_is_served_stale_and_refreshed_in_background(self, cm: CacheManager):
         cm.get_or_fetch("k", lambda: "v1")
         cm.invalidate("k")  # the fresh copy expires

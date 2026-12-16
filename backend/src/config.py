@@ -275,8 +275,12 @@ PDF_QUEUE_TIMEOUT_SECONDS = float(os.getenv("PDF_QUEUE_TIMEOUT_SECONDS", "30"))
 
 # --- Scryfall API Settings ---
 SCRYFALL_API_BASE_URL = os.getenv("SCRYFALL_API_BASE_URL", "https://api.scryfall.com/sets")
-SCRYFALL_API_TIMEOUT = int(os.getenv("SCRYFALL_API_TIMEOUT", "30"))  # seconds
-SCRYFALL_API_RETRY_ATTEMPTS = int(os.getenv("SCRYFALL_API_RETRY_ATTEMPTS", "3"))
+# (connect, read) timeouts in seconds. A request that finds nothing cached waits
+# on this fetch, so keep the worst case (attempts x timeout) well under a minute.
+SCRYFALL_API_CONNECT_TIMEOUT = float(os.getenv("SCRYFALL_API_CONNECT_TIMEOUT", "5"))
+SCRYFALL_API_TIMEOUT = float(os.getenv("SCRYFALL_API_TIMEOUT", "15"))
+SCRYFALL_API_TIMEOUTS = (SCRYFALL_API_CONNECT_TIMEOUT, SCRYFALL_API_TIMEOUT)
+SCRYFALL_API_RETRY_ATTEMPTS = int(os.getenv("SCRYFALL_API_RETRY_ATTEMPTS", "1"))
 # Rate limiting: Scryfall recommends 50-100ms delay between requests (10 req/sec average)
 SCRYFALL_API_RATE_LIMIT_DELAY = float(
     os.getenv("SCRYFALL_API_RATE_LIMIT_DELAY", "0.075")
@@ -295,6 +299,10 @@ CACHE_MAX_SIZE = int(os.getenv("CACHE_MAX_SIZE", "100"))
 # After a background refresh of an expired entry fails (Scryfall down), the
 # stale value keeps being served and the next refresh waits this long.
 STALE_REFRESH_RETRY_SECONDS = float(os.getenv("STALE_REFRESH_RETRY_SECONDS", "60"))
+# When a key's first fetch fails (nothing stale to serve, e.g. Scryfall down
+# right after a restart), requests for it fail fast with that error this long
+# instead of each one queueing behind its own retry of the upstream.
+COLD_FETCH_FAILURE_SECONDS = float(os.getenv("COLD_FETCH_FAILURE_SECONDS", "30"))
 # A PDF that finds a set icon only at an older version prints that copy and asks
 # for a background icon refresh; refreshes start at most this often.
 ICON_REFRESH_MIN_INTERVAL_SECONDS = float(os.getenv("ICON_REFRESH_MIN_INTERVAL_SECONDS", "600"))
