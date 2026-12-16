@@ -11,8 +11,8 @@ install: ## Install dependencies
 dev: ## Start dev server with hot reload
 	uv run uvicorn main:app --host 0.0.0.0 --port 8080 --reload
 
-test: ## Run all tests
-	uv run pytest
+test: ## Run all tests with coverage (80% floor, as in CI)
+	uv run pytest --cov --cov-report=term-missing --cov-fail-under=80
 
 check: ## Lint + format + typecheck
 	uv run ruff check
