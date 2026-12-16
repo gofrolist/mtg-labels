@@ -67,7 +67,9 @@ export const AccordionGroup = memo(function AccordionGroup({
         id={collapseId}
         className="grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
         style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
-        aria-hidden={!isOpen}
+        // Content stays mounted once opened, so a collapsed group needs inert
+        // (not just aria-hidden) to keep its checkboxes out of the tab order.
+        inert={!isOpen}
       >
         <div className="min-h-0 overflow-hidden">
           <div className="px-4 py-2 bg-mtg-card-bg border-t border-mtg-border">

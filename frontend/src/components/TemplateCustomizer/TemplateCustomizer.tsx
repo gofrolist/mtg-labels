@@ -5,6 +5,7 @@ import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { PAGE_SIZES, useTemplateEditor } from '../../hooks/useTemplateEditor'
 import { customTemplateError } from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
+import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
 import { NumField, inputClasses } from './NumField'
 
@@ -504,6 +505,7 @@ export function TemplateCustomizer({
                   Page Preview
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setShowFullPreview(true)}
                   className="hidden lg:flex h-9 items-center px-3 py-0 text-sm font-medium bg-mtg-accent text-gray-900 rounded hover:bg-mtg-accent-hover transition-colors"
                 >
@@ -543,28 +545,13 @@ export function TemplateCustomizer({
         </div>
       </div>
 
-      {/* Fullscreen overlay */}
       {showFullPreview && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center overscroll-contain"
-          onClick={() => setShowFullPreview(false)}
-        >
-          <div className="bg-mtg-bg p-6 rounded-lg shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-sm text-mtg-text">
-                {totalLabels} labels ({template.columns}&times;{template.rows}) &middot;{' '}
-                {template.pageWidth}&times;{template.pageHeight} {template.unit}
-              </span>
-              <button
-                onClick={() => setShowFullPreview(false)}
-                className="text-mtg-text-muted hover:text-mtg-text transition-colors"
-              >
-                Close
-              </button>
-            </div>
-            <PagePreview template={template} fullscreen placeholders={placeholders} />
-          </div>
-        </div>
+        <FullPreviewDialog
+          template={template}
+          placeholders={placeholders}
+          totalLabels={totalLabels}
+          onClose={() => setShowFullPreview(false)}
+        />
       )}
     </div>
   )
