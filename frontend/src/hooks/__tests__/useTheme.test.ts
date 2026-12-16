@@ -78,6 +78,35 @@ describe('useTheme', () => {
     expect(localStorageMock.getItem('mtg-label-theme')).toBe('"dark"')
   })
 
+  it('does not save a theme the user never picked', () => {
+    renderHook(() => useTheme())
+    expect(localStorageMock.getItem('mtg-label-theme')).toBeNull()
+  })
+
+  it('follows OS theme changes until the user picks a theme', () => {
+    const listeners: ((e: MediaQueryListEvent) => void)[] = []
+    const query = {
+      matches: false,
+      addEventListener: (_: string, fn: (e: MediaQueryListEvent) => void) => listeners.push(fn),
+      removeEventListener: vi.fn(),
+    }
+    const original = window.matchMedia
+    window.matchMedia = vi.fn().mockReturnValue(query) as unknown as typeof window.matchMedia
+    try {
+      const { result } = renderHook(() => useTheme())
+      expect(result.current.theme).toBe('light')
+
+      act(() => listeners.forEach(fn => fn({ matches: true } as MediaQueryListEvent)))
+      expect(result.current.theme).toBe('dark')
+
+      act(() => result.current.toggleTheme()) // explicit choice: light, saved
+      act(() => listeners.forEach(fn => fn({ matches: true } as MediaQueryListEvent)))
+      expect(result.current.theme).toBe('light')
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
   it('restores theme from localStorage', () => {
     localStorageMock.setItem('mtg-label-theme', '"dark"')
 

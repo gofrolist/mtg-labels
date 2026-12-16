@@ -150,6 +150,7 @@ function App() {
 
   const clearSearch = () => setSearchQuery('')
   const pages = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`
+  const labels = (n: number) => `${n} ${n === 1 ? 'label' : 'labels'}`
 
   return (
     <div className="min-h-screen flex flex-col bg-mtg-bg text-mtg-text transition-colors">
@@ -218,7 +219,7 @@ function App() {
             <span className="text-sm text-mtg-text-muted">
               {viewMode === 'types' ? (
                 <>
-                  {counts.totalTypeLabels} labels / {pages(counts.typePageCount)}
+                  {labels(counts.totalTypeLabels)} / {pages(counts.typePageCount)}
                   {isSearching && (
                     <span className="ml-2">
                       ({Object.values(typeBrowser.filteredTypes).flat().length} types found)
@@ -227,7 +228,7 @@ function App() {
                 </>
               ) : (
                 <>
-                  {counts.totalLabels} labels / {pages(counts.pageCount)}
+                  {labels(counts.totalLabels)} / {pages(counts.pageCount)}
                   {viewMode === 'sets' && isSearching && (
                     <span className="ml-2">
                       ({setBrowser.filteredSets.length}{' '}
