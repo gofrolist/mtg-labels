@@ -276,6 +276,8 @@ class PDFGenerator:
         divider_color = set_data.get("divider_color") if self.view_mode == "sets" else None
         divider_type = set_data.get("divider_type") if self.view_mode == "sets" else None
 
+        # Shorter second lines to fall back on, in order, when line2_text won't fit.
+        line2_fallbacks: list[str] = []
         if self.view_mode == "types":
             card_type = set_data.get("type", set_data.get("name", ""))
             color = set_data.get("color", "")
@@ -297,11 +299,18 @@ class PDFGenerator:
                 released_at = set_data.get("released_at")
                 if released_at:
                     try:
-                        release_date_str = datetime.strptime(released_at, "%Y-%m-%d").strftime(
-                            "%B %Y"
-                        )
+                        released = datetime.strptime(released_at, "%Y-%m-%d")
                     except ValueError:
                         release_date_str = released_at
+                    else:
+                        release_date_str = released.strftime("%B %Y")
+                        # Narrow labels can't fit "September 2024": shorten the
+                        # month, then drop it, so the year stays on the label
+                        # instead of being truncated.
+                        line2_fallbacks = [
+                            f"{set_code} - {released.strftime('%b %Y')}",
+                            f"{set_code} - {released.year}",
+                        ]
                 line2_text = f"{set_code} - {release_date_str}"
             corner_symbol_file = self._set_symbol_file(set_data)
             symbol_label = full_set_name
@@ -365,6 +374,13 @@ class PDFGenerator:
         fitted_name = fit_text_to_width(
             line1_text, "EBGaramondBold", FONT_SIZE_ROW1, max_text_width, self.canvas
         )
+        for fallback in line2_fallbacks:
+            if (
+                self.canvas.stringWidth(line2_text, "SourceSansProRegular", FONT_SIZE_ROW2)
+                <= max_text_width
+            ):
+                break
+            line2_text = fallback
         fitted_line2 = fit_text_to_width(
             line2_text, "SourceSansProRegular", FONT_SIZE_ROW2, max_text_width, self.canvas
         )

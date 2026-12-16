@@ -423,6 +423,52 @@ class TestPDFGenerator:
             result = generator.generate()
         assert result.read().startswith(b"%PDF")
 
+    def _drawn_strings(self, generator: PDFGenerator) -> list[str]:
+        """Generate the PDF and return every string drawn on the canvas."""
+        drawn: list[str] = []
+        original_draw_string = generator.canvas.drawString
+
+        def record(x, y, text, *args, **kwargs):
+            drawn.append(text)
+            return original_draw_string(x, y, text, *args, **kwargs)
+
+        generator.canvas.drawString = record
+        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+            generator.generate()
+        return drawn
+
+    def test_release_date_uses_full_month_when_it_fits(self):
+        """A wide label prints the full month name."""
+        set_data = [{"id": "s1", "name": "Duskmourn", "code": "DSK", "released_at": "2024-09-27"}]
+        drawn = self._drawn_strings(PDFGenerator(set_data, template_name="avery5160"))
+        assert "DSK - September 2024" in drawn
+
+    def test_release_date_abbreviates_month_on_narrow_label(self):
+        """A narrow label shortens the month so the year still fits."""
+        set_data = [{"id": "s1", "name": "Duskmourn", "code": "DSK", "released_at": "2024-09-27"}]
+        drawn = self._drawn_strings(PDFGenerator(set_data, template_name="avery94208"))
+        assert "DSK - Sep 2024" in drawn
+
+    def test_release_date_drops_month_on_very_narrow_label(self):
+        """A label too narrow for "Sep 2024" keeps just the year."""
+        custom_config: dict[str, float] = {
+            "page_width": 612,
+            "page_height": 792,
+            "labels_per_row": 1,
+            "label_rows": 1,
+            "label_width": 100,
+            "label_height": 40,
+            "label_margin_x": 5,
+            "label_margin_y": 5,
+            "left_margin": 20,
+            "top_margin": 20,
+            "horizontal_gap": 0,
+            "vertical_gap": 0,
+        }
+        set_data = [{"id": "s1", "name": "Duskmourn", "code": "DSK", "released_at": "2024-09-27"}]
+        drawn = self._drawn_strings(PDFGenerator(set_data, template_config=custom_config))
+        assert "DSK - 2024" in drawn
+
     def test_letter_is_top_aligned(self):
         """The divider letter is anchored to the top of the label, not centered."""
         set_data = [
