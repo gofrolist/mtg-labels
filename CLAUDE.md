@@ -23,3 +23,5 @@ MTG Label Generator — a web app for generating printable Avery label sheets fo
 
 - Pre-commit hooks: ruff lint, ruff format, pyright, end-of-file-fixer, trailing-whitespace, check-merge-conflict
 - Python 3.15+, Bun (frontend package manager)
+- Commit and PR titles follow Conventional Commits, and the type matters: release-please (`release-please-config.json`) cuts a release, and so a deploy, only for `feat`, `fix`, `perf`, `revert` and `deps`. Pick `refactor`, `chore`, `ci`, `test` or `docs` for changes users don't see
+- Deploys run only when a release PR is merged (or CI is run by hand on `main`); `.github/scripts/release-check.sh` makes that call

@@ -6,13 +6,15 @@ on:
     branches: [ main ]
 
 # Deploys only ever follow a green Frontend CI run on main: there is
-# deliberately no tag trigger, which would deploy without CI.
+# deliberately no tag trigger, which would deploy without CI. Of those runs, only
+# a release-please release of `frontend` (or a run started by hand) deploys, so
+# ordinary commits don't spend Vercel's daily deployment quota.
 
 permissions:
   contents: read
 
 jobs:
-  vercel-deploy:
+  release-check:
     # workflow_run `branches:` matches the triggering run's head branch NAME, so a
     # fork PR opened from the fork's own `main` would also match. Only continue for
     # runs of this repo's own push/dispatch events.
@@ -22,6 +24,29 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository &&
         contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event)
       }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.workflow_run.head_sha }}
+        fetch-depth: 2  # the parent, to compare release versions
+        persist-credentials: false
+
+    # Deploy only release commits (or a CI run started by hand), not every push.
+    - name: Is this a frontend release?
+      id: check
+      env:
+        EVENT: ${{ github.event.workflow_run.event }}
+      run: .github/scripts/release-check.sh frontend "$EVENT"
+
+  vercel-deploy:
+    needs: release-check
+    if: needs.release-check.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The Vercel secrets live in this environment, limited to main.

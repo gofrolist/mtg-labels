@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "7c1a9040addde821ab06fdd6c6ae85ed02c1c2e6",
+  "include-component-in-tag": true,
+  "bump-minor-pre-major": true,
+  "packages": {
+    "frontend": {
+      "release-type": "node",
+      "component": "frontend"
+    },
+    "backend": {
+      "release-type": "python",
+      "component": "backend",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='mtg-labels')].version"
+        },
+        {
+          "type": "json",
+          "path": "/frontend/openapi.json",
+          "jsonpath": "$.info.version"
+        }
+      ]
+    }
+  }
+}
