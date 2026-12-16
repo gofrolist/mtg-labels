@@ -25,8 +25,11 @@
 # uv binary as a pinned alias stage (copied into the builder below).
 FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uvbin
 
-# Shared, pinned Python base — one digest for both builder and runtime.
-FROM python:3.15-alpine3.24@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS pybase
+# Shared, pinned Python base — one digest for both builder and runtime. Pulled
+# from Amazon's mirror of Docker's official images (same image, same digest):
+# Docker Hub rate-limits anonymous pulls per IP, and GitHub's shared runners hit
+# that limit (429s on 2026-12-17 failed every CI attempt for an hour).
+FROM public.ecr.aws/docker/library/python:3.15-alpine3.24@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS pybase
 
 # ---------------------------------------------------------------------------
 # Build stage
