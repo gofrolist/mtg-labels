@@ -10,12 +10,14 @@ on:
 # read the build run's own head_sha — main's HEAD at trigger time — which can
 # differ from the commit CI tested, so it went looking for a tag that didn't
 # exist yet.) Deploys only ever follow a green Backend CI run on main: there is
-# deliberately no tag trigger, which would deploy without CI.
+# deliberately no tag trigger, which would deploy without CI. Of those runs, only
+# a release-please release of `backend` (or a run started by hand) builds and
+# deploys.
 
 permissions: {}
 
 jobs:
-  docker:
+  release-check:
     # workflow_run `branches:` matches the triggering run's head branch NAME, so a
     # fork PR opened from the fork's own `main` would also match. Only continue for
     # runs of this repo's own push/dispatch events.
@@ -25,6 +27,29 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository &&
         contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event)
       }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.workflow_run.head_sha }}
+        fetch-depth: 2  # the parent, to compare release versions
+        persist-credentials: false
+
+    # Deploy only release commits (or a CI run started by hand), not every push.
+    - name: Is this a backend release?
+      id: check
+      env:
+        EVENT: ${{ github.event.workflow_run.event }}
+      run: .github/scripts/release-check.sh backend "$EVENT"
+
+  docker:
+    needs: release-check
+    if: needs.release-check.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

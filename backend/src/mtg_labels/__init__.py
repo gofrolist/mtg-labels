@@ -14,5 +14,6 @@ if _pyproject_path.exists():
         _pyproject_data = load(f)
         __version__ = _pyproject_data["project"]["version"]
 else:
-    # Fallback if pyproject.toml is not found (shouldn't happen in normal usage)
-    __version__ = "0.0.0"
+    # Fallback if pyproject.toml is not found (shouldn't happen in normal usage).
+    # Not a version number, so release-please's version bump leaves it alone.
+    __version__ = "unknown"

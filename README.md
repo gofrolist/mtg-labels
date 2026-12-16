@@ -66,12 +66,25 @@ Per-side commands (single tests, API client generation, …) are in
   typecheck, tests, `pip-audit` + `bandit`, the generated API client staying in
   sync, and a Docker build + smoke test that renders a real PDF. Required
   checks: `tests & lint`, `docker build & smoke`, `Frontend CI`.
-- **Deploys** follow a green CI run on `main` only: the backend image is pushed
-  to GHCR and deployed to Fly.io by digest; the frontend is built and deployed
-  with the Vercel CLI (Vercel's own Git builds are skipped). Both deploy jobs
-  run in the `Production` environment.
+- **Releases** come from [release-please](https://github.com/googleapis/release-please):
+  each push to `main` updates one release PR with the next versions and
+  CHANGELOGs for `frontend` and `backend`, worked out from the Conventional
+  Commits since the last release. Only `feat`, `fix`, `perf`, `revert` and
+  `deps` commits start a release; `ci`, `chore`, `refactor`, `test`, `docs` and
+  `build` ride along with the next one.
+- **Deploys** happen when a release PR is merged, not on every commit. They
+  still only follow a green CI run on `main`, and only for the component whose
+  version the release bumped: the backend image is pushed to GHCR and deployed
+  to Fly.io by digest; the frontend is built and deployed with the Vercel CLI
+  (Vercel's own Git builds are skipped). Both deploy jobs run in the
+  `Production` environment. To deploy `main` without a release, run
+  **Backend CI** or **Frontend CI** by hand on `main` (Actions → Run workflow).
 - **Dependabot** opens grouped weekly updates (7-day cooldown; security updates
-  immediately), auto-merged once the required checks pass.
+  immediately), auto-merged once the required checks pass. Updates to what runs
+  in production (backend packages, the Docker base image, frontend packages) are
+  committed as `deps:` and so land in the release PR, and deploy when it's
+  merged. Actions, pre-commit, the Vercel CLI and backend dev tools use `ci:` /
+  `chore:` and don't start a release.
 - **Refresh set icons** runs weekly: it refreshes `backend/static/images` from
   Scryfall and opens a PR when anything changed.
 

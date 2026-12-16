@@ -13,9 +13,13 @@ on:
 permissions:
   contents: read
 
+# On main every commit gets its own group, so a later push never cancels or
+# replaces the run of an earlier one: a release commit's run is what deploys it
+# (see .github/scripts/release-check.sh), and losing it would skip the release.
+# Elsewhere a new push still cancels the branch's older run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   changes:

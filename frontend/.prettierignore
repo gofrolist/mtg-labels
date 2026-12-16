@@ -9,3 +9,6 @@ openapi.json
 # would be overwritten on the next generation)
 src/api/model
 src/api/queries
+
+# Written by release-please on each release
+CHANGELOG.md

@@ -1,8 +1,13 @@
 """Unit tests for mtg_labels package __init__.py."""
 
+import tomllib
+from pathlib import Path
+
 
 def test_package_version():
-    """Test that package version is defined."""
+    """The package version is the one in pyproject.toml (release-please bumps it there)."""
     from src.mtg_labels import __version__
 
-    assert __version__ == "0.1.0"
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    with pyproject.open("rb") as f:
+        assert __version__ == tomllib.load(f)["project"]["version"]

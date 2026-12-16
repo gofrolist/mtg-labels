@@ -1,0 +1,52 @@
+name: Release Please
+on:
+  push:
+    branches: [ main ]
+
+# Deploys happen per release, not per commit: every push to main updates one
+# release PR (versions + CHANGELOGs for `frontend` and `backend`, from the
+# Conventional Commits since the last release). Merging that PR tags the
+# releases, and the CI run on the merge commit deploys whichever component's
+# version it bumped (see .github/scripts/release-check.sh). Only user-facing
+# commit types (feat, fix, perf, revert, deps) start a release; ci, chore,
+# refactor, test and docs ride along with the next one. Dependabot commits
+# production dependency updates as `deps` (see .github/dependabot.yml), so they
+# land in the release PR too.
+
+permissions: {}
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write       # release commits, tags and GitHub releases
+      issues: write         # release PR labels
+      pull-requests: write  # the release PR
+      actions: write        # dispatch CI on the release PR branch
+    steps:
+    - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+      id: release
+
+    # A PR opened or pushed with GITHUB_TOKEN doesn't start CI on its own, and the
+    # release PR can't merge without the required checks. workflow_dispatch events
+    # always run, so dispatch both CI workflows on the PR branch each time
+    # release-please updates it (as refresh-set-icons.yml does). Neither deploy
+    # workflow follows these runs: both only deploy after CI runs on main.
+    #
+    # `|| '{}'`: step env is evaluated even when the `if` is false, and `pr` is
+    # empty on a run that tags a release or finds nothing to release, where a
+    # bare fromJSON('') would fail the job (seen in mtg-edh-builder).
+    - name: Run CI on the release PR
+      if: steps.release.outputs.prs_created == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
+      run: |
+        gh workflow run backend-ci.yml --repo "$REPO" --ref "$BRANCH"
+        gh workflow run frontend-ci.yml --repo "$REPO" --ref "$BRANCH"
