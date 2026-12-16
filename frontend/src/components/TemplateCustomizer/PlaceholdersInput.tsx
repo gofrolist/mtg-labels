@@ -1,4 +1,4 @@
-import { getTemplate, getDefaultTemplate } from '../../constants/templates'
+import { labelsPerPage } from '../../utils/templateUtils'
 import type { CustomTemplateDimensions } from '../../types'
 import { NumberInput } from '../NumberInput/NumberInput'
 
@@ -17,10 +17,11 @@ export function PlaceholdersInput({
   customTemplate,
   useCustomTemplate,
 }: PlaceholdersInputProps) {
-  const maxPlaceholders =
-    useCustomTemplate && customTemplate
-      ? customTemplate.columns * customTemplate.rows - 1
-      : (getTemplate(templateId) ?? getDefaultTemplate()).labels_per_page - 1
+  // The same cap useSelection applies to the stored value.
+  const maxPlaceholders = Math.max(
+    0,
+    labelsPerPage(templateId, Boolean(useCustomTemplate), customTemplate ?? null) - 1
+  )
 
   return (
     <div className="flex items-center gap-2">

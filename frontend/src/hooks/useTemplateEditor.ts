@@ -1,16 +1,8 @@
 import { useState } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
-import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
+import { DEFAULT_TEMPLATE_ID, PAGE_SIZES } from '../constants/templates'
 import { convertTemplateUnit, getPresetUnit, presetToCustom } from '../utils/templateUtils'
 import type { CustomTemplatesApi } from './useCustomTemplates'
-
-export const PAGE_SIZES: Record<
-  string,
-  { width: number; height: number; unit: TemplateMeasurementUnit; label: string }
-> = {
-  letter: { width: 8.5, height: 11, unit: 'in', label: 'Letter (8.5" x 11")' },
-  a4: { width: 210, height: 297, unit: 'mm', label: 'A4 (210 x 297 mm)' },
-}
 
 export interface TemplateEditorOptions {
   customTemplate: CustomTemplateDimensions | null

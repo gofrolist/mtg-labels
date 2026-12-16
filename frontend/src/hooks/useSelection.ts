@@ -5,10 +5,10 @@ import {
   isAlphabetSelection,
   isCustomTemplateDimensions,
   isFiniteNumber,
-  isNumberRecord,
   isRecord,
   isStringArray,
 } from '../utils/guards'
+import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../utils/selection'
 import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
 import { labelsPerPage } from '../utils/templateUtils'
 
@@ -34,10 +34,11 @@ function parseStoredSelection(value: unknown): Partial<SelectionState> {
   if (!isRecord(value)) return {}
   const parsed: Partial<SelectionState> = {}
   if (isStringArray(value.selectedSetIds)) parsed.selectedSetIds = value.selectedSetIds
-  if (isNumberRecord(value.quantities)) parsed.quantities = value.quantities
+  if (isRecord(value.quantities)) parsed.quantities = parseQuantities(value.quantities)
   if (typeof value.templateId === 'string' || value.templateId === null)
     parsed.templateId = value.templateId
-  if (isFiniteNumber(value.placeholders)) parsed.placeholders = value.placeholders
+  if (isFiniteNumber(value.placeholders))
+    parsed.placeholders = Math.max(0, Math.round(value.placeholders))
   if (value.customTemplate === null || isCustomTemplateDimensions(value.customTemplate))
     parsed.customTemplate = value.customTemplate
   if (typeof value.useCustomTemplate === 'boolean')
@@ -80,42 +81,21 @@ export function useSelection() {
   }, [storedSelection, perPage])
 
   const toggleSetSelection = useCallback((setId: string) => {
-    setSelection(prev => {
-      const isSelected = prev.selectedSetIds.includes(setId)
-      return {
-        ...prev,
-        selectedSetIds: isSelected
-          ? prev.selectedSetIds.filter(id => id !== setId)
-          : [...prev.selectedSetIds, setId],
-      }
-    })
+    setSelection(prev => ({ ...prev, selectedSetIds: toggleId(prev.selectedSetIds, setId) }))
   }, [])
 
   const selectSets = useCallback((ids: string[]) => {
-    setSelection(prev => {
-      const existing = new Set(prev.selectedSetIds)
-      for (const id of ids) existing.add(id)
-      return { ...prev, selectedSetIds: [...existing] }
-    })
+    setSelection(prev => ({ ...prev, selectedSetIds: addIds(prev.selectedSetIds, ids) }))
   }, [])
 
   const deselectSets = useCallback((ids: string[]) => {
-    setSelection(prev => {
-      const toRemove = new Set(ids)
-      return {
-        ...prev,
-        selectedSetIds: prev.selectedSetIds.filter(id => !toRemove.has(id)),
-      }
-    })
+    setSelection(prev => ({ ...prev, selectedSetIds: removeIds(prev.selectedSetIds, ids) }))
   }, [])
 
   const setQuantity = useCallback((itemId: string, quantity: number) => {
     setSelection(prev => ({
       ...prev,
-      quantities: {
-        ...prev.quantities,
-        [itemId]: Math.max(1, Math.min(100, quantity)),
-      },
+      quantities: { ...prev.quantities, [itemId]: clampQuantity(quantity) },
     }))
   }, [])
 
@@ -124,7 +104,7 @@ export function useSelection() {
   }, [])
 
   const setPlaceholders = useCallback((placeholders: number) => {
-    setSelection(prev => ({ ...prev, placeholders: Math.max(0, placeholders) }))
+    setSelection(prev => ({ ...prev, placeholders: Math.max(0, Math.round(placeholders)) }))
   }, [])
 
   const selectAllSets = useCallback((setIds: string[]) => {

@@ -16,8 +16,21 @@ export function countLabelItems(
   useCustomQuantity: boolean,
   dividerCount: number
 ): number {
-  const base = ids.reduce((sum, id) => sum + (useCustomQuantity ? (quantities[id] ?? 1) : 1), 0)
+  const base = ids.reduce((sum, id) => sum + copiesOf(id, quantities, useCustomQuantity), 0)
   return base * Math.max(dividerCount, 1)
+}
+
+/** Each id repeated once per copy, as the PDF request lists them. */
+export function expandByQuantity(
+  ids: string[],
+  quantities: Record<string, number>,
+  useCustomQuantity: boolean
+): string[] {
+  return ids.flatMap(id => Array<string>(copiesOf(id, quantities, useCustomQuantity)).fill(id))
+}
+
+function copiesOf(id: string, quantities: Record<string, number>, useCustomQuantity: boolean) {
+  return useCustomQuantity ? (quantities[id] ?? 1) : 1
 }
 
 /**

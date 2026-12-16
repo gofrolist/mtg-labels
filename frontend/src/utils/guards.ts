@@ -21,11 +21,6 @@ export function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
-/** A `Record<string, number>` such as a per-id quantity map. */
-export function isNumberRecord(value: unknown): value is Record<string, number> {
-  return isRecord(value) && Object.values(value).every(isFiniteNumber)
-}
-
 const UNITS: readonly TemplateMeasurementUnit[] = ['in', 'mm', 'cm']
 const ALPHABET_MODES: readonly AlphabetSelection['mode'][] = ['off', 'all', 'custom']
 

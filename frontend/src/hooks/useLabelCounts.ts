@@ -34,10 +34,7 @@ export function useLabelCounts(
     useCustomQuantity,
     viewMode === 'matrix' ? dividersPerSet : 0
   )
-  let totalTypeLabels = 0
-  for (const typeId of selectedTypeIds) {
-    totalTypeLabels += useCustomQuantity ? typeQuantities[typeId] || 1 : 1
-  }
+  const totalTypeLabels = countLabelItems(selectedTypeIds, typeQuantities, useCustomQuantity, 0)
 
   const perPage = labelsPerPage(
     selection.templateId,

@@ -2,11 +2,11 @@ import { useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { generatePDF } from '../../api/client'
 import { MAX_LABEL_ITEMS } from '../../constants/limits'
-import { LABEL_TEMPLATES } from '../../constants/templates'
+import { presetTemplate } from '../../constants/templates'
 import { customTemplateError } from '../../utils/templateValidation'
 import { labelsPerPage as labelsPerPageFor } from '../../utils/templateUtils'
 import type { AlphabetSelection, CustomTemplateDimensions } from '../../types'
-import { countDividersPerSet, countLabelItems } from '../../utils/labelCount'
+import { countDividersPerSet, countLabelItems, expandByQuantity } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 import { customTemplateToBackendFormat } from '../../utils/unitConversion'
 import { ErrorDisplay } from '../ErrorDisplay'
@@ -132,45 +132,28 @@ export function PDFGenerator({
           ? customTemplateToBackendFormat(customTemplate)
           : undefined
 
-      const backendTemplateId = templateId && LABEL_TEMPLATES[templateId] ? templateId : 'avery5160'
+      const backendTemplateId = presetTemplate(templateId).id
 
-      let blob: Blob
-
-      if (viewMode !== 'types') {
-        const expandedSetIds: string[] = []
-        for (const id of selectedSetIds) {
-          const qty = useCustomQuantity ? (quantities[id] ?? 1) : 1
-          for (let i = 0; i < qty; i++) {
-            expandedSetIds.push(id)
-          }
-        }
-
-        blob = await generatePDF({
-          setIds: expandedSetIds,
-          template: backendTemplateId,
-          placeholders,
-          customTemplate: backendCustomTemplate,
-          viewMode: 'sets',
-          letters: letters.length > 0 ? letters : undefined,
-          dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
-        })
-      } else {
-        const expandedTypeIds: string[] = []
-        for (const id of selectedTypeIds) {
-          const qty = useCustomQuantity ? (quantities[id] ?? 1) : 1
-          for (let i = 0; i < qty; i++) {
-            expandedTypeIds.push(id)
-          }
-        }
-
-        blob = await generatePDF({
-          cardTypeIds: expandedTypeIds,
-          template: backendTemplateId,
-          placeholders,
-          customTemplate: backendCustomTemplate,
-          viewMode: 'types',
-        })
-      }
+      const expandedIds = expandByQuantity(selectedIds, quantities, useCustomQuantity)
+      const blob = await generatePDF(
+        viewMode === 'types'
+          ? {
+              cardTypeIds: expandedIds,
+              template: backendTemplateId,
+              placeholders,
+              customTemplate: backendCustomTemplate,
+              viewMode: 'types',
+            }
+          : {
+              setIds: expandedIds,
+              template: backendTemplateId,
+              placeholders,
+              customTemplate: backendCustomTemplate,
+              viewMode: 'sets',
+              letters: letters.length > 0 ? letters : undefined,
+              dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
+            }
+      )
 
       setShowDonateModal(true)
 

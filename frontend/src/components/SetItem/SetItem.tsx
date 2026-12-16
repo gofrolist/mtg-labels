@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { MTGSet } from '../../types'
 import { NumberInput } from '../NumberInput/NumberInput'
+import { MAX_QUANTITY, MIN_QUANTITY } from '../../utils/selection'
 
 interface SetItemProps {
   set: MTGSet
@@ -62,8 +63,8 @@ export const SetItem = memo(function SetItem({
       {isSelected && showQuantityInput && (
         <NumberInput
           integer
-          min={1}
-          max={100}
+          min={MIN_QUANTITY}
+          max={MAX_QUANTITY}
           value={quantity}
           onValueChange={value => onQuantityChange(set.id, value)}
           className="w-12 ml-auto px-1 py-0.5 text-xs border border-mtg-border rounded bg-mtg-card-bg text-mtg-text flex-shrink-0"

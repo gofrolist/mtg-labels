@@ -2,7 +2,9 @@ import { useState, useRef, useEffect, useId } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
 import { LABEL_TEMPLATES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
-import { PAGE_SIZES, useTemplateEditor } from '../../hooks/useTemplateEditor'
+import { useTemplateEditor } from '../../hooks/useTemplateEditor'
+import { PAGE_SIZES } from '../../constants/templates'
+import { pageSizeKey } from '../../utils/templateUtils'
 import { customTemplateError } from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
@@ -322,15 +324,12 @@ export function TemplateCustomizer({
                   <select
                     id={quickSizeId}
                     value={
-                      template.unit === 'in' &&
-                      Math.abs(template.pageWidth - 8.5) < 0.1 &&
-                      Math.abs(template.pageHeight - 11) < 0.1
-                        ? 'letter'
-                        : template.unit === 'mm' &&
-                            Math.abs(template.pageWidth - 210) < 2 &&
-                            Math.abs(template.pageHeight - 297) < 2
-                          ? 'a4'
-                          : ''
+                      pageSizeKey(
+                        template.pageWidth,
+                        template.pageHeight,
+                        template.unit,
+                        template.unit === 'mm' ? 2 : 0.1
+                      ) ?? ''
                     }
                     onChange={e => handlePageSize(e.target.value)}
                     className={inputClasses}
