@@ -25,7 +25,10 @@ interface MatrixBuilderProps {
   onGoToTypes: () => void
 }
 
-/** Mirror the backend's "April 2021" second-line date format. */
+/**
+ * Mirror the backend's "April 2021" second-line date format. (On labels too
+ * narrow for it the PDF falls back to "Apr 2021"; the preview has no width.)
+ */
 function formatReleaseDate(releasedAt: string | null | undefined): string {
   if (!releasedAt) return ''
   const parsed = new Date(`${releasedAt}T00:00:00`)
