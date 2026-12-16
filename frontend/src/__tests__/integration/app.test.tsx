@@ -88,6 +88,49 @@ describe('App', () => {
     expect(screen.queryByText('No sets found')).not.toBeInTheDocument()
   })
 
+  it('Select All during a search adds the matches and keeps the rest of the selection', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    const search = searchBox()
+
+    await user.type(search, 'alp')
+    await user.click(await screen.findByRole('button', { name: 'Select All' }))
+    await user.clear(search)
+    await user.type(search, 'gam')
+    await screen.findByText('(1 set found)')
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    expect(counter()).toHaveTextContent('2 labels / 1 page')
+
+    // Deselect All while searching removes only the matches.
+    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
+    expect(counter()).toHaveTextContent('1 labels / 1 page')
+  })
+
+  it('Select All on the Types tab acts on the search matches only', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    await user.click(screen.getByRole('button', { name: /Types/ }))
+    await screen.findByText('White')
+    const search = searchBox()
+
+    await user.type(search, 'inst')
+    await screen.findByText('(1 types found)')
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    expect(counter()).toHaveTextContent('1 labels / 1 page')
+
+    await user.clear(search)
+    await user.type(search, 'creature')
+    await screen.findByText('(2 types found)')
+    expect(screen.getByRole('button', { name: 'Select All' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    expect(counter()).toHaveTextContent('3 labels / 1 page')
+
+    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
+    expect(counter()).toHaveTextContent('1 labels / 1 page')
+  })
+
   it('shows a reset action when the set filter hides every set', async () => {
     stubApi(SETS.map(s => ({ ...s, card_count: 1 })))
     renderApp()

@@ -35,11 +35,18 @@ export function useSetBrowser(sets: MTGSet[], query: string, actions: SetSelecti
 
   const allSelected = isAllSetsSelected(filteredSets.map(s => s.id))
 
+  // During a search the button acts on the matching sets only, leaving the
+  // rest of the selection alone; otherwise it selects every listed set or
+  // clears the selection.
   const toggleAll = () => {
     const allSetIds = filteredSets.map(set => set.id)
+    const searching = query.trim() !== ''
     resetManualGroups()
     if (isAllSetsSelected(allSetIds)) {
-      deselectAllSets()
+      if (searching) deselectSets(allSetIds)
+      else deselectAllSets()
+    } else if (searching) {
+      selectSets(allSetIds)
     } else {
       selectAllSets(allSetIds)
     }

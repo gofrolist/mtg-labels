@@ -32,8 +32,11 @@ export function useTypeBrowser(
   )
 
   const filteredTypes = useMemo(() => filterTypesByQuery(cardTypes, query), [cardTypes, query])
-  const allTypeIds = useMemo(() => allDividerTypeIds(cardTypes), [cardTypes])
-  const allSelected = allTypeIds.every(id => selectedTypeIds.includes(id))
+  const searching = query.trim() !== ''
+  // Select All acts on what is listed: every type, or the search matches.
+  const listedTypeIds = useMemo(() => allDividerTypeIds(filteredTypes), [filteredTypes])
+  const allSelected =
+    listedTypeIds.length > 0 && listedTypeIds.every(id => selectedTypeIds.includes(id))
 
   const toggleGroup = (groupName: string) => {
     setOpenGroups(prev => {
@@ -64,13 +67,21 @@ export function useTypeBrowser(
     }
   }
 
+  // During a search, only the matching types are added or removed and the
+  // rest of the selection is kept.
   const toggleAll = () => {
+    const listedColors = Object.keys(filteredTypes)
     if (allSelected) {
-      deselectAllTypes()
-      setOpenGroups(new Set())
+      if (searching) {
+        deselectTypes(listedTypeIds)
+      } else {
+        deselectAllTypes()
+        setOpenGroups(new Set())
+      }
     } else {
-      selectAllTypes(allTypeIds)
-      setOpenGroups(new Set(Object.keys(cardTypes)))
+      if (searching) selectTypes(listedTypeIds)
+      else selectAllTypes(listedTypeIds)
+      setOpenGroups(prev => new Set([...prev, ...listedColors]))
     }
   }
 
