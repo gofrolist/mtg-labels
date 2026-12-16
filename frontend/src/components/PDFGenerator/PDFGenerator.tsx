@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { generatePDF } from '../../api/client'
 import { MAX_LABEL_ITEMS } from '../../constants/limits'
 import { LABEL_TEMPLATES } from '../../constants/templates'
+import { customTemplateError } from '../../utils/templateValidation'
+import { labelsPerPage as labelsPerPageFor } from '../../utils/templateUtils'
 import type { AlphabetSelection, CustomTemplateDimensions } from '../../types'
 import { countDividersPerSet, countLabelItems } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
@@ -66,6 +68,12 @@ export function PDFGenerator({
       }.`
     : null
 
+  // A custom template the backend would reject: say why up front instead of
+  // posting it and showing the 400.
+  const templateError =
+    useCustomTemplate && customTemplate ? customTemplateError(customTemplate) : null
+  const templateMessage = templateError ? `Custom template: ${templateError}` : null
+
   const handleGenerate = async () => {
     const hasSelection = selectedIds.length > 0
     if (!hasSelection) {
@@ -80,13 +88,16 @@ export function PDFGenerator({
       return
     }
 
-    const labelsPerPage =
-      useCustomTemplate && customTemplate
-        ? customTemplate.columns * customTemplate.rows
-        : (templateId && LABEL_TEMPLATES[templateId]
-            ? LABEL_TEMPLATES[templateId]
-            : LABEL_TEMPLATES.avery5160
-          ).labels_per_page
+    if (templateMessage) {
+      setError(templateMessage)
+      return
+    }
+
+    const labelsPerPage = labelsPerPageFor(
+      templateId,
+      Boolean(useCustomTemplate),
+      customTemplate ?? null
+    )
 
     if (placeholders < 0 || placeholders >= labelsPerPage) {
       setError(`Placeholders must be between 0 and ${labelsPerPage - 1}.`)
@@ -164,8 +175,8 @@ export function PDFGenerator({
   }
 
   // Show a click-triggered error, or proactively explain the disabled button
-  // when the selection is over the label cap.
-  const displayMessage = error ?? overLimitMessage
+  // when the selection is over the label cap or the custom template is invalid.
+  const displayMessage = error ?? overLimitMessage ?? templateMessage
 
   return (
     <>
@@ -173,7 +184,13 @@ export function PDFGenerator({
 
       <button
         onClick={handleGenerate}
-        disabled={loading || alphabetInvalid || overLimit || selectedIds.length === 0}
+        disabled={
+          loading ||
+          alphabetInvalid ||
+          overLimit ||
+          templateError !== null ||
+          selectedIds.length === 0
+        }
         className="h-9 px-4 py-0 flex items-center gap-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
       >
         {loading ? (

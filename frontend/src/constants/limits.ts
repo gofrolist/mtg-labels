@@ -7,3 +7,10 @@
  * frontend guards against it up front. Keep this value in sync with the backend.
  */
 export const MAX_LABEL_ITEMS = 500
+
+/**
+ * Custom template bounds, mirroring the backend's `MAX_LABELS_PER_AXIS` and
+ * `MAX_TEMPLATE_DIMENSION` (points) in `src/config.py`. Keep in sync.
+ */
+export const MAX_LABELS_PER_AXIS = 100
+export const MAX_TEMPLATE_DIMENSION_PT = 5000
