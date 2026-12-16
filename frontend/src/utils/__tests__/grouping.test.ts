@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { groupSetsByType, filterSetsByQuery } from '../grouping'
+import { groupSetsByType, filterSetsByQuery, filterTypesByQuery } from '../grouping'
 import type { MTGSet } from '../../types'
 
 const mockSets: MTGSet[] = [
@@ -63,5 +63,27 @@ describe('filterSetsByQuery', () => {
   it('is case-insensitive', () => {
     const filtered = filterSetsByQuery(mockSets, 'test')
     expect(filtered).toHaveLength(2)
+  })
+
+  it('ignores surrounding whitespace, e.g. from mobile autocomplete', () => {
+    expect(filterSetsByQuery(mockSets, 'Core Set ')).toHaveLength(1)
+    expect(filterSetsByQuery(mockSets, '  ts1 ')).toHaveLength(1)
+  })
+
+  it('returns all sets for a whitespace-only query', () => {
+    expect(filterSetsByQuery(mockSets, '   ')).toHaveLength(3)
+  })
+})
+
+describe('filterTypesByQuery', () => {
+  const cardTypes = { White: ['Creature', 'Instant'], Blue: ['Sorcery'] }
+
+  it('ignores surrounding whitespace', () => {
+    expect(filterTypesByQuery(cardTypes, 'creature ')).toEqual({ White: ['Creature'] })
+    expect(filterTypesByQuery(cardTypes, ' blue')).toEqual({ Blue: ['Sorcery'] })
+  })
+
+  it('returns everything for a whitespace-only query', () => {
+    expect(filterTypesByQuery(cardTypes, '  ')).toBe(cardTypes)
   })
 })

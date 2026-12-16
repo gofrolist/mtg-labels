@@ -97,6 +97,55 @@ describe('useSelection', () => {
   })
 })
 
+describe('useSelection skip labels', () => {
+  beforeEach(() => {
+    localStorageMock.clear()
+  })
+
+  it('caps skip labels to the current template without losing the stored value', () => {
+    const { result } = renderHook(() => useSelection())
+    act(() => result.current.setTemplate('avery5160')) // 30 per page
+    act(() => result.current.setPlaceholders(25))
+    expect(result.current.selection.placeholders).toBe(25)
+
+    act(() => result.current.setTemplate('averyl7160')) // 21 per page
+    expect(result.current.selection.placeholders).toBe(20)
+
+    act(() => result.current.setTemplate('avery5160'))
+    expect(result.current.selection.placeholders).toBe(25)
+  })
+
+  it('caps skip labels for a custom grid', () => {
+    const { result } = renderHook(() => useSelection())
+    act(() => result.current.setPlaceholders(10))
+    act(() =>
+      result.current.setCustomTemplate({
+        pageWidth: 8.5,
+        pageHeight: 11,
+        unit: 'in',
+        marginTop: 0.5,
+        marginLeft: 0.2,
+        columns: 2,
+        rows: 2,
+        horizontalGap: 0,
+        verticalGap: 0,
+        labelWidth: 2,
+        labelHeight: 1,
+      })
+    )
+    expect(result.current.selection.placeholders).toBe(10) // custom grid not in use yet
+    act(() => result.current.setUseCustomTemplate(true))
+    expect(result.current.selection.placeholders).toBe(3)
+  })
+
+  it('keeps the selection object stable when nothing is capped', () => {
+    const { result, rerender } = renderHook(() => useSelection())
+    const first = result.current.selection
+    rerender()
+    expect(result.current.selection).toBe(first)
+  })
+})
+
 describe('useSelection alphabet', () => {
   beforeEach(() => {
     localStorage.clear()

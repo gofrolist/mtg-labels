@@ -18,15 +18,15 @@ export function groupSetsByType(sets: MTGSet[]): Record<string, MTGSet[]> {
 }
 
 /**
- * Filter sets by search query (case-insensitive).
+ * Filter sets by search query (case-insensitive, surrounding whitespace
+ * ignored: mobile autocomplete often leaves a trailing space).
  * Matches against set name and code.
  */
 export function filterSetsByQuery(sets: MTGSet[], query: string): MTGSet[] {
-  if (!query.trim()) {
+  const lowerQuery = query.trim().toLowerCase()
+  if (!lowerQuery) {
     return sets
   }
-
-  const lowerQuery = query.toLowerCase()
 
   return sets.filter(
     set =>
@@ -35,15 +35,15 @@ export function filterSetsByQuery(sets: MTGSet[], query: string): MTGSet[] {
 }
 
 /**
- * Filter card types by search query (case-insensitive). A color name match
+ * Filter card types by search query (case-insensitive, trimmed). A color name match
  * keeps all of that color's types; colors left with no types are dropped.
  */
 export function filterTypesByQuery(
   cardTypes: Record<string, string[]>,
   query: string
 ): Record<string, string[]> {
-  if (!query.trim()) return cardTypes
-  const lowerQuery = query.toLowerCase()
+  const lowerQuery = query.trim().toLowerCase()
+  if (!lowerQuery) return cardTypes
   const result: Record<string, string[]> = {}
   for (const [color, types] of Object.entries(cardTypes)) {
     const filtered = types.filter(

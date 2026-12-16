@@ -22,7 +22,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
-      docker: ${{ github.event_name != 'pull_request' || steps.filter.outputs.docker == 'true' }}
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
@@ -33,12 +32,6 @@ jobs:
               - 'backend/**'
               - '.github/workflows/backend-ci.yml'
               - '.github/workflows/backend-build.yml'
-            docker:
-              - 'backend/Dockerfile'
-              - 'backend/.dockerignore'
-              - 'backend/pyproject.toml'
-              - 'backend/uv.lock'
-              - '.github/workflows/backend-ci.yml'
 
   test:
     name: tests & lint
@@ -85,10 +78,14 @@ jobs:
     - name: Pytest
       run: uv run pytest -q --cov --cov-report=term-missing
 
+  # Runs for every backend change, not only Dockerfile / lockfile ones: the
+  # image is built --no-dev and copies only listed folders, so a source change
+  # that imports a dev-only package or adds a runtime folder passes the tests
+  # but breaks the image. Runs alongside the tests, so it adds no wall-clock time.
   docker-build:
     name: docker build & smoke
     needs: changes
-    if: needs.changes.outputs.docker == 'true'
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

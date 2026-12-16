@@ -3,6 +3,7 @@ import type { MTGSet, SetFilterPreferences } from '../../types'
 import { KNOWN_SET_TYPES, getSetTypeMeta } from '../../constants/setTypes'
 import { DEFAULT_IGNORED_SET_CODES } from '../../constants/setFilterDefaults'
 import { SET_FILTER_PANEL_ID } from './SetFilterNavButton'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface SetFilterCustomizerProps {
   isOpen: boolean
@@ -164,18 +165,13 @@ export function SetFilterCustomizer({
             <p className="text-xs text-mtg-text-muted mb-2">
               Hide sets with fewer cards than this.
             </p>
-            <input
+            <NumberInput
               id={minSizeId}
-              type="number"
+              integer
               min={SIZE_INPUT_MIN}
               max={SIZE_INPUT_MAX}
               value={preferences.minimumSetSize}
-              onChange={e => {
-                const v = parseInt(e.target.value, 10)
-                if (Number.isNaN(v)) return
-                const clamped = Math.max(SIZE_INPUT_MIN, Math.min(SIZE_INPUT_MAX, v))
-                onMinimumSetSizeChange(clamped)
-              }}
+              onValueChange={onMinimumSetSizeChange}
               aria-label="Minimum set size"
               className="h-9 w-32 px-3 border border-mtg-border rounded-lg bg-mtg-input-bg text-mtg-text text-sm"
             />

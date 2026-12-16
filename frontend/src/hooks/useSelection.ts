@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import type { AlphabetSelection, CustomTemplateDimensions, SelectionState } from '../types'
 import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
 import {
@@ -10,6 +10,7 @@ import {
   isStringArray,
 } from '../utils/guards'
 import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
+import { labelsPerPage } from '../utils/templateUtils'
 
 const SELECTION_STORAGE_KEY = 'selection-state'
 
@@ -48,7 +49,7 @@ function parseStoredSelection(value: unknown): Partial<SelectionState> {
 }
 
 export function useSelection() {
-  const [selection, setSelection] = useState<SelectionState>(() => {
+  const [storedSelection, setSelection] = useState<SelectionState>(() => {
     if (isStorageAvailable()) {
       return { ...initialState, ...parseStoredSelection(getStorageItem(SELECTION_STORAGE_KEY)) }
     }
@@ -57,9 +58,26 @@ export function useSelection() {
 
   useEffect(() => {
     if (isStorageAvailable()) {
-      setStorageItem(SELECTION_STORAGE_KEY, selection)
+      setStorageItem(SELECTION_STORAGE_KEY, storedSelection)
     }
-  }, [selection])
+  }, [storedSelection])
+
+  // Skip labels can't fill a whole page. Switching to a template with fewer
+  // labels per page (or editing a custom grid) can leave the stored value too
+  // high, so everything reads it capped to the current template. The stored
+  // value itself is left alone: a custom grid passes through small sizes while
+  // being typed ("12" columns via "1"), and clamping it then would lose it.
+  const perPage = labelsPerPage(
+    storedSelection.templateId,
+    storedSelection.useCustomTemplate,
+    storedSelection.customTemplate
+  )
+  const selection = useMemo(() => {
+    const maxPlaceholders = Math.max(0, perPage - 1)
+    return storedSelection.placeholders > maxPlaceholders
+      ? { ...storedSelection, placeholders: maxPlaceholders }
+      : storedSelection
+  }, [storedSelection, perPage])
 
   const toggleSetSelection = useCallback((setId: string) => {
     setSelection(prev => {
