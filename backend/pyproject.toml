@@ -27,7 +27,6 @@ dev = [
     "pytest-asyncio>=1.4.0",
     "httpx>=0.24.0",
     "pytest-mock>=3.11.0",
-    "psutil>=5.9.0",
     "pyyaml>=6.0",
     "ruff>=0.16.2",
     "pyright>=1.1.411",
