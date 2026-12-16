@@ -6,6 +6,17 @@ from unittest.mock import Mock
 
 import pytest
 
+from src.cache.cache_manager import get_cache_manager
+
+
+@pytest.fixture(autouse=True)
+def _forget_cold_fetch_failures():
+    """A failed first fetch fails fast for a while on the shared cache manager;
+    don't let one test's mocked outage fail the next test's fetch."""
+    get_cache_manager()._cold_failures.clear()
+    yield
+    get_cache_manager()._cold_failures.clear()
+
 
 @pytest.fixture
 def mock_scryfall_response() -> dict:

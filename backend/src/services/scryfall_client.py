@@ -14,7 +14,7 @@ from src.config import (
     SCRYFALL_API_HEADERS,
     SCRYFALL_API_RATE_LIMIT_DELAY,
     SCRYFALL_API_RETRY_ATTEMPTS,
-    SCRYFALL_API_TIMEOUT,
+    SCRYFALL_API_TIMEOUTS,
     logger,
 )
 
@@ -83,7 +83,7 @@ class ScryfallClient:
         def fetch_from_api() -> list[dict]:
             self._apply_rate_limit()
             try:
-                response = self.session.get(self.BASE_URL, timeout=SCRYFALL_API_TIMEOUT)
+                response = self.session.get(self.BASE_URL, timeout=SCRYFALL_API_TIMEOUTS)
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching sets: {e}")
                 raise HTTPException(
@@ -210,7 +210,7 @@ class ScryfallClient:
             url = "https://api.scryfall.com/catalog/card-types"
 
             try:
-                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUT)
+                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUTS)
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching card types catalog: {e}")
                 raise HTTPException(
@@ -273,7 +273,7 @@ class ScryfallClient:
             url = "https://api.scryfall.com/symbology"
 
             try:
-                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUT)
+                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUTS)
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching symbology: {e}")
                 raise HTTPException(

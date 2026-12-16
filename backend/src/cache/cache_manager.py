@@ -21,6 +21,7 @@ from cachetools import TTLCache
 from src.config import (
     CACHE_MAX_SIZE,
     CACHE_TTL_SECONDS,
+    COLD_FETCH_FAILURE_SECONDS,
     STALE_REFRESH_RETRY_SECONDS,
     SYMBOL_CACHE_DIR,
     logger,
@@ -69,6 +70,10 @@ class CacheManager:
         self._key_locks: dict[str, threading.Lock] = {}
         self._refresh_threads: dict[str, threading.Thread] = {}
         self._retry_at: dict[str, float] = {}
+        # A failed first fetch (nothing to serve stale) is remembered for
+        # COLD_FETCH_FAILURE_SECONDS: {key: (until, error)}. Callers in that
+        # window get the error at once instead of each retrying the upstream.
+        self._cold_failures: dict[str, tuple[float, BaseException]] = {}
         self._swr_lock = threading.Lock()
 
         # Lazily-loaded symbol version manifest ({symbol_id: version}). Shared
@@ -170,6 +175,7 @@ class CacheManager:
         with self._swr_lock:
             self._last_good.clear()
             self._retry_at.clear()
+            self._cold_failures.clear()
         self._hits = 0
         self._misses = 0
         self._errors = 0
@@ -186,7 +192,9 @@ class CacheManager:
           ``STALE_REFRESH_RETRY_SECONDS``. So once a key has been fetched, a
           request never waits on, or fails because of, the upstream again.
         - Never fetched: fetched synchronously; concurrent callers share the
-          one fetch. A failure raises.
+          one fetch. A failure raises, and for ``COLD_FETCH_FAILURE_SECONDS``
+          afterwards every caller gets that error at once, so an outage right
+          after a restart doesn't queue each request behind its own fetch.
 
         Args:
             key: Cache key
@@ -205,17 +213,40 @@ class CacheManager:
             self._start_refresh(key, fetch_func)
             return stale
 
+        self._raise_recent_cold_failure(key)
         with self._key_lock(key):
-            # Another caller may have fetched it while this one waited.
+            # Another caller may have fetched it, or failed to, while this one waited.
             with self._memory_lock:
                 value = self._memory_cache.get(key)
             if value is not None:
                 return value
+            self._raise_recent_cold_failure(key)
             try:
                 return self._fetch_and_store(key, fetch_func)
             except Exception as e:
-                logger.error(f"Error fetching value for key {key}: {e}")
+                with self._swr_lock:
+                    self._cold_failures[key] = (
+                        time.monotonic() + COLD_FETCH_FAILURE_SECONDS,
+                        e,
+                    )
+                logger.error(
+                    f"Error fetching value for key {key} "
+                    f"(failing fast for {COLD_FETCH_FAILURE_SECONDS}s): {e}"
+                )
                 raise
+
+    def _raise_recent_cold_failure(self, key: str) -> None:
+        """Re-raise the error of a first fetch of ``key`` that failed moments ago."""
+        with self._swr_lock:
+            failure = self._cold_failures.get(key)
+            if failure is None:
+                return
+            until, error = failure
+            if time.monotonic() >= until:
+                del self._cold_failures[key]
+                return
+        # Drop the earlier traceback so it doesn't grow with every re-raise.
+        raise error.with_traceback(None)
 
     def _key_lock(self, key: str) -> threading.Lock:
         with self._swr_lock:
@@ -227,6 +258,7 @@ class CacheManager:
         with self._swr_lock:
             self._last_good[key] = value
             self._retry_at.pop(key, None)
+            self._cold_failures.pop(key, None)
         return value
 
     def _start_refresh(self, key: str, fetch_func: Callable[[], Any]) -> None:
