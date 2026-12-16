@@ -1,0 +1,8 @@
+{
+  "name": "vercel-cli",
+  "private": true,
+  "description": "The Vercel CLI that frontend-deploy.yml runs, locked here (bun.lock) so its whole dependency tree is pinned and Dependabot keeps it current.",
+  "dependencies": {
+    "vercel": "69.2.0"
+  }
+}

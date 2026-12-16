@@ -81,3 +81,16 @@ updates:
     groups:
       pre-commit:
         patterns: ["*"]
+
+  - package-ecosystem: "bun"
+    directory: "/.github/vercel-cli"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      vercel-cli:
+        patterns: ["*"]
+      vercel-cli-security:
+        applies-to: security-updates
+        patterns: ["*"]
