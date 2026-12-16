@@ -29,7 +29,6 @@ describe('PDF Generation Integration', () => {
     const mockBlob = new Blob(['pdf content'], { type: 'application/pdf' })
     vi.mocked(generatePDF).mockResolvedValue(mockBlob)
 
-    const onSuccess = vi.fn()
     render(
       <PDFGenerator
         selectedSetIds={['set-1', 'set-2']}
@@ -37,7 +36,6 @@ describe('PDF Generation Integration', () => {
         useCustomQuantity={false}
         templateId="avery5160"
         placeholders={0}
-        onSuccess={onSuccess}
       />
     )
 
@@ -52,8 +50,19 @@ describe('PDF Generation Integration', () => {
       }
       return originalCreateElement(tagName)
     })
-    appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation((node: Node) => node)
-    removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation((node: Node) => node)
+    // Intercept only the download link: the donate modal is portaled into body.
+    const appendChild = document.body.appendChild.bind(document.body)
+    const removeChild = document.body.removeChild.bind(document.body)
+    appendChildSpy = vi
+      .spyOn(document.body, 'appendChild')
+      .mockImplementation(<T extends Node>(node: T) =>
+        node instanceof HTMLAnchorElement ? node : appendChild(node)
+      )
+    removeChildSpy = vi
+      .spyOn(document.body, 'removeChild')
+      .mockImplementation(<T extends Node>(node: T) =>
+        node instanceof HTMLAnchorElement ? node : removeChild(node)
+      )
 
     const button = screen.getByRole('button', { name: /pdf/i })
     fireEvent.click(button)
@@ -74,6 +83,9 @@ describe('PDF Generation Integration', () => {
       expect(mockClick).toHaveBeenCalled()
       expect(removeChildSpy).toHaveBeenCalled()
     })
+
+    // A successful download asks for a donation.
+    expect(await screen.findByRole('dialog', { name: /thank you/i })).toBeInTheDocument()
   })
 
   it('shows error when placeholders are invalid', async () => {
