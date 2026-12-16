@@ -8,18 +8,20 @@ repos:
         exclude: '(frontend/src/api/|backend/static/images/|^\.agents/skills/)'
       - id: check-merge-conflict
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
-    hooks:
-      # Python only: ruff also formats Markdown code blocks, which would rewrite docs.
-      - id: ruff
-        args: [--fix]
-        types_or: [python, pyi]
-      - id: ruff-format
-        types_or: [python, pyi]
-
+  # Ruff runs from backend/uv.lock, so the hook and CI can't drift apart.
+  # Python only: ruff also formats Markdown code blocks, which would rewrite docs.
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run --project backend ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project backend ruff format
+        language: system
+        types_or: [python, pyi]
       - id: pyright
         name: pyright
         entry: bash -c 'cd backend && uv run pyright src/'

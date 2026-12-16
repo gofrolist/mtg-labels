@@ -6,6 +6,7 @@ on:
     branches: [ main ]
     paths:
       - 'frontend/**'
+      - '.github/vercel-cli/**'
       - '.github/workflows/frontend-ci.yml'
       - '.github/workflows/frontend-deploy.yml'
 
@@ -30,6 +31,9 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              # The deploy's locked Vercel CLI: its Dependabot updates must run
+              # something before they auto-merge.
+              - '.github/vercel-cli/**'
               - '.github/workflows/frontend-ci.yml'
               - '.github/workflows/frontend-deploy.yml'
 
@@ -55,6 +59,18 @@ jobs:
 
     - name: Install dependencies
       run: bun install --frozen-lockfile
+
+    # Fails on a high or critical advisory, like pip-audit on the backend.
+    - name: Dependency vulnerability scan (bun audit)
+      run: bun audit --audit-level=high
+
+    # The deploy job installs this lockfile and runs the CLI with the Vercel
+    # token. Prove it installs and starts here first. (Not audited: the CLI
+    # pins its own dependencies, so its advisories can't be fixed from here.)
+    - name: Vercel CLI installs from its lockfile
+      run: |
+        bun install --frozen-lockfile --cwd ../.github/vercel-cli
+        ../.github/vercel-cli/node_modules/.bin/vercel --version
 
     - name: Verify generated API code is up-to-date
       run: |
