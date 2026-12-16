@@ -4,6 +4,8 @@ import os
 from unittest.mock import patch
 
 import pytest
+from pypdf import PdfReader
+from pypdf.generic import ContentStream, DictionaryObject
 
 from src.services import pdf_generator
 from src.services.pdf_generator import PDFGenerator
@@ -75,3 +77,89 @@ def test_svg_is_parsed_once_and_again_after_the_file_changes(tmp_path):
         os.utime(icon, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
         generator._draw_svg_symbol(str(icon), 0, 0, 20, "Set")
         assert parse.call_count == 2
+
+
+# --- A repeated icon is written into the PDF once (a form XObject) -------------
+
+
+def _sets(ids: list[str]) -> list[dict]:
+    return [{"id": i, "name": "Set", "code": "SET", "released_at": "2021-04-23"} for i in ids]
+
+
+def _icon_forms(pdf) -> int:
+    """Form XObjects across the PDF's pages, counted once each."""
+    seen = set()
+    for page in PdfReader(pdf).pages:
+        resources = page["/Resources"].get_object()
+        assert isinstance(resources, DictionaryObject)
+        xobjects = resources.get("/XObject", {})
+        for ref in xobjects.values():
+            if ref.get_object().get("/Subtype") == "/Form":
+                seen.add(ref.idnum)
+    return len(seen)
+
+
+def _form_uses(pdf) -> int:
+    """How many times the pages paint a form (the ``Do`` operator)."""
+    pdf.seek(0)
+    return sum(
+        1
+        for page in PdfReader(pdf).pages
+        for _, operator in ContentStream(page.get_contents(), page.pdf).operations
+        if operator == b"Do"
+    )
+
+
+def _render(items: list[dict], icon_for, view_mode: str = "sets"):
+    with patch("src.services.pdf_generator.get_symbol_file", side_effect=icon_for):
+        return PDFGenerator(items, view_mode=view_mode).generate()
+
+
+@pytest.fixture
+def icons(tmp_path):
+    def make(name: str) -> str:
+        path = tmp_path / f"{name}.svg"
+        path.write_text(SVG.format(w=10))
+        return str(path)
+
+    return make
+
+
+@pytest.mark.unit
+def test_icon_of_a_set_on_many_labels_is_one_form(icons):
+    icon = icons("a")
+    pdf = _render(_sets(["a"] * 40), lambda _: icon)  # two pages
+    assert _icon_forms(pdf) == 1
+    # The repeat is known from the request, so even the first label uses the form.
+    assert _form_uses(pdf) == 40
+
+
+@pytest.mark.unit
+def test_icons_used_once_stay_inline(icons):
+    files = {i: icons(i) for i in "abc"}
+    pdf = _render(_sets(list("abc")), lambda s: files[s["id"]])
+    assert _icon_forms(pdf) == 0
+
+
+@pytest.mark.unit
+def test_icon_shared_by_different_sets_becomes_a_form_on_second_use(icons):
+    # Not predictable from the request (different set ids), so the first label
+    # draws it inline and the rest use the form made on the second.
+    shared = icons("shared")
+    pdf = _render(_sets(["x", "y", "z"]), lambda _: shared)
+    assert _icon_forms(pdf) == 1
+    assert _form_uses(pdf) == 2
+
+
+@pytest.mark.unit
+def test_types_view_writes_each_mana_symbol_once(icons):
+    mana = {color: icons(color) for color in ("White", "Blue")}
+    items = [
+        {"id": f"{color}:T{i}", "type": f"T{i}", "color": color}
+        for color in mana
+        for i in range(20)
+    ]
+    with patch.object(PDFGenerator, "_get_mana_symbol_file", lambda self, c: mana[c]):
+        pdf = _render(items, lambda _: None, view_mode="types")
+    assert _icon_forms(pdf) == 2
+    assert _form_uses(pdf) == 40

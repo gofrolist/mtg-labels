@@ -1,10 +1,11 @@
 """PDF generation service for MTG Label Generator."""
 
 import io
+import math
 import os
 import threading
 import time
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -151,6 +152,22 @@ class PDFGenerator:
         # "types" view needs it), reused across colors within one generation.
         # Color -> mana symbol file, resolved once per PDF (not once per label).
         self._mana_symbol_files: dict[str, str | None] = {}
+        # A repeated icon is written once per PDF as a form XObject that each of
+        # its labels references; an icon used once stays inline. (One stream per
+        # form made 500 distinct icons ~40% bigger than inline in the page
+        # stream, which deflate compresses as a whole.) Repeats are known from the
+        # request: a set fills many labels in the matrix view, and a color's mana
+        # symbol is on every label of that color. Files of those keys go in
+        # _svg_repeated as they're resolved; any other icon gets its form on its
+        # second use.
+        self._set_label_counts = Counter(item.get("id") or "" for item in selected_sets)
+        self._color_label_counts = Counter(
+            item.get("color" if view_mode == "types" else "divider_color") or ""
+            for item in selected_sets
+        )
+        self._svg_repeated: set[str] = set()
+        self._svg_drawn_once: set[str] = set()
+        self._svg_forms: dict[str, str] = {}
 
         # Performance metrics
         self.start_time: float | None = None
@@ -482,7 +499,10 @@ class PDFGenerator:
         """The set's icon file, looked up once per PDF (a set can fill many labels)."""
         key = set_data.get("id") or ""
         if key not in self._set_symbol_files:
-            self._set_symbol_files[key] = get_symbol_file(set_data)
+            symbol_file = get_symbol_file(set_data)
+            self._set_symbol_files[key] = symbol_file
+            if symbol_file and self._set_label_counts[key] > 1:
+                self._svg_repeated.add(symbol_file)
         return self._set_symbol_files[key]
 
     def _mana_symbol_file(self, color: str) -> str | None:
@@ -493,7 +513,10 @@ class PDFGenerator:
         must not do it 490 times.
         """
         if color not in self._mana_symbol_files:
-            self._mana_symbol_files[color] = self._get_mana_symbol_file(color)
+            symbol_file = self._get_mana_symbol_file(color)
+            self._mana_symbol_files[color] = symbol_file
+            if symbol_file and self._color_label_counts[color] > 1:
+                self._svg_repeated.add(symbol_file)
         return self._mana_symbol_files[color]
 
     def _get_scryfall_client(self) -> ScryfallClient:
@@ -645,19 +668,64 @@ class PDFGenerator:
             label_x, label_y, scaled_width, scaled_symbol_height, left_x
         )
 
+        # Defining a form mid-page is safe: ReportLab sets the page's drawing
+        # aside and restores it (stream and canvas state) at endForm().
+        form_name = self._svg_form(local_file, drawing, set_name)
+
         logger.debug(f"Drawing SVG symbol at ({symbol_x}, {symbol_y})")
         self.canvas.saveState()
         self.canvas.translate(symbol_x, symbol_y)
         self.canvas.scale(scale_factor, scale_factor)
+        if form_name is None:
+            self._draw_svg_at_origin(drawing, self._content_box(drawing, set_name))
+        else:
+            self.canvas.doForm(form_name)
+        self.canvas.restoreState()
 
+    @staticmethod
+    def _content_box(drawing: Any, set_name: str) -> tuple[float, float, float, float] | None:
+        """The drawing's content bounds as (x, y, width, height), or None if unavailable."""
         try:
-            bounds = drawing.getBounds()
-            self.canvas.translate(-bounds[0], -bounds[1])
+            x0, y0, x1, y1 = drawing.getBounds()
         except Exception as e:
             logger.error(f"Error translating drawing for set '{set_name}': {e}")
+            return None
+        return x0, y0, x1 - x0, y1 - y0
 
+    def _draw_svg_at_origin(
+        self, drawing: Any, box: tuple[float, float, float, float] | None
+    ) -> None:
+        """Draw ``drawing`` at its own scale with its content's lower-left at the origin."""
+        if box is not None:
+            self.canvas.translate(-box[0], -box[1])
         renderPDF.draw(drawing, self.canvas, 0, 0)
-        self.canvas.restoreState()
+
+    def _svg_form(self, local_file: str, drawing: Any, set_name: str) -> str | None:
+        """The form XObject for a repeated icon, or None to draw this one inline.
+
+        The form is written into the PDF on first use of an icon known to repeat,
+        else on its second use. It holds the drawing as ``_draw_svg_at_origin``
+        draws it, so placing it is translate + scale + ``Do``.
+        """
+        form_name = self._svg_forms.get(local_file)
+        if form_name is not None:
+            return form_name
+        if local_file not in self._svg_repeated and local_file not in self._svg_drawn_once:
+            self._svg_drawn_once.add(local_file)
+            return None
+
+        box = self._content_box(drawing, set_name)
+        width, height = (box[2], box[3]) if box else (drawing.width, drawing.height)
+        # A form's BBox clips what it draws; the default (the page) is too small
+        # for a drawing in px units. Size it from the content, with a margin all
+        # round for stroke widths, which getBounds() leaves out.
+        pad = math.ceil(max(width, height, 1))
+        form_name = f"icon{len(self._svg_forms)}"
+        self.canvas.beginForm(form_name, -pad, -pad, width + pad, height + pad)
+        self._draw_svg_at_origin(drawing, box)
+        self.canvas.endForm()
+        self._svg_forms[local_file] = form_name
+        return form_name
 
     def _draw_raster_symbol(
         self,
