@@ -2,10 +2,12 @@
 
 import logging
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from src.api.middleware import internal_error_response
 from src.config import logger
 
 
@@ -16,13 +18,15 @@ def setup_error_handlers(app: FastAPI) -> None:
         app: FastAPI application instance
     """
 
-    @app.exception_handler(HTTPException)
-    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    # Registered for Starlette's HTTPException (FastAPI's subclasses it) so the
+    # router's own 404 / 405 get the envelope too.
+    @app.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         """Handle HTTP exceptions with structured error responses.
 
         Args:
             request: FastAPI request object
-            exc: HTTPException instance
+            exc: HTTPException instance (FastAPI's or Starlette's)
 
         Returns:
             JSONResponse with error details
@@ -77,28 +81,12 @@ def setup_error_handlers(app: FastAPI) -> None:
             },
         )
 
+    # Fallback only: unhandled exceptions are normally turned into a 500 by
+    # UnhandledErrorMiddleware, inside CORS and the security headers. A handler
+    # registered for Exception runs in Starlette's outermost
+    # ServerErrorMiddleware, so its response has neither; it still catches an
+    # error raised by a middleware outside UnhandledErrorMiddleware.
     @app.exception_handler(Exception)
     async def general_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-        """Handle unexpected exceptions with safe error responses.
-
-        Args:
-            request: FastAPI request object
-            exc: Exception instance
-
-        Returns:
-            JSONResponse with generic error message
-        """
-        logger.exception(
-            f"{request.method} {request.url.path}: unhandled {type(exc).__name__}: {exc}",
-        )
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={
-                "error": {
-                    "type": "InternalServerError",
-                    "status_code": status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    "detail": "An unexpected error occurred",
-                    "path": request.url.path,
-                }
-            },
-        )
+        """Handle unexpected exceptions with safe error responses."""
+        return internal_error_response(request, exc)
