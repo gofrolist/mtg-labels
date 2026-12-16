@@ -45,14 +45,15 @@ WORKDIR /app
 
 # 1) Install third-party deps first. This layer is cached and only rebuilds
 #    when pyproject.toml / uv.lock change — not on every source edit.
+#    --locked fails the build if uv.lock is out of date with pyproject.toml.
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-install-project
+    uv sync --locked --no-dev --no-install-project
 
 # 2) Copy the source and install the project on top of the cached deps layer.
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+    uv sync --locked --no-dev
 
 # Pre-compile the app source so cold starts skip import-time compilation.
 # UV_COMPILE_BYTECODE only compiles installed packages, not the modules imported
