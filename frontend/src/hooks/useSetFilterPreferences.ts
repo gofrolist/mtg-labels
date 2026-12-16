@@ -1,6 +1,7 @@
-import { useState, useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SetFilterPreferences } from '../types'
-import { getStorageItem, setStorageItem } from '../utils/localStorage'
+import { getStorageItem, removeStorageItem, setStorageItem } from '../utils/localStorage'
+import { isFiniteNumber, isRecord, isStringArray } from '../utils/guards'
 import {
   DEFAULT_SET_TYPES,
   DEFAULT_IGNORED_SET_CODES,
@@ -8,6 +9,13 @@ import {
 } from '../constants/setFilterDefaults'
 
 export const STORAGE_KEY = 'set-filter-preferences'
+
+/**
+ * Only the fields the user changed are stored. The rest come from the current
+ * defaults on every load, so a set type or ignored code added to the defaults
+ * later reaches users who once changed only, say, the minimum size.
+ */
+type Overrides = Partial<SetFilterPreferences>
 
 function buildDefaults(): SetFilterPreferences {
   return {
@@ -17,53 +25,101 @@ function buildDefaults(): SetFilterPreferences {
   }
 }
 
-function isValid(value: unknown): value is SetFilterPreferences {
-  if (!value || typeof value !== 'object') return false
-  const v = value as Partial<SetFilterPreferences>
-  return (
-    Array.isArray(v.activeSetTypes) &&
-    v.activeSetTypes.every(t => typeof t === 'string') &&
-    Array.isArray(v.ignoredSetCodes) &&
-    v.ignoredSetCodes.every(c => typeof c === 'string') &&
-    typeof v.minimumSetSize === 'number' &&
-    Number.isFinite(v.minimumSetSize)
-  )
+function sameItems(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false
+  const set = new Set(a)
+  return b.every(item => set.has(item))
+}
+
+/** Drops overrides that equal the current defaults: they'd only freeze them. */
+function withoutDefaults(overrides: Overrides): Overrides {
+  const defaults = buildDefaults()
+  const result: Overrides = {}
+  if (overrides.activeSetTypes && !sameItems(overrides.activeSetTypes, defaults.activeSetTypes)) {
+    result.activeSetTypes = overrides.activeSetTypes
+  }
+  if (
+    overrides.ignoredSetCodes &&
+    !sameItems(overrides.ignoredSetCodes, defaults.ignoredSetCodes)
+  ) {
+    result.ignoredSetCodes = overrides.ignoredSetCodes
+  }
+  if (
+    overrides.minimumSetSize !== undefined &&
+    overrides.minimumSetSize !== defaults.minimumSetSize
+  ) {
+    result.minimumSetSize = overrides.minimumSetSize
+  }
+  return result
+}
+
+/** Keeps each stored field that parses; a bad one falls back to its default alone. */
+function readOverrides(): Overrides {
+  const stored = getStorageItem(STORAGE_KEY)
+  if (stored === null) return {}
+  if (!isRecord(stored)) {
+    console.warn('Invalid set filter preferences in localStorage; using defaults')
+    return {}
+  }
+  const overrides: Overrides = {}
+  const invalid: string[] = []
+  if ('activeSetTypes' in stored) {
+    if (isStringArray(stored.activeSetTypes)) overrides.activeSetTypes = stored.activeSetTypes
+    else invalid.push('activeSetTypes')
+  }
+  if ('ignoredSetCodes' in stored) {
+    if (isStringArray(stored.ignoredSetCodes)) overrides.ignoredSetCodes = stored.ignoredSetCodes
+    else invalid.push('ignoredSetCodes')
+  }
+  if ('minimumSetSize' in stored) {
+    if (isFiniteNumber(stored.minimumSetSize)) overrides.minimumSetSize = stored.minimumSetSize
+    else invalid.push('minimumSetSize')
+  }
+  if (invalid.length > 0) {
+    console.warn(
+      `Invalid set filter preferences in localStorage (${invalid.join(', ')}); using defaults for those`
+    )
+  }
+  return withoutDefaults(overrides)
+}
+
+function persist(overrides: Overrides): void {
+  if (Object.keys(overrides).length === 0) removeStorageItem(STORAGE_KEY)
+  else setStorageItem(STORAGE_KEY, overrides)
 }
 
 export function useSetFilterPreferences() {
-  const [preferences, setPreferences] = useState<SetFilterPreferences>(() => {
-    const stored = getStorageItem(STORAGE_KEY)
-    if (stored === null) return buildDefaults()
-    if (!isValid(stored)) {
-      console.warn('Invalid set filter preferences in localStorage; using defaults')
-      return buildDefaults()
-    }
-    return stored
-  })
+  const [overrides, setOverrides] = useState<Overrides>(readOverrides)
+  const preferences = useMemo<SetFilterPreferences>(
+    () => ({ ...buildDefaults(), ...overrides }),
+    [overrides]
+  )
 
-  const persist = useCallback((updated: SetFilterPreferences) => {
-    setPreferences(updated)
-    setStorageItem(STORAGE_KEY, updated)
+  // Also runs on mount, which rewrites a snapshot stored by an older version
+  // without the fields that equal today's defaults.
+  useEffect(() => persist(overrides), [overrides])
+
+  // Functional update, so two changes in one event both land.
+  const update = useCallback((change: Overrides) => {
+    setOverrides(prev => withoutDefaults({ ...prev, ...change }))
   }, [])
 
   const setActiveSetTypes = useCallback(
-    (types: string[]) => persist({ ...preferences, activeSetTypes: types }),
-    [preferences, persist]
+    (types: string[]) => update({ activeSetTypes: types }),
+    [update]
   )
 
   const setIgnoredSetCodes = useCallback(
-    (codes: string[]) => persist({ ...preferences, ignoredSetCodes: codes }),
-    [preferences, persist]
+    (codes: string[]) => update({ ignoredSetCodes: codes }),
+    [update]
   )
 
   const setMinimumSetSize = useCallback(
-    (size: number) => persist({ ...preferences, minimumSetSize: size }),
-    [preferences, persist]
+    (size: number) => update({ minimumSetSize: size }),
+    [update]
   )
 
-  const reset = useCallback(() => {
-    persist(buildDefaults())
-  }, [persist])
+  const reset = useCallback(() => setOverrides({}), [])
 
   return {
     preferences,

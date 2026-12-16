@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
+import { isFiniteNumber, isRecord, isStringArray } from '../utils/guards'
 
 export const TYPE_SELECTION_STORAGE_KEY = 'type-selection-state'
 
@@ -18,15 +19,27 @@ const initialState: TypeSelectionState = {
   quantities: {},
 }
 
-function isValid(value: unknown): value is TypeSelectionState {
-  if (!value || typeof value !== 'object') return false
-  const v = value as Partial<TypeSelectionState>
-  return (
-    Array.isArray(v.selectedTypeIds) &&
-    v.selectedTypeIds.every(id => typeof id === 'string') &&
-    typeof v.quantities === 'object' &&
-    v.quantities !== null
-  )
+const MIN_QUANTITY = 1
+const MAX_QUANTITY = 100
+
+function clampQuantity(quantity: number): number {
+  return Math.max(MIN_QUANTITY, Math.min(MAX_QUANTITY, Math.round(quantity)))
+}
+
+/**
+ * Parses a stored selection field by field. A bad id list starts the selection
+ * empty; a bad quantity drops only that entry (it falls back to the default of 1).
+ * A string quantity would otherwise turn label totals into string concatenation.
+ */
+function parseStored(value: unknown): TypeSelectionState | null {
+  if (!isRecord(value) || !isStringArray(value.selectedTypeIds)) return null
+  const quantities: Record<string, number> = {}
+  if (isRecord(value.quantities)) {
+    for (const [typeId, quantity] of Object.entries(value.quantities)) {
+      if (isFiniteNumber(quantity)) quantities[typeId] = clampQuantity(quantity)
+    }
+  }
+  return { selectedTypeIds: value.selectedTypeIds, quantities }
 }
 
 export function useTypeSelection() {
@@ -34,11 +47,12 @@ export function useTypeSelection() {
     if (!isStorageAvailable()) return initialState
     const saved = getStorageItem(TYPE_SELECTION_STORAGE_KEY)
     if (saved === null) return initialState
-    if (!isValid(saved)) {
+    const parsed = parseStored(saved)
+    if (parsed === null) {
       console.warn('Invalid type selection in localStorage; starting empty')
       return initialState
     }
-    return { ...initialState, ...saved }
+    return parsed
   })
 
   useEffect(() => {
@@ -86,7 +100,7 @@ export function useTypeSelection() {
       ...prev,
       quantities: {
         ...prev.quantities,
-        [typeId]: Math.max(1, Math.min(100, quantity)),
+        [typeId]: clampQuantity(quantity),
       },
     }))
   }, [])

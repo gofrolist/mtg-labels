@@ -115,4 +115,19 @@ describe('useTypeSelection', () => {
     act(() => result.current.toggleTypeSelection('White:Creature'))
     expect(result.current.typeSelection.quantities['White:Creature']).toBe(4)
   })
+
+  it('drops stored quantities that are not numbers and clamps the rest', () => {
+    localStorageMock.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        selectedTypeIds: ['White:Creature', 'Blue:Instant', 'Red:Sorcery'],
+        quantities: { 'White:Creature': '3', 'Blue:Instant': 4, 'Red:Sorcery': 900 },
+      })
+    )
+    const { result } = renderHook(() => useTypeSelection())
+    expect(result.current.typeSelection).toEqual({
+      selectedTypeIds: ['White:Creature', 'Blue:Instant', 'Red:Sorcery'],
+      quantities: { 'Blue:Instant': 4, 'Red:Sorcery': 100 },
+    })
+  })
 })
