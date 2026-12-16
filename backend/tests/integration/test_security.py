@@ -356,3 +356,47 @@ class TestPerItemValidation:
         )
         assert response.status_code == 400
         assert "too long" in response.json()["error"]["detail"].lower()
+
+
+ORIGIN = "https://mtg-labels.vercel.app"
+
+
+@pytest.mark.integration
+class TestErrorResponses:
+    """Every error a browser can get is the JSON envelope it can read."""
+
+    def test_unhandled_exception_is_a_500_with_cors_and_security_headers(self):
+        failing_app = create_app()
+
+        @failing_app.get("/api/boom")
+        def boom() -> None:
+            raise RuntimeError("kaboom")
+
+        with TestClient(failing_app, raise_server_exceptions=False) as c:
+            response = c.get("/api/boom", headers={"Origin": ORIGIN})
+
+        assert response.status_code == 500
+        # Without CORS headers the browser hides the body behind a CORS error.
+        assert response.headers["access-control-allow-origin"] == ORIGIN
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        error = response.json()["error"]
+        assert error["type"] == "InternalServerError"
+        assert error["path"] == "/api/boom"
+        assert "kaboom" not in response.text
+
+    def test_unknown_path_is_a_404_envelope(self, client):
+        response = client.get("/api/nope", headers={"Origin": ORIGIN})
+        assert response.status_code == 404
+        assert response.json()["error"] == {
+            "type": "HTTPException",
+            "status_code": 404,
+            "detail": "Not Found",
+            "path": "/api/nope",
+        }
+        assert response.headers["access-control-allow-origin"] == ORIGIN
+
+    def test_wrong_method_is_a_405_envelope_that_keeps_allow(self, client):
+        response = client.delete("/api/sets")
+        assert response.status_code == 405
+        assert response.json()["error"]["status_code"] == 405
+        assert "GET" in response.headers["allow"]

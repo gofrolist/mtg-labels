@@ -1,17 +1,18 @@
-"""HTTP middleware: body-size cap, rate limiting, security headers, CORS, GZip.
+"""HTTP middleware: body-size cap, rate limiting, security headers, CORS, GZip,
+and turning unhandled exceptions into a 500.
 
 ``install_middleware`` adds them all; their order matters and is explained
 there. ``error_body`` is the JSON error envelope every API error uses.
 """
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.api.rate_limit import RateLimiter, get_client_ip
-from src.config import CORS_ORIGINS, DEBUG, RATE_LIMIT_WINDOW_SECONDS
+from src.config import CORS_ORIGINS, DEBUG, RATE_LIMIT_WINDOW_SECONDS, logger
 
 
 def error_body(status_code: int, error_type: str, detail: str, path: str) -> dict:
@@ -24,6 +25,58 @@ def error_body(status_code: int, error_type: str, detail: str, path: str) -> dic
             "path": path,
         }
     }
+
+
+def internal_error_response(request: Request, exc: Exception) -> JSONResponse:
+    """Log an unhandled exception and build the generic 500 envelope for it."""
+    logger.exception(
+        f"{request.method} {request.url.path}: unhandled {type(exc).__name__}: {exc}",
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=error_body(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "InternalServerError",
+            "An unexpected error occurred",
+            request.url.path,
+        ),
+    )
+
+
+class UnhandledErrorMiddleware:
+    """Turn an exception no handler caught into the JSON 500 envelope.
+
+    Starlette runs an ``Exception`` handler in its outermost
+    ``ServerErrorMiddleware``, outside every middleware added here, so that
+    response gets no CORS headers (the browser reports a CORS error and the
+    frontend can't read the body) and no security headers. This middleware
+    sits inside them instead. If the response had already started, the
+    exception is re-raised: a second response can't be sent.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        response_started = False
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+        except Exception as exc:
+            if response_started:
+                raise
+            response = internal_error_response(Request(scope), exc)
+            await response(scope, receive, send)
 
 
 class BodySizeLimitMiddleware:
@@ -171,7 +224,8 @@ def install_middleware(
     # Middleware below is registered innermost-first. Starlette wraps each newly
     # added middleware AROUND the previously added ones, so the LAST one
     # registered is the OUTERMOST at runtime. Effective request order:
-    #   CORS -> body-size cap -> security headers -> rate limit -> GZip -> route
+    #   CORS -> body-size cap -> security headers -> rate limit -> GZip
+    #   -> unhandled-error 500 -> route
     #
     # The body-size cap is a pure-ASGI middleware that consumes and re-emits the
     # request body. It must sit OUTSIDE the BaseHTTPMiddleware layers (security
@@ -182,6 +236,10 @@ def install_middleware(
     # to the body-size cap's own 413/400 responses too. The body-size cap
     # applies the hardening headers to those responses directly (see _reject);
     # the security-header middleware wraps the rate limiter so 429s carry them.
+
+    # Innermost: an exception no handler caught becomes the JSON 500 here, so
+    # every layer above (security headers, CORS) still applies to it.
+    app.add_middleware(UnhandledErrorMiddleware)
 
     # GZip compression for large responses such as /api/sets. /api/set-icons
     # sends its own pre-compressed body, which this middleware passes through.
