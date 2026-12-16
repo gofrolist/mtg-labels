@@ -3,7 +3,6 @@
 Provides multi-layer caching:
 - In-memory cache for set data (TTL-based, stale-while-revalidate)
 - File-based cache for SVG symbols
-- Cache hit rate monitoring
 """
 
 import json
@@ -33,10 +32,8 @@ class CacheManager:
     Multi-layer cache manager for MTG Label Generator.
 
     Provides:
-    - In-memory TTL cache for set data
+    - In-memory TTL cache for set data, served stale while it refreshes
     - File-based cache for SVG symbols
-    - Cache hit rate monitoring
-    - Cache invalidation on errors
     """
 
     def __init__(
@@ -90,11 +87,6 @@ class CacheManager:
         # can cache it and rebuild only when the files actually changed.
         self._symbol_generation = 0
 
-        # Cache statistics
-        self._hits = 0
-        self._misses = 0
-        self._errors = 0
-
         # Ensure symbol cache directory exists
         self.symbol_cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -110,21 +102,8 @@ class CacheManager:
         Returns:
             Cached value or None if not found/expired
         """
-        try:
-            with self._memory_lock:
-                value = self._memory_cache.get(key)
-            if value is not None:
-                self._hits += 1
-                logger.debug(f"Cache hit for key: {key}")
-                return value
-            else:
-                self._misses += 1
-                logger.debug(f"Cache miss for key: {key}")
-                return None
-        except Exception as e:
-            self._errors += 1
-            logger.error(f"Error getting cache key {key}: {e}")
-            return None
+        with self._memory_lock:
+            return self._memory_cache.get(key)
 
     def set(self, key: str, value: Any) -> None:
         """
@@ -134,13 +113,8 @@ class CacheManager:
             key: Cache key
             value: Value to cache
         """
-        try:
-            with self._memory_lock:
-                self._memory_cache[key] = value
-            logger.debug(f"Cached value for key: {key}")
-        except Exception as e:
-            self._errors += 1
-            logger.error(f"Error setting cache key {key}: {e}")
+        with self._memory_lock:
+            self._memory_cache[key] = value
 
     def invalidate(self, key: str) -> None:
         """
@@ -149,24 +123,8 @@ class CacheManager:
         Args:
             key: Cache key to invalidate
         """
-        try:
-            with self._memory_lock:
-                removed = self._memory_cache.pop(key, None) is not None
-            if removed:
-                logger.debug(f"Invalidated cache key: {key}")
-        except Exception as e:
-            logger.error(f"Error invalidating cache key {key}: {e}")
-
-    def invalidate_on_error(self, key: str) -> None:
-        """
-        Invalidate cache entry on error (for stale data detection).
-
-        Args:
-            key: Cache key to invalidate
-        """
-        self.invalidate(key)
-        self._errors += 1
-        logger.warning(f"Cache invalidated due to error for key: {key}")
+        with self._memory_lock:
+            self._memory_cache.pop(key, None)
 
     def clear(self) -> None:
         """Clear all cache entries."""
@@ -176,9 +134,6 @@ class CacheManager:
             self._last_good.clear()
             self._retry_at.clear()
             self._cold_failures.clear()
-        self._hits = 0
-        self._misses = 0
-        self._errors = 0
         logger.info("Cache cleared")
 
     def get_or_fetch(self, key: str, fetch_func: Callable[[], Any]) -> Any:
@@ -283,7 +238,6 @@ class CacheManager:
         except Exception as e:
             with self._swr_lock:
                 self._retry_at[key] = time.monotonic() + STALE_REFRESH_RETRY_SECONDS
-            self._errors += 1
             logger.warning(
                 f"Refreshing cache key {key} failed, serving the stale value "
                 f"(next attempt in {STALE_REFRESH_RETRY_SECONDS}s): {e}"
@@ -621,38 +575,6 @@ class CacheManager:
                 logger.debug(f"Invalidated symbol cache: {symbol_file}")
         except Exception as e:
             logger.error(f"Error invalidating symbol cache {symbol_file}: {e}")
-
-    # Statistics and monitoring
-
-    def get_hit_rate(self) -> float:
-        """
-        Get cache hit rate.
-
-        Returns:
-            Hit rate as float between 0 and 1, or 0.0 if no requests
-        """
-        total = self._hits + self._misses
-        if total == 0:
-            return 0.0
-        return self._hits / total
-
-    def get_stats(self) -> dict[str, Any]:
-        """
-        Get cache statistics.
-
-        Returns:
-            Dictionary with cache statistics
-        """
-        total = self._hits + self._misses
-        return {
-            "hits": self._hits,
-            "misses": self._misses,
-            "errors": self._errors,
-            "total_requests": total,
-            "hit_rate": self.get_hit_rate(),
-            "cache_size": len(self._memory_cache),
-            "max_size": self.max_size,
-        }
 
 
 # Global cache manager instance

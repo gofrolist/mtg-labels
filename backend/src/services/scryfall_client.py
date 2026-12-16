@@ -106,10 +106,8 @@ class ScryfallClient:
         try:
             return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
         except HTTPException:
-            self.cache_manager.invalidate_on_error(cache_key)
             raise
         except Exception as e:
-            self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching sets: {e}")
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY, detail="Error fetching sets from Scryfall."
@@ -242,10 +240,8 @@ class ScryfallClient:
         try:
             return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
         except HTTPException:
-            self.cache_manager.invalidate_on_error(cache_key)
             raise
         except Exception as e:
-            self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching card types catalog: {e}")
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
@@ -304,10 +300,8 @@ class ScryfallClient:
         try:
             return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
         except HTTPException:
-            self.cache_manager.invalidate_on_error(cache_key)
             raise
         except Exception as e:
-            self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching symbology: {e}")
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
