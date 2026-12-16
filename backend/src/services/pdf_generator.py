@@ -1,6 +1,7 @@
 """PDF generation service for MTG Label Generator."""
 
 import io
+import os
 import threading
 import time
 from collections import OrderedDict
@@ -39,14 +40,29 @@ from src.services.helpers import (
 )
 from src.services.scryfall_client import ScryfallClient
 
-# LRU cache for SVG drawings to avoid re-parsing (memory-efficient)
-# Uses OrderedDict for O(1) access and LRU eviction. PDFs render on worker
-# threads, so every access holds the lock (an OrderedDict reordered from two
-# threads at once can corrupt). The drawings themselves are only read while
-# rendering (transforms go to the canvas), so sharing them is safe.
-_svg_drawing_cache: OrderedDict[str, Any] = OrderedDict()
+# LRU cache of parsed SVG drawings, so an icon is parsed once, not once per PDF.
+# Keyed by (path, mtime): an icon refresh rewrites {id}.svg in place, and the
+# new file must not be served from the old drawing. Sized to hold a whole
+# maximum-size PDF (about 15 KB per drawing). PDFs render on worker threads,
+# so every access holds the lock (an OrderedDict reordered from two threads at
+# once can corrupt). The drawings themselves are only read while rendering
+# (transforms go to the canvas), so sharing them is safe.
+_SvgCacheKey = tuple[str, int]
+_svg_drawing_cache: OrderedDict[_SvgCacheKey, Any] = OrderedDict()
 _svg_drawing_cache_lock = threading.Lock()
-_cache_max_size = SVG_DRAWING_CACHE_MAX_SIZE  # Configurable cache size
+_cache_max_size = SVG_DRAWING_CACHE_MAX_SIZE
+
+# One Scryfall client (and HTTP session) for every types-view PDF's symbology
+# lookup; the symbology itself is cached by the shared cache manager.
+_scryfall_client: ScryfallClient | None = None
+_scryfall_client_lock = threading.Lock()
+
+
+def _svg_cache_key(file_path: str) -> _SvgCacheKey | None:
+    try:
+        return (file_path, os.stat(file_path).st_mtime_ns)
+    except OSError:
+        return None
 
 
 # Register fonts (should be done once at module import)
@@ -133,7 +149,8 @@ class PDFGenerator:
         self._symbology_cache: dict[str, str] | None = None
         # Scryfall client for the symbology fetch (lazily created; only the
         # "types" view needs it), reused across colors within one generation.
-        self._scryfall_client: ScryfallClient | None = None
+        # Color -> mana symbol file, resolved once per PDF (not once per label).
+        self._mana_symbol_files: dict[str, str | None] = {}
 
         # Performance metrics
         self.start_time: float | None = None
@@ -293,7 +310,7 @@ class PDFGenerator:
         # Mana symbol on the left edge; the text starts after it. Mana symbols
         # are square, so they render at the text block's height — reserving that
         # keeps the gap tight instead of padding out to the max symbol width.
-        mana_symbol_file = self._get_mana_symbol_file(mana_color) if mana_color else None
+        mana_symbol_file = self._mana_symbol_file(mana_color) if mana_color else None
         mana_left_x = text_x
         if mana_symbol_file:
             mana_width = min(self.effective_symbol_width, self.text_block_height)
@@ -468,11 +485,24 @@ class PDFGenerator:
             self._set_symbol_files[key] = get_symbol_file(set_data)
         return self._set_symbol_files[key]
 
+    def _mana_symbol_file(self, color: str) -> str | None:
+        """The color's mana symbol file, looked up once per PDF.
+
+        A types PDF has a label per type, and each lookup can mean a symbology
+        fetch and an SVG download if the file is missing, so a 490-label PDF
+        must not do it 490 times.
+        """
+        if color not in self._mana_symbol_files:
+            self._mana_symbol_files[color] = self._get_mana_symbol_file(color)
+        return self._mana_symbol_files[color]
+
     def _get_scryfall_client(self) -> ScryfallClient:
-        """Lazily create the Scryfall client used for the symbology fetch."""
-        if self._scryfall_client is None:
-            self._scryfall_client = ScryfallClient()
-        return self._scryfall_client
+        """The process-wide Scryfall client used for the symbology fetch."""
+        global _scryfall_client
+        with _scryfall_client_lock:
+            if _scryfall_client is None:
+                _scryfall_client = ScryfallClient()
+            return _scryfall_client
 
     def _get_mana_symbol_uri_from_api(self, symbol_code: str, color: str) -> str | None:
         """
@@ -562,12 +592,13 @@ class PDFGenerator:
             left_x: X position of the symbol's left edge (None = top-right corner)
         """
         # Use cached drawing if available (lazy loading optimization)
-        drawing = self._get_cached_svg_drawing(local_file)
+        cache_key = _svg_cache_key(local_file)
+        drawing = self._get_cached_svg_drawing(cache_key) if cache_key else None
         if drawing is None:
             try:
                 drawing = svg2rlg(local_file)
-                if drawing is not None:
-                    self._cache_svg_drawing(local_file, drawing)
+                if drawing is not None and cache_key:
+                    self._cache_svg_drawing(cache_key, drawing)
             except Exception as e:
                 logger.error(f"Error converting SVG to drawing for set '{set_name}': {e}")
                 return
@@ -673,43 +704,24 @@ class PDFGenerator:
         except Exception as e:
             logger.error(f"Error drawing raster symbol: {e}")
 
-    def _get_cached_svg_drawing(self, file_path: str):
-        """Get cached SVG drawing or None if not cached.
-
-        Uses LRU cache: moves accessed item to end (most recently used).
-
-        Args:
-            file_path: Path to SVG file
-
-        Returns:
-            Cached drawing object or None
-        """
+    def _get_cached_svg_drawing(self, key: _SvgCacheKey):
+        """The cached drawing for ``key`` (path, mtime), or None; marks it recently used."""
         with _svg_drawing_cache_lock:
-            if file_path in _svg_drawing_cache:
-                # Move to end (most recently used) for LRU behavior
-                _svg_drawing_cache.move_to_end(file_path)
-                return _svg_drawing_cache[file_path]
+            if key in _svg_drawing_cache:
+                _svg_drawing_cache.move_to_end(key)
+                return _svg_drawing_cache[key]
             return None
 
-    def _cache_svg_drawing(self, file_path: str, drawing: Any) -> None:
-        """Cache SVG drawing for reuse with LRU eviction.
-
-        Args:
-            file_path: Path to SVG file
-            drawing: Drawing object to cache
-        """
+    def _cache_svg_drawing(self, key: _SvgCacheKey, drawing: Any) -> None:
+        """Cache a parsed drawing, evicting the least recently used one when full."""
         with _svg_drawing_cache_lock:
-            if file_path in _svg_drawing_cache:
+            if key in _svg_drawing_cache:
                 # Another thread parsed it first; keep one copy.
-                _svg_drawing_cache.move_to_end(file_path)
+                _svg_drawing_cache.move_to_end(key)
                 return
-            # Limit cache size to prevent memory issues
             if len(_svg_drawing_cache) >= _cache_max_size:
-                # Remove oldest entry (LRU eviction - removes least recently used)
                 _svg_drawing_cache.popitem(last=False)
-
-            # Add new entry at end (most recently used)
-            _svg_drawing_cache[file_path] = drawing
+            _svg_drawing_cache[key] = drawing
 
     def _merge_with_template(self) -> io.BytesIO:
         """
