@@ -121,4 +121,72 @@ describe('useSetFilterPreferences', () => {
     expect(result.current.preferences.activeSetTypes).toEqual([...DEFAULT_SET_TYPES])
     expect(result.current.preferences.minimumSetSize).toBe(DEFAULT_MINIMUM_SET_SIZE)
   })
+
+  it('stores only the fields the user changed', () => {
+    const { result } = renderHook(() => useSetFilterPreferences())
+    act(() => result.current.setMinimumSetSize(42))
+    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 42 })
+  })
+
+  it('applies two changes made in the same event', () => {
+    const { result } = renderHook(() => useSetFilterPreferences())
+    act(() => {
+      result.current.setActiveSetTypes(['core'])
+      result.current.setMinimumSetSize(7)
+    })
+    expect(result.current.preferences.activeSetTypes).toEqual(['core'])
+    expect(result.current.preferences.minimumSetSize).toBe(7)
+    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({
+      activeSetTypes: ['core'],
+      minimumSetSize: 7,
+    })
+  })
+
+  it('takes the fields the user never changed from the current defaults', () => {
+    localStorageMock.setItem(STORAGE_KEY, JSON.stringify({ minimumSetSize: 5 }))
+    const { result } = renderHook(() => useSetFilterPreferences())
+    expect(result.current.preferences).toEqual({
+      activeSetTypes: [...DEFAULT_SET_TYPES],
+      ignoredSetCodes: [...DEFAULT_IGNORED_SET_CODES],
+      minimumSetSize: 5,
+    })
+  })
+
+  it('drops the default-valued fields of a full snapshot saved by an older version', () => {
+    localStorageMock.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        activeSetTypes: [...DEFAULT_SET_TYPES].reverse(),
+        ignoredSetCodes: [...DEFAULT_IGNORED_SET_CODES],
+        minimumSetSize: 5,
+      })
+    )
+    renderHook(() => useSetFilterPreferences())
+    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 5 })
+  })
+
+  it('keeps the valid stored fields when one is malformed', () => {
+    localStorageMock.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ activeSetTypes: ['core'], minimumSetSize: 'oops' })
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { result } = renderHook(() => useSetFilterPreferences())
+    expect(result.current.preferences.activeSetTypes).toEqual(['core'])
+    expect(result.current.preferences.minimumSetSize).toBe(DEFAULT_MINIMUM_SET_SIZE)
+  })
+
+  it('forgets a field set back to its default, and reset() clears storage', () => {
+    const { result } = renderHook(() => useSetFilterPreferences())
+    act(() => {
+      result.current.setMinimumSetSize(42)
+      result.current.setActiveSetTypes(['core'])
+    })
+    act(() => result.current.setMinimumSetSize(DEFAULT_MINIMUM_SET_SIZE))
+    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({
+      activeSetTypes: ['core'],
+    })
+    act(() => result.current.reset())
+    expect(localStorageMock.getItem(STORAGE_KEY)).toBeNull()
+  })
 })

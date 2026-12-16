@@ -1,23 +1,43 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import type { CustomTemplateDimensions, SavedCustomTemplate } from '../types'
-import { getStorageItem, setStorageItem } from '../utils/localStorage'
+import { getStorageItem, setStorageItem, STORAGE_PREFIX } from '../utils/localStorage'
 import { isSavedCustomTemplate } from '../utils/guards'
 
 const STORAGE_KEY = 'custom-templates'
 
-export function useCustomTemplates() {
-  const [templates, setTemplates] = useState<SavedCustomTemplate[]>(() => {
-    const stored = getStorageItem(STORAGE_KEY)
-    if (!Array.isArray(stored)) return []
-    // Keep every template that still parses; one corrupt entry shouldn't cost
-    // the user all their saved templates.
-    return stored.filter(isSavedCustomTemplate)
-  })
+function readTemplates(): SavedCustomTemplate[] {
+  const stored = getStorageItem(STORAGE_KEY)
+  if (!Array.isArray(stored)) return []
+  // Keep every template that still parses; one corrupt entry shouldn't cost
+  // the user all their saved templates.
+  return stored.filter(isSavedCustomTemplate)
+}
 
-  const persist = (updated: SavedCustomTemplate[]) => {
-    setTemplates(updated)
+/**
+ * Saved templates live in localStorage, which every open tab shares. Each change
+ * starts from what storage holds now rather than from this tab's copy, so saving
+ * in one tab can't delete a template another tab saved meanwhile, and the list
+ * follows changes made in other tabs (the `storage` event).
+ */
+export function useCustomTemplates() {
+  const [templates, setTemplates] = useState<SavedCustomTemplate[]>(readTemplates)
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      // key is null when another tab clears all of localStorage.
+      if (event.key === null || event.key === `${STORAGE_PREFIX}${STORAGE_KEY}`) {
+        setTemplates(readTemplates())
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  const change = useCallback((apply: (current: SavedCustomTemplate[]) => SavedCustomTemplate[]) => {
+    const updated = apply(readTemplates())
     setStorageItem(STORAGE_KEY, updated)
-  }
+    setTemplates(updated)
+  }, [])
 
   const saveTemplate = useCallback(
     (name: string, template: CustomTemplateDimensions) => {
@@ -26,24 +46,24 @@ export function useCustomTemplates() {
         name,
         template,
       }
-      persist([...templates, newTemplate])
+      change(current => [...current, newTemplate])
       return newTemplate
     },
-    [templates]
+    [change]
   )
 
   const updateTemplate = useCallback(
     (id: string, template: CustomTemplateDimensions) => {
-      persist(templates.map(t => (t.id === id ? { ...t, template } : t)))
+      change(current => current.map(t => (t.id === id ? { ...t, template } : t)))
     },
-    [templates]
+    [change]
   )
 
   const deleteTemplate = useCallback(
     (id: string) => {
-      persist(templates.filter(t => t.id !== id))
+      change(current => current.filter(t => t.id !== id))
     },
-    [templates]
+    [change]
   )
 
   const loadTemplate = useCallback(
