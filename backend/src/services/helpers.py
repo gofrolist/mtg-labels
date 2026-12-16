@@ -15,9 +15,18 @@ from src.config import (
     LETTER_FONT_SCALE,
     LETTER_MAX_FONT_SIZE,
     MAX_SET_NAME_LENGTH,
+    SCRYFALL_API_HEADERS,
     SCRYFALL_API_RATE_LIMIT_DELAY,
     logger,
 )
+
+# One keep-alive session for icon fetches. A fresh requests.get per icon pays a
+# new TLS handshake each time (~200 ms vs ~77 ms per icon against
+# svgs.scryfall.io), and a Scryfall version roll revalidates ~1000 icons in one
+# preload. urllib3's connection pool is thread-safe, and the CDN sets no
+# cookies, so sharing it between the refresh thread and requests is fine.
+_icon_http = requests.Session()
+_icon_http.headers["User-Agent"] = SCRYFALL_API_HEADERS["User-Agent"]
 
 
 def abbreviate_set_name(set_name: str) -> str:
@@ -202,7 +211,7 @@ def fetch_symbol(symbol_id: str, symbol_url: str, description: str) -> SymbolFet
 
     try:
         time.sleep(SCRYFALL_API_RATE_LIMIT_DELAY)
-        response = requests.get(symbol_url, timeout=30, headers=headers)
+        response = _icon_http.get(symbol_url, timeout=30, headers=headers)
     except requests.RequestException as e:
         logger.error(f"Error downloading symbol: {e}")
         return SymbolFetch(stale_path, "failed")
