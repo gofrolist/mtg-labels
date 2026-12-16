@@ -80,7 +80,11 @@ Per-side commands (single tests, API client generation, …) are in
   `Production` environment. To deploy `main` without a release, run
   **Backend CI** or **Frontend CI** by hand on `main` (Actions → Run workflow).
 - **Dependabot** opens grouped weekly updates (7-day cooldown; security updates
-  immediately), auto-merged once the required checks pass.
+  immediately), auto-merged once the required checks pass. Updates to what runs
+  in production (backend packages, the Docker base image, frontend packages) are
+  committed as `deps:` and so land in the release PR, and deploy when it's
+  merged. Actions, pre-commit, the Vercel CLI and backend dev tools use `ci:` /
+  `chore:` and don't start a release.
 - **Refresh set icons** runs weekly: it refreshes `backend/static/images` from
   Scryfall and opens a PR when anything changed.
 

@@ -8,9 +8,18 @@ version: 2
 # on each other (e.g. pip-audit needing several bumps at once) land in the same
 # PR instead of blocking each other. The auto-merge workflow merges a group once
 # the required CI checks pass.
+#
+# Commit prefixes decide what ships (release-please-config.json): `deps` starts a
+# release of the component the lockfile belongs to, so updates to what runs in
+# production land in the next release PR, which is merged by hand to deploy.
+# `ci` and `chore` (Actions, pre-commit, the deploy's Vercel CLI, backend dev
+# tools) never start a release. They're set explicitly because Dependabot
+# otherwise copies the style of recent commits and could pick `deps` for all.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    commit-message:
+      prefix: "ci"
     schedule:
       interval: "weekly"
     cooldown:
@@ -24,6 +33,10 @@ updates:
 
   - package-ecosystem: "uv"
     directory: "/backend"
+    commit-message:
+      prefix: "deps"
+      # Dev-only groups (ruff, pytest, pyright...) don't change what is deployed.
+      prefix-development: "chore"
     schedule:
       interval: "weekly"
     cooldown:
@@ -43,6 +56,8 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/backend"
+    commit-message:
+      prefix: "deps"
     schedule:
       interval: "weekly"
     cooldown:
@@ -56,6 +71,11 @@ updates:
 
   - package-ecosystem: "bun"
     directory: "/frontend"
+    # No prefix-development for bun (Dependabot supports it for npm/uv, not bun),
+    # so dev-tool bumps start a frontend release too. Most of them (Vite,
+    # TypeScript, plugins) shape the built bundle anyway.
+    commit-message:
+      prefix: "deps"
     schedule:
       interval: "weekly"
     cooldown:
@@ -74,6 +94,8 @@ updates:
 
   - package-ecosystem: "pre-commit"
     directory: "/"
+    commit-message:
+      prefix: "chore"
     schedule:
       interval: "weekly"
     cooldown:
@@ -84,6 +106,8 @@ updates:
 
   - package-ecosystem: "bun"
     directory: "/.github/vercel-cli"
+    commit-message:
+      prefix: "ci"
     schedule:
       interval: "weekly"
     cooldown:

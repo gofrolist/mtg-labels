@@ -9,7 +9,9 @@ on:
 # releases, and the CI run on the merge commit deploys whichever component's
 # version it bumped (see .github/scripts/release-check.sh). Only user-facing
 # commit types (feat, fix, perf, revert, deps) start a release; ci, chore,
-# refactor, test, docs and build(deps) ride along with the next one.
+# refactor, test and docs ride along with the next one. Dependabot commits
+# production dependency updates as `deps` (see .github/dependabot.yml), so they
+# land in the release PR too.
 
 permissions: {}
 
