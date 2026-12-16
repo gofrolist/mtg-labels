@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import vercelJson from '../../vercel.json'
+import viteConfigSource from '../../vite.config.ts?raw'
 
 function cspDirectives(): Map<string, string[]> {
   const csp = vercelJson.headers
@@ -52,6 +53,22 @@ describe('Content-Security-Policy', () => {
     const current = new Set(await Promise.all(inlineScripts(indexHtml).map(sha256)))
     const hashes = (cspDirectives().get('script-src') ?? []).filter(s => s.startsWith("'sha256-"))
     expect(hashes.filter(h => !current.has(h))).toEqual([])
+  })
+})
+
+describe('Content-Security-Policy sources', () => {
+  it('lets the app reach the production API', () => {
+    // Read from source: vite.config.ts belongs to the node tsconfig project.
+    const DEFAULT_API_BASE_URL = /DEFAULT_API_BASE_URL = '([^']+)'/.exec(viteConfigSource)?.[1]
+    expect(DEFAULT_API_BASE_URL).toBeDefined()
+    // Moving the backend (or changing the default URL) without updating
+    // connect-src would block every API call in production, silently.
+    expect(cspDirectives().get('connect-src')).toContain(new URL(DEFAULT_API_BASE_URL!).origin)
+  })
+
+  it('allows the Scryfall icon CDN as an image source', () => {
+    // Sets whose icon isn't in /api/set-icons fall back to Scryfall's SVG URL.
+    expect(cspDirectives().get('img-src')).toContain('https://svgs.scryfall.io')
   })
 })
 
