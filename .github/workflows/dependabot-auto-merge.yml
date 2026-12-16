@@ -5,24 +5,21 @@ name: Dependabot auto-merge
 # write permissions declared below.
 on: pull_request
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
     # Both: the PR is Dependabot's AND this push came from Dependabot, so commits a
     # human adds to a Dependabot branch never get a bot approval + auto-merge.
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    # No third-party actions in this job: the merge step below holds a PAT, and
+    # anything that ran earlier on the runner could tamper with what it uses.
     steps:
-      - name: Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Approve PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
