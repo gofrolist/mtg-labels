@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import type { SelectionState } from '../types'
-import type { ViewMode } from '../types'
+import type { SelectionState, ViewMode } from '../types'
 import { countDividersPerSet, countLabelItems } from '../utils/labelCount'
 import { resolveLetters } from '../utils/letters'
 import { labelsPerPage } from '../utils/templateUtils'

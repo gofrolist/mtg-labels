@@ -90,5 +90,13 @@ export function useTypeBrowser(
     }
   }
 
-  return { filteredTypes, openGroups, toggleGroup, selectGroup, toggleAll, allSelected }
+  return {
+    filteredTypes,
+    listedTypeIds,
+    openGroups,
+    toggleGroup,
+    selectGroup,
+    toggleAll,
+    allSelected,
+  }
 }
