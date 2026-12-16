@@ -1,8 +1,5 @@
 """Turn a validated ``/generate-pdf`` request into what PDFGenerator renders."""
 
-from pathlib import Path
-
-from src.config import TEMPLATE_PDF_FILES, logger
 from src.services.scryfall_client import ScryfallClient
 
 
@@ -63,25 +60,3 @@ def build_label_items(
                     item["divider_type"] = card_type
                 items.append(item)
     return items
-
-
-def resolve_template_path(use_template: bool, label_template: str) -> str | None:
-    """Return the overlay PDF path for debug mode, or ``None`` if unavailable."""
-    if not use_template:
-        return None
-    template_pdf_filename = TEMPLATE_PDF_FILES.get(label_template)
-    if not template_pdf_filename:
-        logger.warning(
-            f"No template PDF mapping found for template '{label_template}', "
-            "generating without template overlay"
-        )
-        return None
-    template_file = Path(template_pdf_filename)
-    if not template_file.exists():
-        logger.warning(
-            f"Template PDF not found: {template_file} "
-            f"for template '{label_template}', generating without template"
-        )
-        return None
-    logger.info(f"Using template PDF '{template_pdf_filename}' for template '{label_template}'")
-    return str(template_file)

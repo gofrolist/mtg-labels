@@ -181,7 +181,7 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
         "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery spec)
-        "top_margin": 47.5,  # ~13.5mm = 38.268 points (original calculated value)
+        "top_margin": 47.5,  # 16.76mm, moved down from the spec's 13.5mm (38.268 points)
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (gap between columns)
         "vertical_gap": 0,  # 0mm - labels touch vertically (Avery spec)
     },
@@ -191,11 +191,11 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "labels_per_row": 3,
         "label_rows": 10,  # 3 columns x 10 rows = 30 labels
         "label_width": 181.417,  # 64mm = 181.417 points
-        "label_height": 76.5,  # 26.7mm = 75.59 points
+        "label_height": 76.5,  # 26.99mm (the sheet spec says 26.7mm = 75.59 points)
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
         "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery spec)
-        "top_margin": 47.5,  # ~15mm = 42.519 points (calculated for centering)
+        "top_margin": 47.5,  # 16.76mm, moved down from 15mm (42.519 points) to center
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (gap between columns)
         "vertical_gap": 0,  # 0mm - labels touch vertically (Avery spec)
     },
@@ -204,27 +204,15 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "page_height": 792,  # 11 inches
         "labels_per_row": 4,  # 4 columns
         "label_rows": 15,  # 4 columns x 15 rows = 60 labels
-        "label_width": 126,  # 2/3" = 48 points
-        "label_height": 48,  # 1-3/4" = 126 points
-        "label_margin_x": 0.08 * 72,  # 0.03 inch internal margin (reduced for narrow labels)
+        "label_width": 126,  # 1-3/4" = 126 points
+        "label_height": 48,  # 2/3" = 48 points
+        "label_margin_x": 0.08 * 72,  # 0.08 inch internal margin (reduced for narrow labels)
         "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
         "left_margin": 21.6,  # 0.3" = 21.6 points (Avery spec)
-        "top_margin": 46,  # 0.5" = 36 points (Avery spec) - adjust if PDF template differs
-        "horizontal_gap": 21.6,  # Calculated: (612 - 2*21.6 - 4*48) / 3
-        "vertical_gap": 0,  # Negative gap (overlap) to fit 15 rows: (720 - 15*126) / 14
+        "top_margin": 46,  # 0.64", moved down from the spec's 0.5" (36 points)
+        "horizontal_gap": 21.6,  # (612 - 2*21.6 - 4*126) / 3
+        "vertical_gap": 0,  # rows touch: 15 x 48 points
     },
-}
-
-# --- Template Files Mapping ---
-# Maps template names to their corresponding PDF template files for debug overlay
-# PDF templates are in backend/pdf-templates/
-_PDF_TEMPLATES_DIR = _BACKEND_ROOT / "pdf-templates"
-TEMPLATE_PDF_FILES: dict[str, str] = {
-    "avery5160": str(_PDF_TEMPLATES_DIR / "avery-5160.pdf"),
-    "averyl7160": str(_PDF_TEMPLATES_DIR / "avery-l7160.pdf"),
-    "averyl7157": str(_PDF_TEMPLATES_DIR / "avery-l7157.pdf"),
-    "averyj8158": str(_PDF_TEMPLATES_DIR / "avery-j8158.pdf"),
-    "avery94208": str(_PDF_TEMPLATES_DIR / "avery-94208.pdf"),
 }
 
 # --- Maximum Symbol Width ---
@@ -239,17 +227,13 @@ LETTER_FONT_SCALE = float(os.getenv("LETTER_FONT_SCALE", "0.5"))
 LETTER_MAX_FONT_SIZE = float(os.getenv("LETTER_MAX_FONT_SIZE", "40"))
 
 # --- Current Template Selection ---
-# Change this to "avery5160" or "a4" to select the desired label layout.
+# The template used when a request names none (or an unknown one): a LABEL_TEMPLATES key.
 CURRENT_LABEL_TEMPLATE = os.getenv("CURRENT_LABEL_TEMPLATE", "avery5160")
 
 # --- Application Settings ---
 APP_NAME = os.getenv("APP_NAME", "MTG Label Generator")
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
-
-# --- Feature Flags ---
-# Enable template debug overlay feature (disabled by default)
-ENABLE_TEMPLATE_DEBUG = os.getenv("ENABLE_TEMPLATE_DEBUG", "false").lower() == "true"
 
 # --- API Hardening / Abuse Limits ---
 # Per-IP rate limits (in-memory, per app instance). PDF generation is the most

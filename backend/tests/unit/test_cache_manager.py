@@ -115,26 +115,6 @@ class TestFileBasedSymbolCache:
         result = cache_manager.save_symbol("test-id", b"<svg></svg>")
         assert result is None  # Should return None on error
 
-    def test_symbol_cache_invalidate_exception_handling(self, tmp_path, monkeypatch):
-        """Test exception handling in invalidate_symbol."""
-        cache_dir = tmp_path / "cache"
-        cache_manager = CacheManager(symbol_cache_dir=cache_dir)
-
-        # Create a file
-        symbol_file = cache_dir / "test-id.svg"
-        symbol_file.write_bytes(b"<svg></svg>")
-
-        # Mock unlink to raise an exception
-        def mock_unlink(self):
-            raise OSError("Permission denied")
-
-        monkeypatch.setattr("pathlib.Path.unlink", mock_unlink)
-
-        # Should not raise, just log error
-        cache_manager.invalidate_symbol("test-id")
-        # File should still exist due to error
-        assert symbol_file.exists()
-
 
 class TestVersionAwareSymbolCache:
     """Tests for version-aware symbol caching via the version manifest."""

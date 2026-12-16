@@ -4,7 +4,7 @@ import { formatDividerTypeLabel, sortDividerTypeIds } from '../../utils/dividerT
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 
 /** The first selected set, previewed as it will print. */
-export interface MatrixSampleSet {
+interface MatrixSampleSet {
   name: string
   code: string
   releasedAt?: string | null
@@ -27,7 +27,7 @@ interface MatrixBuilderProps {
 
 /**
  * Mirror the backend's "April 2021" second-line date format. (On labels too
- * narrow for it the PDF falls back to "Apr 2021"; the preview has no width.)
+ * narrow for it the PDF falls back to "Apr 2021", then "2021"; the preview has no width.)
  */
 function formatReleaseDate(releasedAt: string | null | undefined): string {
   if (!releasedAt) return ''

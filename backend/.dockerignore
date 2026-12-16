@@ -2,7 +2,7 @@
 # Build-context excludes for the backend image.
 # Keeps the `COPY . .` in the builder stage lean and the build cache stable.
 # Anything not listed here that the app needs at runtime (src/, fonts/,
-# pdf-templates/, static/, main.py, pyproject.toml, uv.lock) is shipped.
+# static/, main.py, pyproject.toml, uv.lock) is shipped.
 # ============================================================================
 
 # --- Python build/byte artifacts ---

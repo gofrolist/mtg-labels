@@ -97,7 +97,7 @@ export function SetFilterCustomizer({
                   const checked = activeTypeSet.has(key)
                   const inputId = `set-type-${key}`
                   return (
-                    <li key={key} className="col">
+                    <li key={key}>
                       <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
                         <input
                           type="checkbox"
@@ -133,7 +133,7 @@ export function SetFilterCustomizer({
                   const name = set ? set.name : code.toUpperCase()
                   const inputId = `ignored-set-${code}`
                   return (
-                    <li key={code} className="col">
+                    <li key={code}>
                       <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
                         <input
                           type="checkbox"

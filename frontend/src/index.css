@@ -106,7 +106,7 @@ input[type='radio'] {
   min-width: 0;
 }
 
-/* Navbar brand - matches reference template */
+/* Navbar brand (also in the static header in index.html) */
 .navbar-brand {
   white-space: nowrap;
   overflow: hidden;
@@ -124,7 +124,7 @@ input[type='radio'] {
   font-weight: 700;
 }
 
-/* Theme toggle button - matches reference template */
+/* Theme toggle button */
 .theme-toggle {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.3);

@@ -207,11 +207,13 @@ class TestSetIconsCache:
 
         assert cache.get(cache_with_symbols, filtered_sets) is not first
 
-    def test_rebuilds_after_symbol_invalidated(self, cache_with_symbols, filtered_sets):
+    def test_rebuilds_after_a_corrupt_symbol_is_dropped(self, cache_with_symbols, filtered_sets):
         cache = SetIconsCache()
         cache.get(cache_with_symbols, filtered_sets)
 
-        cache_with_symbols.invalidate_symbol("set-a")
+        # A lookup that finds an emptied file deletes it, which counts as a change.
+        (cache_with_symbols.symbol_cache_dir / "set-a.svg").write_bytes(b"")
+        assert cache_with_symbols.get_symbol("set-a") is None
 
         data = json.loads(cache.get(cache_with_symbols, filtered_sets).deduped.body)
         assert "set-a" not in data["sets"]

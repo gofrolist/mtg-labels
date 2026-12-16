@@ -1,5 +1,4 @@
-// Defaults for user-configurable set filters. Mirror the values that
-// previously lived in backend/src/config.py before they were removed.
+// Defaults for the user-configurable set filters (see useSetFilterPreferences).
 
 export const DEFAULT_SET_TYPES: readonly string[] = [
   'core',

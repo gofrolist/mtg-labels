@@ -101,7 +101,6 @@ COPY --from=builder /app/main.py ./main.py
 COPY --from=builder /app/pyproject.toml ./pyproject.toml
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/fonts ./fonts
-COPY --from=builder /app/pdf-templates ./pdf-templates
 COPY --from=builder --chown=appuser:appgroup /app/static ./static
 
 USER appuser

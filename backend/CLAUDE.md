@@ -24,7 +24,7 @@ uv run pytest --cov --cov-fail-under=80  # With coverage and CI's floor (same as
 uv run ruff check                # Lint
 uv run ruff format .             # Format
 uv run pyright                   # Type check
-make check                       # Lint + typecheck
+make check                       # What CI checks: lint, format, types, pip-audit, bandit
 make test                        # Run all tests
 ```
 

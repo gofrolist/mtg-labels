@@ -78,33 +78,6 @@ class TestPDFGenerator:
         pdf_content = result.read()
         assert len(pdf_content) > 0
 
-    def test_pdf_generator_with_template(self, sample_set_data, tmp_path):
-        """Test PDF generation with template PDF."""
-        # Create a mock template PDF file
-        template_file = tmp_path / "template.pdf"
-        template_file.write_bytes(b"%PDF-1.4\nfake template content\n%%EOF")
-
-        generator = PDFGenerator(sample_set_data, template_path=str(template_file))
-
-        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
-            result = generator.generate()
-
-        assert result is not None
-        pdf_content = result.read()
-        assert pdf_content.startswith(b"%PDF")
-
-    def test_pdf_generator_template_not_found(self, sample_set_data):
-        """Test PDF generation when template file doesn't exist."""
-        generator = PDFGenerator(sample_set_data, template_path="/nonexistent/template.pdf")
-
-        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
-            # Should fall back to generating without template
-            result = generator.generate()
-
-        assert result is not None
-        pdf_content = result.read()
-        assert pdf_content.startswith(b"%PDF")
-
     def test_pdf_generator_with_symbol_file(self, sample_set_data, tmp_path):
         """Test PDF generation with actual symbol file."""
         # Create a mock SVG symbol file
@@ -281,32 +254,6 @@ class TestPDFGenerator:
             mock_gcm.return_value.get_symbol.return_value = None
 
             assert generator._get_mana_symbol_file("White") is None
-
-    def test_pdf_generator_draw_raster_symbol(self, sample_set_data, tmp_path):
-        """Test _draw_raster_symbol method (lines 598-634)."""
-        # Create a mock PNG file
-        png_file = tmp_path / "symbol.png"
-        png_file.write_bytes(b"fake png data")
-
-        generator = PDFGenerator(sample_set_data)
-        generator.current_label = 0
-
-        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
-            with patch("src.services.pdf_generator.ImageReader") as mock_reader:
-                mock_image = Mock()
-                mock_image.getSize.return_value = (100, 100)
-                mock_reader.return_value = mock_image
-                # Should not raise
-                generator._draw_raster_symbol(str(png_file), 0, 0, 50)
-
-    def test_pdf_generator_draw_raster_symbol_error(self, sample_set_data):
-        """Test _draw_raster_symbol with error handling."""
-        generator = PDFGenerator(sample_set_data)
-        generator.current_label = 0
-
-        with patch("src.services.pdf_generator.ImageReader", side_effect=Exception("Error")):
-            # Should not raise, just log error
-            generator._draw_raster_symbol("/nonexistent.png", 0, 0, 50)
 
     def test_pdf_generator_with_custom_template_config(self, sample_set_data):
         """Test PDFGenerator with inline template_config dict."""

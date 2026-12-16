@@ -557,25 +557,6 @@ class CacheManager:
         with self._symbol_lock:
             self._symbol_generation += 1
 
-    def invalidate_symbol(self, set_id: str) -> None:
-        """
-        Invalidate cached symbol file.
-
-        Args:
-            set_id: Set ID
-        """
-        safe_id = self._sanitize_symbol_id(set_id)
-        if not safe_id:
-            return
-        symbol_file = self.symbol_cache_dir / f"{safe_id}.svg"
-        try:
-            if symbol_file.exists():
-                symbol_file.unlink()
-                self._bump_symbol_generation()
-                logger.debug(f"Invalidated symbol cache: {symbol_file}")
-        except Exception as e:
-            logger.error(f"Error invalidating symbol cache {symbol_file}: {e}")
-
 
 # Global cache manager instance
 _cache_manager: CacheManager | None = None
