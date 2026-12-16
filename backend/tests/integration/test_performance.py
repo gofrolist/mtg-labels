@@ -24,8 +24,15 @@ from src.services.pdf_generator import PDFGenerator
 
 @pytest.fixture
 def client():
-    """Create a test client for the FastAPI app."""
-    return TestClient(create_app())
+    """A test client on one event loop, as uvicorn serves the app.
+
+    Entered as a context manager so concurrent requests from the thread pools
+    below share one loop (a bare TestClient starts a loop per request, which
+    no real server does). The startup icon preload is stubbed: it would reach
+    Scryfall.
+    """
+    with patch("src.api.routes._preload_icon_cache"), TestClient(create_app()) as test_client:
+        yield test_client
 
 
 @pytest.fixture
