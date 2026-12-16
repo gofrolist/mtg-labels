@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useId } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
-import { LABEL_TEMPLATES } from '../../constants/templates'
+import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
-import { PAGE_SIZES } from '../../constants/templates'
 import { pageSizeKey } from '../../utils/templateUtils'
 import { customTemplateError } from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
@@ -11,6 +10,8 @@ import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
 import { NumField, inputClasses } from './NumField'
 import { NumberInput } from '../NumberInput/NumberInput'
+import { SettingsCard } from './SettingsCard'
+import { ToggleSwitch } from './ToggleSwitch'
 
 interface TemplateCustomizerProps {
   isOpen: boolean
@@ -107,40 +108,18 @@ export function TemplateCustomizer({
         <div className="container mx-auto px-4 py-4">
           {/* Toggle switches */}
           <div className="flex flex-col gap-3 mb-6">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <div className="relative">
-                <input
-                  type="checkbox"
-                  checked={useCustomTemplate}
-                  onChange={e => handleToggle(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-600 rounded-full peer-checked:bg-mtg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-mtg-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-mtg-card-bg transition-colors" />
-                <div className="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5 pointer-events-none" />
-              </div>
-              <span className="text-sm text-mtg-text">Use Custom Template</span>
-            </label>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <div className="relative">
-                <input
-                  type="checkbox"
-                  checked={useCustomQuantity}
-                  onChange={e => onUseCustomQuantityChange(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-600 rounded-full peer-checked:bg-mtg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-mtg-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-mtg-card-bg transition-colors" />
-                <div className="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5 pointer-events-none" />
-              </div>
-              <span className="text-sm text-mtg-text flex items-center gap-1">
-                Use Custom Quantity
-                <span
-                  className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
-                  title="Set how many labels to print for each selected item. The quantity input appears next to selected items when enabled."
-                >
-                  ?
-                </span>
+            <ToggleSwitch checked={useCustomTemplate} onChange={handleToggle}>
+              Use Custom Template
+            </ToggleSwitch>
+            <ToggleSwitch checked={useCustomQuantity} onChange={onUseCustomQuantityChange}>
+              Use Custom Quantity
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
+                title="Set how many labels to print for each selected item. The quantity input appears next to selected items when enabled."
+              >
+                ?
               </span>
-            </label>
+            </ToggleSwitch>
           </div>
 
           {/* Load template */}
@@ -258,27 +237,15 @@ export function TemplateCustomizer({
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
             {/* Controls - 2x2 grid on desktop, stacked on mobile */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Page Size */}
-              <div className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-                <h3 className="font-semibold text-mtg-text mb-3 flex items-center gap-2 text-sm">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-mtg-accent shrink-0"
-                    aria-hidden="true"
-                  >
+              <SettingsCard
+                title="Page Size"
+                icon={
+                  <>
                     <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
                     <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                  </svg>{' '}
-                  Page Size
-                </h3>
+                  </>
+                }
+              >
                 <div className="flex items-end gap-2 mb-3">
                   <div className="flex-1">
                     <label className="text-xs text-mtg-text-muted block mb-1">Width</label>
@@ -314,6 +281,7 @@ export function TemplateCustomizer({
                     >
                       <option value="in">in</option>
                       <option value="mm">mm</option>
+                      <option value="cm">cm</option>
                     </select>
                   </div>
                 </div>
@@ -342,30 +310,18 @@ export function TemplateCustomizer({
                     ))}
                   </select>
                 </div>
-              </div>
+              </SettingsCard>
 
-              {/* Margins */}
-              <div className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-                <h3 className="font-semibold text-mtg-text mb-3 flex items-center gap-2 text-sm">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-mtg-accent shrink-0"
-                    aria-hidden="true"
-                  >
+              <SettingsCard
+                title="Page Margins"
+                icon={
+                  <>
                     <path d="M3 3v18h18" />
                     <path d="M7 12h10" />
                     <path d="M12 7v10" />
-                  </svg>{' '}
-                  Page Margins
-                </h3>
+                  </>
+                }
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <NumField
                     label="Top"
@@ -378,32 +334,20 @@ export function TemplateCustomizer({
                     onChange={v => update({ marginLeft: v })}
                   />
                 </div>
-              </div>
+              </SettingsCard>
 
-              {/* Grid Layout */}
-              <div className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-                <h3 className="font-semibold text-mtg-text mb-3 flex items-center gap-2 text-sm">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-mtg-accent shrink-0"
-                    aria-hidden="true"
-                  >
+              <SettingsCard
+                title="Grid Layout"
+                icon={
+                  <>
                     <rect width="18" height="18" x="3" y="3" rx="2" />
                     <path d="M3 9h18" />
                     <path d="M3 15h18" />
                     <path d="M9 3v18" />
                     <path d="M15 3v18" />
-                  </svg>{' '}
-                  Grid Layout
-                </h3>
+                  </>
+                }
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <NumField
                     label="Columns"
@@ -432,29 +376,17 @@ export function TemplateCustomizer({
                     onChange={v => update({ verticalGap: v })}
                   />
                 </div>
-              </div>
+              </SettingsCard>
 
-              {/* Label Size */}
-              <div className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-                <h3 className="font-semibold text-mtg-text mb-3 flex items-center gap-2 text-sm">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-mtg-accent shrink-0"
-                    aria-hidden="true"
-                  >
+              <SettingsCard
+                title="Label Size"
+                icon={
+                  <>
                     <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
                     <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-                  </svg>{' '}
-                  Label Size
-                </h3>
+                  </>
+                }
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <NumField
                     label="Width"
@@ -469,7 +401,7 @@ export function TemplateCustomizer({
                     min={0.1}
                   />
                 </div>
-              </div>
+              </SettingsCard>
             </div>
 
             {/* Preview */}
