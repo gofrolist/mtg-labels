@@ -164,6 +164,24 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Select All' })).not.toBeInTheDocument()
   })
 
+  it('keeps the collapsed mobile menu out of the tab order until it is opened', async () => {
+    stubApi()
+    const user = renderApp()
+    await screen.findByText('expansion', { exact: false })
+    // The mobile copy of the search box is the last one, inside the menu panel.
+    const menuSearch = () => {
+      const boxes = screen.getAllByRole('textbox', { name: 'Search sets', hidden: true })
+      return boxes[boxes.length - 1]
+    }
+    expect(menuSearch().closest('[inert]')).not.toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Toggle menu' }))
+    expect(menuSearch().closest('[inert]')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Toggle menu' }))
+    expect(menuSearch().closest('[inert]')).not.toBeNull()
+  })
+
   it('shows the selected template in the header', async () => {
     stubApi()
     renderApp()

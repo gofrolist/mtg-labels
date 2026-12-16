@@ -39,6 +39,22 @@ describe('AccordionGroup', () => {
       </AccordionGroup>
     )
     const collapse = document.getElementById('collapse-Test Group')
-    expect(collapse).toHaveAttribute('aria-hidden', 'true')
+    expect(collapse).toHaveAttribute('inert')
+  })
+
+  it('keeps the controls of a group collapsed after opening out of the tab order', () => {
+    const group = (isOpen: boolean) => (
+      <AccordionGroup title="Test Group" isOpen={isOpen} onToggle={vi.fn()}>
+        <input type="checkbox" aria-label="Alpha" />
+      </AccordionGroup>
+    )
+    const { rerender } = render(group(true))
+    const checkbox = screen.getByRole('checkbox', { name: 'Alpha' })
+    expect(checkbox.closest('[inert]')).toBeNull()
+
+    rerender(group(false))
+    // Still mounted (opened once), but unreachable while collapsed.
+    expect(checkbox).toBeInTheDocument()
+    expect(checkbox.closest('[inert]')).not.toBeNull()
   })
 })

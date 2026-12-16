@@ -157,6 +157,9 @@ export function Header({
           <div
             className="w-full min-[880px]:hidden grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
             style={{ gridTemplateRows: navMenuOpen ? '1fr' : '0fr' }}
+            // Collapsed to zero height but still in the DOM: inert keeps its
+            // search box and buttons out of the tab order and accessibility tree.
+            inert={!navMenuOpen}
           >
             <div className="min-h-0 overflow-hidden">
               <div className="flex flex-col gap-2 py-2 border-t border-white/20 mt-1">
