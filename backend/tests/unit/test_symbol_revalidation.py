@@ -127,16 +127,23 @@ class TestRevalidation:
         assert result.outcome == "failed"
         get.assert_not_called()
 
-    def test_network_error_reports_failure(self, cache):
+    def test_failed_revalidation_falls_back_to_the_cached_copy(self, cache):
+        """An icon a version behind beats no icon: the refresh failed, the file didn't."""
         import requests
 
-        cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
+        path = cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
         with patch(
             "src.services.helpers.requests.get",
             side_effect=requests.RequestException("boom"),
         ):
             result = fetch_symbol("s", URL_NEW, "set 'X'")
-        assert result == (None, "failed")
+        assert result == (path, "failed")
+
+    def test_failed_revalidation_on_an_error_status_falls_back_too(self, cache):
+        path = cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
+        with patch("src.services.helpers.requests.get", return_value=response(503)):
+            result = fetch_symbol("s", URL_NEW, "set 'X'")
+        assert result == (path, "failed")
 
 
 class TestManifestCompatibility:

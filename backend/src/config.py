@@ -295,6 +295,9 @@ CACHE_MAX_SIZE = int(os.getenv("CACHE_MAX_SIZE", "100"))
 # After a background refresh of an expired entry fails (Scryfall down), the
 # stale value keeps being served and the next refresh waits this long.
 STALE_REFRESH_RETRY_SECONDS = float(os.getenv("STALE_REFRESH_RETRY_SECONDS", "60"))
+# A PDF that finds a set icon only at an older version prints that copy and asks
+# for a background icon refresh; refreshes start at most this often.
+ICON_REFRESH_MIN_INTERVAL_SECONDS = float(os.getenv("ICON_REFRESH_MIN_INTERVAL_SECONDS", "600"))
 # Symbol cache is in backend/static/images/
 _DEFAULT_SYMBOL_CACHE_DIR = _BACKEND_ROOT / "static" / "images"
 SYMBOL_CACHE_DIR = Path(os.getenv("SYMBOL_CACHE_DIR", str(_DEFAULT_SYMBOL_CACHE_DIR)))
