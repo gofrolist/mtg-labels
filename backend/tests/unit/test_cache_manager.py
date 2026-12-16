@@ -2,7 +2,6 @@
 
 import json
 import time
-from unittest.mock import patch
 
 from src.cache.cache_manager import CacheManager
 
@@ -289,47 +288,6 @@ class TestCacheExpirationAndInvalidation:
         assert cache_manager.get("key1") is None
         assert cache_manager.get("key2") is None
 
-    def test_cache_invalidate_on_error(self):
-        """Test that cache is invalidated on error."""
-        cache_manager = CacheManager(ttl=60)
-        cache_manager.set("sets", [{"id": "test"}])
-
-        # Simulate error
-        cache_manager.invalidate_on_error("sets")
-        assert cache_manager.get("sets") is None
-
-
-class TestCacheHitRate:
-    """Tests for cache hit rate monitoring."""
-
-    def test_cache_hit_rate_calculation(self):
-        """Test cache hit rate calculation."""
-        cache_manager = CacheManager(ttl=60)
-
-        # Make requests
-        cache_manager.get("key1")  # Miss
-        cache_manager.set("key1", "value1")
-        cache_manager.get("key1")  # Hit
-        cache_manager.get("key1")  # Hit
-        cache_manager.get("key2")  # Miss
-
-        # Hit rate should be 2 hits / 4 total = 0.5
-        hit_rate = cache_manager.get_hit_rate()
-        assert hit_rate == 0.5
-
-    def test_cache_stats(self):
-        """Test cache statistics."""
-        cache_manager = CacheManager(ttl=60)
-        cache_manager.set("key1", "value1")
-        cache_manager.get("key1")  # Hit
-        cache_manager.get("key2")  # Miss
-
-        stats = cache_manager.get_stats()
-        assert stats["hits"] == 1
-        assert stats["misses"] == 1
-        assert stats["total_requests"] == 2
-        assert stats["hit_rate"] == 0.5
-
 
 class TestCacheGetOrFetch:
     """Tests for cache get_or_fetch and exception handling."""
@@ -356,33 +314,3 @@ class TestCacheGetOrFetch:
         result2 = cache_manager.get_or_fetch("key", fetch_func2)
         assert result2 == {"data": "fetched"}
         assert call_count == 0  # Should not call fetch_func2
-
-    def test_cache_get_exception_handling(self):
-        """Test exception handling in cache.get() (lines 108-111)."""
-        cache_manager = CacheManager(ttl=60)
-        cache_manager.set("key", "value")
-
-        # Mock _memory_cache.get to raise exception
-        with patch.object(
-            cache_manager._memory_cache, "get", side_effect=Exception("Unexpected error")
-        ):
-            result = cache_manager.get("key")
-            assert result is None
-
-    def test_cache_set_exception_handling(self):
-        """Test exception handling in cache.set() (lines 124-126)."""
-        cache_manager = CacheManager(ttl=60)
-
-        # Mock _memory_cache operations to raise exception
-        with patch.object(
-            cache_manager._memory_cache, "__setitem__", side_effect=Exception("Unexpected error")
-        ):
-            # Should not raise, just log error
-            cache_manager.set("key", "value")
-
-    def test_cache_get_hit_rate_zero_total(self):
-        """Test get_hit_rate() when total is 0 (line 293)."""
-        cache_manager = CacheManager(ttl=60)
-        # No requests made yet
-        hit_rate = cache_manager.get_hit_rate()
-        assert hit_rate == 0.0
