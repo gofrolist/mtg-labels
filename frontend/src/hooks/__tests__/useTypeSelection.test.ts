@@ -3,33 +3,14 @@ import { renderHook, act } from '@testing-library/react'
 import { useTypeSelection, TYPE_SELECTION_STORAGE_KEY } from '../useTypeSelection'
 import { STORAGE_PREFIX } from '../../utils/localStorage'
 
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => {
-      store[key] = value.toString()
-    },
-    removeItem: (key: string) => {
-      delete store[key]
-    },
-    clear: () => {
-      store = {}
-    },
-  }
-})()
-
-Object.defineProperty(window, 'localStorage', { value: localStorageMock })
-
 const STORAGE_KEY = `${STORAGE_PREFIX}${TYPE_SELECTION_STORAGE_KEY}`
 
 function stored() {
-  return JSON.parse(localStorageMock.getItem(STORAGE_KEY) ?? 'null')
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
 }
 
 describe('useTypeSelection', () => {
   beforeEach(() => {
-    localStorageMock.clear()
     vi.restoreAllMocks()
   })
 
@@ -56,7 +37,7 @@ describe('useTypeSelection', () => {
   })
 
   it('restores a persisted selection', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ selectedTypeIds: ['Red:Sorcery'], quantities: { 'Red:Sorcery': 3 } })
     )
@@ -67,7 +48,7 @@ describe('useTypeSelection', () => {
 
   it('starts empty when the stored value is malformed', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    localStorageMock.setItem(STORAGE_KEY, JSON.stringify({ selectedTypeIds: 'nope' }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedTypeIds: 'nope' }))
     const { result } = renderHook(() => useTypeSelection())
     expect(result.current.typeSelection.selectedTypeIds).toEqual([])
     expect(warn).toHaveBeenCalled()
@@ -117,7 +98,7 @@ describe('useTypeSelection', () => {
   })
 
   it('drops stored quantities that are not numbers and clamps the rest', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         selectedTypeIds: ['White:Creature', 'Blue:Instant', 'Red:Sorcery'],

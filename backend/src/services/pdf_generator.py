@@ -36,7 +36,7 @@ from src.services.helpers import (
     letter_baseline_y,
     letter_font_size,
 )
-from src.services.scryfall_client import ScryfallClient
+from src.services.scryfall_client import ScryfallClient, get_scryfall_client
 
 # LRU cache of parsed SVG drawings, so an icon is parsed once, not once per PDF.
 # Keyed by (path, mtime): an icon refresh rewrites {id}.svg in place, and the
@@ -49,11 +49,6 @@ _SvgCacheKey = tuple[str, int]
 _svg_drawing_cache: OrderedDict[_SvgCacheKey, Any] = OrderedDict()
 _svg_drawing_cache_lock = threading.Lock()
 _cache_max_size = SVG_DRAWING_CACHE_MAX_SIZE
-
-# One Scryfall client (and HTTP session) for every types-view PDF's symbology
-# lookup; the symbology itself is cached by the shared cache manager.
-_scryfall_client: ScryfallClient | None = None
-_scryfall_client_lock = threading.Lock()
 
 
 def _svg_cache_key(file_path: str) -> _SvgCacheKey | None:
@@ -73,6 +68,18 @@ try:
     pdfmetrics.registerFont(TTFont("SourceSansProRegular", FONT_SOURCE_SANS_PRO_REGULAR))
 except Exception:
     logger.warning(f"Could not register font {FONT_SOURCE_SANS_PRO_REGULAR}")
+
+
+# Scryfall symbol code of each color's mana symbol (multicolor uses {PW}).
+MANA_SYMBOL_CODES = {
+    "White": "{W}",
+    "Blue": "{U}",
+    "Black": "{B}",
+    "Red": "{R}",
+    "Green": "{G}",
+    "Multicolor": "{PW}",
+    "Colorless": "{C}",
+}
 
 
 # Registered fonts live in ReportLab's process-global registry, so every
@@ -136,9 +143,21 @@ class PDFGenerator:
         # Set id -> icon file, resolved once per PDF however many labels a set gets.
         self._set_symbol_files: dict[str, str | None] = {}
         self.text_block_height = FONT_SIZE_ROW1 + FONT_SIZE_ROW2 + 4
-        self.SYMBOL_AREA_WIDTH = self.text_block_height + 10
-        # Initialize effective symbol width (will be recalculated in _draw_label for narrow labels)
-        self.effective_symbol_width = SET_SYMBOL_MAX_WIDTH
+        # Width kept free for the set symbol, and the gap around symbols and the
+        # divider letter. Narrow labels (< 60pt) get a smaller symbol (40% of the
+        # width) and a tighter gap, so the text still has room.
+        if self.template["label_width"] >= 60:
+            self.effective_symbol_width = SET_SYMBOL_MAX_WIDTH
+            self.padding = 5.0
+        else:
+            self.effective_symbol_width = min(
+                SET_SYMBOL_MAX_WIDTH, self.template["label_width"] * 0.4
+            )
+            self.padding = 3.0
+        # Cap height of the divider letter's font as a fraction of its size
+        # (ReportLab reports capHeight in 1/1000 em).
+        font_face = pdfmetrics.getFont("EBGaramondBold").face  # type: ignore[attr-defined]
+        self._letter_cap_height_ratio = font_face.capHeight / 1000.0
 
         # Symbology cache for mana symbols (lazily populated from Scryfall API)
         self._symbology_cache: dict[str, str] | None = None
@@ -230,33 +249,12 @@ class PDFGenerator:
         )
         label_y = label_top - self.template["label_height"]
 
-        # Debug logging for first row to diagnose positioning issues
-        if row == 0:
-            logger.debug(
-                f"Row 0 positioning: label_index={label_index}, "
-                f"label_top={label_top:.2f}, label_y={label_y:.2f}, "
-                f"top_margin={self.template['top_margin']:.2f}, "
-                f"page_height={self.template['page_height']:.2f}, "
-                f"distance_from_top={self.template['page_height'] - label_top:.2f}"
-            )
-
         # Align text to the very top of the label
         # Use label_top directly to ensure text is inside the label, not on the border
         text_x = label_x + self.template["label_margin_x"]
         text_y = label_top - self.template["label_margin_y"]
 
-        # Calculate available width for text (label width minus margins and symbol space)
-        # Symbol is positioned at top-right, so reserve space for max symbol width plus padding
-        # For narrow labels (< 60pt), use a smaller symbol to fit text
-        if self.template["label_width"] >= 60:
-            self.effective_symbol_width = SET_SYMBOL_MAX_WIDTH
-            padding = 5
-        else:
-            # Narrow labels - use smaller symbol (40% of width)
-            self.effective_symbol_width = min(
-                SET_SYMBOL_MAX_WIDTH, self.template["label_width"] * 0.4
-            )
-            padding = 3
+        padding = self.padding
 
         # Resolve the label's text and symbols before laying them out. The set
         # symbol (sets view) keeps the top-right corner; a color's mana symbol
@@ -354,10 +352,10 @@ class PDFGenerator:
         if max_text_width <= 0:
             logger.warning(
                 f"Label too narrow for text: max_width={max_text_width}, "
-                f"label_width={self.template['label_width']}, "
-                f"symbol_area={self.SYMBOL_AREA_WIDTH}"
+                f"label_width={self.template['label_width']}"
             )
-            max_text_width = max(10, self.template["label_width"] - self.SYMBOL_AREA_WIDTH - 20)
+            symbol_area = self.text_block_height + 10
+            max_text_width = max(10, self.template["label_width"] - symbol_area - 20)
 
         # Fit text to available width
         fitted_name = fit_text_to_width(
@@ -386,16 +384,14 @@ class PDFGenerator:
             self._draw_symbol(corner_symbol_file, label_x, label_y, symbol_label)
 
         # Draw the alphabet divider letter, top-aligned with the set name, left
-        # of the symbol. capHeight is reported in 1/1000 em units by ReportLab.
+        # of the symbol.
         if letter:
-            font_face = pdfmetrics.getFont("EBGaramondBold").face  # type: ignore[attr-defined]
-            cap_height_ratio = font_face.capHeight / 1000.0
             baseline_y = letter_baseline_y(
                 label_top,
                 self.template["label_margin_y"],
                 FONT_SIZE_ROW1,
                 letter_size,
-                cap_height_ratio,
+                self._letter_cap_height_ratio,
             )
             self.canvas.setFont("EBGaramondBold", letter_size)
             self.canvas.setFillColorRGB(0, 0, 0)
@@ -463,19 +459,7 @@ class PDFGenerator:
         Returns:
             Path to mana symbol SVG file, or None if unavailable
         """
-        # Map color names to Scryfall mana symbol codes
-        # These are the symbol codes used in mana costs
-        color_to_symbol = {
-            "White": "{W}",
-            "Blue": "{U}",
-            "Black": "{B}",
-            "Red": "{R}",
-            "Green": "{G}",
-            "Multicolor": "{PW}",  # Use PW symbol for multicolor
-            "Colorless": "{C}",
-        }
-
-        symbol_code = color_to_symbol.get(color)
+        symbol_code = MANA_SYMBOL_CODES.get(color)
         if not symbol_code:
             return None
 
@@ -526,11 +510,7 @@ class PDFGenerator:
 
     def _get_scryfall_client(self) -> ScryfallClient:
         """The process-wide Scryfall client used for the symbology fetch."""
-        global _scryfall_client
-        with _scryfall_client_lock:
-            if _scryfall_client is None:
-                _scryfall_client = ScryfallClient()
-            return _scryfall_client
+        return get_scryfall_client()
 
     def _get_mana_symbol_uri_from_api(self, symbol_code: str, color: str) -> str | None:
         """

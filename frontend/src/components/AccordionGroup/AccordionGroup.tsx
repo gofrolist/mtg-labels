@@ -1,4 +1,5 @@
-import { memo, ReactNode, useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { ChevronIcon } from '../icons'
 
 interface AccordionGroupProps {
   title: string
@@ -9,7 +10,8 @@ interface AccordionGroupProps {
   children: ReactNode
 }
 
-export const AccordionGroup = memo(function AccordionGroup({
+// Not memoized: every caller passes a fresh onToggle and children each render.
+export function AccordionGroup({
   title,
   isOpen,
   onToggle,
@@ -34,21 +36,7 @@ export const AccordionGroup = memo(function AccordionGroup({
           aria-controls={collapseId}
         >
           <span className="font-medium truncate">{title}</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={`mx-2 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
-            aria-hidden="true"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
+          <ChevronIcon open={isOpen} size={14} className="mx-2 shrink-0" />
         </button>
 
         {onSelectGroup && (
@@ -79,4 +67,4 @@ export const AccordionGroup = memo(function AccordionGroup({
       </div>
     </div>
   )
-})
+}

@@ -41,7 +41,6 @@ export function useSetBrowser(sets: MTGSet[], query: string, actions: SetSelecti
   const toggleAll = () => {
     const allSetIds = filteredSets.map(set => set.id)
     const searching = query.trim() !== ''
-    resetManualGroups()
     if (isAllSetsSelected(allSetIds)) {
       if (searching) deselectSets(allSetIds)
       else deselectAllSets()

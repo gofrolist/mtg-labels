@@ -1,8 +1,7 @@
 import { useId, useMemo } from 'react'
 import type { MTGSet, SetFilterPreferences } from '../../types'
 import { KNOWN_SET_TYPES, getSetTypeMeta } from '../../constants/setTypes'
-import { DEFAULT_IGNORED_SET_CODES } from '../../constants/setFilterDefaults'
-import { SET_FILTER_PANEL_ID } from './SetFilterNavButton'
+import { DEFAULT_IGNORED_SET_CODES, SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
 import { NumberInput } from '../NumberInput/NumberInput'
 
 interface SetFilterCustomizerProps {

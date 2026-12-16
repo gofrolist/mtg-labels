@@ -258,7 +258,7 @@ PDF_MAX_CONCURRENT = int(os.getenv("PDF_MAX_CONCURRENT", "2"))
 PDF_QUEUE_TIMEOUT_SECONDS = float(os.getenv("PDF_QUEUE_TIMEOUT_SECONDS", "30"))
 
 # --- Scryfall API Settings ---
-SCRYFALL_API_BASE_URL = os.getenv("SCRYFALL_API_BASE_URL", "https://api.scryfall.com/sets")
+SCRYFALL_API_ROOT = os.getenv("SCRYFALL_API_ROOT", "https://api.scryfall.com")
 # (connect, read) timeouts in seconds. A request that finds nothing cached waits
 # on this fetch, so keep the worst case (attempts x timeout) well under a minute.
 SCRYFALL_API_CONNECT_TIMEOUT = float(os.getenv("SCRYFALL_API_CONNECT_TIMEOUT", "5"))

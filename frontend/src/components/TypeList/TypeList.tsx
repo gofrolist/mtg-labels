@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { AccordionGroup } from '../AccordionGroup/AccordionGroup'
-import { TypeItem } from '../TypeItem/TypeItem'
+import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
+import { ChecklistItem } from '../GroupedChecklist/ChecklistItem'
+import { dividerTypeId } from '../../utils/dividerTypes'
 
 interface TypeListProps {
   groupedTypes: Record<string, string[]> // color -> types
@@ -14,6 +15,13 @@ interface TypeListProps {
   onSelectGroup?: (groupName: string, typeIds: string[]) => void
 }
 
+interface TypeEntry {
+  id: string
+  name: string
+}
+
+const typeId = (type: TypeEntry) => type.id
+
 export function TypeList({
   groupedTypes,
   selectedTypeIds,
@@ -21,59 +29,39 @@ export function TypeList({
   useCustomQuantity,
   onToggleType,
   onQuantityChange,
-  openGroups = new Set(),
-  onToggleGroup = () => {},
+  openGroups,
+  onToggleGroup,
   onSelectGroup,
 }: TypeListProps) {
-  const selectedSet = useMemo(() => new Set(selectedTypeIds), [selectedTypeIds])
-
-  // Convert color:types to grouped structure with IDs
-  const groupsWithIds = useMemo(() => {
-    return Object.entries(groupedTypes).map(([color, types]) => ({
-      color,
-      types: types.map(type => ({
-        id: `${color}:${type}`,
-        name: type,
-      })),
-    }))
+  // color -> its types, each with its "color:type" id
+  const groups = useMemo(() => {
+    const result: Record<string, TypeEntry[]> = {}
+    for (const [color, types] of Object.entries(groupedTypes)) {
+      result[color] = types.map(type => ({ id: dividerTypeId(color, type), name: type }))
+    }
+    return result
   }, [groupedTypes])
 
   return (
-    <div>
-      {groupsWithIds.map(({ color, types }) => (
-        <div key={color} id={`accordion-${color}`} className="mb-2">
-          <AccordionGroup
-            title={color}
-            isOpen={openGroups.has(color)}
-            onToggle={() => onToggleGroup(color)}
-            onSelectGroup={
-              onSelectGroup
-                ? () => {
-                    const typeIds = types.map(t => t.id)
-                    onSelectGroup(color, typeIds)
-                  }
-                : undefined
-            }
-            isGroupSelected={types.length > 0 && types.every(t => selectedSet.has(t.id))}
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
-              {types.map(type => (
-                <div key={type.id}>
-                  <TypeItem
-                    typeId={type.id}
-                    typeName={type.name}
-                    isSelected={selectedSet.has(type.id)}
-                    quantity={quantities[type.id] || 1}
-                    showQuantityInput={useCustomQuantity}
-                    onToggle={onToggleType}
-                    onQuantityChange={onQuantityChange}
-                  />
-                </div>
-              ))}
-            </div>
-          </AccordionGroup>
-        </div>
-      ))}
-    </div>
+    <GroupedChecklist
+      groups={groups}
+      getId={typeId}
+      selectedIds={selectedTypeIds}
+      openGroups={openGroups}
+      onToggleGroup={onToggleGroup}
+      onSelectGroup={onSelectGroup}
+      renderItem={(type, isSelected) => (
+        <ChecklistItem
+          id={type.id}
+          inputId={`type-${type.id}`}
+          name={type.name}
+          isSelected={isSelected}
+          quantity={quantities[type.id] || 1}
+          showQuantityInput={useCustomQuantity}
+          onToggle={onToggleType}
+          onQuantityChange={onQuantityChange}
+        />
+      )}
+    />
   )
 }

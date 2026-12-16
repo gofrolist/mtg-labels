@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './baseUrl'
+import { isRecord } from '../utils/guards'
 
 export class ApiError extends Error {
   constructor(
@@ -27,10 +28,6 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
         : undefined
   if (typeof detail === 'string' && detail) return detail
   return response.statusText || fallback
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export async function customFetch<T>(url: string, init?: RequestInit): Promise<T> {

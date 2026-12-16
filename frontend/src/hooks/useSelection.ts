@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import type { AlphabetSelection, CustomTemplateDimensions, SelectionState } from '../types'
-import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
+import { getStorageItem, setStorageItem } from '../utils/localStorage'
 import {
   isAlphabetSelection,
   isCustomTemplateDimensions,
@@ -50,17 +50,13 @@ function parseStoredSelection(value: unknown): Partial<SelectionState> {
 }
 
 export function useSelection() {
-  const [storedSelection, setSelection] = useState<SelectionState>(() => {
-    if (isStorageAvailable()) {
-      return { ...initialState, ...parseStoredSelection(getStorageItem(SELECTION_STORAGE_KEY)) }
-    }
-    return initialState
-  })
+  const [storedSelection, setSelection] = useState<SelectionState>(() => ({
+    ...initialState,
+    ...parseStoredSelection(getStorageItem(SELECTION_STORAGE_KEY)),
+  }))
 
   useEffect(() => {
-    if (isStorageAvailable()) {
-      setStorageItem(SELECTION_STORAGE_KEY, storedSelection)
-    }
+    setStorageItem(SELECTION_STORAGE_KEY, storedSelection)
   }, [storedSelection])
 
   // Skip labels can't fill a whole page. Switching to a template with fewer

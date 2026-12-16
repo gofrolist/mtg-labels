@@ -8,6 +8,7 @@ there. ``error_body`` is the JSON error envelope every API error uses.
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -172,18 +173,13 @@ class BodySizeLimitMiddleware:
 
     async def _reject(self, scope: Scope, send: Send, status_code: int, detail: str) -> None:
         error_type = "PayloadTooLarge" if status_code == 413 else "BadRequest"
-        # This middleware sits just inside CORS, so CORS headers are still added
-        # to the rejection, but it is outside the security-header middleware —
-        # apply the hardening headers here so 413/400 responses are protected.
-        headers = security_headers()
         # We reject before draining the (possibly still-streaming) request body.
         # Ask the server to close the connection so leftover body bytes cannot
         # corrupt the next request on a keep-alive connection.
-        headers["Connection"] = "close"
         response = JSONResponse(
             status_code=status_code,
             content=error_body(status_code, error_type, detail, scope.get("path", "")),
-            headers=headers,
+            headers={"Connection": "close"},
         )
         await response(scope, _empty_receive, send)
 
@@ -218,6 +214,68 @@ def security_headers() -> dict[str, str]:
     return headers
 
 
+class SecurityHeadersMiddleware:
+    """Set the hardening headers (see :func:`security_headers`) on every response."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+        self.headers = security_headers()
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in self.headers.items():
+                    headers[name] = value
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+class RateLimitMiddleware:
+    """Per-IP rate limits: ``pdf_limiter`` on ``/generate-pdf``, ``api_limiter`` on ``/api/*``.
+
+    Everything else is exempt: ``/healthz`` (Fly's and Docker's health checks),
+    the ``/`` redirect and, with DEBUG, the docs.
+    """
+
+    def __init__(self, app: ASGIApp, *, pdf_limiter: RateLimiter, api_limiter: RateLimiter) -> None:
+        self.app = app
+        self.pdf_limiter = pdf_limiter
+        self.api_limiter = api_limiter
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path: str = scope["path"]
+        if path == "/generate-pdf":
+            limiter: RateLimiter | None = self.pdf_limiter
+        elif path.startswith("/api/"):
+            limiter = self.api_limiter
+        else:
+            limiter = None
+        if limiter is not None and not limiter.hit(rate_limit_key(get_client_ip(Request(scope)))):
+            response = JSONResponse(
+                status_code=429,
+                content=error_body(
+                    429,
+                    "RateLimited",
+                    "Too many requests. Please slow down and retry shortly.",
+                    path,
+                ),
+                headers={"Retry-After": str(RATE_LIMIT_WINDOW_SECONDS)},
+            )
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+
 def install_middleware(
     app: FastAPI,
     *,
@@ -225,77 +283,35 @@ def install_middleware(
     api_limiter: RateLimiter,
     max_body_bytes: int,
 ) -> None:
-    """Add the app's middleware stack, in the one order that works (see below)."""
-    # Middleware below is registered innermost-first. Starlette wraps each newly
-    # added middleware AROUND the previously added ones, so the LAST one
-    # registered is the OUTERMOST at runtime. Effective request order:
-    #   CORS -> body-size cap -> security headers -> rate limit -> GZip
+    """Add the app's middleware stack, in the order explained below."""
+    # Starlette wraps each newly added middleware AROUND the ones added before
+    # it, so the LAST one registered is the OUTERMOST. Effective request order:
+    #   CORS -> security headers -> body-size cap -> rate limit -> GZip
     #   -> unhandled-error 500 -> route
-    #
-    # The body-size cap is a pure-ASGI middleware that consumes and re-emits the
-    # request body. It must sit OUTSIDE the BaseHTTPMiddleware layers (security
-    # headers, rate limit): nesting a body-reading ASGI middleware *inside* a
-    # BaseHTTPMiddleware deadlocks Starlette on streaming responses. CORS is
-    # itself a pure-ASGI middleware (not BaseHTTPMiddleware), so it can safely
-    # wrap the body-size cap — and being outermost means CORS headers are added
-    # to the body-size cap's own 413/400 responses too. The body-size cap
-    # applies the hardening headers to those responses directly (see _reject);
-    # the security-header middleware wraps the rate limiter so 429s carry them.
+    # so every response, including the cap's 413/400, the 429 and the 500,
+    # carries CORS and the hardening headers. All of them are pure ASGI: the
+    # body-size cap re-emits the request body, which deadlocks on streaming
+    # responses when nested inside a BaseHTTPMiddleware (@app.middleware).
 
     # Innermost: an exception no handler caught becomes the JSON 500 here, so
-    # every layer above (security headers, CORS) still applies to it.
+    # every layer above still applies to it.
     app.add_middleware(UnhandledErrorMiddleware)
 
     # GZip compression for large responses such as /api/sets. /api/set-icons
     # sends its own pre-compressed body, which this middleware passes through.
     app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-    # Per-IP rate limiting on the expensive PDF endpoint and the public /api
-    # surface. Everything else is exempt: ``/healthz`` (Fly's and Docker's
-    # health checks), the ``/`` redirect and, with DEBUG, the docs.
-    @app.middleware("http")
-    async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
-        path = request.url.path
-        if path == "/generate-pdf":
-            limiter: RateLimiter | None = pdf_limiter
-        elif path.startswith("/api/"):
-            limiter = api_limiter
-        else:
-            limiter = None
-        if limiter is not None:
-            if not limiter.hit(rate_limit_key(get_client_ip(request))):
-                return JSONResponse(
-                    status_code=429,
-                    content=error_body(
-                        429,
-                        "RateLimited",
-                        "Too many requests. Please slow down and retry shortly.",
-                        request.url.path,
-                    ),
-                    headers={"Retry-After": str(RATE_LIMIT_WINDOW_SECONDS)},
-                )
-        return await call_next(request)
-
-    # Security response headers
-    @app.middleware("http")
-    async def add_security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
-        response = await call_next(request)
-        for header, value in security_headers().items():
-            response.headers[header] = value
-        return response
+    app.add_middleware(RateLimitMiddleware, pdf_limiter=pdf_limiter, api_limiter=api_limiter)
 
     # Reject oversized request bodies (413), enforced by a streamed byte count so
-    # chunked / Content-Length-less requests cannot bypass the cap. Registered
-    # before CORS so it wraps the BaseHTTPMiddleware layers (avoiding the
-    # Starlette streaming deadlock) but is itself wrapped by CORS (so its
-    # rejections still get CORS headers).
+    # chunked / Content-Length-less requests cannot bypass the cap.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=max_body_bytes)
 
-    # Configure CORS.
+    app.add_middleware(SecurityHeadersMiddleware)
+
     # Only the explicit CORS_ORIGINS list; there is deliberately no wildcard
     # regex. This API is stateless and uses no cookies, Authorization headers,
     # or any other credentials, so credentials are disabled.
-    # Registered LAST so CORS is the OUTERMOST middleware.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ORIGINS,

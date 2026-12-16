@@ -1,0 +1,84 @@
+import { beforeAll, describe, it, expect, vi } from 'vitest'
+import { render, renderHook, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { TemplateCustomizer } from './TemplateCustomizer'
+import { useCustomTemplates } from '../../hooks/useCustomTemplates'
+import type { CustomTemplateDimensions } from '../../types'
+
+const cmTemplate: CustomTemplateDimensions = {
+  pageWidth: 21,
+  pageHeight: 29.7,
+  columns: 3,
+  rows: 7,
+  labelWidth: 6.35,
+  labelHeight: 3.81,
+  horizontalGap: 0.25,
+  verticalGap: 0,
+  marginLeft: 0.7,
+  marginTop: 1.5,
+  unit: 'cm',
+}
+
+function renderCustomizer(customTemplate: CustomTemplateDimensions | null) {
+  const { result } = renderHook(() => useCustomTemplates())
+  const handlers = {
+    onCustomTemplateChange: vi.fn(),
+    onUseCustomTemplateChange: vi.fn(),
+    onUseCustomQuantityChange: vi.fn(),
+    onPlaceholdersChange: vi.fn(),
+    onTemplateChange: vi.fn(),
+  }
+  render(
+    <TemplateCustomizer
+      isOpen
+      customTemplate={customTemplate}
+      useCustomTemplate={customTemplate !== null}
+      useCustomQuantity={false}
+      templateId={null}
+      placeholders={0}
+      customTemplatesApi={result.current}
+      {...handlers}
+    />
+  )
+  return handlers
+}
+
+// jsdom has no ResizeObserver; the preview only needs one to exist.
+beforeAll(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  )
+})
+
+describe('TemplateCustomizer', () => {
+  it('shows a template stored in centimetres with cm selected', () => {
+    renderCustomizer(cmTemplate)
+    expect(screen.getByLabelText('Unit')).toHaveValue('cm')
+  })
+
+  it('converts the template when cm is picked', async () => {
+    const user = userEvent.setup()
+    const { onCustomTemplateChange } = renderCustomizer({
+      ...cmTemplate,
+      unit: 'mm',
+      pageWidth: 210,
+      pageHeight: 297,
+    })
+    await user.selectOptions(screen.getByLabelText('Unit'), 'cm')
+    expect(onCustomTemplateChange).toHaveBeenCalledWith(
+      expect.objectContaining({ unit: 'cm', pageWidth: 21, pageHeight: 29.7 })
+    )
+  })
+
+  it('labels its switches by their text', async () => {
+    const user = userEvent.setup()
+    const { onUseCustomQuantityChange } = renderCustomizer(null)
+    expect(screen.getByRole('checkbox', { name: 'Use Custom Template' })).not.toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: /Use Custom Quantity/ }))
+    expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
+  })
+})

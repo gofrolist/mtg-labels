@@ -9,7 +9,7 @@
       "get": {
         "summary": "Api Sets",
         "description": "API endpoint to get filtered sets.\n\nReturns:\n    List of filtered set dictionaries",
-        "operationId": "api_sets_api_sets_get",
+        "operationId": "getSets",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -20,7 +20,7 @@
                     "$ref": "#/components/schemas/MTGSetResponse"
                   },
                   "type": "array",
-                  "title": "Response Api Sets Api Sets Get"
+                  "title": "Response Getsets"
                 }
               }
             }
@@ -32,7 +32,7 @@
       "get": {
         "summary": "Api Card Types",
         "description": "API endpoint to get card types organized by color.\n\nReturns:\n    Dictionary mapping color names to lists of card types",
-        "operationId": "api_card_types_api_card_types_get",
+        "operationId": "getCardTypes",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -46,7 +46,7 @@
                     "type": "array"
                   },
                   "type": "object",
-                  "title": "Response Api Card Types Api Card Types Get"
+                  "title": "Response Getcardtypes"
                 }
               }
             }
@@ -58,7 +58,7 @@
       "get": {
         "summary": "Api Set Icons",
         "description": "API endpoint to get all cached set icon SVGs in a single response.\n\nWith ``v=2``, each distinct SVG appears once in ``icons`` and ``sets``\nmaps a set id to its index there. Without it, the response is the older\nflat map, kept for frontend bundles from before ``v=2`` existed. Sets\nwhose icon isn't cached yet are omitted.\n\nArgs:\n    v: Response format version: 2 for the deduplicated format\n\nReturns:\n    JSON ``{\"icons\": [svg, ...], \"sets\": {set_id: index}}`` (``v=2``) or\n    ``{set_id: svg}``, gzipped when the client accepts it, with an ETag",
-        "operationId": "api_set_icons_api_set_icons_get",
+        "operationId": "getSetIcons",
         "parameters": [
           {
             "name": "v",

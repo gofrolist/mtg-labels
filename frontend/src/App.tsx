@@ -1,7 +1,7 @@
 import { useState, useMemo, useDeferredValue, lazy, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
-import { useApiSetsApiSetsGet, useApiCardTypesApiCardTypesGet } from './api/queries/default/default'
+import { useGetSets, useGetCardTypes } from './api/queries/default/default'
 import { useSelection } from './hooks/useSelection'
 import { useTypeSelection } from './hooks/useTypeSelection'
 import { useSetIcons } from './hooks/useSetIcons'
@@ -19,7 +19,7 @@ import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
 import { Footer } from './components/Layout/Footer'
 import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
-import { ViewToggle, type ViewMode } from './components/ViewToggle/ViewToggle'
+import { ListToolbar } from './components/ListToolbar/ListToolbar'
 const MatrixBuilder = lazy(() =>
   import('./components/MatrixBuilder/MatrixBuilder').then(m => ({ default: m.MatrixBuilder }))
 )
@@ -36,34 +36,11 @@ const SetFilterCustomizer = lazy(() =>
 import { ErrorDisplay } from './components/ErrorDisplay'
 import { EmptyState, NoSearchResults } from './components/EmptyState/EmptyState'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
-import type { MTGSet } from './types'
-
-function SelectAllButton({
-  hidden,
-  allSelected,
-  onClick,
-}: {
-  hidden: boolean
-  allSelected: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`h-9 px-3 py-0 flex items-center border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors text-sm focus-visible:ring-2 focus-visible:ring-mtg-accent ${hidden ? 'invisible' : ''}`}
-    >
-      {allSelected ? 'Deselect All' : 'Select All'}
-    </button>
-  )
-}
+import type { MTGSet, ViewMode } from './types'
 
 function App() {
-  const { data: setsResponse, isLoading: setsLoading, error: setsError } = useApiSetsApiSetsGet()
-  const {
-    data: typesResponse,
-    isLoading: typesLoading,
-    error: typesError,
-  } = useApiCardTypesApiCardTypesGet()
+  const { data: setsResponse, isLoading: setsLoading, error: setsError } = useGetSets()
+  const { data: typesResponse, isLoading: typesLoading, error: typesError } = useGetCardTypes()
   const { data: setIconsMap } = useSetIcons()
   const selectionApi = useSelection()
   const {
@@ -150,8 +127,93 @@ function App() {
   }, [rawSets, selection.selectedSetIds])
 
   const clearSearch = () => setSearchQuery('')
-  const pages = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`
-  const labels = (n: number) => `${n} ${n === 1 ? 'label' : 'labels'}`
+  const setCount = setBrowser.filteredSets.length
+  const typeCount = typeBrowser.listedTypeIds.length
+  // The Sets or Types tab's list, for the toolbar's match count and Select All.
+  const listed =
+    viewMode === 'sets'
+      ? { count: setCount, noun: setCount === 1 ? 'set' : 'sets', browser: setBrowser }
+      : viewMode === 'types'
+        ? { count: typeCount, noun: 'types', browser: typeBrowser }
+        : null
+
+  // The tab's content: a skeleton, the error, or the tab's list (or why it's empty).
+  const tabContent = () => {
+    if (isLoading) return <LoadingSkeleton />
+    if (error) {
+      return (
+        <div className="text-center py-12">
+          <ErrorDisplay message={error instanceof Error ? error.message : String(error)} />
+        </div>
+      )
+    }
+    if (viewMode === 'matrix') {
+      return (
+        <Suspense fallback={<LoadingSkeleton />}>
+          <MatrixBuilder
+            selectedSetCount={selection.selectedSetIds.length}
+            sampleSet={sampleSet}
+            selectedTypeIds={selectedTypeIds}
+            groupedTypes={cardTypes}
+            alphabet={selection.alphabet}
+            dividersPerSet={counts.dividersPerSet}
+            setLabelCount={counts.setLabelCount}
+            totalLabels={counts.totalLabels}
+            onAlphabetChange={setAlphabet}
+            onGoToSets={() => setViewMode('sets')}
+            onGoToTypes={() => setViewMode('types')}
+          />
+        </Suspense>
+      )
+    }
+    const query = deferredSearchQuery.trim()
+    if (viewMode === 'types') {
+      if (isSearching && typeCount === 0) {
+        return <NoSearchResults noun="types" query={query} onClear={clearSearch} />
+      }
+      return (
+        <TypeList
+          groupedTypes={typeBrowser.filteredTypes}
+          selectedTypeIds={selectedTypeIds}
+          quantities={typeQuantities}
+          useCustomQuantity={selection.useCustomQuantity}
+          onToggleType={toggleTypeSelection}
+          onQuantityChange={setTypeQuantity}
+          openGroups={typeBrowser.openGroups}
+          onToggleGroup={typeBrowser.toggleGroup}
+          onSelectGroup={typeBrowser.selectGroup}
+        />
+      )
+    }
+    if (isSearching && setCount === 0) {
+      return <NoSearchResults noun="sets" query={query} onClear={clearSearch} />
+    }
+    if (sets.length === 0) {
+      return (
+        <EmptyState
+          icon="filter"
+          title="No sets match your filters"
+          message="All sets were excluded by your current filter preferences."
+          action="Reset filters to defaults"
+          onAction={resetSetFilter}
+        />
+      )
+    }
+    return (
+      <SetList
+        groupedSets={setBrowser.groupedSets}
+        selectedSetIds={selection.selectedSetIds}
+        quantities={selection.quantities}
+        useCustomQuantity={selection.useCustomQuantity}
+        onToggleSet={toggleSetSelection}
+        onQuantityChange={setQuantity}
+        openGroups={setBrowser.openGroups}
+        onToggleGroup={setBrowser.toggleGroup}
+        onSelectGroup={setBrowser.selectGroup}
+        setIconsMap={setIconsMap}
+      />
+    )
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-mtg-bg text-mtg-text transition-colors">
@@ -218,109 +280,24 @@ function App() {
       </Suspense>
 
       <main className="container mx-auto px-4 py-4 flex-1 min-h-[50vh]">
-        <div className="flex items-center justify-between mb-4 min-h-9 flex-wrap gap-2">
-          <div className="flex items-center gap-4">
-            <ViewToggle viewMode={viewMode} onChange={setViewMode} />
-            <span className="text-sm text-mtg-text-muted">
-              {viewMode === 'types' ? (
-                <>
-                  {labels(counts.totalTypeLabels)} / {pages(counts.typePageCount)}
-                  {isSearching && (
-                    <span className="ml-2">
-                      ({Object.values(typeBrowser.filteredTypes).flat().length} types found)
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  {labels(counts.totalLabels)} / {pages(counts.pageCount)}
-                  {viewMode === 'sets' && isSearching && (
-                    <span className="ml-2">
-                      ({setBrowser.filteredSets.length}{' '}
-                      {setBrowser.filteredSets.length === 1 ? 'set' : 'sets'} found)
-                    </span>
-                  )}
-                </>
-              )}
-            </span>
-          </div>
-          {viewMode === 'matrix' ? null : viewMode === 'sets' ? (
-            <SelectAllButton
-              hidden={setBrowser.filteredSets.length === 0}
-              allSelected={setBrowser.allSelected}
-              onClick={setBrowser.toggleAll}
-            />
-          ) : (
-            <SelectAllButton
-              hidden={Object.keys(typeBrowser.filteredTypes).length === 0}
-              allSelected={typeBrowser.allSelected}
-              onClick={typeBrowser.toggleAll}
-            />
-          )}
-        </div>
+        <ListToolbar
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          labelCount={viewMode === 'types' ? counts.totalTypeLabels : counts.totalLabels}
+          pageCount={viewMode === 'types' ? counts.typePageCount : counts.pageCount}
+          matches={isSearching && listed ? `${listed.count} ${listed.noun}` : undefined}
+          selectAll={
+            listed
+              ? {
+                  hidden: listed.count === 0,
+                  allSelected: listed.browser.allSelected,
+                  onClick: listed.browser.toggleAll,
+                }
+              : undefined
+          }
+        />
 
-        {isLoading ? (
-          <LoadingSkeleton />
-        ) : error ? (
-          <div className="text-center py-12">
-            <ErrorDisplay message={error instanceof Error ? error.message : String(error)} />
-          </div>
-        ) : viewMode === 'matrix' ? (
-          <Suspense fallback={<LoadingSkeleton />}>
-            <MatrixBuilder
-              selectedSetCount={selection.selectedSetIds.length}
-              sampleSet={sampleSet}
-              selectedTypeIds={selectedTypeIds}
-              groupedTypes={cardTypes}
-              alphabet={selection.alphabet}
-              dividersPerSet={counts.dividersPerSet}
-              setLabelCount={counts.setLabelCount}
-              totalLabels={counts.totalLabels}
-              onAlphabetChange={setAlphabet}
-              onGoToSets={() => setViewMode('sets')}
-              onGoToTypes={() => setViewMode('types')}
-            />
-          </Suspense>
-        ) : viewMode === 'sets' ? (
-          setBrowser.filteredSets.length === 0 && isSearching ? (
-            <NoSearchResults noun="sets" query={deferredSearchQuery.trim()} onClear={clearSearch} />
-          ) : sets.length === 0 ? (
-            <EmptyState
-              icon="filter"
-              title="No sets match your filters"
-              message="All sets were excluded by your current filter preferences."
-              action="Reset filters to defaults"
-              onAction={resetSetFilter}
-            />
-          ) : (
-            <SetList
-              groupedSets={setBrowser.groupedSets}
-              selectedSetIds={selection.selectedSetIds}
-              quantities={selection.quantities}
-              useCustomQuantity={selection.useCustomQuantity}
-              onToggleSet={toggleSetSelection}
-              onQuantityChange={setQuantity}
-              openGroups={setBrowser.openGroups}
-              onToggleGroup={setBrowser.toggleGroup}
-              onSelectGroup={setBrowser.selectGroup}
-              setIconsMap={setIconsMap}
-            />
-          )
-        ) : Object.keys(typeBrowser.filteredTypes).length === 0 && isSearching ? (
-          <NoSearchResults noun="types" query={deferredSearchQuery.trim()} onClear={clearSearch} />
-        ) : (
-          <TypeList
-            groupedTypes={typeBrowser.filteredTypes}
-            selectedTypeIds={selectedTypeIds}
-            quantities={typeQuantities}
-            useCustomQuantity={selection.useCustomQuantity}
-            onToggleType={toggleTypeSelection}
-            onQuantityChange={setTypeQuantity}
-            openGroups={typeBrowser.openGroups}
-            onToggleGroup={typeBrowser.toggleGroup}
-            onSelectGroup={typeBrowser.selectGroup}
-          />
-        )}
+        {tabContent()}
       </main>
 
       {!isLoading && <Footer />}

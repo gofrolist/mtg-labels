@@ -1,27 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useSetFilterPreferences } from '../../hooks/useSetFilterPreferences'
 import { applyFilters } from '../../utils/filtering'
 import { DEFAULT_MINIMUM_SET_SIZE } from '../../constants/setFilterDefaults'
 import type { MTGSet } from '../../types'
-
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => {
-      store[key] = String(value)
-    },
-    removeItem: (key: string) => {
-      delete store[key]
-    },
-    clear: () => {
-      store = {}
-    },
-  }
-})()
-
-Object.defineProperty(window, 'localStorage', { value: localStorageMock })
 
 function makeSet(overrides: Partial<MTGSet> = {}): MTGSet {
   return {
@@ -38,10 +20,6 @@ function makeSet(overrides: Partial<MTGSet> = {}): MTGSet {
 }
 
 describe('integration: useSetFilterPreferences + applyFilters', () => {
-  beforeEach(() => {
-    localStorageMock.clear()
-  })
-
   it('removes sets when the user disables their set_type', () => {
     const sets = [
       makeSet({ id: 'a', set_type: 'expansion' }),

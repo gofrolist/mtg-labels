@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SetFilterPreferences } from '../types'
 import { getStorageItem, removeStorageItem, setStorageItem } from '../utils/localStorage'
 import { isFiniteNumber, isRecord, isStringArray } from '../utils/guards'
+import { sameElements } from '../utils/filtering'
 import {
   DEFAULT_SET_TYPES,
   DEFAULT_IGNORED_SET_CODES,
@@ -25,22 +26,19 @@ function buildDefaults(): SetFilterPreferences {
   }
 }
 
-function sameItems(a: readonly string[], b: readonly string[]): boolean {
-  if (a.length !== b.length) return false
-  const set = new Set(a)
-  return b.every(item => set.has(item))
-}
-
 /** Drops overrides that equal the current defaults: they'd only freeze them. */
 function withoutDefaults(overrides: Overrides): Overrides {
   const defaults = buildDefaults()
   const result: Overrides = {}
-  if (overrides.activeSetTypes && !sameItems(overrides.activeSetTypes, defaults.activeSetTypes)) {
+  if (
+    overrides.activeSetTypes &&
+    !sameElements(overrides.activeSetTypes, defaults.activeSetTypes)
+  ) {
     result.activeSetTypes = overrides.activeSetTypes
   }
   if (
     overrides.ignoredSetCodes &&
-    !sameItems(overrides.ignoredSetCodes, defaults.ignoredSetCodes)
+    !sameElements(overrides.ignoredSetCodes, defaults.ignoredSetCodes)
   ) {
     result.ignoredSetCodes = overrides.ignoredSetCodes
   }

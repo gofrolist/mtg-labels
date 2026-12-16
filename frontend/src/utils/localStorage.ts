@@ -57,17 +57,3 @@ export function removeStorageItem(key: string): boolean {
     return false
   }
 }
-
-/**
- * Check if localStorage is available.
- */
-export function isStorageAvailable(): boolean {
-  try {
-    const test = '__storage_test__'
-    localStorage.setItem(test, test)
-    localStorage.removeItem(test)
-    return true
-  } catch {
-    return false
-  }
-}

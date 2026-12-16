@@ -5,5 +5,5 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export * from './apiCardTypesApiCardTypesGet200.ts';
+export * from './getCardTypes200.ts';
 export * from './mTGSetResponse.ts';

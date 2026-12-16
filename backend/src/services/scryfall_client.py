@@ -2,6 +2,7 @@
 
 import threading
 import time
+from collections.abc import Callable
 
 import requests
 from fastapi import HTTPException, status
@@ -10,10 +11,10 @@ from urllib3.util.retry import Retry
 
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
-    SCRYFALL_API_BASE_URL,
     SCRYFALL_API_HEADERS,
     SCRYFALL_API_RATE_LIMIT_DELAY,
     SCRYFALL_API_RETRY_ATTEMPTS,
+    SCRYFALL_API_ROOT,
     SCRYFALL_API_TIMEOUTS,
     logger,
 )
@@ -23,95 +24,84 @@ class ScryfallClient:
     """
     Client to fetch and process Scryfall set data.
 
-    Uses caching and session reuse for improved performance.
-    Includes improved error handling with retries and timeouts.
+    One keep-alive session with retries and timeouts. Every response is cached
+    by the shared cache manager (stale-while-revalidate), and requests are
+    spaced by ``SCRYFALL_API_RATE_LIMIT_DELAY`` as Scryfall asks. Use
+    :func:`get_scryfall_client` so the whole process shares that spacing.
     """
 
-    BASE_URL = SCRYFALL_API_BASE_URL
-
     def __init__(self) -> None:
-        """Initialize ScryfallClient with optimized session and cache."""
         self.session = requests.Session()
-
-        # Configure connection pooling for better performance
         retry_strategy = Retry(
             total=SCRYFALL_API_RETRY_ATTEMPTS,
             backoff_factor=0.3,
             status_forcelist=[429, 500, 502, 503, 504],
             allowed_methods=["GET"],
         )
+        self.session.mount("https://", HTTPAdapter(pool_maxsize=20, max_retries=retry_strategy))
+        # Scryfall requires a User-Agent and an Accept header.
+        self.session.headers.update(SCRYFALL_API_HEADERS)
 
-        adapter = HTTPAdapter(
-            pool_connections=10,  # Number of connection pools to cache
-            pool_maxsize=20,  # Maximum number of connections to save in the pool
-            max_retries=retry_strategy,
-        )
-
-        self.session.mount("http://", adapter)
-        self.session.mount("https://", adapter)
-
-        # Set default headers for better connection reuse
-        # User-Agent and Accept headers are required by Scryfall API
-        self.session.headers.update(
-            {
-                **SCRYFALL_API_HEADERS,
-                "Connection": "keep-alive",
-            }
-        )
-
-        # Track last request time for rate limiting
         self._last_request_time: float | None = None
         # Requests arrive on several worker threads; serialize the spacing so
         # concurrent callers queue up instead of all sleeping the same gap.
         self._rate_limit_lock = threading.Lock()
 
         self.cache_manager = get_cache_manager()
-        self.logger = logger
 
-    def fetch_sets(self) -> list[dict]:
+    def _get_cached_json[T](
+        self, cache_key: str, path: str, what: str, parse: Callable[[dict], T]
+    ) -> T:
+        """GET ``path`` from the Scryfall API, parsed by ``parse``, through the cache.
+
+        Any failure (network, a non-200 status, a body ``parse`` rejects with an
+        HTTPException, or anything unexpected) is raised as a 502 HTTPException.
+
+        Args:
+            cache_key: Cache key for the parsed result.
+            path: API path, e.g. ``/sets``.
+            what: What is being fetched, for log lines and the error detail.
+            parse: Turns the JSON body into the cached value.
         """
-        Fetch all sets from Scryfall API with caching.
+        error_detail = f"Error fetching {what} from Scryfall."
 
-        Returns:
-            List of set dictionaries from Scryfall API
-
-        Raises:
-            HTTPException: If API request fails or returns error status
-        """
-        cache_key = "sets"
-
-        def fetch_from_api() -> list[dict]:
+        def fetch_from_api() -> T:
             self._apply_rate_limit()
             try:
-                response = self.session.get(self.BASE_URL, timeout=SCRYFALL_API_TIMEOUTS)
-            except requests.RequestException as e:
-                self.logger.error(f"Network error while fetching sets: {e}")
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching sets from Scryfall.",
-                ) from e
-
-            if response.status_code != 200:
-                self.logger.error(f"Failed to fetch sets, status code: {response.status_code}")
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching sets from Scryfall.",
+                response = self.session.get(
+                    f"{SCRYFALL_API_ROOT}{path}", timeout=SCRYFALL_API_TIMEOUTS
                 )
-
-            data = response.json()
-            sets = data.get("data", [])
-            self.logger.info(f"Fetched {len(sets)} sets")
-            return sets
+            except requests.RequestException as e:
+                logger.error(f"Network error while fetching {what}: {e}")
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY, detail=error_detail
+                ) from e
+            if response.status_code != 200:
+                logger.error(f"Failed to fetch {what}, status code: {response.status_code}")
+                raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=error_detail)
+            return parse(response.json())
 
         try:
             return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
         except HTTPException:
             raise
         except Exception as e:
-            self.logger.error(f"Unexpected error fetching sets: {e}")
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY, detail="Error fetching sets from Scryfall."
-            ) from e
+            logger.error(f"Unexpected error fetching {what}: {e}")
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=error_detail) from e
+
+    def fetch_sets(self) -> list[dict]:
+        """All sets (Scryfall's ``/sets``), cached.
+
+        Raises:
+            HTTPException: 502 if Scryfall can't be reached or answers with an error.
+        """
+
+        def parse(data: dict) -> list[dict]:
+            sets = data.get("data", [])
+            logger.info(f"Fetched {len(sets)} sets")
+            return sets
+
+        return self._get_cached_json("sets", "/sets", "sets", parse)
 
     @staticmethod
     def filter_non_digital(sets: list[dict]) -> list[dict]:
@@ -192,99 +182,38 @@ class ScryfallClient:
         return result
 
     def fetch_card_types_catalog(self) -> list[str]:
-        """
-        Fetch the card types catalog from Scryfall API with caching.
-
-        Returns:
-            List of card type strings from Scryfall catalog
+        """Scryfall's card types catalog (``/catalog/card-types``), cached.
 
         Raises:
-            HTTPException: If API request fails or returns error status
+            HTTPException: 502 if Scryfall can't be reached, answers with an
+                error, or the body isn't a catalog.
         """
-        cache_key = "card_types_catalog"
 
-        def fetch_from_api() -> list[str]:
-            self._apply_rate_limit()
-            url = "https://api.scryfall.com/catalog/card-types"
-
-            try:
-                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUTS)
-            except requests.RequestException as e:
-                self.logger.error(f"Network error while fetching card types catalog: {e}")
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching card types catalog from Scryfall.",
-                ) from e
-
-            if response.status_code != 200:
-                self.logger.error(
-                    f"Failed to fetch card types catalog, status code: {response.status_code}"
-                )
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching card types catalog from Scryfall.",
-                )
-
-            data = response.json()
+        def parse(data: dict) -> list[str]:
             if data.get("object") != "catalog" or "data" not in data:
-                self.logger.error("Unexpected response format from card types catalog")
+                logger.error("Unexpected response format from card types catalog")
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Unexpected response format from Scryfall catalog.",
                 )
-
             card_types = data["data"]
-            self.logger.info(f"Fetched {len(card_types)} card types from catalog")
+            logger.info(f"Fetched {len(card_types)} card types from catalog")
             return card_types
 
-        try:
-            return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
-        except HTTPException:
-            raise
-        except Exception as e:
-            self.logger.error(f"Unexpected error fetching card types catalog: {e}")
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Error fetching card types catalog from Scryfall.",
-            ) from e
+        return self._get_cached_json(
+            "card_types_catalog", "/catalog/card-types", "card types catalog", parse
+        )
 
     def fetch_symbology(self) -> dict[str, str]:
-        """
-        Fetch card symbols and return a {symbol: svg_uri} map, with caching.
+        """A ``{symbol: svg_uri}`` map from Scryfall's ``/symbology``, cached.
 
-        Uses the shared session (connection pooling + retry/backoff) and the
-        in-memory TTL cache, so mana-symbol lookups get the same resilience as
-        every other Scryfall call. Only Scryfall-hosted SVG URIs are kept.
-
-        Returns:
-            Mapping of plaintext symbol (e.g. "{W}") to its SVG URI
+        Only Scryfall-hosted SVG URIs are kept.
 
         Raises:
-            HTTPException: If the API request fails or returns an error status
+            HTTPException: 502 if Scryfall can't be reached or answers with an error.
         """
-        cache_key = "symbology"
 
-        def fetch_from_api() -> dict[str, str]:
-            self._apply_rate_limit()
-            url = "https://api.scryfall.com/symbology"
-
-            try:
-                response = self.session.get(url, timeout=SCRYFALL_API_TIMEOUTS)
-            except requests.RequestException as e:
-                self.logger.error(f"Network error while fetching symbology: {e}")
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching symbology from Scryfall.",
-                ) from e
-
-            if response.status_code != 200:
-                self.logger.error(f"Failed to fetch symbology, status code: {response.status_code}")
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Error fetching symbology from Scryfall.",
-                )
-
-            data = response.json()
+        def parse(data: dict) -> dict[str, str]:
             symbols: dict[str, str] = {}
             for symbol_obj in data.get("data", []):
                 if symbol_obj.get("object") != "card_symbol":
@@ -294,19 +223,10 @@ class ScryfallClient:
                 # svg_uri is nullable; only keep Scryfall-hosted SVGs.
                 if symbol_text and svg_uri and svg_uri.startswith("https://svgs.scryfall.io/"):
                     symbols[symbol_text] = svg_uri
-            self.logger.info(f"Fetched {len(symbols)} card symbols from symbology")
+            logger.info(f"Fetched {len(symbols)} card symbols from symbology")
             return symbols
 
-        try:
-            return self.cache_manager.get_or_fetch(cache_key, fetch_from_api)
-        except HTTPException:
-            raise
-        except Exception as e:
-            self.logger.error(f"Unexpected error fetching symbology: {e}")
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Error fetching symbology from Scryfall.",
-            ) from e
+        return self._get_cached_json("symbology", "/symbology", "symbology", parse)
 
     def _apply_rate_limit(self) -> None:
         """
@@ -323,3 +243,16 @@ class ScryfallClient:
                     time.sleep(sleep_time)
 
             self._last_request_time = time.time()
+
+
+_client: ScryfallClient | None = None
+_client_lock = threading.Lock()
+
+
+def get_scryfall_client() -> ScryfallClient:
+    """The process-wide client: one session and one request spacing for everyone."""
+    global _client
+    with _client_lock:
+        if _client is None:
+            _client = ScryfallClient()
+        return _client

@@ -22,6 +22,9 @@ export interface LabelTemplate {
   vertical_gap: number
 }
 
+// The tabs of the main view: sets, card types, or sets × types (matrix)
+export type ViewMode = 'sets' | 'types' | 'matrix'
+
 // Template measurement units
 export type TemplateMeasurementUnit = 'in' | 'mm' | 'cm'
 

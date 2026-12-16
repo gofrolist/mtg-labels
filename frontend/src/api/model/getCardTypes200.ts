@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ApiCardTypesApiCardTypesGet200 = {[key: string]: string[]};
+export type GetCardTypes200 = {[key: string]: string[]};
