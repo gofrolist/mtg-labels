@@ -309,8 +309,9 @@ ICON_REFRESH_MIN_INTERVAL_SECONDS = float(os.getenv("ICON_REFRESH_MIN_INTERVAL_S
 # Symbol cache is in backend/static/images/
 _DEFAULT_SYMBOL_CACHE_DIR = _BACKEND_ROOT / "static" / "images"
 SYMBOL_CACHE_DIR = Path(os.getenv("SYMBOL_CACHE_DIR", str(_DEFAULT_SYMBOL_CACHE_DIR)))
-# SVG drawing cache size (in-memory cache for parsed SVG drawings)
-SVG_DRAWING_CACHE_MAX_SIZE = int(os.getenv("SVG_DRAWING_CACHE_MAX_SIZE", "50"))  # Reduced from 100
+# Parsed SVG drawings kept in memory (about 15 KB each). Holds every icon of a
+# maximum-size PDF (MAX_INPUT_ITEMS labels), so a big PDF parses each icon once.
+SVG_DRAWING_CACHE_MAX_SIZE = int(os.getenv("SVG_DRAWING_CACHE_MAX_SIZE", "512"))
 
 
 # --- Logging Configuration ---

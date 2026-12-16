@@ -93,6 +93,11 @@ class BodySizeLimitMiddleware:
 
     Bodies on this API are tiny (<= ``max_bytes``), so buffering the whole body
     to count it before handing it to the route is acceptable.
+
+    Why not ``FastAPI(max_body_size=...)``: checked with FastAPI 0.166, its
+    Content-Length rejection runs outside CORS and the security headers and
+    answers in plain text, so the browser sees a CORS error instead of the 413;
+    it also lets a negative Content-Length through.
     """
 
     def __init__(self, app: ASGIApp, max_bytes: int) -> None:
