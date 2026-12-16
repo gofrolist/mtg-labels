@@ -11,27 +11,8 @@ import {
 // Compose the full on-disk key so the test cannot drift from the hook.
 const STORAGE_KEY = `${STORAGE_PREFIX}${RAW_KEY}`
 
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => {
-      store[key] = String(value)
-    },
-    removeItem: (key: string) => {
-      delete store[key]
-    },
-    clear: () => {
-      store = {}
-    },
-  }
-})()
-
-Object.defineProperty(window, 'localStorage', { value: localStorageMock })
-
 describe('useSetFilterPreferences', () => {
   beforeEach(() => {
-    localStorageMock.clear()
     vi.restoreAllMocks()
   })
 
@@ -48,7 +29,7 @@ describe('useSetFilterPreferences', () => {
       result.current.setActiveSetTypes(['core'])
     })
     expect(result.current.preferences.activeSetTypes).toEqual(['core'])
-    const stored = JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
     expect(stored.activeSetTypes).toEqual(['core'])
   })
 
@@ -69,7 +50,7 @@ describe('useSetFilterPreferences', () => {
   })
 
   it('reads previously stored preferences on mount', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         activeSetTypes: ['core'],
@@ -86,7 +67,7 @@ describe('useSetFilterPreferences', () => {
   })
 
   it('falls back to defaults when stored value is malformed', () => {
-    localStorageMock.setItem(STORAGE_KEY, '{not valid json')
+    localStorage.setItem(STORAGE_KEY, '{not valid json')
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { result } = renderHook(() => useSetFilterPreferences())
     expect(result.current.preferences.activeSetTypes).toEqual([...DEFAULT_SET_TYPES])
@@ -96,7 +77,7 @@ describe('useSetFilterPreferences', () => {
   it('falls back to defaults when stored value has the wrong shape', () => {
     // Valid JSON but missing/incorrectly-typed fields — exercises the hook's
     // own isValid() branch (distinct from the JSON parse error path).
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ activeSetTypes: 'not-an-array', minimumSetSize: 'oops' })
     )
@@ -125,7 +106,7 @@ describe('useSetFilterPreferences', () => {
   it('stores only the fields the user changed', () => {
     const { result } = renderHook(() => useSetFilterPreferences())
     act(() => result.current.setMinimumSetSize(42))
-    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 42 })
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 42 })
   })
 
   it('applies two changes made in the same event', () => {
@@ -136,14 +117,14 @@ describe('useSetFilterPreferences', () => {
     })
     expect(result.current.preferences.activeSetTypes).toEqual(['core'])
     expect(result.current.preferences.minimumSetSize).toBe(7)
-    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({
       activeSetTypes: ['core'],
       minimumSetSize: 7,
     })
   })
 
   it('takes the fields the user never changed from the current defaults', () => {
-    localStorageMock.setItem(STORAGE_KEY, JSON.stringify({ minimumSetSize: 5 }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ minimumSetSize: 5 }))
     const { result } = renderHook(() => useSetFilterPreferences())
     expect(result.current.preferences).toEqual({
       activeSetTypes: [...DEFAULT_SET_TYPES],
@@ -153,7 +134,7 @@ describe('useSetFilterPreferences', () => {
   })
 
   it('drops the default-valued fields of a full snapshot saved by an older version', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         activeSetTypes: [...DEFAULT_SET_TYPES].reverse(),
@@ -162,11 +143,11 @@ describe('useSetFilterPreferences', () => {
       })
     )
     renderHook(() => useSetFilterPreferences())
-    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 5 })
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({ minimumSetSize: 5 })
   })
 
   it('keeps the valid stored fields when one is malformed', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ activeSetTypes: ['core'], minimumSetSize: 'oops' })
     )
@@ -183,10 +164,10 @@ describe('useSetFilterPreferences', () => {
       result.current.setActiveSetTypes(['core'])
     })
     act(() => result.current.setMinimumSetSize(DEFAULT_MINIMUM_SET_SIZE))
-    expect(JSON.parse(localStorageMock.getItem(STORAGE_KEY)!)).toEqual({
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({
       activeSetTypes: ['core'],
     })
     act(() => result.current.reset())
-    expect(localStorageMock.getItem(STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 })

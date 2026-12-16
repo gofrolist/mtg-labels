@@ -2,32 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useSelection } from '../useSelection'
 
-// Mock localStorage
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: (key: string) => store[key] || null,
-    setItem: (key: string, value: string) => {
-      store[key] = value.toString()
-    },
-    removeItem: (key: string) => {
-      delete store[key]
-    },
-    clear: () => {
-      store = {}
-    },
-  }
-})()
-
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-})
-
 describe('useSelection', () => {
-  beforeEach(() => {
-    localStorageMock.clear()
-  })
-
   it('works, unsaved, when localStorage throws', () => {
     const blocked = () => {
       throw new DOMException('blocked', 'SecurityError')
@@ -48,7 +23,7 @@ describe('useSelection', () => {
   })
 
   it('keeps valid stored fields and drops mistyped ones', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       'mtg-label-selection-state',
       JSON.stringify({
         selectedSetIds: 'not-an-array',
@@ -69,7 +44,7 @@ describe('useSelection', () => {
   })
 
   it('clamps stored quantities and a negative stored skip count', () => {
-    localStorageMock.setItem(
+    localStorage.setItem(
       'mtg-label-selection-state',
       JSON.stringify({ quantities: { a: 500, b: 0, c: 2.4, d: 'x' }, placeholders: -3 })
     )
@@ -149,10 +124,6 @@ describe('useSelection', () => {
 })
 
 describe('useSelection skip labels', () => {
-  beforeEach(() => {
-    localStorageMock.clear()
-  })
-
   it('caps skip labels to the current template without losing the stored value', () => {
     const { result } = renderHook(() => useSelection())
     act(() => result.current.setTemplate('avery5160')) // 30 per page
