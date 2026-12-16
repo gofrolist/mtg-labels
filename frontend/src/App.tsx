@@ -15,6 +15,7 @@ import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
+import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
 import { Footer } from './components/Layout/Footer'
 import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
@@ -164,19 +165,23 @@ function App() {
           selection.useCustomTemplate,
           customTemplatesApi.templates
         )}
-        selectedSetIds={selection.selectedSetIds}
-        selectedTypeIds={orderedTypeIds}
-        viewMode={viewMode}
-        quantities={viewMode === 'types' ? typeQuantities : selection.quantities}
-        useCustomQuantity={selection.useCustomQuantity}
-        templateId={selection.templateId}
-        placeholders={selection.placeholders}
-        customTemplate={selection.customTemplate}
-        useCustomTemplate={selection.useCustomTemplate}
-        alphabet={selection.alphabet}
         setFilterOpen={setFilterPanel.open}
         onSetFilterToggle={setFilterPanel.toggle}
         setFilterModified={setFilterModified}
+        downloadButton={
+          <PDFGenerator
+            selectedSetIds={selection.selectedSetIds}
+            selectedTypeIds={orderedTypeIds}
+            viewMode={viewMode}
+            quantities={viewMode === 'types' ? typeQuantities : selection.quantities}
+            useCustomQuantity={selection.useCustomQuantity}
+            templateId={selection.templateId}
+            placeholders={selection.placeholders}
+            customTemplate={selection.customTemplate}
+            useCustomTemplate={selection.useCustomTemplate}
+            alphabet={selection.alphabet}
+          />
+        }
       />
 
       <Suspense fallback={null}>

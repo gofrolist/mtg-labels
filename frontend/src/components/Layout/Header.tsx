@@ -1,16 +1,13 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState, lazy, Suspense, type ReactNode } from 'react'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import { SearchBar } from '../SearchBar/SearchBar'
 import { TemplateNavButton } from '../TemplateCustomizer/TemplateNavButton'
 import { SetFilterNavButton } from '../SetFilterCustomizer/SetFilterNavButton'
-import { PDFGenerator } from '../PDFGenerator/PDFGenerator'
 import { FeedbackNavButton } from '../FeedbackNavButton'
 
-const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
 const FeedbackModal = lazy(() =>
   import('../FeedbackModal').then(m => ({ default: m.FeedbackModal }))
 )
-import type { AlphabetSelection, CustomTemplateDimensions } from '../../types'
 
 interface HeaderProps {
   searchQuery: string
@@ -18,19 +15,11 @@ interface HeaderProps {
   templateCustomizerOpen: boolean
   onTemplateToggle: () => void
   templateBadgeLabel?: string
-  selectedSetIds: string[]
-  selectedTypeIds: string[]
-  viewMode: 'sets' | 'types' | 'matrix'
-  quantities: Record<string, number>
-  useCustomQuantity: boolean
-  templateId: string | null
-  placeholders: number
-  customTemplate: CustomTemplateDimensions | null
-  useCustomTemplate: boolean
-  alphabet: AlphabetSelection
   setFilterOpen: boolean
   onSetFilterToggle: () => void
   setFilterModified: boolean
+  /** The download button, always visible at the right end of the bar. */
+  downloadButton: ReactNode
 }
 
 export function Header({
@@ -39,22 +28,12 @@ export function Header({
   templateCustomizerOpen,
   onTemplateToggle,
   templateBadgeLabel,
-  selectedSetIds,
-  selectedTypeIds,
-  viewMode,
-  quantities,
-  useCustomQuantity,
-  templateId,
-  placeholders,
-  customTemplate,
-  useCustomTemplate,
-  alphabet,
   setFilterOpen,
   onSetFilterToggle,
   setFilterModified,
+  downloadButton,
 }: HeaderProps) {
   const [navMenuOpen, setNavMenuOpen] = useState(false)
-  const [showDonateModal, setShowDonateModal] = useState(false)
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
 
   const openFeedback = () => {
@@ -138,19 +117,7 @@ export function Header({
               )}
             </button>
 
-            <PDFGenerator
-              selectedSetIds={selectedSetIds}
-              selectedTypeIds={selectedTypeIds}
-              viewMode={viewMode}
-              quantities={quantities}
-              useCustomQuantity={useCustomQuantity}
-              templateId={templateId}
-              placeholders={placeholders}
-              customTemplate={customTemplate}
-              useCustomTemplate={useCustomTemplate}
-              alphabet={alphabet}
-              onSuccess={() => setShowDonateModal(true)}
-            />
+            {downloadButton}
           </div>
 
           {/* Hamburger menu panel */}
@@ -194,12 +161,6 @@ export function Header({
           </div>
         </div>
       </nav>
-
-      {showDonateModal && (
-        <Suspense fallback={null}>
-          <DonateModal onClose={() => setShowDonateModal(false)} />
-        </Suspense>
-      )}
 
       {showFeedbackModal && (
         <Suspense fallback={null}>

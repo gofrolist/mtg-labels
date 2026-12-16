@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
+import { createPortal } from 'react-dom'
 import { generatePDF } from '../../api/client'
 import { MAX_LABEL_ITEMS } from '../../constants/limits'
 import { LABEL_TEMPLATES } from '../../constants/templates'
@@ -9,6 +10,8 @@ import { countDividersPerSet, countLabelItems } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 import { customTemplateToBackendFormat } from '../../utils/unitConversion'
 import { ErrorDisplay } from '../ErrorDisplay'
+
+const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
 
 interface PDFGeneratorProps {
   selectedSetIds: string[]
@@ -21,7 +24,6 @@ interface PDFGeneratorProps {
   customTemplate?: CustomTemplateDimensions | null
   useCustomTemplate?: boolean
   alphabet?: AlphabetSelection
-  onSuccess?: () => void
 }
 
 export function PDFGenerator({
@@ -35,9 +37,10 @@ export function PDFGenerator({
   customTemplate,
   useCustomTemplate,
   alphabet = { mode: 'off', customInput: '' },
-  onSuccess,
 }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
+  // After a successful download, ask for a donation.
+  const [showDonateModal, setShowDonateModal] = useState(false)
   // An error belongs to the inputs it was raised for (see `inputsKey` below):
   // once the selection, template or placeholders change, it no longer applies.
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
@@ -169,7 +172,7 @@ export function PDFGenerator({
         })
       }
 
-      onSuccess?.()
+      setShowDonateModal(true)
 
       // Delay download so the donate modal renders before mobile navigates away
       const url = URL.createObjectURL(blob)
@@ -245,6 +248,16 @@ export function PDFGenerator({
           </>
         )}
       </button>
+
+      {/* Portaled out of the header: it would otherwise inherit the nav's
+          text color and sit inside its stacking context. */}
+      {showDonateModal &&
+        createPortal(
+          <Suspense fallback={null}>
+            <DonateModal onClose={() => setShowDonateModal(false)} />
+          </Suspense>,
+          document.body
+        )}
     </>
   )
 }

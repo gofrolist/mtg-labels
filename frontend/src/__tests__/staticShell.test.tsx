@@ -19,19 +19,10 @@ function renderHeader() {
       onSearchChange={noop}
       templateCustomizerOpen={false}
       onTemplateToggle={noop}
-      selectedSetIds={[]}
-      selectedTypeIds={[]}
-      viewMode="sets"
-      quantities={{}}
-      useCustomQuantity={false}
-      templateId={null}
-      placeholders={0}
-      customTemplate={null}
-      useCustomTemplate={false}
-      alphabet={{ mode: 'off', customInput: '' }}
       setFilterOpen={false}
       onSetFilterToggle={noop}
       setFilterModified={false}
+      downloadButton={null}
     />
   )
 }
