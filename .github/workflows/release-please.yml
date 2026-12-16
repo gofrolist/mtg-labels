@@ -35,12 +35,16 @@ jobs:
     # always run, so dispatch both CI workflows on the PR branch each time
     # release-please updates it (as refresh-set-icons.yml does). Neither deploy
     # workflow follows these runs: both only deploy after CI runs on main.
+    #
+    # `|| '{}'`: step env is evaluated even when the `if` is false, and `pr` is
+    # empty on a run that tags a release or finds nothing to release, where a
+    # bare fromJSON('') would fail the job (seen in mtg-edh-builder).
     - name: Run CI on the release PR
       if: steps.release.outputs.prs_created == 'true'
       env:
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
-        BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+        BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
       run: |
         gh workflow run backend-ci.yml --repo "$REPO" --ref "$BRANCH"
         gh workflow run frontend-ci.yml --repo "$REPO" --ref "$BRANCH"
