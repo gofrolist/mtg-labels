@@ -1,9 +1,9 @@
 import { useState, lazy, Suspense, type ReactNode } from 'react'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import { SearchBar } from '../SearchBar/SearchBar'
-import { TemplateNavButton } from '../TemplateCustomizer/TemplateNavButton'
-import { SetFilterNavButton } from '../SetFilterCustomizer/SetFilterNavButton'
-import { FeedbackNavButton } from '../FeedbackNavButton'
+import { NavButton } from './NavButton'
+import { ChevronIcon, StrokeIcon, XIcon } from '../icons'
+import { SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
 
 const FeedbackModal = lazy(() =>
   import('../FeedbackModal').then(m => ({ default: m.FeedbackModal }))
@@ -41,6 +41,55 @@ export function Header({
     setShowFeedbackModal(true)
   }
 
+  // Shown in the bar on wide screens and in the hamburger menu on narrow ones.
+  const navButtons = [
+    <NavButton
+      key="template"
+      onClick={onTemplateToggle}
+      aria-expanded={templateCustomizerOpen}
+      icon={
+        <ChevronIcon
+          open={templateCustomizerOpen}
+          size={14}
+          className="shrink-0 pointer-events-none"
+        />
+      }
+      label="Template"
+      badge={templateBadgeLabel}
+    />,
+    <NavButton
+      key="filters"
+      onClick={onSetFilterToggle}
+      aria-expanded={setFilterOpen}
+      aria-controls={SET_FILTER_PANEL_ID}
+      icon={
+        <StrokeIcon
+          size={14}
+          className={`shrink-0 pointer-events-none transition-transform duration-200 ${setFilterOpen ? 'rotate-90' : ''}`}
+        >
+          <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
+        </StrokeIcon>
+      }
+      label="Filters"
+      badge={setFilterModified && 'custom'}
+    />,
+    <NavButton
+      key="feedback"
+      onClick={openFeedback}
+      aria-haspopup="dialog"
+      aria-expanded={showFeedbackModal}
+      title="Send feedback"
+      icon={
+        <StrokeIcon size={14} className="shrink-0 pointer-events-none">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </StrokeIcon>
+      }
+      label="Feedback"
+    />,
+  ]
+
   return (
     <>
       <nav className="sticky top-0 z-50 bg-gradient-to-r from-mtg-nav-from to-mtg-nav-to text-white shadow-lg">
@@ -61,25 +110,11 @@ export function Header({
           </div>
 
           <div className="flex items-center gap-2 min-h-[40px]">
-            <div className="hidden min-[880px]:block">
-              <TemplateNavButton
-                isOpen={templateCustomizerOpen}
-                onToggle={onTemplateToggle}
-                badgeLabel={templateBadgeLabel}
-              />
-            </div>
-
-            <div className="hidden min-[880px]:block">
-              <SetFilterNavButton
-                isOpen={setFilterOpen}
-                onToggle={onSetFilterToggle}
-                modified={setFilterModified}
-              />
-            </div>
-
-            <div className="hidden min-[880px]:block">
-              <FeedbackNavButton isOpen={showFeedbackModal} onOpen={openFeedback} />
-            </div>
+            {navButtons.map(button => (
+              <div key={button.key} className="hidden min-[880px]:block">
+                {button}
+              </div>
+            ))}
 
             <button
               type="button"
@@ -93,21 +128,7 @@ export function Header({
               aria-expanded={navMenuOpen}
             >
               {navMenuOpen ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
+                <XIcon />
               ) : (
                 <span className="flex flex-col gap-1">
                   <span className="block w-4 h-0.5 bg-current" />
@@ -139,23 +160,14 @@ export function Header({
                     className="w-full min-w-0"
                   />
                 </div>
-                <div className="w-full min-w-0 [&_button]:w-full [&_button]:justify-start">
-                  <TemplateNavButton
-                    isOpen={templateCustomizerOpen}
-                    onToggle={onTemplateToggle}
-                    badgeLabel={templateBadgeLabel}
-                  />
-                </div>
-                <div className="w-full min-w-0 [&_button]:w-full [&_button]:justify-start">
-                  <SetFilterNavButton
-                    isOpen={setFilterOpen}
-                    onToggle={onSetFilterToggle}
-                    modified={setFilterModified}
-                  />
-                </div>
-                <div className="w-full min-w-0 [&_button]:w-full [&_button]:justify-start">
-                  <FeedbackNavButton isOpen={showFeedbackModal} onOpen={openFeedback} />
-                </div>
+                {navButtons.map(button => (
+                  <div
+                    key={button.key}
+                    className="w-full min-w-0 [&_button]:w-full [&_button]:justify-start"
+                  >
+                    {button}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

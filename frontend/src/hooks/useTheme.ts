@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { ThemePreference } from '../types'
-import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
+import { getStorageItem, setStorageItem } from '../utils/localStorage'
 
 const THEME_STORAGE_KEY = 'theme'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 function savedTheme(): ThemePreference | null {
-  if (!isStorageAvailable()) return null
   const saved = getStorageItem(THEME_STORAGE_KEY)
   return saved === 'light' || saved === 'dark' ? saved : null
 }
@@ -41,7 +40,7 @@ export function useTheme() {
 
   const setTheme = useCallback((next: ThemePreference) => {
     setThemeState(next)
-    if (isStorageAvailable()) setStorageItem(THEME_STORAGE_KEY, next)
+    setStorageItem(THEME_STORAGE_KEY, next)
   }, [])
 
   const toggleTheme = useCallback(

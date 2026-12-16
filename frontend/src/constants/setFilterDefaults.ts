@@ -36,3 +36,6 @@ export const DEFAULT_IGNORED_SET_CODES: readonly string[] = [
 ] as const
 
 export const DEFAULT_MINIMUM_SET_SIZE = 10
+
+/** DOM id of the set filter panel, which the Filters nav button controls. */
+export const SET_FILTER_PANEL_ID = 'set-filter-panel'

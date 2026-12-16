@@ -4,6 +4,11 @@
  * backend prints them as the label's second line, `"White - Creature"`.
  */
 
+/** The `"color:type"` id of one card type under one color. */
+export function dividerTypeId(color: string, type: string): string {
+  return `${color}:${type}`
+}
+
 /** Split a `"color:type"` id, or return null when it is not one. */
 export function splitDividerTypeId(id: string): { color: string; type: string } | null {
   const separator = id.indexOf(':')
@@ -33,7 +38,7 @@ export function sortDividerTypeIds(
   let index = 0
   for (const [color, types] of Object.entries(groupedTypes)) {
     for (const type of types) {
-      rank.set(`${color}:${type}`, index++)
+      rank.set(dividerTypeId(color, type), index++)
     }
   }
   return [...ids].sort((a, b) => (rank.get(a) ?? Infinity) - (rank.get(b) ?? Infinity))
@@ -42,6 +47,6 @@ export function sortDividerTypeIds(
 /** Every `Color:Type` id the card types offer, in picker order. */
 export function allDividerTypeIds(cardTypes: Record<string, string[]>): string[] {
   return Object.entries(cardTypes).flatMap(([color, types]) =>
-    types.map(type => `${color}:${type}`)
+    types.map(type => dividerTypeId(color, type))
   )
 }

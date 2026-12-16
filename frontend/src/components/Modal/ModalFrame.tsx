@@ -1,4 +1,5 @@
 import { useRef, type ReactNode, type Ref, type RefObject } from 'react'
+import { XIcon } from '../icons'
 
 interface ModalFrameProps {
   /** From `useModalDialog`: the focus trap looks for controls inside this element. */
@@ -64,21 +65,7 @@ export function CloseIconButton({
       className="text-mtg-text-muted hover:text-mtg-text p-1"
       aria-label="Close"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </svg>
+      <XIcon />
     </button>
   )
 }

@@ -1,5 +1,6 @@
 /**
- * Runtime type guards for data that crosses a trust boundary (localStorage).
+ * Runtime type guards for data that crosses a trust boundary (localStorage, API
+ * responses).
  * What comes back from JSON.parse is `unknown` until one of these narrows it.
  */
 import type {

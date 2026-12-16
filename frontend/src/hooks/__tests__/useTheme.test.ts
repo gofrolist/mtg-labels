@@ -2,27 +2,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useTheme } from '../useTheme'
 
-// Mock localStorage
-const localStorageMock = (() => {
-  let store: Record<string, string> = {}
-  return {
-    getItem: (key: string) => store[key] || null,
-    setItem: (key: string, value: string) => {
-      store[key] = value.toString()
-    },
-    removeItem: (key: string) => {
-      delete store[key]
-    },
-    clear: () => {
-      store = {}
-    },
-  }
-})()
-
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-})
-
 // Mock matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -40,7 +19,6 @@ Object.defineProperty(window, 'matchMedia', {
 
 describe('useTheme', () => {
   beforeEach(() => {
-    localStorageMock.clear()
     document.documentElement.classList.remove('dark')
   })
 
@@ -75,12 +53,12 @@ describe('useTheme', () => {
       result.current.toggleTheme()
     })
 
-    expect(localStorageMock.getItem('mtg-label-theme')).toBe('"dark"')
+    expect(localStorage.getItem('mtg-label-theme')).toBe('"dark"')
   })
 
   it('does not save a theme the user never picked', () => {
     renderHook(() => useTheme())
-    expect(localStorageMock.getItem('mtg-label-theme')).toBeNull()
+    expect(localStorage.getItem('mtg-label-theme')).toBeNull()
   })
 
   it('follows OS theme changes until the user picks a theme', () => {
@@ -108,7 +86,7 @@ describe('useTheme', () => {
   })
 
   it('restores theme from localStorage', () => {
-    localStorageMock.setItem('mtg-label-theme', '"dark"')
+    localStorage.setItem('mtg-label-theme', '"dark"')
 
     const { result } = renderHook(() => useTheme())
 

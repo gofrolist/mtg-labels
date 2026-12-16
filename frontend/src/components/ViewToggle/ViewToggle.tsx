@@ -1,4 +1,4 @@
-export type ViewMode = 'sets' | 'types' | 'matrix'
+import type { ViewMode } from '../../types'
 
 interface ViewToggleProps {
   viewMode: ViewMode
