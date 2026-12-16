@@ -243,7 +243,7 @@ def create_app(
 
     # response_model documents the shape in the OpenAPI spec (the generated
     # client reads it); the body itself is pre-serialized.
-    @app.get("/api/sets", response_model=list[MTGSetResponse])
+    @app.get("/api/sets", response_model=list[MTGSetResponse], operation_id="getSets")
     def api_sets(request: Request) -> Response:
         """
         API endpoint to get filtered sets.
@@ -258,7 +258,7 @@ def create_app(
         # handler, so failures never carry the cache headers.
         return _json_payload_response(request, payload)
 
-    @app.get("/api/card-types")
+    @app.get("/api/card-types", operation_id="getCardTypes")
     def api_card_types(response: Response) -> dict[str, list[str]]:
         """
         API endpoint to get card types organized by color.
@@ -270,7 +270,7 @@ def create_app(
         response.headers["Cache-Control"] = API_CACHE_CONTROL
         return types
 
-    @app.get("/api/set-icons")
+    @app.get("/api/set-icons", operation_id="getSetIcons")
     def api_set_icons(request: Request, v: int = 1) -> Response:
         """
         API endpoint to get all cached set icon SVGs in a single response.

@@ -1,7 +1,7 @@
 import { useState, useMemo, useDeferredValue, lazy, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
-import { useApiSetsApiSetsGet, useApiCardTypesApiCardTypesGet } from './api/queries/default/default'
+import { useGetSets, useGetCardTypes } from './api/queries/default/default'
 import { useSelection } from './hooks/useSelection'
 import { useTypeSelection } from './hooks/useTypeSelection'
 import { useSetIcons } from './hooks/useSetIcons'
@@ -39,12 +39,8 @@ import { LoadingSkeleton } from './components/LoadingSkeleton'
 import type { MTGSet, ViewMode } from './types'
 
 function App() {
-  const { data: setsResponse, isLoading: setsLoading, error: setsError } = useApiSetsApiSetsGet()
-  const {
-    data: typesResponse,
-    isLoading: typesLoading,
-    error: typesError,
-  } = useApiCardTypesApiCardTypesGet()
+  const { data: setsResponse, isLoading: setsLoading, error: setsError } = useGetSets()
+  const { data: typesResponse, isLoading: typesLoading, error: typesError } = useGetCardTypes()
   const { data: setIconsMap } = useSetIcons()
   const selectionApi = useSelection()
   const {
