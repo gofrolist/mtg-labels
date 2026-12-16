@@ -3,9 +3,9 @@
 app = "mtg-labels"
 primary_region = "lax"
 
-# Images are built by GitHub Actions, pushed to GHCR, and deployed by commit
-# tag (ghcr.io/gofrolist/mtg-labels:<sha>).
-# See .github/workflows/backend-build.yml
+# Images are built by GitHub Actions, pushed to GHCR (tagged with the commit)
+# and deployed by digest. The deploy checks /healthz afterwards and redeploys
+# the previous image if it fails. See .github/workflows/backend-build.yml
 
 [http_service]
   internal_port = 8080
