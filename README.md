@@ -76,7 +76,9 @@ Per-side commands (single tests, API client generation, …) are in
   still only follow a green CI run on `main`, and only for the component whose
   version the release bumped: the backend image is pushed to GHCR and deployed
   to Fly.io by digest; the frontend is built and deployed with the Vercel CLI
-  (Vercel's own Git builds are skipped). Both deploy jobs run in the
+  (`git.deploymentEnabled: false` in `frontend/vercel.json`: Vercel creates no
+  deployments for Git pushes, which would count toward the Hobby plan's 100
+  deployments a day even when cancelled). Both deploy jobs run in the
   `Production` environment. To deploy `main` without a release, run
   **Backend CI** or **Frontend CI** by hand on `main` (Actions → Run workflow).
 - **Dependabot** opens grouped weekly updates (7-day cooldown; security updates
