@@ -112,7 +112,7 @@ class TestScryfallAPIContract:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
 
     def test_scryfall_api_rate_limit_handling(self):
         """Test handling of rate limit responses (429)."""
@@ -134,7 +134,7 @@ class TestScryfallAPIContract:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
 
     @pytest.mark.integration
     def test_scryfall_api_real_connection(self):

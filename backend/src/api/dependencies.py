@@ -32,8 +32,7 @@ def setup_error_handlers(app: FastAPI) -> None:
         level = logging.ERROR if exc.status_code >= 500 else logging.WARNING
         logger.log(
             level,
-            f"HTTP {exc.status_code} error: {exc.detail}",
-            extra={"path": request.url.path, "method": request.method},
+            f"{request.method} {request.url.path}: HTTP {exc.status_code}: {exc.detail}",
         )
         return JSONResponse(
             status_code=exc.status_code,
@@ -63,8 +62,7 @@ def setup_error_handlers(app: FastAPI) -> None:
             JSONResponse with validation error details
         """
         logger.warning(
-            f"Validation error: {exc.errors()}",
-            extra={"path": request.url.path, "method": request.method},
+            f"{request.method} {request.url.path}: validation error: {exc.errors()}",
         )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -91,8 +89,7 @@ def setup_error_handlers(app: FastAPI) -> None:
             JSONResponse with generic error message
         """
         logger.exception(
-            f"Unhandled exception: {type(exc).__name__}: {str(exc)}",
-            extra={"path": request.url.path, "method": request.method},
+            f"{request.method} {request.url.path}: unhandled {type(exc).__name__}: {exc}",
         )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

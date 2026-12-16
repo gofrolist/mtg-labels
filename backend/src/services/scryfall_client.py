@@ -4,7 +4,7 @@ import threading
 import time
 
 import requests
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -86,12 +86,15 @@ class ScryfallClient:
                 response = self.session.get(self.BASE_URL, timeout=SCRYFALL_API_TIMEOUT)
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching sets: {e}")
-                raise HTTPException(status_code=500, detail="Error fetching sets from Scryfall.")
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Error fetching sets from Scryfall.",
+                ) from e
 
             if response.status_code != 200:
                 self.logger.error(f"Failed to fetch sets, status code: {response.status_code}")
                 raise HTTPException(
-                    status_code=500,
+                    status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Error fetching sets from Scryfall.",
                 )
 
@@ -108,7 +111,9 @@ class ScryfallClient:
         except Exception as e:
             self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching sets: {e}")
-            raise HTTPException(status_code=500, detail="Error fetching sets from Scryfall.")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY, detail="Error fetching sets from Scryfall."
+            ) from e
 
     @staticmethod
     def filter_non_digital(sets: list[dict]) -> list[dict]:
@@ -209,16 +214,16 @@ class ScryfallClient:
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching card types catalog: {e}")
                 raise HTTPException(
-                    status_code=500,
+                    status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Error fetching card types catalog from Scryfall.",
-                )
+                ) from e
 
             if response.status_code != 200:
                 self.logger.error(
                     f"Failed to fetch card types catalog, status code: {response.status_code}"
                 )
                 raise HTTPException(
-                    status_code=500,
+                    status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Error fetching card types catalog from Scryfall.",
                 )
 
@@ -226,7 +231,7 @@ class ScryfallClient:
             if data.get("object") != "catalog" or "data" not in data:
                 self.logger.error("Unexpected response format from card types catalog")
                 raise HTTPException(
-                    status_code=500,
+                    status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Unexpected response format from Scryfall catalog.",
                 )
 
@@ -243,8 +248,9 @@ class ScryfallClient:
             self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching card types catalog: {e}")
             raise HTTPException(
-                status_code=500, detail="Error fetching card types catalog from Scryfall."
-            )
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Error fetching card types catalog from Scryfall.",
+            ) from e
 
     def fetch_symbology(self) -> dict[str, str]:
         """
@@ -271,13 +277,15 @@ class ScryfallClient:
             except requests.RequestException as e:
                 self.logger.error(f"Network error while fetching symbology: {e}")
                 raise HTTPException(
-                    status_code=500, detail="Error fetching symbology from Scryfall."
-                )
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Error fetching symbology from Scryfall.",
+                ) from e
 
             if response.status_code != 200:
                 self.logger.error(f"Failed to fetch symbology, status code: {response.status_code}")
                 raise HTTPException(
-                    status_code=500, detail="Error fetching symbology from Scryfall."
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Error fetching symbology from Scryfall.",
                 )
 
             data = response.json()
@@ -301,7 +309,10 @@ class ScryfallClient:
         except Exception as e:
             self.cache_manager.invalidate_on_error(cache_key)
             self.logger.error(f"Unexpected error fetching symbology: {e}")
-            raise HTTPException(status_code=500, detail="Error fetching symbology from Scryfall.")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Error fetching symbology from Scryfall.",
+            ) from e
 
     def _apply_rate_limit(self) -> None:
         """
