@@ -58,7 +58,7 @@ export function TypeList({
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
               {types.map(type => (
-                <div key={type.id} className="col">
+                <div key={type.id}>
                   <TypeItem
                     typeId={type.id}
                     typeName={type.name}

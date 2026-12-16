@@ -7,12 +7,9 @@ import threading
 import time
 from collections import Counter, OrderedDict
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
-from pypdf import PdfReader, PdfWriter
 from reportlab.graphics import renderPDF
-from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -106,7 +103,6 @@ class PDFGenerator:
         self,
         selected_sets: list[dict],
         template_name: str | None = None,
-        template_path: str | None = None,
         view_mode: str = "sets",
         template_config: dict[str, float] | None = None,
     ) -> None:
@@ -116,7 +112,6 @@ class PDFGenerator:
         Args:
             selected_sets: List of set/card type dictionaries to generate labels for
             template_name: Name of label template to use (defaults to CURRENT_LABEL_TEMPLATE)
-            template_path: Optional path to template PDF file for debugging overlay
             view_mode: View mode - "sets" or "types" (default: "sets")
             template_config: Optional custom template dimensions dict (all values in points).
                 When provided, used directly instead of looking up from LABEL_TEMPLATES.
@@ -133,7 +128,6 @@ class PDFGenerator:
                 )
                 template_key = CURRENT_LABEL_TEMPLATE
             self.template = LABEL_TEMPLATES[template_key]
-        self.template_path = template_path
         self.buffer = io.BytesIO()
         self.canvas = canvas.Canvas(
             self.buffer, pagesize=(self.template["page_width"], self.template["page_height"])
@@ -148,8 +142,6 @@ class PDFGenerator:
 
         # Symbology cache for mana symbols (lazily populated from Scryfall API)
         self._symbology_cache: dict[str, str] | None = None
-        # Scryfall client for the symbology fetch (lazily created; only the
-        # "types" view needs it), reused across colors within one generation.
         # Color -> mana symbol file, resolved once per PDF (not once per label).
         self._mana_symbol_files: dict[str, str | None] = {}
         # A repeated icon is written once per PDF as a form XObject that each of
@@ -206,9 +198,6 @@ class PDFGenerator:
             f"PDF generation complete: {self.labels_processed} labels in {duration:.2f}s "
             f"({self.labels_processed / duration:.1f} labels/sec)"
         )
-
-        if self.template_path:
-            return self._merge_with_template()
 
         return self.buffer
 
@@ -570,16 +559,7 @@ class PDFGenerator:
         if self._symbology_cache and symbol_code in self._symbology_cache:
             return self._symbology_cache[symbol_code]
 
-        # Special handling for multicolor - use PW symbol
-        if color == "Multicolor":
-            # Try PW symbol (as requested)
-            if self._symbology_cache and "{PW}" in self._symbology_cache:
-                logger.debug("Using {PW} symbol for multicolor")
-                return self._symbology_cache["{PW}"]
-            # If PW symbol is not available, log warning and return None
-            logger.warning("PW symbol not found in symbology cache for multicolor")
-
-        logger.warning(f"Symbol code '{symbol_code}' not found in symbology cache")
+        logger.warning(f"Symbol code '{symbol_code}' for {color} not found in symbology cache")
         return None
 
     def _draw_symbol(
@@ -601,14 +581,9 @@ class PDFGenerator:
             left_x: X position of the symbol's left edge. Omit to place the
                 symbol in the label's top-right corner.
         """
-        target_symbol_height = self.text_block_height
-
-        if local_file.lower().endswith(".svg"):
-            self._draw_svg_symbol(
-                local_file, label_x, label_y, target_symbol_height, set_name, left_x
-            )
-        else:
-            self._draw_raster_symbol(local_file, label_x, label_y, target_symbol_height, left_x)
+        self._draw_svg_symbol(
+            local_file, label_x, label_y, self.text_block_height, set_name, left_x
+        )
 
     def _draw_svg_symbol(
         self,
@@ -743,51 +718,6 @@ class PDFGenerator:
         self._svg_forms[local_file] = form_name
         return form_name
 
-    def _draw_raster_symbol(
-        self,
-        local_file: str,
-        label_x: float,
-        label_y: float,
-        target_height: float,
-        left_x: float | None = None,
-    ) -> None:
-        """
-        Draw raster image symbol on label.
-
-        Args:
-            local_file: Path to image file
-            label_x: X position of label
-            label_y: Y position of label
-            target_height: Target height for symbol
-            left_x: X position of the symbol's left edge (None = top-right corner)
-        """
-        try:
-            image_reader = ImageReader(local_file)
-            symbol_width = min(target_height, self.effective_symbol_width)
-            symbol_height = symbol_width
-
-            symbol_x, symbol_y = self._calculate_symbol_position(
-                label_x, label_y, symbol_width, symbol_height, left_x
-            )
-
-            logger.debug(
-                f"Drawing raster symbol at ({symbol_x}, {symbol_y}) "
-                f"with size {symbol_width}x{symbol_height}"
-            )
-
-            self.canvas.drawImage(
-                image_reader,
-                symbol_x,
-                symbol_y,
-                width=symbol_width,
-                height=symbol_height,
-                preserveAspectRatio=True,
-                mask="auto",
-            )
-            # ImageReader handles cleanup automatically
-        except Exception as e:
-            logger.error(f"Error drawing raster symbol: {e}")
-
     def _get_cached_svg_drawing(self, key: _SvgCacheKey):
         """The cached drawing for ``key`` (path, mtime), or None; marks it recently used."""
         with _svg_drawing_cache_lock:
@@ -806,133 +736,3 @@ class PDFGenerator:
             if len(_svg_drawing_cache) >= _cache_max_size:
                 _svg_drawing_cache.popitem(last=False)
             _svg_drawing_cache[key] = drawing
-
-    def _merge_with_template(self) -> io.BytesIO:
-        """
-        Merge generated labels PDF with template PDF for debugging.
-
-        The template PDF is used as the background, and labels are overlaid on top.
-
-        Returns:
-            BytesIO buffer containing merged PDF data
-        """
-        if self.template_path is None:
-            self.buffer.seek(0)
-            return self.buffer
-
-        try:
-            template_file = Path(self.template_path)
-            if not template_file.exists():
-                logger.warning(
-                    f"Template PDF not found: {self.template_path}, "
-                    "returning labels without template"
-                )
-                self.buffer.seek(0)
-                return self.buffer
-
-            logger.info(f"Merging labels with template PDF: {self.template_path}")
-
-            # Read the template PDF
-            template_reader = PdfReader(str(template_file))
-            labels_reader = PdfReader(self.buffer)
-
-            # Verify page dimensions match
-            if len(template_reader.pages) > 0 and len(labels_reader.pages) > 0:
-                template_page = template_reader.pages[0]
-                labels_page = labels_reader.pages[0]
-                template_mediabox = template_page.mediabox
-                labels_mediabox = labels_page.mediabox
-
-                template_width = float(template_mediabox.width)
-                template_height = float(template_mediabox.height)
-                labels_width = float(labels_mediabox.width)
-                labels_height = float(labels_mediabox.height)
-
-                logger.debug(
-                    f"Template dimensions: {template_width}x{template_height}, "
-                    f"Labels dimensions: {labels_width}x{labels_height}"
-                )
-
-                # Warn if dimensions don't match
-                width_diff = abs(template_width - labels_width)
-                height_diff = abs(template_height - labels_height)
-                if width_diff > 1 or height_diff > 1:
-                    logger.warning(
-                        f"Page dimensions mismatch: template ({template_width}x{template_height}) "
-                        f"vs labels ({labels_width}x{labels_height}). "
-                        "Labels may not align correctly."
-                    )
-
-            # Create output PDF writer
-            output_writer = PdfWriter()
-
-            # Get number of pages needed
-            labels_per_page = self.template["labels_per_row"] * self.template["label_rows"]
-            total_pages_needed = (len(self.selected_sets) + labels_per_page - 1) // labels_per_page
-
-            # Merge each page
-            for page_num in range(int(total_pages_needed)):
-                # Get corresponding labels page first
-                if page_num >= len(labels_reader.pages):
-                    # No more label pages, just use template
-                    if page_num < len(template_reader.pages):
-                        template_page = template_reader.pages[page_num]
-                    elif len(template_reader.pages) > 0:
-                        # Clone the last template page for reuse
-                        temp_writer = PdfWriter()
-                        temp_writer.add_page(template_reader.pages[-1])
-                        temp_buffer = io.BytesIO()
-                        temp_writer.write(temp_buffer)
-                        temp_buffer.seek(0)
-                        temp_reader = PdfReader(temp_buffer)
-                        template_page = temp_reader.pages[0]
-                    else:
-                        logger.warning("Template PDF has no pages, skipping merge")
-                        self.buffer.seek(0)
-                        return self.buffer
-                    output_writer.add_page(template_page)
-                    continue
-
-                labels_page = labels_reader.pages[page_num]
-
-                # Use template page if available, otherwise create blank page
-                if page_num < len(template_reader.pages):
-                    source_template_page = template_reader.pages[page_num]
-                else:
-                    # If template has fewer pages, use the last template page
-                    if len(template_reader.pages) > 0:
-                        source_template_page = template_reader.pages[-1]
-                    else:
-                        logger.warning("Template PDF has no pages, skipping merge")
-                        self.buffer.seek(0)
-                        return self.buffer
-
-                # Create a copy of the template page to avoid modifying the original
-                # This is critical when reusing the same template page for multiple pages
-                # We clone by writing to a temp buffer and reading back
-                temp_writer = PdfWriter()
-                temp_writer.add_page(source_template_page)
-                temp_buffer = io.BytesIO()
-                temp_writer.write(temp_buffer)
-                temp_buffer.seek(0)
-                temp_reader = PdfReader(temp_buffer)
-                template_page = temp_reader.pages[0]
-
-                # Merge: template as background, labels on top
-                # Use expand=False to prevent scaling issues
-                template_page.merge_page(labels_page, expand=False)
-                output_writer.add_page(template_page)
-
-            # Write merged PDF to buffer
-            merged_buffer = io.BytesIO()
-            output_writer.write(merged_buffer)
-            merged_buffer.seek(0)
-
-            logger.info(f"Successfully merged {total_pages_needed} pages with template")
-            return merged_buffer
-
-        except Exception as e:
-            logger.error(f"Error merging with template: {e}", exc_info=True)
-            # Return labels without template on error
-            self.buffer.seek(0)
-            return self.buffer

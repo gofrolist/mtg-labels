@@ -48,7 +48,7 @@ export interface SavedCustomTemplate {
 }
 
 // Alphabet divider labels
-export type AlphabetMode = 'off' | 'all' | 'custom'
+type AlphabetMode = 'off' | 'all' | 'custom'
 
 export interface AlphabetSelection {
   mode: AlphabetMode

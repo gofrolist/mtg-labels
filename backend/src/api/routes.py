@@ -21,14 +21,13 @@ from src.api.form_parsing import (
     validate_id_list,
 )
 from src.api.middleware import install_middleware
-from src.api.pdf_request import build_label_items, resolve_template_path
+from src.api.pdf_request import build_label_items
 from src.api.rate_limit import RateLimiter
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
     APP_NAME,
     CURRENT_LABEL_TEMPLATE,
     DEBUG,
-    ENABLE_TEMPLATE_DEBUG,
     LABEL_TEMPLATES,
     MAX_INPUT_ITEMS,
     MAX_REQUEST_BODY_BYTES,
@@ -299,7 +298,6 @@ def create_app(
     async def generate_pdf(
         set_ids: list[str] | None = Form(None),
         card_type_ids: list[str] | None = Form(None),
-        use_template: str | None = Form(None),
         template: str | None = Form(None),
         custom_template: str | None = Form(None),
         placeholders: int = Form(0),
@@ -314,8 +312,6 @@ def create_app(
             set_ids: List of set IDs to include in PDF (for sets view)
             card_type_ids: List of card type IDs (format: "color:type") to include
                 in PDF (for types view)
-            use_template: If provided (checkbox checked), overlay labels on
-                Avery5160AddressLabels.pdf template
             template: Label template name (e.g., "avery5160", "avery64x30-r")
             placeholders: Number of empty labels at start
             view_mode: View mode - "sets" or "types" (default: "sets")
@@ -364,20 +360,12 @@ def create_app(
             )
             label_template = CURRENT_LABEL_TEMPLATE
 
-        use_template_bool = use_template is not None
-
-        # Check if template debug feature is enabled
-        if use_template_bool and not ENABLE_TEMPLATE_DEBUG:
-            logger.warning("Template debug feature is disabled. Ignoring use_template request.")
-            use_template_bool = False
-
         # Counts, not the IDs themselves: a request can carry up to
         # MAX_INPUT_ITEMS of them, which floods the log for no diagnostic gain.
         logger.info(
             f"Generating PDF for view_mode: {view_mode}, "
             f"{len(set_ids or [])} set IDs, {len(card_type_ids or [])} card type IDs, "
-            f"template: {label_template}, use_template: {use_template_bool}, "
-            f"placeholders: {placeholders}"
+            f"template: {label_template}, placeholders: {placeholders}"
         )
 
         # Calculate how many placeholders (empty labels) to insert at the start.
@@ -421,8 +409,6 @@ def create_app(
             logger.warning(f"No valid {item_type} selected")
             raise HTTPException(status_code=400, detail=f"No valid {item_type} selected.")
 
-        template_path = resolve_template_path(use_template_bool, label_template)
-
         try:
             with anyio.fail_after(PDF_QUEUE_TIMEOUT_SECONDS):
                 await pdf_slots.acquire()
@@ -438,7 +424,6 @@ def create_app(
             pdf_generator = PDFGenerator(
                 selected_items_data,
                 template_name=label_template,
-                template_path=template_path,
                 view_mode=view_mode,
                 template_config=custom_template_config,
             )
@@ -448,14 +433,12 @@ def create_app(
             pdf_bytes = await run_in_threadpool(render)
         finally:
             pdf_slots.release()
-        filename = "mtg_labels.pdf" if not use_template_bool else "mtg_labels_with_template.pdf"
-
         # The PDF is already in memory: send it in one piece, with a
         # Content-Length, rather than streaming the buffer line by line.
         return Response(
             content=pdf_bytes,
             media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment;filename={filename}"},
+            headers={"Content-Disposition": "attachment;filename=mtg_labels.pdf"},
         )
 
     return app

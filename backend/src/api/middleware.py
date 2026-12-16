@@ -251,9 +251,8 @@ def install_middleware(
     app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     # Per-IP rate limiting on the expensive PDF endpoint and the public /api
-    # surface. ``/``, ``/static/*`` and docs paths are intentionally exempt:
-    # the root path serves health checks, and static SVGs are bulk-fetched by
-    # browsers (one request per set icon).
+    # surface. Everything else is exempt: ``/healthz`` (Fly's and Docker's
+    # health checks), the ``/`` redirect and, with DEBUG, the docs.
     @app.middleware("http")
     async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
         path = request.url.path

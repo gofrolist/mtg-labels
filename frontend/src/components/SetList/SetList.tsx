@@ -50,7 +50,7 @@ export function SetList({
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
               {sets.map(set => (
-                <div key={set.id} className="col">
+                <div key={set.id}>
                   <SetItem
                     set={set}
                     isSelected={selectedSet.has(set.id)}

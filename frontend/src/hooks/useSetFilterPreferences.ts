@@ -129,5 +129,3 @@ export function useSetFilterPreferences() {
     reset,
   }
 }
-
-export type SetFilterPreferencesApi = ReturnType<typeof useSetFilterPreferences>

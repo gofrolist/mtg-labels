@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE_URL } from '../api/baseUrl'
 
-export const SET_ICONS_QUERY_KEY = ['set-icons'] as const
+const SET_ICONS_QUERY_KEY = ['set-icons'] as const
 
 /** Set id → raw SVG markup. */
 export type SetIconsMap = Record<string, string>

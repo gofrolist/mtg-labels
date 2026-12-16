@@ -23,7 +23,7 @@ export const AccordionGroup = memo(function AccordionGroup({
   const collapseId = `collapse-${title}`
 
   return (
-    <div className="accordion-item border border-mtg-border rounded-lg overflow-hidden">
+    <div className="border border-mtg-border rounded-lg overflow-hidden">
       {/* Heading row: toggle button + Select Group */}
       <div id={headingId} className="flex justify-between items-center w-full bg-mtg-section-bg">
         <button
