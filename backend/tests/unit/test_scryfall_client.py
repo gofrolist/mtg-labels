@@ -66,7 +66,7 @@ class TestScryfallClientFetchSets:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Error fetching sets" in exc_info.value.detail
 
     def test_fetch_sets_api_error(self):
@@ -83,7 +83,7 @@ class TestScryfallClientFetchSets:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Error fetching sets" in exc_info.value.detail
 
 
@@ -259,7 +259,7 @@ class TestScryfallClientFetchCardTypesCatalog:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_card_types_catalog()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Error fetching card types catalog" in exc_info.value.detail
 
     def test_fetch_card_types_catalog_api_error(self):
@@ -275,7 +275,7 @@ class TestScryfallClientFetchCardTypesCatalog:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_card_types_catalog()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Error fetching card types catalog" in exc_info.value.detail
 
     def test_fetch_card_types_catalog_invalid_response_format(self):
@@ -292,7 +292,7 @@ class TestScryfallClientFetchCardTypesCatalog:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_card_types_catalog()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Unexpected response format" in exc_info.value.detail
 
 
@@ -351,7 +351,7 @@ class TestScryfallClientFetchSymbology:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_symbology()
 
-        assert exc_info.value.status_code == 500
+        assert exc_info.value.status_code == 502
 
     def test_fetch_symbology_network_error_raises(self):
         """A network error raises HTTPException."""

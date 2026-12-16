@@ -11,7 +11,6 @@ from contextlib import asynccontextmanager
 import anyio
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from src.api.dependencies import setup_error_handlers
@@ -26,7 +25,6 @@ from src.api.pdf_request import build_label_items, resolve_template_path
 from src.api.rate_limit import RateLimiter
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
-    _BACKEND_ROOT,
     APP_NAME,
     CURRENT_LABEL_TEMPLATE,
     DEBUG,
@@ -156,11 +154,6 @@ def create_app(
     install_middleware(
         app, pdf_limiter=pdf_limiter, api_limiter=api_limiter, max_body_bytes=body_cap
     )
-
-    # Mount static files (backend/static/)
-    static_dir = _BACKEND_ROOT / "static"
-    if static_dir.exists():
-        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     # Register routes.
     #

@@ -28,7 +28,7 @@ class TestErrorHandling:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
             assert "Error fetching sets" in exc_info.value.detail
 
     def test_scryfall_client_timeout(self):
@@ -43,7 +43,7 @@ class TestErrorHandling:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
 
     def test_scryfall_client_api_error_500(self):
         """Test handling of 500 error from API."""
@@ -59,7 +59,7 @@ class TestErrorHandling:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
 
     def test_scryfall_client_api_error_404(self):
         """Test handling of 404 error from API."""
@@ -75,7 +75,7 @@ class TestErrorHandling:
             with pytest.raises(HTTPException) as exc_info:
                 client.fetch_sets()
 
-            assert exc_info.value.status_code == 500
+            assert exc_info.value.status_code == 502
 
     def test_get_symbol_file_network_error(self):
         """Test handling of network errors in get_symbol_file."""
@@ -138,3 +138,35 @@ class TestErrorHandling:
             with patch("src.services.helpers.requests.get", return_value=mock_response):
                 result = get_symbol_file(set_data)
                 assert result is None
+
+
+@pytest.mark.unit
+def test_scryfall_outage_is_a_502_that_keeps_its_cause():
+    get_cache_manager().clear()
+    client = ScryfallClient()
+    with patch.object(client.session, "get", side_effect=requests.ConnectionError("down")):
+        with pytest.raises(HTTPException) as exc_info:
+            client.fetch_sets()
+    assert exc_info.value.status_code == 502
+    assert isinstance(exc_info.value.__cause__, requests.ConnectionError)
+
+
+@pytest.mark.unit
+def test_error_log_lines_name_the_request(caplog):
+    """The log formatter prints only the message, so the route has to be in it."""
+    from fastapi.testclient import TestClient
+
+    from src.api.routes import create_app
+
+    get_cache_manager().clear()
+    with (
+        patch("src.api.routes._preload_icon_cache"),
+        patch("requests.Session.get", side_effect=requests.ConnectionError("down")),
+        caplog.at_level("ERROR"),
+        TestClient(create_app()) as client,
+    ):
+        response = client.get("/api/sets")
+
+    assert response.status_code == 502
+    assert response.json()["error"]["path"] == "/api/sets"
+    assert "GET /api/sets: HTTP 502: Error fetching sets from Scryfall." in caplog.text
