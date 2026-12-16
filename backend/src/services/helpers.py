@@ -39,14 +39,10 @@ def abbreviate_set_name(set_name: str) -> str:
     Returns:
         Abbreviated or truncated set name
     """
-    logger.debug(f"Abbreviating set name: {set_name}")
-
     if set_name in ABBREVIATION_MAP:
-        logger.debug("Found in ABBREVIATION_MAP")
         return ABBREVIATION_MAP[set_name]
 
     if len(set_name) > MAX_SET_NAME_LENGTH:
-        logger.debug("Name too long, truncating")
         return set_name[: MAX_SET_NAME_LENGTH - 3] + "..."
 
     return set_name

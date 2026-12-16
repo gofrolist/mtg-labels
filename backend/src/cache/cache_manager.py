@@ -253,6 +253,14 @@ class CacheManager:
         """
         return "".join(c for c in set_id if c.isalnum() or c in "-_")
 
+    def _symbol_file(self, set_id: str) -> tuple[str, Path] | None:
+        """The sanitized id and cache file for ``set_id``, or None (logged) if nothing is left."""
+        safe_id = self._sanitize_symbol_id(set_id)
+        if not safe_id:
+            logger.warning(f"Invalid symbol ID after sanitization: {set_id!r}")
+            return None
+        return safe_id, self.symbol_cache_dir / f"{safe_id}.svg"
+
     @staticmethod
     def symbol_version(symbol_url: str | None) -> str:
         """Extract the icon version from a Scryfall symbol URL.
@@ -407,11 +415,10 @@ class CacheManager:
         Returns:
             Path to cached symbol file or None if not cached/invalid/stale
         """
-        safe_id = self._sanitize_symbol_id(set_id)
-        if not safe_id:
-            logger.warning(f"Invalid symbol ID after sanitization: {set_id!r}")
+        resolved = self._symbol_file(set_id)
+        if resolved is None:
             return None
-        symbol_file = self.symbol_cache_dir / f"{safe_id}.svg"
+        safe_id, symbol_file = resolved
 
         if not symbol_file.exists():
             return None
@@ -470,11 +477,10 @@ class CacheManager:
         Returns:
             Path to saved file or None on error
         """
-        safe_id = self._sanitize_symbol_id(set_id)
-        if not safe_id:
-            logger.warning(f"Invalid symbol ID after sanitization: {set_id!r}")
+        resolved = self._symbol_file(set_id)
+        if resolved is None:
             return None
-        symbol_file = self.symbol_cache_dir / f"{safe_id}.svg"
+        symbol_file = resolved[1]
 
         # Write atomically (unique temp + rename) so a concurrent get_symbol
         # reader never observes a partial file and wrongly deletes it as invalid.

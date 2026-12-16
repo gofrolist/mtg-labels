@@ -502,3 +502,44 @@ class TestScryfallClientGetCardTypesByColor:
         assert result == cached_list
         # Should not call API when using list cache
         assert mock_get.call_count == 0
+
+
+class TestSharedClient:
+    """One client per process, so every caller shares its session and request spacing."""
+
+    def test_get_scryfall_client_is_a_singleton(self):
+        from src.services.scryfall_client import get_scryfall_client
+
+        assert get_scryfall_client() is get_scryfall_client()
+
+    def test_routes_and_pdfs_use_the_shared_client(self):
+        from src.api import routes
+        from src.services.pdf_generator import PDFGenerator
+        from src.services.scryfall_client import get_scryfall_client
+
+        assert routes.scryfall_client is get_scryfall_client()
+        assert PDFGenerator([])._get_scryfall_client() is get_scryfall_client()
+
+
+@pytest.mark.parametrize(
+    ("method", "url", "body"),
+    [
+        ("fetch_sets", "https://api.scryfall.com/sets", {"data": []}),
+        (
+            "fetch_card_types_catalog",
+            "https://api.scryfall.com/catalog/card-types",
+            {"object": "catalog", "data": []},
+        ),
+        ("fetch_symbology", "https://api.scryfall.com/symbology", {"data": []}),
+    ],
+)
+def test_each_fetch_requests_its_endpoint(method, url, body):
+    get_cache_manager().clear()
+    client = ScryfallClient()
+    response = Mock(status_code=200)
+    response.json.return_value = body
+
+    with patch.object(client.session, "get", return_value=response) as get:
+        getattr(client, method)()
+
+    assert get.call_args.args[0] == url

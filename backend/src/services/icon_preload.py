@@ -19,7 +19,7 @@ import time
 from src.cache.cache_manager import CacheManager, get_cache_manager
 from src.config import ICON_REFRESH_MIN_INTERVAL_SECONDS, logger
 from src.services.helpers import fetch_symbol
-from src.services.scryfall_client import ScryfallClient
+from src.services.scryfall_client import ScryfallClient, get_scryfall_client
 
 
 def preload_icon_cache(
@@ -98,7 +98,7 @@ def request_icon_refresh() -> bool:
 
 def _background_refresh() -> None:
     try:
-        counts = run_icon_refresh(ScryfallClient())
+        counts = run_icon_refresh(get_scryfall_client())
     except Exception as e:
         logger.warning(f"Background icon refresh failed: {e}")
         return
@@ -116,7 +116,7 @@ def summarize(counts: dict[str, int]) -> str:
 def main() -> int:
     """CLI entry point: refresh the cache, print the counts, exit 1 on failure."""
     try:
-        counts = preload_icon_cache(ScryfallClient())
+        counts = preload_icon_cache(get_scryfall_client())
     except Exception as e:
         print(f"Icon cache refresh failed: {e}", file=sys.stderr)
         return 1

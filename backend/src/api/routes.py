@@ -45,11 +45,11 @@ from src.mtg_labels import __version__
 from src.services.icon_preload import run_icon_refresh
 from src.services.json_payload import JsonPayload, SetsPayloadCache
 from src.services.pdf_generator import PDFGenerator
-from src.services.scryfall_client import ScryfallClient
+from src.services.scryfall_client import get_scryfall_client
 from src.services.set_icons import SetIconsCache
 
 # Global Scryfall client instance
-scryfall_client = ScryfallClient()
+scryfall_client = get_scryfall_client()
 
 # Browser caching for the read-only Scryfall-derived endpoints. Set data changes
 # a few times a month, so an hour fresh plus a day of background revalidation

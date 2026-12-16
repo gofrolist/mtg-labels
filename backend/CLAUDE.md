@@ -46,6 +46,7 @@ Tests run offline: `tests/conftest.py` fails any connection or DNS lookup off th
 ## Domain Details
 
 - Scryfall API (`https://api.scryfall.com/sets`) is the data source for MTG set info and symbols
+- Get the Scryfall client from `get_scryfall_client()`: one instance per process, so every caller shares its session and the request spacing Scryfall asks for (`SCRYFALL_API_RATE_LIMIT_DELAY`)
 - Backend only excludes digital-only sets via `ScryfallClient.filter_non_digital`; set-type, ignored-set, and minimum-size filtering live in the frontend (`frontend/src/utils/filtering.ts` and `useSetFilterPreferences`)
 - Label templates (Avery 5160, L7160, L7157, J8158, 94208, 64x30-R) defined in `config.py` LABEL_TEMPLATES with point-based dimensions
 - Long set names have abbreviation mappings in `config.py` ABBREVIATION_MAP
