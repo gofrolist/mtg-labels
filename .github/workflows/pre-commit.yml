@@ -1,0 +1,40 @@
+name: pre-commit
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The repo-wide hooks (end of file, trailing whitespace, merge-conflict markers,
+# ruff, pyright) on every change, frontend-only ones included. This also runs
+# Dependabot's .pre-commit-config.yaml updates before they auto-merge.
+jobs:
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: backend/.python-version
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    - name: Sync backend deps (pre-commit, ruff, pyright)
+      run: uv sync --locked --project backend
+
+    - name: Run pre-commit on all files
+      run: uv run --project backend pre-commit run --all-files --show-diff-on-failure
