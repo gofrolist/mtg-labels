@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { countDividersPerSet, countLabelItems } from '../labelCount'
+import { countDividersPerSet, countLabelItems, expandByQuantity } from '../labelCount'
 
 describe('countLabelItems', () => {
   it('returns the base count when there are no divider letters', () => {
@@ -40,5 +40,29 @@ describe('countDividersPerSet', () => {
 
   it('crosses the two axes when both are chosen', () => {
     expect(countDividersPerSet(3, 2)).toBe(6)
+  })
+})
+
+describe('expandByQuantity', () => {
+  it('repeats each id once per copy, keeping the order', () => {
+    expect(expandByQuantity(['a', 'b', 'c'], { a: 2, c: 3 }, true)).toEqual([
+      'a',
+      'a',
+      'b',
+      'c',
+      'c',
+      'c',
+    ])
+  })
+
+  it('lists each id once when custom quantities are off', () => {
+    expect(expandByQuantity(['a', 'b'], { a: 5 }, false)).toEqual(['a', 'b'])
+  })
+
+  it('agrees with countLabelItems', () => {
+    const quantities = { a: 4, b: 1 }
+    expect(expandByQuantity(['a', 'b', 'c'], quantities, true)).toHaveLength(
+      countLabelItems(['a', 'b', 'c'], quantities, true, 0)
+    )
   })
 })

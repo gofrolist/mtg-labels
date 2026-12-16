@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { round2, snapPageSize, presetToCustom, getPresetUnit } from '../templateUtils'
+import { round2, snapPageSize, presetToCustom, getPresetUnit, pageSizeKey } from '../templateUtils'
 
 describe('round2', () => {
   it('rounds to 2 decimal places', () => {
@@ -52,5 +52,18 @@ describe('presetToCustom', () => {
     expect(result.pageWidth).toBe(210)
     expect(result.pageHeight).toBe(297)
     expect(result.unit).toBe('mm')
+  })
+})
+
+describe('pageSizeKey', () => {
+  it('names a standard sheet within the tolerance, in its own unit', () => {
+    expect(pageSizeKey(8.5, 11, 'in', 0.01)).toBe('letter')
+    expect(pageSizeKey(209, 298, 'mm', 2)).toBe('a4')
+    expect(pageSizeKey(209, 298, 'mm', 0.1)).toBeNull()
+  })
+
+  it('does not match a sheet measured in another unit', () => {
+    expect(pageSizeKey(210, 297, 'in', 2)).toBeNull()
+    expect(pageSizeKey(8.5, 11, 'mm', 2)).toBeNull()
   })
 })

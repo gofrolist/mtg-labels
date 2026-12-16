@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import {
   isAlphabetSelection,
   isCustomTemplateDimensions,
-  isNumberRecord,
   isOneOf,
   isSavedCustomTemplate,
   isStringArray,
@@ -29,14 +28,6 @@ describe('guards', () => {
     expect(isStringArray([])).toBe(true)
     expect(isStringArray(['a', 1])).toBe(false)
     expect(isStringArray('a')).toBe(false)
-  })
-
-  it('isNumberRecord rejects arrays, null and non-finite values', () => {
-    expect(isNumberRecord({ a: 1 })).toBe(true)
-    expect(isNumberRecord({ a: '1' })).toBe(false)
-    expect(isNumberRecord({ a: Number.NaN })).toBe(false)
-    expect(isNumberRecord([1])).toBe(false)
-    expect(isNumberRecord(null)).toBe(false)
   })
 
   it('isOneOf', () => {

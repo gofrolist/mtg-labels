@@ -1,4 +1,4 @@
-import type { LabelTemplate } from '../types'
+import type { LabelTemplate, TemplateMeasurementUnit } from '../types'
 
 // Must match LABEL_TEMPLATES in backend/src/config.py (points); Backend CI
 // checks every numeric field (backend/tests/unit/test_frontend_contract.py).
@@ -115,11 +115,16 @@ export const LABEL_TEMPLATES: Record<string, LabelTemplate> = {
 
 export const DEFAULT_TEMPLATE_ID = 'avery5160'
 
-export function getTemplate(id: string | null): LabelTemplate | undefined {
-  if (!id) return undefined
-  return LABEL_TEMPLATES[id]
+/** The preset `id` names, or the default preset when it names none. */
+export function presetTemplate(id: string | null | undefined): LabelTemplate {
+  return (id && LABEL_TEMPLATES[id]) || LABEL_TEMPLATES[DEFAULT_TEMPLATE_ID]
 }
 
-export function getDefaultTemplate(): LabelTemplate {
-  return LABEL_TEMPLATES[DEFAULT_TEMPLATE_ID]
+/** Standard sheet sizes offered in the template editor, in their usual unit. */
+export const PAGE_SIZES: Record<
+  string,
+  { width: number; height: number; unit: TemplateMeasurementUnit; label: string }
+> = {
+  letter: { width: 8.5, height: 11, unit: 'in', label: 'Letter (8.5" x 11")' },
+  a4: { width: 210, height: 297, unit: 'mm', label: 'A4 (210 x 297 mm)' },
 }

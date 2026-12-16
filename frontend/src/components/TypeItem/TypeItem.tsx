@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { NumberInput } from '../NumberInput/NumberInput'
+import { MAX_QUANTITY, MIN_QUANTITY } from '../../utils/selection'
 
 interface TypeItemProps {
   typeId: string // "color:type" format
@@ -41,8 +42,8 @@ export const TypeItem = memo(function TypeItem({
       {isSelected && showQuantityInput && (
         <NumberInput
           integer
-          min={1}
-          max={100}
+          min={MIN_QUANTITY}
+          max={MAX_QUANTITY}
           value={quantity}
           onValueChange={value => onQuantityChange(typeId, value)}
           onClick={e => e.stopPropagation()}

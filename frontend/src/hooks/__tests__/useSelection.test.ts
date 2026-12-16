@@ -49,6 +49,25 @@ describe('useSelection', () => {
     expect(result.current.selection.selectedSetIds).toEqual(['set-1'])
   })
 
+  it('clamps stored quantities and a negative stored skip count', () => {
+    localStorageMock.setItem(
+      'mtg-label-selection-state',
+      JSON.stringify({ quantities: { a: 500, b: 0, c: 2.4, d: 'x' }, placeholders: -3 })
+    )
+    const { result } = renderHook(() => useSelection())
+
+    expect(result.current.selection.quantities).toEqual({ a: 100, b: 1, c: 2 })
+    expect(result.current.selection.placeholders).toBe(0)
+  })
+
+  it('rounds a typed quantity, as the types tab does', () => {
+    const { result } = renderHook(() => useSelection())
+
+    act(() => result.current.setQuantity('set-1', 2.6))
+
+    expect(result.current.selection.quantities).toEqual({ 'set-1': 3 })
+  })
+
   it('initializes with default state', () => {
     const { result } = renderHook(() => useSelection())
     expect(result.current.selection.selectedSetIds).toEqual([])

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
-import { isFiniteNumber, isRecord, isStringArray } from '../utils/guards'
+import { isRecord, isStringArray } from '../utils/guards'
+import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../utils/selection'
 
 export const TYPE_SELECTION_STORAGE_KEY = 'type-selection-state'
 
@@ -19,27 +20,13 @@ const initialState: TypeSelectionState = {
   quantities: {},
 }
 
-const MIN_QUANTITY = 1
-const MAX_QUANTITY = 100
-
-function clampQuantity(quantity: number): number {
-  return Math.max(MIN_QUANTITY, Math.min(MAX_QUANTITY, Math.round(quantity)))
-}
-
 /**
  * Parses a stored selection field by field. A bad id list starts the selection
- * empty; a bad quantity drops only that entry (it falls back to the default of 1).
- * A string quantity would otherwise turn label totals into string concatenation.
+ * empty; a bad quantity drops only that entry (see `parseQuantities`).
  */
 function parseStored(value: unknown): TypeSelectionState | null {
   if (!isRecord(value) || !isStringArray(value.selectedTypeIds)) return null
-  const quantities: Record<string, number> = {}
-  if (isRecord(value.quantities)) {
-    for (const [typeId, quantity] of Object.entries(value.quantities)) {
-      if (isFiniteNumber(quantity)) quantities[typeId] = clampQuantity(quantity)
-    }
-  }
-  return { selectedTypeIds: value.selectedTypeIds, quantities }
+  return { selectedTypeIds: value.selectedTypeIds, quantities: parseQuantities(value.quantities) }
 }
 
 export function useTypeSelection() {
@@ -62,29 +49,18 @@ export function useTypeSelection() {
   }, [typeSelection])
 
   const toggleTypeSelection = useCallback((typeId: string) => {
-    setTypeSelection(prev => ({
-      ...prev,
-      selectedTypeIds: prev.selectedTypeIds.includes(typeId)
-        ? prev.selectedTypeIds.filter(id => id !== typeId)
-        : [...prev.selectedTypeIds, typeId],
-    }))
+    setTypeSelection(prev => ({ ...prev, selectedTypeIds: toggleId(prev.selectedTypeIds, typeId) }))
   }, [])
 
   const selectTypes = useCallback((typeIds: string[]) => {
-    setTypeSelection(prev => ({
-      ...prev,
-      selectedTypeIds: [...new Set([...prev.selectedTypeIds, ...typeIds])],
-    }))
+    setTypeSelection(prev => ({ ...prev, selectedTypeIds: addIds(prev.selectedTypeIds, typeIds) }))
   }, [])
 
   const deselectTypes = useCallback((typeIds: string[]) => {
-    setTypeSelection(prev => {
-      const toRemove = new Set(typeIds)
-      return {
-        ...prev,
-        selectedTypeIds: prev.selectedTypeIds.filter(id => !toRemove.has(id)),
-      }
-    })
+    setTypeSelection(prev => ({
+      ...prev,
+      selectedTypeIds: removeIds(prev.selectedTypeIds, typeIds),
+    }))
   }, [])
 
   const selectAllTypes = useCallback((typeIds: string[]) => {

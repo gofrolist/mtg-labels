@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { CustomTemplateDimensions } from '../../types'
 import { useModalDialog } from '../../hooks/useModalDialog'
+import { ModalFrame } from '../Modal/ModalFrame'
 import { PagePreview } from './PagePreview'
 
 interface FullPreviewDialogProps {
@@ -21,31 +22,28 @@ export function FullPreviewDialog({
   const titleId = useId()
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center overscroll-contain"
-      onClick={onClose}
+    <ModalFrame
+      dialogRef={dialogRef}
+      onClose={onClose}
+      labelledBy={titleId}
+      backdropClassName="bg-black/70"
+      panelClassName="bg-mtg-bg p-6 rounded-lg shadow-xl"
     >
-      <div className="bg-mtg-bg p-6 rounded-lg shadow-xl" onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center mb-4">
-          <h2 id={titleId} className="text-sm font-normal text-mtg-text">
-            Page preview: {totalLabels} labels ({template.columns}&times;{template.rows}) &middot;{' '}
-            {template.pageWidth}&times;{template.pageHeight} {template.unit}
-          </h2>
-          <button
-            ref={initialFocusRef}
-            type="button"
-            onClick={onClose}
-            className="text-mtg-text-muted hover:text-mtg-text transition-colors"
-          >
-            Close
-          </button>
-        </div>
-        <PagePreview template={template} fullscreen placeholders={placeholders} />
+      <div className="flex justify-between items-center mb-4">
+        <h2 id={titleId} className="text-sm font-normal text-mtg-text">
+          Page preview: {totalLabels} labels ({template.columns}&times;{template.rows}) &middot;{' '}
+          {template.pageWidth}&times;{template.pageHeight} {template.unit}
+        </h2>
+        <button
+          ref={initialFocusRef}
+          type="button"
+          onClick={onClose}
+          className="text-mtg-text-muted hover:text-mtg-text transition-colors"
+        >
+          Close
+        </button>
       </div>
-    </div>
+      <PagePreview template={template} fullscreen placeholders={placeholders} />
+    </ModalFrame>
   )
 }
