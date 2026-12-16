@@ -188,7 +188,7 @@ class TestGetSymbolFile:
             "icon_svg_uri": "https://svgs.scryfall.io/card-symbols/symbol.svg",
         }
 
-        with patch("src.services.helpers.requests.get", return_value=mock_response):
+        with patch("src.services.helpers._icon_http.get", return_value=mock_response):
             result = get_symbol_file(set_data)
             # Should attempt to download
             assert result is not None
@@ -219,7 +219,7 @@ class TestGetSymbolFile:
         }
 
         with patch(
-            "src.services.helpers.requests.get",
+            "src.services.helpers._icon_http.get",
             side_effect=requests.RequestException("Network error"),
         ):
             result = get_symbol_file(set_data)

@@ -91,7 +91,7 @@ class TestErrorHandling:
 
         with patch("src.services.helpers.get_cache_manager", return_value=mock_cache_manager):
             with patch(
-                "src.services.helpers.requests.get",
+                "src.services.helpers._icon_http.get",
                 side_effect=requests.RequestException("Network error"),
             ):
                 result = get_symbol_file(set_data)
@@ -113,7 +113,7 @@ class TestErrorHandling:
         mock_response.status_code = 404
 
         with patch("src.services.helpers.get_cache_manager", return_value=mock_cache_manager):
-            with patch("src.services.helpers.requests.get", return_value=mock_response):
+            with patch("src.services.helpers._icon_http.get", return_value=mock_response):
                 result = get_symbol_file(set_data)
                 assert result is None
 
@@ -135,7 +135,7 @@ class TestErrorHandling:
         mock_response.content = b"<svg></svg>"
 
         with patch("src.services.helpers.get_cache_manager", return_value=mock_cache_manager):
-            with patch("src.services.helpers.requests.get", return_value=mock_response):
+            with patch("src.services.helpers._icon_http.get", return_value=mock_response):
                 result = get_symbol_file(set_data)
                 assert result is None
 

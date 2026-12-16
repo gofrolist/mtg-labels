@@ -41,7 +41,7 @@ class TestRevalidation:
 
     def test_current_version_is_a_plain_cache_hit(self, cache):
         cache.save_symbol("s", SVG, "1786334400")
-        with patch("src.services.helpers.requests.get") as get:
+        with patch("src.services.helpers._icon_http.get") as get:
             result = fetch_symbol("s", URL_NEW, "set 'X'")
         assert result.outcome == "cached"
         get.assert_not_called()
@@ -49,7 +49,7 @@ class TestRevalidation:
     def test_version_roll_revalidates_instead_of_downloading(self, cache):
         cache.save_symbol("s", SVG, "1783915200", '"etag-1"', "Sat, 10 Dec 2022 11:19:24 GMT")
 
-        with patch("src.services.helpers.requests.get", return_value=response(304)) as get:
+        with patch("src.services.helpers._icon_http.get", return_value=response(304)) as get:
             result = fetch_symbol("s", URL_NEW, "set 'X'")
 
         assert result.outcome == "revalidated"
@@ -60,7 +60,7 @@ class TestRevalidation:
 
     def test_revalidation_records_the_new_version(self, cache, tmp_path):
         cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
-        with patch("src.services.helpers.requests.get", return_value=response(304)):
+        with patch("src.services.helpers._icon_http.get", return_value=response(304)):
             fetch_symbol("s", URL_NEW, "set 'X'")
 
         # The next lookup at the new version is a hit, so the next boot is quiet.
@@ -71,7 +71,7 @@ class TestRevalidation:
     def test_revalidation_stores_validators_from_the_304(self, cache):
         cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
         with patch(
-            "src.services.helpers.requests.get",
+            "src.services.helpers._icon_http.get",
             return_value=response(304, headers={"ETag": '"etag-2"', "Last-Modified": "later"}),
         ):
             fetch_symbol("s", URL_NEW, "set 'X'")
@@ -84,7 +84,7 @@ class TestRevalidation:
         (tmp_path / "versions.json").write_text(json.dumps({"s": "1783915200"}))
         cache._symbol_versions = None  # force a reload of the legacy manifest
 
-        with patch("src.services.helpers.requests.get", return_value=response(304)) as get:
+        with patch("src.services.helpers._icon_http.get", return_value=response(304)) as get:
             result = fetch_symbol("s", URL_NEW, "set 'X'")
 
         assert result.outcome == "revalidated"
@@ -97,7 +97,7 @@ class TestRevalidation:
         cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
         new_svg = b"<svg>new</svg>"
         with patch(
-            "src.services.helpers.requests.get",
+            "src.services.helpers._icon_http.get",
             return_value=response(200, new_svg, {"ETag": '"etag-2"'}),
         ):
             result = fetch_symbol("s", URL_NEW, "set 'X'")
@@ -109,7 +109,7 @@ class TestRevalidation:
         assert cache.symbol_validators("s")[0] == '"etag-2"'
 
     def test_uncached_symbol_is_downloaded_unconditionally(self, cache):
-        with patch("src.services.helpers.requests.get", return_value=response(200, SVG)) as get:
+        with patch("src.services.helpers._icon_http.get", return_value=response(200, SVG)) as get:
             result = fetch_symbol("s", URL_NEW, "set 'X'")
 
         assert result.outcome == "downloaded"
@@ -117,12 +117,12 @@ class TestRevalidation:
 
     def test_304_without_a_cached_file_is_a_failure(self, cache):
         """A 304 we cannot serve from disk must not be reported as success."""
-        with patch("src.services.helpers.requests.get", return_value=response(304)):
+        with patch("src.services.helpers._icon_http.get", return_value=response(304)):
             result = fetch_symbol("s", URL_NEW, "set 'X'")
         assert result == (None, "failed")
 
     def test_non_scryfall_url_is_rejected_before_any_request(self, cache):
-        with patch("src.services.helpers.requests.get") as get:
+        with patch("src.services.helpers._icon_http.get") as get:
             result = fetch_symbol("s", "https://evil.example.com/x.svg", "set 'X'")
         assert result.outcome == "failed"
         get.assert_not_called()
@@ -133,7 +133,7 @@ class TestRevalidation:
 
         path = cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
         with patch(
-            "src.services.helpers.requests.get",
+            "src.services.helpers._icon_http.get",
             side_effect=requests.RequestException("boom"),
         ):
             result = fetch_symbol("s", URL_NEW, "set 'X'")
@@ -141,7 +141,7 @@ class TestRevalidation:
 
     def test_failed_revalidation_on_an_error_status_falls_back_too(self, cache):
         path = cache.save_symbol("s", SVG, "1783915200", '"etag-1"')
-        with patch("src.services.helpers.requests.get", return_value=response(503)):
+        with patch("src.services.helpers._icon_http.get", return_value=response(503)):
             result = fetch_symbol("s", URL_NEW, "set 'X'")
         assert result == (path, "failed")
 
@@ -218,3 +218,21 @@ class TestManifestCompatibility:
 
         # The SVG still landed on disk even though the manifest write failed.
         assert manager.get_symbol("s") is not None
+
+
+class TestIconConnectionReuse:
+    """Icon fetches share one keep-alive session instead of a fresh connection each."""
+
+    def test_fetches_go_through_the_shared_session_with_a_user_agent(self, cache):
+        from src.config import SCRYFALL_API_HEADERS
+        from src.services import helpers
+
+        with (
+            patch("requests.get", side_effect=AssertionError("unpooled request")),
+            patch.object(helpers._icon_http, "get", return_value=response(200, SVG)) as get,
+        ):
+            fetch_symbol("s1", "https://svgs.scryfall.io/sets/a.svg?1", "set 'A'")
+            fetch_symbol("s2", "https://svgs.scryfall.io/sets/b.svg?1", "set 'B'")
+
+        assert get.call_count == 2
+        assert helpers._icon_http.headers["User-Agent"] == SCRYFALL_API_HEADERS["User-Agent"]

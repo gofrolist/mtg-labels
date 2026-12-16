@@ -25,14 +25,14 @@ def cache(tmp_path, monkeypatch):
 class TestGetSymbolFile:
     def test_current_icon_needs_no_network(self, cache):
         path = cache.save_symbol("s", SVG, "200")
-        with patch("src.services.helpers.requests.get") as get:
+        with patch("src.services.helpers._icon_http.get") as get:
             assert get_symbol_file(SET) == path
         get.assert_not_called()
 
     def test_older_icon_is_used_at_once_and_a_refresh_requested(self, cache):
         path = cache.save_symbol("s", SVG, "100")
         with (
-            patch("src.services.helpers.requests.get") as get,
+            patch("src.services.helpers._icon_http.get") as get,
             patch("src.services.icon_preload.request_icon_refresh") as refresh,
         ):
             assert get_symbol_file(SET) == path
@@ -41,7 +41,7 @@ class TestGetSymbolFile:
 
     def test_a_new_set_with_nothing_on_disk_is_downloaded(self, cache):
         ok = Mock(status_code=200, content=SVG, headers={})
-        with patch("src.services.helpers.requests.get", return_value=ok) as get:
+        with patch("src.services.helpers._icon_http.get", return_value=ok) as get:
             path = get_symbol_file(SET)
         assert path is not None
         get.assert_called_once()
