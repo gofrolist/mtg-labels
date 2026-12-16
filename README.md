@@ -1,282 +1,89 @@
 # MTG Label Generator
 
-A Magic: The Gathering Printable Label Generator: a React + Vite frontend and a FastAPI + ReportLab backend.
+Printable Avery label sheets for Magic: The Gathering collections: a React +
+Vite frontend ([mtg-labels.vercel.app](https://mtg-labels.vercel.app)) and a
+FastAPI + ReportLab backend that renders the PDFs, with set data and icons from
+the [Scryfall API](https://scryfall.com/docs/api).
 
 ## Features
 
-- Generate printable labels for MTG sets
-- Filter and group sets by type
-- Fast PDF generation with optimized performance
-- Intelligent caching for improved response times
-- Modern Python package management with UV
+- Labels for MTG sets (name, code, release date, set icon) or for card types by color
+- Divider labels: each set crossed with A–Z letters and/or card types (Matrix tab)
+- Avery presets (5160, L7160, L7157, J8158, 94208, 64x30-R) and a custom template editor with live preview and saved templates
+- Set filters (set types, ignored sets, minimum size), search, per-item quantities, placeholder offsets
+- Selections, templates and filters persist in the browser
+
+## Repository layout
+
+```
+backend/    FastAPI app: PDF generation, Scryfall client, caching (see backend/CLAUDE.md)
+  src/api/        app factory + routes, middleware, form parsing
+  src/services/   Scryfall client, PDF generator, icon cache/preload
+  static/images/  committed set icon cache (refreshed weekly by a workflow)
+frontend/   React 19 + Vite + TypeScript + Tailwind app (see frontend/CLAUDE.md)
+docs/archive/   design docs and plans for shipped features
+.github/    CI, deploy and maintenance workflows; Dependabot config
+```
 
 ## Requirements
 
-- Python 3.15+
-- UV package manager
+- Python 3.15+ and [uv](https://docs.astral.sh/uv/)
+- [Bun](https://bun.sh) (version pinned by `packageManager` in `frontend/package.json`)
 
-## Installation
-
-### Install UV
+## Getting started
 
 ```bash
-# macOS/Linux
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows (PowerShell)
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-# Or via pip
-pip install uv
+make install   # uv sync (backend) + bun install (frontend)
+make dev       # backend on :8080, frontend on :5173
+make test      # both test suites
+make check     # lint + typecheck both
 ```
 
-### Setup Project
+For the frontend, copy `frontend/.env.example` to `frontend/.env`
+(`VITE_API_BASE_URL=http://localhost:8080` for local development). Backend
+settings are environment variables with defaults in `backend/src/config.py`
+(rate limits, request size caps, cache TTLs, PDF concurrency, …).
+
+Per-side commands (single tests, API client generation, …) are in
+`backend/CLAUDE.md` and `frontend/CLAUDE.md`.
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/sets` | Non-digital MTG sets (cached, ETag'd) |
+| `GET /api/card-types` | Card types grouped by color |
+| `GET /api/set-icons?v=2` | All set icons as one gzip'd payload |
+| `POST /generate-pdf` | The label PDF (form fields: `set_ids` or `card_type_ids`, `template` / `custom_template`, `placeholders`, `letters`, `divider_types`) |
+| `GET /healthz` | Health check for Fly.io and the Docker HEALTHCHECK |
+
+`/` redirects to the frontend. Errors use one JSON envelope:
+`{"error": {"type", "status_code", "detail", "path"}}`.
+
+## CI/CD
+
+- **Backend CI** / **Frontend CI** run on every PR and on `main`: lint, format,
+  typecheck, tests, `pip-audit` + `bandit`, the generated API client staying in
+  sync, and a Docker build + smoke test that renders a real PDF. Required
+  checks: `tests & lint`, `docker build & smoke`, `Frontend CI`.
+- **Deploys** follow a green CI run on `main` only: the backend image is pushed
+  to GHCR and deployed to Fly.io by digest; the frontend is built and deployed
+  with the Vercel CLI (Vercel's own Git builds are skipped). Both deploy jobs
+  run in the `Production` environment.
+- **Dependabot** opens grouped weekly updates (7-day cooldown; security updates
+  immediately), auto-merged once the required checks pass.
+- **Refresh set icons** runs weekly: it refreshes `backend/static/images` from
+  Scryfall and opens a PR when anything changed.
+
+Secrets: `FLY_API_TOKEN`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
+(Actions), and `DEPENDABOT_AUTOMERGE_TOKEN` (Dependabot).
+
+### Manual deployment
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd mtg-label-generator
-
-# Install dependencies
-uv sync
-
-# Activate virtual environment (created automatically by UV)
-source .venv/bin/activate  # On macOS/Linux
-# or
-.venv\Scripts\activate  # On Windows
-```
-
-## Usage
-
-### Running the Application
-
-```bash
-# Development server with auto-reload
-uv run uvicorn main:app --reload --host 0.0.0.0 --port 8080
-
-# Or using UV's run command directly
-uv run uvicorn main:app --reload
-```
-
-Access the application at: `http://localhost:8080`
-
-### Running Tests
-
-```bash
-# Run all tests
-uv run pytest
-
-# Run with coverage
-uv run pytest --cov=src --cov-report=html --cov-report=term-missing
-
-# Run specific test file
-uv run pytest tests/unit/test_scryfall_client.py -v
-
-# Run tests by marker
-uv run pytest -m unit
-uv run pytest -m integration
-uv run pytest -m performance
-```
-
-### Code Quality
-
-```bash
-# Linting (using ruff)
-uv run ruff check .
-
-# Type checking (using pyright)
-uv run pyright
-
-# Format code (using ruff)
-uv run ruff format .
-```
-
-## Project Structure
-
-```
-mtg-label-generator/
-├── src/                    # Source code
-│   ├── api/               # FastAPI routes and dependencies
-│   ├── services/          # Business logic (ScryfallClient, PDFGenerator)
-│   ├── models/            # Data models (MTGSet)
-│   ├── cache/             # Caching logic (CacheManager)
-│   └── config.py          # Configuration management
-├── tests/                 # Test suite
-│   ├── unit/             # Unit tests
-│   ├── integration/      # Integration tests
-│   └── contract/         # Contract tests
-├── static/               # Static files (images, etc.)
-├── templates/            # HTML templates
-├── fonts/                # Font files
-├── pyproject.toml        # Project configuration (PEP 621)
-├── uv.lock              # Dependency lock file
-└── README.md            # This file
-```
-
-## Development
-
-### Adding Dependencies
-
-```bash
-# Add a new dependency
-uv add <package-name>
-
-# Add a development dependency
-uv add --group dev <package-name>
-
-# Update dependencies
-uv sync --upgrade
-
-# Remove a dependency
-uv remove <package-name>
-```
-
-### Environment Variables
-
-Create a `.env` file for local development (not committed to git):
-
-```bash
-# Cache configuration
-CACHE_TTL_SECONDS=3600
-CACHE_MAX_SIZE=100
-
-# Logging
-LOG_LEVEL=INFO
-DEBUG=false
-
-# Scryfall API
-SCRYFALL_API_BASE_URL=https://api.scryfall.com/sets
-SCRYFALL_API_TIMEOUT=30
-SCRYFALL_API_RETRY_ATTEMPTS=3
-
-# Symbol cache
-SYMBOL_CACHE_DIR=static/images
-```
-
-## Performance
-
-The application is optimized for:
-- PDF generation <10s for 30 sets (SC-002)
-- Memory usage stability (SC-003)
-- CPU usage <80% during PDF generation (SC-009)
-- Support for 10+ concurrent requests (SC-007)
-- Cache hit rate >60% for frequently accessed data (SC-008)
-- Cached requests 50% faster than uncached (SC-004)
-
-### Performance Verification
-
-Run performance tests to verify targets:
-```bash
-# Run all performance tests
-uv run pytest tests/integration/test_performance.py -v
-
-# Run cache performance tests
-uv run pytest tests/integration/test_cache_performance.py -v
-
-# Run package management speed tests
-uv run pytest tests/integration/test_package_management.py -v
-```
-
-## Caching
-
-The application uses multi-layer caching:
-- **In-memory cache**: TTL-based cache for set data (1 hour default)
-- **File cache**: Persistent cache for SVG symbols
-- **Cache monitoring**: Hit rate tracking and statistics
-
-## API Endpoints
-
-- `GET /` - Main page with set selection interface
-- `GET /api/sets` - Get filtered sets (JSON)
-- `POST /generate-pdf` - Generate PDF labels for selected sets
-
-## Testing
-
-The project follows Test-Driven Development (TDD) approach with comprehensive test coverage:
-- Unit tests for all core functionality
-- Integration tests for API endpoints
-- Contract tests for external API interactions
-- Performance tests for optimization validation
-
-Run tests with:
-```bash
-uv run pytest
-```
-
-## Deployment
-
-### Automated Deployment (GitHub Actions)
-
-The project includes automated deployment to Fly.io via GitHub Actions. Deployments are triggered automatically on push to the `main` branch.
-
-#### Setup GitHub Secrets
-
-Configure the following secrets in your GitHub repository settings (`Settings` → `Secrets and variables` → `Actions`):
-
-1. **FLY_API_TOKEN**: Fly.io API token
-   - Get your token: `flyctl auth token`
-   - Or create one at: https://fly.io/user/personal_access_tokens
-
-2. **FLY_APP_NAME** (optional): Fly.io app name
-   - Defaults to `mtg-label-generator` if not set
-   - Set this if your Fly.io app has a different name
-
-3. **SLACK_WEBHOOK_URL** (optional): Slack webhook for deployment notifications
-   - Only needed if you want Slack notifications on deployment failures
-
-#### Deployment Process
-
-1. Push code to `main` branch
-2. GitHub Actions automatically:
-   - Runs tests
-   - Runs code quality checks (linting, type checking)
-   - Deploys to Fly.io if all checks pass
-   - Verifies deployment health
-   - Rolls back on failure
-
-#### Manual Deployment
-
-With [flyctl](https://fly.io/docs/flyctl/) installed and logged in:
-
-```bash
-cd backend
-fly deploy    # builds the Dockerfile and deploys using fly.toml
-```
-
-## Troubleshooting
-
-### Build Issues
-
-#### Package Structure Error
-If you see `Error: Expected a Python module at: src/mtg_label_generator/__init__.py`:
-- ✅ This has been fixed by creating the required package structure
-- The package is now properly configured for `uv_build`
-
-### UV Installation Issues
-
-```bash
-# Update UV
-uv self update
-
-# Verify installation
-which uv
-uv --version
+cd backend && fly deploy    # builds the Dockerfile and deploys using fly.toml
 ```
 
 ## License
 
 MIT
-
-## Contributing
-
-1. Follow PEP 8 style guidelines
-2. Write tests for all new functionality
-3. Ensure all tests pass before submitting
-4. Run code quality checks (`ruff check .` and `pyright`)
-
-## Resources
-
-- [UV Documentation](https://github.com/astral-sh/uv)
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [ReportLab Documentation](https://www.reportlab.com/docs/reportlab-userguide.pdf)
-- [Scryfall API Documentation](https://scryfall.com/docs/api)
