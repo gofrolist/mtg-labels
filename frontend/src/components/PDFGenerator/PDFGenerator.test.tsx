@@ -41,6 +41,38 @@ describe('PDFGenerator', () => {
     })
   })
 
+  it('drops an error once the input it was about changes', async () => {
+    const props = {
+      selectedSetIds: ['set-1'],
+      quantities: {},
+      useCustomQuantity: false,
+      templateId: 'avery5160',
+    }
+    const { rerender } = render(<PDFGenerator {...props} placeholders={100} />)
+    fireEvent.click(screen.getByRole('button', { name: /pdf/i }))
+    expect(await screen.findByText(/placeholders must be/i)).toBeInTheDocument()
+
+    rerender(<PDFGenerator {...props} placeholders={2} />)
+    expect(screen.queryByText(/placeholders must be/i)).not.toBeInTheDocument()
+  })
+
+  it('drops a failed request error when the selection changes, not before', async () => {
+    vi.mocked(generatePDF).mockRejectedValue(new Error('Scryfall is down'))
+    const props = { quantities: {}, useCustomQuantity: false, templateId: 'avery5160' }
+    const { rerender } = render(
+      <PDFGenerator {...props} selectedSetIds={['set-1']} placeholders={0} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /pdf/i }))
+    expect(await screen.findByText('Scryfall is down')).toBeInTheDocument()
+
+    // Same inputs on a re-render: still relevant.
+    rerender(<PDFGenerator {...props} selectedSetIds={['set-1']} placeholders={0} />)
+    expect(screen.getByText('Scryfall is down')).toBeInTheDocument()
+
+    rerender(<PDFGenerator {...props} selectedSetIds={['set-1', 'set-2']} placeholders={0} />)
+    expect(screen.queryByText('Scryfall is down')).not.toBeInTheDocument()
+  })
+
   it('calls generatePDF when sets are selected', async () => {
     const mockBlob = new Blob(['pdf content'], { type: 'application/pdf' })
     vi.mocked(generatePDF).mockResolvedValue(mockBlob)

@@ -38,7 +38,9 @@ export function PDFGenerator({
   onSuccess,
 }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // An error belongs to the inputs it was raised for (see `inputsKey` below):
+  // once the selection, template or placeholders change, it no longer applies.
+  const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
 
   // The matrix view prints set labels, so it posts the sets view mode with the
   // divider axes attached — the letters chosen there and the types chosen in
@@ -74,7 +76,21 @@ export function PDFGenerator({
     useCustomTemplate && customTemplate ? customTemplateError(customTemplate) : null
   const templateMessage = templateError ? `Custom template: ${templateError}` : null
 
+  const inputsKey = JSON.stringify([
+    viewMode,
+    selectedIds,
+    useCustomQuantity ? quantities : null,
+    templateId,
+    placeholders,
+    useCustomTemplate ? customTemplate : null,
+    letters,
+    dividerTypes,
+  ])
+  const error = failure?.inputsKey === inputsKey ? failure.message : null
+
   const handleGenerate = async () => {
+    const setError = (message: string | null) =>
+      setFailure(message === null ? null : { message, inputsKey })
     const hasSelection = selectedIds.length > 0
     if (!hasSelection) {
       setError(

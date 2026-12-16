@@ -1,48 +1,53 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { ThemePreference } from '../types'
 import { getStorageItem, setStorageItem, isStorageAvailable } from '../utils/localStorage'
 
 const THEME_STORAGE_KEY = 'theme'
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+
+function savedTheme(): ThemePreference | null {
+  if (!isStorageAvailable()) return null
+  const saved = getStorageItem(THEME_STORAGE_KEY)
+  return saved === 'light' || saved === 'dark' ? saved : null
+}
+
+function systemTheme(): ThemePreference {
+  return window.matchMedia?.(DARK_QUERY).matches ? 'dark' : 'light'
+}
 
 /**
- * Custom hook for theme management with localStorage persistence.
+ * Theme state. Follows the OS setting until the user picks a theme; only that
+ * explicit choice is saved, so a visitor who never toggles keeps following the
+ * OS (also on later visits). index.html applies the same rule before first paint.
  */
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemePreference>(() => {
-    // Try to get saved theme from localStorage
-    if (isStorageAvailable()) {
-      const saved = getStorageItem(THEME_STORAGE_KEY)
-      if (saved === 'light' || saved === 'dark') {
-        return saved
-      }
-    }
-
-    // Fallback to system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-
-    return 'light'
-  })
+  const [theme, setThemeState] = useState<ThemePreference>(() => savedTheme() ?? systemTheme())
 
   // Apply theme to document
   useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
-
-    // Persist to localStorage
-    if (isStorageAvailable()) {
-      setStorageItem(THEME_STORAGE_KEY, theme)
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'))
-  }
+  // Track OS theme changes while there is no saved choice.
+  useEffect(() => {
+    const query = window.matchMedia?.(DARK_QUERY)
+    if (!query?.addEventListener) return
+    const onChange = (e: MediaQueryListEvent) => {
+      if (savedTheme() === null) setThemeState(e.matches ? 'dark' : 'light')
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  const setTheme = useCallback((next: ThemePreference) => {
+    setThemeState(next)
+    if (isStorageAvailable()) setStorageItem(THEME_STORAGE_KEY, next)
+  }, [])
+
+  const toggleTheme = useCallback(
+    () => setTheme(theme === 'light' ? 'dark' : 'light'),
+    [setTheme, theme]
+  )
 
   return { theme, toggleTheme, setTheme }
 }

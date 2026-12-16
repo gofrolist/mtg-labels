@@ -44,7 +44,7 @@ function renderApp() {
   return userEvent.setup()
 }
 
-const counter = () => screen.getByText(/labels \/ \d+ pages?/)
+const counter = () => screen.getByText(/labels? \/ \d+ pages?/)
 // The header renders its search box (and template badge) in both the desktop
 // and the mobile layout; either copy drives the same state.
 const searchBox = () => screen.getAllByRole('textbox', { name: 'Search sets' })[0]
@@ -104,7 +104,7 @@ describe('App', () => {
 
     // Deselect All while searching removes only the matches.
     await user.click(screen.getByRole('button', { name: 'Deselect All' }))
-    expect(counter()).toHaveTextContent('1 labels / 1 page')
+    expect(counter()).toHaveTextContent('1 label / 1 page')
   })
 
   it('Select All on the Types tab acts on the search matches only', async () => {
@@ -118,7 +118,7 @@ describe('App', () => {
     await user.type(search, 'inst')
     await screen.findByText('(1 types found)')
     await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('1 labels / 1 page')
+    expect(counter()).toHaveTextContent('1 label / 1 page')
 
     await user.clear(search)
     await user.type(search, 'creature')
@@ -128,7 +128,7 @@ describe('App', () => {
     expect(counter()).toHaveTextContent('3 labels / 1 page')
 
     await user.click(screen.getByRole('button', { name: 'Deselect All' }))
-    expect(counter()).toHaveTextContent('1 labels / 1 page')
+    expect(counter()).toHaveTextContent('1 label / 1 page')
   })
 
   it('shows a reset action when the set filter hides every set', async () => {
