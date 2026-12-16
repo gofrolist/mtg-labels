@@ -8,9 +8,11 @@ import threading
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import anyio
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from src.api.dependencies import setup_error_handlers
 from src.api.form_parsing import (
@@ -130,9 +132,10 @@ def create_app(
     body_cap = max_body_bytes if max_body_bytes is not None else MAX_REQUEST_BODY_BYTES
 
     # Rendering is CPU- and memory-heavy and the VM is small, so only a few PDFs
-    # render at once; the rest wait for a slot (on their worker thread) and get
-    # a 503 if none frees up in time.
-    pdf_slots = threading.BoundedSemaphore(PDF_MAX_CONCURRENT)
+    # render at once; the rest wait for a slot and get a 503 if none frees up in
+    # time. They wait on the event loop, not on a worker thread: a queue of
+    # waiting PDFs would otherwise use up the threadpool the other routes need.
+    pdf_slots = anyio.CapacityLimiter(PDF_MAX_CONCURRENT)
 
     app = FastAPI(
         title=APP_NAME,
@@ -291,7 +294,7 @@ def create_app(
         return Response(content=body, media_type="application/json", headers=headers)
 
     @app.post("/generate-pdf", include_in_schema=False)
-    def generate_pdf(
+    async def generate_pdf(
         set_ids: list[str] | None = Form(None),
         card_type_ids: list[str] | None = Form(None),
         use_template: str | None = Form(None),
@@ -301,7 +304,7 @@ def create_app(
         view_mode: str = Form("sets"),
         letters: str | None = Form(None),
         divider_types: str | None = Form(None),
-    ) -> StreamingResponse:
+    ) -> Response:
         """
         Generate PDF with labels for selected sets or card types.
 
@@ -319,7 +322,7 @@ def create_app(
                 printed as its own label per set (sets view only)
 
         Returns:
-            StreamingResponse with PDF file
+            The PDF as an attachment
 
         Raises:
             HTTPException: If no valid sets/card types are selected or invalid template
@@ -399,7 +402,10 @@ def create_app(
                 detail=f"Too many label items. Maximum is {MAX_INPUT_ITEMS}.",
             )
 
-        selected_items_data = build_label_items(
+        # Blocking work (the Scryfall set list, PDF rendering) runs on worker
+        # threads; the validation above is cheap and stays on the event loop.
+        selected_items_data = await run_in_threadpool(
+            build_label_items,
             scryfall_client,
             view_mode,
             set_ids,
@@ -415,14 +421,18 @@ def create_app(
 
         template_path = resolve_template_path(use_template_bool, label_template)
 
-        if not pdf_slots.acquire(timeout=PDF_QUEUE_TIMEOUT_SECONDS):
+        try:
+            with anyio.fail_after(PDF_QUEUE_TIMEOUT_SECONDS):
+                await pdf_slots.acquire()
+        except TimeoutError:
             logger.warning("PDF generation rejected: all render slots busy")
             raise HTTPException(
                 status_code=503,
                 detail="The server is busy generating other PDFs. Please retry shortly.",
                 headers={"Retry-After": "10"},
-            )
-        try:
+            ) from None
+
+        def render() -> bytes:
             pdf_generator = PDFGenerator(
                 selected_items_data,
                 template_name=label_template,
@@ -430,13 +440,18 @@ def create_app(
                 view_mode=view_mode,
                 template_config=custom_template_config,
             )
-            pdf_buffer = pdf_generator.generate()
+            return pdf_generator.generate().getvalue()
+
+        try:
+            pdf_bytes = await run_in_threadpool(render)
         finally:
             pdf_slots.release()
         filename = "mtg_labels.pdf" if not use_template_bool else "mtg_labels_with_template.pdf"
 
-        return StreamingResponse(
-            pdf_buffer,
+        # The PDF is already in memory: send it in one piece, with a
+        # Content-Length, rather than streaming the buffer line by line.
+        return Response(
+            content=pdf_bytes,
             media_type="application/pdf",
             headers={"Content-Disposition": f"attachment;filename={filename}"},
         )
