@@ -43,7 +43,7 @@ from src.config import (
 )
 from src.models.set_data import MTGSetResponse
 from src.mtg_labels import __version__
-from src.services.icon_preload import preload_icon_cache
+from src.services.icon_preload import run_icon_refresh
 from src.services.pdf_generator import PDFGenerator
 from src.services.scryfall_client import ScryfallClient
 from src.services.set_icons import SetIconsCache
@@ -78,7 +78,7 @@ def _preload_icon_cache() -> None:
     See ``src.services.icon_preload`` for what gets fetched.
     """
     try:
-        preload_icon_cache(scryfall_client)
+        run_icon_refresh(scryfall_client)
     except Exception as e:
         logger.error(f"Icon cache preload failed: {e}")
 

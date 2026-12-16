@@ -195,7 +195,7 @@ class TestGetSymbolFile:
             assert result == str(cached_file)
             # Looked up at the current version, then version-agnostically to see
             # whether an older copy could be revalidated instead.
-            assert mock_cache_manager.get_symbol.call_args_list == [
+            assert mock_cache_manager.get_symbol.call_args_list[:2] == [
                 call("test-set-id", ""),
                 call("test-set-id"),
             ]
@@ -224,7 +224,7 @@ class TestGetSymbolFile:
         ):
             result = get_symbol_file(set_data)
             assert result is None
-            assert mock_cache_manager.get_symbol.call_args_list == [
+            assert mock_cache_manager.get_symbol.call_args_list[:2] == [
                 call("test-set-id", ""),
                 call("test-set-id"),
             ]

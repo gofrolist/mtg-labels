@@ -122,6 +122,8 @@ class PDFGenerator:
             self.buffer, pagesize=(self.template["page_width"], self.template["page_height"])
         )
         self.current_label = 0
+        # Set id -> icon file, resolved once per PDF however many labels a set gets.
+        self._set_symbol_files: dict[str, str | None] = {}
         self.text_block_height = FONT_SIZE_ROW1 + FONT_SIZE_ROW2 + 4
         self.SYMBOL_AREA_WIDTH = self.text_block_height + 10
         # Initialize effective symbol width (will be recalculated in _draw_label for narrow labels)
@@ -267,7 +269,7 @@ class PDFGenerator:
                     except ValueError:
                         release_date_str = released_at
                 line2_text = f"{set_code} - {release_date_str}"
-            corner_symbol_file = get_symbol_file(set_data)
+            corner_symbol_file = self._set_symbol_file(set_data)
             symbol_label = full_set_name
             mana_color = divider_color
 
@@ -458,6 +460,13 @@ class PDFGenerator:
 
         logger.warning(f"Could not resolve mana symbol for {color} ({symbol_code})")
         return None
+
+    def _set_symbol_file(self, set_data: dict) -> str | None:
+        """The set's icon file, looked up once per PDF (a set can fill many labels)."""
+        key = set_data.get("id") or ""
+        if key not in self._set_symbol_files:
+            self._set_symbol_files[key] = get_symbol_file(set_data)
+        return self._set_symbol_files[key]
 
     def _get_scryfall_client(self) -> ScryfallClient:
         """Lazily create the Scryfall client used for the symbology fetch."""

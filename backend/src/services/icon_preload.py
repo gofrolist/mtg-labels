@@ -13,9 +13,11 @@ re-downloaded; see ``fetch_symbol``.
 """
 
 import sys
+import threading
+import time
 
 from src.cache.cache_manager import CacheManager, get_cache_manager
-from src.config import logger
+from src.config import ICON_REFRESH_MIN_INTERVAL_SECONDS, logger
 from src.services.helpers import fetch_symbol
 from src.services.scryfall_client import ScryfallClient
 
@@ -53,6 +55,55 @@ def preload_icon_cache(
 
     logger.info(f"Icon cache preload complete: {summarize(counts)}")
     return counts
+
+
+_run_lock = threading.Lock()  # held while a refresh runs in this process
+_request_lock = threading.Lock()
+_last_requested = float("-inf")
+
+
+def run_icon_refresh(scryfall_client: ScryfallClient) -> dict[str, int] | None:
+    """Run :func:`preload_icon_cache` unless a refresh is already running.
+
+    Returns:
+        The counts, or None when another refresh was already running.
+    """
+    if not _run_lock.acquire(blocking=False):
+        return None
+    try:
+        return preload_icon_cache(scryfall_client)
+    finally:
+        _run_lock.release()
+
+
+def request_icon_refresh() -> bool:
+    """Refresh the icon cache in a background thread, if one isn't due already.
+
+    Called from PDF rendering when it had to use an older icon. Starts at most
+    one refresh per ``ICON_REFRESH_MIN_INTERVAL_SECONDS`` and never two at once,
+    so a burst of PDFs (or a Scryfall outage) can't fan out into refreshes.
+
+    Returns:
+        Whether a refresh was started.
+    """
+    global _last_requested
+    with _request_lock:
+        now = time.monotonic()
+        if _run_lock.locked() or now - _last_requested < ICON_REFRESH_MIN_INTERVAL_SECONDS:
+            return False
+        _last_requested = now
+    threading.Thread(target=_background_refresh, name="icon-refresh", daemon=True).start()
+    return True
+
+
+def _background_refresh() -> None:
+    try:
+        counts = run_icon_refresh(ScryfallClient())
+    except Exception as e:
+        logger.warning(f"Background icon refresh failed: {e}")
+        return
+    if counts is not None:
+        logger.info(f"Background icon refresh: {summarize(counts)}")
 
 
 def summarize(counts: dict[str, int]) -> str:

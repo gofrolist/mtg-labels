@@ -162,7 +162,9 @@ def fetch_symbol(symbol_id: str, symbol_url: str, description: str) -> SymbolFet
         description: Human-readable description for logging
 
     Returns:
-        The cached path and the outcome (see :class:`SymbolFetch`).
+        The cached path and the outcome (see :class:`SymbolFetch`). When a
+        refresh fails but an older copy is on disk, the outcome is ``failed``
+        and the path is that copy: an icon a version behind beats no icon.
     """
     cache_manager = get_cache_manager()
 
@@ -203,7 +205,7 @@ def fetch_symbol(symbol_id: str, symbol_url: str, description: str) -> SymbolFet
         response = requests.get(symbol_url, timeout=30, headers=headers)
     except requests.RequestException as e:
         logger.error(f"Error downloading symbol: {e}")
-        return SymbolFetch(None, "failed")
+        return SymbolFetch(stale_path, "failed")
 
     # 304: the cached bytes are current; record the version so the next boot is
     # a plain cache hit, and keep the validators the server just confirmed.
@@ -219,18 +221,18 @@ def fetch_symbol(symbol_id: str, symbol_url: str, description: str) -> SymbolFet
 
     if response.status_code != 200:
         logger.error(f"Failed to download symbol, status: {response.status_code}")
-        return SymbolFetch(None, "failed")
+        return SymbolFetch(stale_path, "failed")
 
     # Reject excessively large files (max 1MB for an SVG symbol)
     max_size = 1024 * 1024
     if len(response.content) > max_size:
         logger.warning(f"Symbol file too large ({len(response.content)} bytes), rejecting")
-        return SymbolFetch(None, "failed")
+        return SymbolFetch(stale_path, "failed")
 
     # Validate SVG content before saving
     if not response.content.lstrip().startswith((b"<svg", b"<?xml")):
         logger.warning("Downloaded content is not valid SVG, rejecting")
-        return SymbolFetch(None, "failed")
+        return SymbolFetch(stale_path, "failed")
 
     cached_path = cache_manager.save_symbol(
         symbol_id,
@@ -243,7 +245,7 @@ def fetch_symbol(symbol_id: str, symbol_url: str, description: str) -> SymbolFet
         logger.info(f"Saved symbol to cache: {cached_path}")
         return SymbolFetch(cached_path, "downloaded")
     logger.error("Failed to save symbol to cache")
-    return SymbolFetch(None, "failed")
+    return SymbolFetch(stale_path, "failed")
 
 
 def download_and_cache_symbol(symbol_id: str, symbol_url: str, description: str) -> str | None:
@@ -265,9 +267,12 @@ def download_and_cache_symbol(symbol_id: str, symbol_url: str, description: str)
 
 def get_symbol_file(set_data: dict) -> str | None:
     """
-    Get local file path for set symbol, downloading if necessary.
+    Local file for a set's icon, for drawing it on a label.
 
-    Uses CacheManager for symbol caching with validation.
+    Never waits on the network for an icon that is already on disk: when only
+    an older version is cached (Scryfall rolled its version query), that copy is
+    returned at once and a background refresh is requested. Only a set with no
+    icon on disk at all (a brand-new set) is downloaded here.
 
     Args:
         set_data: Dictionary containing set data with 'icon_svg_uri' and 'id'
@@ -284,6 +289,19 @@ def get_symbol_file(set_data: dict) -> str | None:
     if not set_id:
         logger.warning("Set data missing 'id' field")
         return None
+
+    cache_manager = get_cache_manager()
+    current = cache_manager.get_symbol(set_id, cache_manager.symbol_version(symbol_url))
+    if current:
+        return current
+
+    stale = cache_manager.get_symbol(set_id)
+    if stale:
+        # Imported here: icon_preload imports this module.
+        from src.services.icon_preload import request_icon_refresh
+
+        request_icon_refresh()
+        return stale
 
     return download_and_cache_symbol(set_id, symbol_url, f"set '{set_data.get('name')}'")
 
