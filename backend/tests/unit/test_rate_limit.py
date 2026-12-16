@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.api.rate_limit import RateLimiter, get_client_ip
+from src.api.rate_limit import RateLimiter, get_client_ip, rate_limit_key
 
 
 class TestRateLimiter:
@@ -141,3 +141,27 @@ class TestFixedWindowSemantics:
         assert rl.hit("ip") is False  # denied; must not re-anchor the window
         clock["t"] = 10.0  # 10s after the FIRST (allowed) request
         assert rl.hit("ip") is True
+
+
+class TestRateLimitKey:
+    """IPv6 clients are bucketed per /64 so rotating addresses doesn't reset the limit."""
+
+    @pytest.mark.parametrize(
+        ("ip", "key"),
+        [
+            ("2001:db8:1:2:aaaa::1", "2001:db8:1:2::/64"),
+            ("2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:db8:1:2::/64"),
+            ("2001:db8:1:3::1", "2001:db8:1:3::/64"),
+            ("::ffff:203.0.113.7", "203.0.113.7"),
+            ("203.0.113.7", "203.0.113.7"),
+            ("unknown", "unknown"),
+            ("not-an-ip", "not-an-ip"),
+        ],
+    )
+    def test_key(self, ip, key):
+        assert rate_limit_key(ip) == key
+
+    def test_rotating_within_a_64_shares_one_bucket(self):
+        rl = RateLimiter(max_requests=2, window_seconds=60)
+        hits = [rl.hit(rate_limit_key(f"2001:db8:1:2::{n:x}")) for n in range(1, 4)]
+        assert hits == [True, True, False]

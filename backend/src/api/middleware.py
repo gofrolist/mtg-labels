@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from src.api.rate_limit import RateLimiter, get_client_ip
+from src.api.rate_limit import RateLimiter, get_client_ip, rate_limit_key
 from src.config import CORS_ORIGINS, DEBUG, RATE_LIMIT_WINDOW_SECONDS, logger
 
 
@@ -259,8 +259,7 @@ def install_middleware(
         else:
             limiter = None
         if limiter is not None:
-            client_ip = get_client_ip(request)
-            if not limiter.hit(client_ip):
+            if not limiter.hit(rate_limit_key(get_client_ip(request))):
                 return JSONResponse(
                     status_code=429,
                     content=error_body(

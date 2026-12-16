@@ -20,6 +20,7 @@ bucket — treat this limiter as an abuse speed-bump, not a hard security
 boundary, and gate XFF on a trusted-proxy allowlist before relying on it.
 """
 
+import ipaddress
 import time
 from threading import Lock
 from typing import Any, Protocol
@@ -123,6 +124,25 @@ def get_client_ip(request: _ClientRequest) -> str:
             return str(host)
 
     return "unknown"
+
+
+def rate_limit_key(ip: str) -> str:
+    """Return the bucket key for a client IP.
+
+    An IPv6 client is usually handed a whole /64 and can pick a new address in
+    it for every request, so IPv6 addresses share one bucket per /64. An
+    IPv4-mapped IPv6 address counts as its IPv4 address. Anything else (IPv4,
+    ``"unknown"``, an unparsable header value) is its own key.
+    """
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{address}/64", strict=False))
+    return str(address)
 
 
 def _first_non_blank(value: object) -> str | None:

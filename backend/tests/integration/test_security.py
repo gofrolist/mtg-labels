@@ -236,6 +236,19 @@ class TestRateLimiting:
                 # ...while a different forwarded IP still has a fresh budget.
                 assert strict_client.get("/api/sets", headers=ip_b).status_code == 200
 
+    def test_ipv6_clients_share_a_bucket_per_64(self, sample_set_data):
+        """Rotating addresses inside one IPv6 /64 doesn't get a fresh budget."""
+        strict_app = _build_strict_app(api_max=1)
+        with patch("src.api.routes.scryfall_client.fetch_sets", return_value=sample_set_data):
+            with TestClient(strict_app) as strict_client:
+
+                def get(ip: str) -> int:
+                    return strict_client.get("/api/sets", headers={"Fly-Client-IP": ip}).status_code
+
+                assert get("2001:db8:1:2::1") == 200
+                assert get("2001:db8:1:2::beef") == 429
+                assert get("2001:db8:1:3::1") == 200  # another /64
+
     def test_generate_pdf_rate_limited(self, sample_set_data):
         """/generate-pdf returns 429 after exceeding pdf_limiter budget."""
         strict_app = _build_strict_app(pdf_max=1)

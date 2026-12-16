@@ -72,6 +72,24 @@ describe('Content-Security-Policy sources', () => {
   })
 })
 
+describe('Security headers', () => {
+  const headers = new Map(
+    vercelJson.headers.find(rule => rule.source === '/(.*)')?.headers.map(h => [h.key, h.value])
+  )
+
+  it('blocks <base> hijacking and plugin content', () => {
+    // base-uri and object-src don't fall back to default-src.
+    expect(cspDirectives().get('base-uri')).toEqual(["'none'"])
+    expect(cspDirectives().get('object-src')).toEqual(["'none'"])
+  })
+
+  it('sends the standard hardening headers on every page', () => {
+    expect(headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
+    expect(headers.get('Permissions-Policy')).toContain('camera=()')
+  })
+})
+
 describe('API prefetch', () => {
   it('preloads the API responses with markup instead of an inline script', () => {
     const preloads = [...indexHtml.matchAll(/<link\s[^>]*rel="preload"[^>]*>/g)].map(m => m[0])
