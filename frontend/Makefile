@@ -1,24 +1,31 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev test lint check clean
+.PHONY: help install dev test lint check format clean
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Install dependencies
-	bun install
+install: ## Install dependencies (from bun.lock, as CI does)
+	bun install --frozen-lockfile
 
 dev: ## Start Vite dev server
 	bun run dev
 
-test: ## Run tests
-	bun run test
+test: ## Run tests with coverage (thresholds as in CI)
+	bun run test:coverage
 
 lint: ## Run ESLint
 	bun run lint
 
-check: lint ## Lint + type-check
+check: lint ## What CI checks: audit, generated API, lint, format, build (run `make test` too)
+	bun audit --audit-level=high
+	bun run api:gen
+	@test -z "$$(git status --porcelain -- src/api)" || { git status --short -- src/api; echo "Generated API code is out of date: commit src/api"; exit 1; }
+	bun run format:check
 	bun run build
+
+format: ## Format the code
+	bun run format
 
 clean: ## Clean build artifacts
 	rm -rf dist node_modules/.vite

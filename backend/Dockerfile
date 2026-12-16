@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.9
 # ============================================================================
 # MTG Label Generator — multi-stage image
 #
@@ -15,6 +14,12 @@
 # are reproducible and supply-chain-safe. The tags are LITERAL (not built from
 # ARGs) so Dependabot's docker ecosystem can parse them and bump tag+digest
 # together — its parser rejects ARG-interpolated tags. See .github/dependabot.yml.
+#
+# No `# syntax=` line: BuildKit's built-in Dockerfile frontend supports the
+# RUN --mount cache mounts used here, and a syntax line pulled the frontend from
+# Docker Hub by a mutable tag on every build.
+#
+# CI installs the same uv version as the uvbin stage (it reads it from here).
 # ============================================================================
 
 # uv binary as a pinned alias stage (copied into the builder below).
@@ -85,16 +90,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Code and dependencies stay owned by root, so the app user can't modify them.
+# Only static/ is the app's: it downloads set icons into static/images at runtime.
 # Virtualenv first — changes only when dependencies change.
-COPY --from=builder --chown=appuser:appgroup /app/.venv ./.venv
+COPY --from=builder /app/.venv ./.venv
 
 # Then only the files actually needed at runtime (no tests, caches, or tooling).
 # pyproject.toml is required: src/mtg_labels reads it for __version__.
-COPY --from=builder --chown=appuser:appgroup /app/main.py ./main.py
-COPY --from=builder --chown=appuser:appgroup /app/pyproject.toml ./pyproject.toml
-COPY --from=builder --chown=appuser:appgroup /app/src ./src
-COPY --from=builder --chown=appuser:appgroup /app/fonts ./fonts
-COPY --from=builder --chown=appuser:appgroup /app/pdf-templates ./pdf-templates
+COPY --from=builder /app/main.py ./main.py
+COPY --from=builder /app/pyproject.toml ./pyproject.toml
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/fonts ./fonts
+COPY --from=builder /app/pdf-templates ./pdf-templates
 COPY --from=builder --chown=appuser:appgroup /app/static ./static
 
 USER appuser

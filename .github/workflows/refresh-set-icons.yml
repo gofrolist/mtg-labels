@@ -45,12 +45,21 @@ jobs:
       with:
         python-version-file: backend/.python-version
 
+    - name: Read the uv version the Docker image uses
+      id: uv-version
+      run: |
+        version="$(sed -nE 's#^FROM ghcr.io/astral-sh/uv:([0-9.]+)@.*#\1#p' backend/Dockerfile)"
+        test -n "$version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
     - name: Install uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: ${{ steps.uv-version.outputs.version }}
 
     - name: Refresh the icon cache
       working-directory: backend
-      run: uv run --frozen --no-dev python -m src.services.icon_preload
+      run: uv run --locked --no-dev python -m src.services.icon_preload
 
     - name: Open or update the PR
       env:
