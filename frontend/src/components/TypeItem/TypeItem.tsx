@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { NumberInput } from '../NumberInput/NumberInput'
 
 interface TypeItemProps {
   typeId: string // "color:type" format
@@ -21,13 +22,6 @@ export const TypeItem = memo(function TypeItem({
   onToggle,
   onQuantityChange,
 }: TypeItemProps) {
-  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10)
-    if (!isNaN(value) && value >= 1 && value <= 100) {
-      onQuantityChange(typeId, value)
-    }
-  }
-
   return (
     <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
       <input
@@ -45,13 +39,12 @@ export const TypeItem = memo(function TypeItem({
         <span className="truncate text-base">{typeName}</span>
       </label>
       {isSelected && showQuantityInput && (
-        <input
-          type="number"
-          inputMode="numeric"
-          min="1"
-          max="100"
+        <NumberInput
+          integer
+          min={1}
+          max={100}
           value={quantity}
-          onChange={handleQuantityChange}
+          onValueChange={value => onQuantityChange(typeId, value)}
           onClick={e => e.stopPropagation()}
           className="w-12 ml-auto px-1 py-0.5 text-xs border border-mtg-border rounded bg-mtg-card-bg text-mtg-text flex-shrink-0"
           aria-label={`Quantity for ${typeName}`}
