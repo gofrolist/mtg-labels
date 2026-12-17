@@ -45,6 +45,8 @@ export function LabelRender({
       height={height * scale}
       viewBox={`0 0 ${width} ${height}`}
       className={className}
+      // The PDF has no ligatures or synthetic styles: inherited CSS must not change glyphs.
+      style={{ fontSynthesis: 'none', fontWeight: 'normal', fontStyle: 'normal' }}
     >
       {ops.map((op, i) =>
         op.kind === 'text' ? (
@@ -55,7 +57,7 @@ export function LabelRender({
             fontFamily={op.font}
             fontSize={op.size}
             fill="#000"
-            style={{ fontKerning: 'none', whiteSpace: 'pre' }}
+            style={{ fontKerning: 'none', fontVariantLigatures: 'none', whiteSpace: 'pre' }}
           >
             {op.text}
           </text>

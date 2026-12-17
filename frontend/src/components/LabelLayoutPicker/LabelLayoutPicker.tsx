@@ -1,8 +1,9 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LabelItem } from '../../types/labelLayout'
 import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { labelFields } from '../../utils/layoutEngine/fields'
+import { MAX_LAYOUT_JSON_LENGTH } from '../../utils/layoutValidation'
 import { iconFromUri, type LabelIcons } from '../../utils/labelIcons'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
@@ -18,8 +19,10 @@ export const DEFAULT_LAYOUT_SAMPLE: LabelItem = {
 }
 
 const PREVIEW_WIDTH_PX = 280
+// The largest file read: a valid layout is at most 64,000 characters, up to 4 bytes each in UTF-8.
+const MAX_IMPORT_BYTES = 4 * MAX_LAYOUT_JSON_LENGTH
 const buttonClasses =
-  'h-9 px-3 py-0 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+  'h-9 px-3 py-0 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
 
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
@@ -40,23 +43,51 @@ export function LabelLayoutPicker({
 }: LabelLayoutPickerProps) {
   const selectId = useId()
   const [importError, setImportError] = useState<string | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
+  const confirmRef = useRef<HTMLButtonElement>(null)
 
-  const layout = api.selectedLayout ?? classicLayout(geometry)
+  const { label_width, label_height, label_margin_x, label_margin_y } = geometry
+  const validGeometry =
+    Number.isFinite(label_width) &&
+    Number.isFinite(label_height) &&
+    label_width > 0 &&
+    label_height > 0
+  const classic = useMemo(
+    () =>
+      validGeometry
+        ? classicLayout({ label_width, label_height, label_margin_x, label_margin_y })
+        : null,
+    [validGeometry, label_width, label_height, label_margin_x, label_margin_y]
+  )
+  const layout = api.selectedLayout ?? classic
+  // Only the layout the confirmation was asked for; a changed selection cancels it.
+  const confirmId = confirmingDeleteId === api.selectedId ? confirmingDeleteId : null
+  useEffect(() => {
+    if (confirmId) confirmRef.current?.focus()
+  }, [confirmId])
   const values = useMemo(() => labelFields(sample, 'sets'), [sample])
   const icons = useMemo<LabelIcons>(
     () => (sampleIconUri ? { set_symbol: iconFromUri(sampleIconUri) } : {}),
     [sampleIconUri]
   )
-  const scale = PREVIEW_WIDTH_PX / geometry.label_width
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return
-    const result = api.importLayout(await file.text())
-    setImportError(result.ok ? null : `Can't import ${file.name}: ${result.error}`)
+    const refuse = (reason: string) => setImportError(`Can't import ${file.name}: ${reason}`)
+    if (file.size > MAX_IMPORT_BYTES) return refuse('Layout is too large')
+    let raw: string
+    try {
+      raw = await file.text()
+    } catch {
+      return refuse('the file could not be read')
+    }
+    const result = api.importLayout(raw)
+    if (result.ok) setImportError(null)
+    else refuse(result.error)
   }
 
   const handleExport = () => {
+    if (!layout) return
     const blob = new Blob([JSON.stringify(layout, null, 2) + '\n'], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -84,7 +115,7 @@ export function LabelLayoutPicker({
           aria-label="Label layout"
           value={api.selectedId}
           onChange={e => {
-            setConfirmingDelete(false)
+            setConfirmingDeleteId(null)
             api.select(e.target.value)
           }}
           className={inputClasses + ' flex-1 min-w-[160px]'}
@@ -109,17 +140,18 @@ export function LabelLayoutPicker({
             }}
           />
         </label>
-        <button type="button" onClick={handleExport} className={buttonClasses}>
+        <button type="button" onClick={handleExport} disabled={!layout} className={buttonClasses}>
           Export
         </button>
         {api.selectedLayout &&
-          (confirmingDelete ? (
+          (confirmId ? (
             <>
               <button
+                ref={confirmRef}
                 type="button"
                 onClick={() => {
-                  api.deleteLayout(api.selectedId)
-                  setConfirmingDelete(false)
+                  api.deleteLayout(confirmId)
+                  setConfirmingDeleteId(null)
                 }}
                 className={buttonClasses + ' text-red-500'}
               >
@@ -127,7 +159,7 @@ export function LabelLayoutPicker({
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmingDelete(false)}
+                onClick={() => setConfirmingDeleteId(null)}
                 className={buttonClasses}
               >
                 Cancel
@@ -136,7 +168,7 @@ export function LabelLayoutPicker({
           ) : (
             <button
               type="button"
-              onClick={() => setConfirmingDelete(true)}
+              onClick={() => setConfirmingDeleteId(api.selectedId)}
               className={buttonClasses}
             >
               Delete
@@ -148,20 +180,26 @@ export function LabelLayoutPicker({
           {importError}
         </p>
       )}
-      <div className="mt-3 flex justify-center">
-        <LabelRender
-          layout={layout}
-          width={geometry.label_width}
-          height={geometry.label_height}
-          values={values}
-          icons={icons}
-          scale={scale}
-          className="bg-white border border-dashed border-gray-300"
-        />
-      </div>
-      <p className="mt-2 text-xs text-mtg-text-muted">
-        A sample label with this template. The PDF can differ slightly in letter spacing.
-      </p>
+      {layout && validGeometry ? (
+        <>
+          <div className="mt-3 flex justify-center">
+            <LabelRender
+              layout={layout}
+              width={label_width}
+              height={label_height}
+              values={values}
+              icons={icons}
+              scale={PREVIEW_WIDTH_PX / label_width}
+              className="bg-white border border-dashed border-gray-300"
+            />
+          </div>
+          <p className="mt-2 text-xs text-mtg-text-muted">
+            A sample label with this template. The PDF can differ slightly in letter spacing.
+          </p>
+        </>
+      ) : (
+        <p className="mt-3 text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
+      )}
     </SettingsCard>
   )
 }

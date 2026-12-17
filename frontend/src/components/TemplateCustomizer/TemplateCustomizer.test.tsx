@@ -132,4 +132,33 @@ describe('TemplateCustomizer', () => {
     expect(screen.getByText('Label Layout')).toBeInTheDocument()
     expect(screen.getByLabelText('Label layout')).toHaveValue('classic')
   })
+
+  it('previews the preset when the custom template is on but empty', () => {
+    const templates = renderHook(() => useCustomTemplates()).result.current
+    const layouts = renderHook(() => useLabelLayouts()).result.current
+    render(
+      <TemplateCustomizer
+        isOpen
+        customTemplate={null}
+        useCustomTemplate
+        useCustomQuantity={false}
+        cropMarks={false}
+        templateId="avery5160"
+        placeholders={0}
+        customTemplatesApi={templates}
+        labelLayoutsApi={layouts}
+        onCustomTemplateChange={vi.fn()}
+        onUseCustomTemplateChange={vi.fn()}
+        onUseCustomQuantityChange={vi.fn()}
+        onCropMarksChange={vi.fn()}
+        onPlaceholdersChange={vi.fn()}
+        onTemplateChange={vi.fn()}
+      />
+    )
+    // Avery 5160 labels are 189 pt wide; the PDF prints these, not the editor's copy.
+    expect(screen.getByRole('img', { name: 'Label preview' })).toHaveAttribute(
+      'viewBox',
+      expect.stringMatching(/^0 0 189 /)
+    )
+  })
 })

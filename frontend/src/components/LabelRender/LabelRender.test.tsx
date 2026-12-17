@@ -30,6 +30,11 @@ describe('LabelRender', () => {
     expect(Number(texts[0].getAttribute('y'))).toBeCloseTo(19, 6)
     expect(Number(texts[1].getAttribute('y'))).toBeCloseTo(34, 6)
     expect(container.querySelector('image')).toBeNull()
+    // Like the PDF: no ligatures, synthetic styles or inherited weight and style.
+    expect(texts[0].style.fontVariantLigatures).toBe('none')
+    expect(svg.style.fontSynthesis).toBe('none')
+    expect(svg.style.fontWeight).toBe('normal')
+    expect(svg.style.fontStyle).toBe('normal')
   })
 
   it('draws an icon it is given', () => {

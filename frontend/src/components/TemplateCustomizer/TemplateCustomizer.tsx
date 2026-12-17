@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useId } from 'react'
+import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
 import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
@@ -113,6 +113,16 @@ export function TemplateCustomizer({
     return () => ro.disconnect()
   }, [isOpen])
 
+  // What the PDF prints: the same inputs as PDFGenerator, not the editor's working copy.
+  const { label_width, label_height, label_margin_x, label_margin_y } = labelGeometry(
+    templateId,
+    useCustomTemplate,
+    customTemplate
+  )
+  const geometry = useMemo(
+    () => ({ label_width, label_height, label_margin_x, label_margin_y }),
+    [label_width, label_height, label_margin_x, label_margin_y]
+  )
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
   const minHeight = minLabelHeight(template.unit)
@@ -268,7 +278,7 @@ export function TemplateCustomizer({
             <div className="mb-6">
               <LabelLayoutPicker
                 api={labelLayoutsApi}
-                geometry={labelGeometry(templateId, useCustomTemplate, template)}
+                geometry={geometry}
                 sample={layoutSample ?? DEFAULT_LAYOUT_SAMPLE}
                 sampleIconUri={layoutSampleIconUri}
               />
