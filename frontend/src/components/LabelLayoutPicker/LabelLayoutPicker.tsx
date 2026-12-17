@@ -1,9 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LabelItem } from '../../types/labelLayout'
-import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { labelFields } from '../../utils/layoutEngine/fields'
-import { MAX_LAYOUT_JSON_LENGTH } from '../../utils/layoutValidation'
+import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { iconFromUri, type LabelIcons } from '../../utils/labelIcons'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
@@ -19,8 +19,6 @@ export const DEFAULT_LAYOUT_SAMPLE: LabelItem = {
 }
 
 const PREVIEW_WIDTH_PX = 280
-// The largest file read: a valid layout is at most 64,000 characters, up to 4 bytes each in UTF-8.
-const MAX_IMPORT_BYTES = 4 * MAX_LAYOUT_JSON_LENGTH
 const buttonClasses =
   'h-9 px-3 py-0 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
 
@@ -42,9 +40,13 @@ export function LabelLayoutPicker({
   sampleIconUri,
 }: LabelLayoutPickerProps) {
   const selectId = useId()
-  const [importError, setImportError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const deleteRef = useRef<HTMLButtonElement>(null)
+  const selectRef = useRef<HTMLSelectElement>(null)
+  // Where focus goes after the confirmation closes (its buttons disappear).
+  const [focusAfter, setFocusAfter] = useState<'delete' | 'select' | null>(null)
 
   const { label_width, label_height, label_margin_x, label_margin_y } = geometry
   const validGeometry =
@@ -60,11 +62,19 @@ export function LabelLayoutPicker({
     [validGeometry, label_width, label_height, label_margin_x, label_margin_y]
   )
   const layout = api.selectedLayout ?? classic
-  // Only the layout the confirmation was asked for; a changed selection cancels it.
+  // A selection changed elsewhere (another tab, the editor) cancels the confirmation:
+  // it must not come back when that layout is selected again.
+  if (confirmingDeleteId !== null && confirmingDeleteId !== api.selectedId) {
+    setConfirmingDeleteId(null)
+  }
   const confirmId = confirmingDeleteId === api.selectedId ? confirmingDeleteId : null
   useEffect(() => {
     if (confirmId) confirmRef.current?.focus()
   }, [confirmId])
+  useEffect(() => {
+    if (focusAfter === 'delete') deleteRef.current?.focus()
+    if (focusAfter === 'select') selectRef.current?.focus()
+  }, [focusAfter])
   const values = useMemo(() => labelFields(sample, 'sets'), [sample])
   const icons = useMemo<LabelIcons>(
     () => (sampleIconUri ? { set_symbol: iconFromUri(sampleIconUri) } : {}),
@@ -73,30 +83,20 @@ export function LabelLayoutPicker({
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return
-    const refuse = (reason: string) => setImportError(`Can't import ${file.name}: ${reason}`)
-    if (file.size > MAX_IMPORT_BYTES) return refuse('Layout is too large')
-    let raw: string
-    try {
-      raw = await file.text()
-    } catch {
-      return refuse('the file could not be read')
-    }
-    const result = api.importLayout(raw)
-    if (result.ok) setImportError(null)
-    else refuse(result.error)
+    const read = await readLayoutFile(file)
+    const result = read.ok ? api.importLayout(read.text) : read
+    setError(result.ok ? null : `Can't import ${file.name}: ${result.error}`)
   }
 
-  const handleExport = () => {
-    if (!layout) return
-    const blob = new Blob([JSON.stringify(layout, null, 2) + '\n'], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${layout.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'layout'}.json`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  const handleDelete = (id: string, name: string) => {
+    setConfirmingDeleteId(null)
+    if (api.deleteLayout(id)) {
+      setError(null)
+      setFocusAfter('select')
+    } else {
+      setError(`Can't delete ${name}: ${STORAGE_ERROR}`)
+      setFocusAfter('delete')
+    }
   }
 
   return (
@@ -112,10 +112,12 @@ export function LabelLayoutPicker({
       <div className="flex flex-wrap items-center gap-2">
         <select
           id={selectId}
+          ref={selectRef}
           aria-label="Label layout"
           value={api.selectedId}
           onChange={e => {
             setConfirmingDeleteId(null)
+            setFocusAfter(null)
             api.select(e.target.value)
           }}
           className={inputClasses + ' flex-1 min-w-[160px]'}
@@ -140,7 +142,12 @@ export function LabelLayoutPicker({
             }}
           />
         </label>
-        <button type="button" onClick={handleExport} disabled={!layout} className={buttonClasses}>
+        <button
+          type="button"
+          onClick={() => layout && downloadLayout(layout)}
+          disabled={!layout}
+          className={buttonClasses}
+        >
           Export
         </button>
         {api.selectedLayout &&
@@ -149,17 +156,19 @@ export function LabelLayoutPicker({
               <button
                 ref={confirmRef}
                 type="button"
-                onClick={() => {
-                  api.deleteLayout(confirmId)
-                  setConfirmingDeleteId(null)
-                }}
+                onClick={() =>
+                  api.selectedLayout && handleDelete(confirmId, api.selectedLayout.name)
+                }
                 className={buttonClasses + ' text-red-500'}
               >
                 Confirm delete
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmingDeleteId(null)}
+                onClick={() => {
+                  setConfirmingDeleteId(null)
+                  setFocusAfter('delete')
+                }}
                 className={buttonClasses}
               >
                 Cancel
@@ -167,17 +176,21 @@ export function LabelLayoutPicker({
             </>
           ) : (
             <button
+              ref={deleteRef}
               type="button"
-              onClick={() => setConfirmingDeleteId(api.selectedId)}
+              onClick={() => {
+                setFocusAfter(null)
+                setConfirmingDeleteId(api.selectedId)
+              }}
               className={buttonClasses}
             >
               Delete
             </button>
           ))}
       </div>
-      {importError && (
+      {error && (
         <p role="alert" className="mt-2 text-xs text-red-500">
-          {importError}
+          {error}
         </p>
       )}
       {layout && validGeometry ? (

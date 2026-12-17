@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, renderHook, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from './LabelLayoutPicker'
@@ -156,5 +156,59 @@ describe('LabelLayoutPicker', () => {
     rerender()
     expect(screen.queryByRole('button', { name: 'Confirm delete' })).toBeNull()
     expect(hook.result.current.layouts).toHaveLength(1)
+  })
+})
+
+async function importAndConfirmDelete() {
+  const ctx = setup()
+  await userEvent.upload(
+    screen.getByLabelText('Import layout file'),
+    new File([layoutJson], 'big-code.json', { type: 'application/json' })
+  )
+  ctx.rerender()
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  return ctx
+}
+
+describe('LabelLayoutPicker delete confirmation', () => {
+  it('drops a confirmation when the layout is deselected elsewhere', async () => {
+    const { hook, rerender } = await importAndConfirmDelete()
+    const id = hook.result.current.selectedId
+    expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeInTheDocument()
+    act(() => {
+      hook.result.current.select('classic')
+    })
+    rerender()
+    act(() => {
+      hook.result.current.select(id)
+    })
+    rerender()
+    expect(screen.queryByRole('button', { name: 'Confirm delete' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+  })
+
+  it('returns focus to Delete after Cancel', async () => {
+    await importAndConfirmDelete()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus()
+  })
+
+  it('moves focus to the layout list after deleting', async () => {
+    const { rerender } = await importAndConfirmDelete()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    rerender()
+    expect(screen.getByLabelText('Label layout')).toHaveFocus()
+  })
+
+  it('says so when the deletion could not be stored', async () => {
+    const { rerender } = await importAndConfirmDelete()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    rerender()
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't delete Big code:")
+    vi.restoreAllMocks()
   })
 })
