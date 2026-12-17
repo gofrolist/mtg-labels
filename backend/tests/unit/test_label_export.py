@@ -1,0 +1,38 @@
+"""The committed parity fixtures are what the backend generates now.
+
+The frontend's tests read them to prove its planner, Classic builder and text
+measurement match the backend's. Regenerate with `make layout-fixtures`.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from src.label_layouts import export
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "label_layouts"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "name, build",
+    [
+        ("font-metrics.json", export.font_metrics_table),
+        ("classic-layouts.json", export.classic_layouts),
+        ("planner-cases.json", export.planner_cases),
+    ],
+)
+def test_fixture_is_up_to_date(name, build):
+    committed = json.loads((FIXTURES / name).read_text())
+    assert committed == json.loads(json.dumps(build())), (
+        f"Run `make layout-fixtures`: {name} is stale"
+    )
+
+
+@pytest.mark.unit
+def test_metrics_cover_latin_and_punctuation():
+    table = export.font_metrics_table()
+    inter = table["InterRegular"]["widths"]
+    for char in "Aé—…™":
+        assert str(ord(char)) in inter, char
