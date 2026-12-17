@@ -3,6 +3,7 @@ import { render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TemplateCustomizer } from './TemplateCustomizer'
 import { useCustomTemplates } from '../../hooks/useCustomTemplates'
+import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import type { CustomTemplateDimensions } from '../../types'
 
 const cmTemplate: CustomTemplateDimensions = {
@@ -104,5 +105,31 @@ describe('TemplateCustomizer', () => {
     expect(toggle).not.toBeChecked()
     await user.click(toggle)
     expect(onCropMarksChange).toHaveBeenCalledWith(true)
+  })
+
+  it('shows the Label Layout card when label layouts are given', () => {
+    const templates = renderHook(() => useCustomTemplates()).result.current
+    const layouts = renderHook(() => useLabelLayouts()).result.current
+    render(
+      <TemplateCustomizer
+        isOpen
+        customTemplate={null}
+        useCustomTemplate={false}
+        useCustomQuantity={false}
+        cropMarks={false}
+        templateId="avery5160"
+        placeholders={0}
+        customTemplatesApi={templates}
+        labelLayoutsApi={layouts}
+        onCustomTemplateChange={vi.fn()}
+        onUseCustomTemplateChange={vi.fn()}
+        onUseCustomQuantityChange={vi.fn()}
+        onCropMarksChange={vi.fn()}
+        onPlaceholdersChange={vi.fn()}
+        onTemplateChange={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Label Layout')).toBeInTheDocument()
+    expect(screen.getByLabelText('Label layout')).toHaveValue('classic')
   })
 })

@@ -3,7 +3,10 @@ import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../ty
 import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
-import { pageSizeKey } from '../../utils/templateUtils'
+import type { LabelItem } from '../../types/labelLayout'
+import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from '../LabelLayoutPicker/LabelLayoutPicker'
+import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import {
   customTemplateError,
   isLabelTooShort,
@@ -33,6 +36,11 @@ interface TemplateCustomizerProps {
   onCropMarksChange: (value: boolean) => void
   onPlaceholdersChange: (value: number) => void
   onTemplateChange: (templateId: string | null) => void
+  /** Saved label layouts; the Label Layout card shows only when given. */
+  labelLayoutsApi?: LabelLayoutsApi
+  /** The label the layout preview shows, and its set icon. */
+  layoutSample?: LabelItem
+  layoutSampleIconUri?: string
 }
 
 export function TemplateCustomizer({
@@ -50,6 +58,9 @@ export function TemplateCustomizer({
   onCropMarksChange,
   onPlaceholdersChange,
   onTemplateChange,
+  labelLayoutsApi,
+  layoutSample,
+  layoutSampleIconUri,
 }: TemplateCustomizerProps) {
   const loadTemplateId = useId()
   const unitId = useId()
@@ -252,6 +263,17 @@ export function TemplateCustomizer({
               </div>
             )}
           </div>
+
+          {labelLayoutsApi && (
+            <div className="mb-6">
+              <LabelLayoutPicker
+                api={labelLayoutsApi}
+                geometry={labelGeometry(templateId, useCustomTemplate, template)}
+                sample={layoutSample ?? DEFAULT_LAYOUT_SAMPLE}
+                sampleIconUri={layoutSampleIconUri}
+              />
+            </div>
+          )}
 
           {/* Grid: controls + preview */}
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
