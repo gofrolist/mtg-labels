@@ -22,6 +22,8 @@ export function fontMetrics(font: FontId): FontMetrics {
   return { ascent, descent, capHeight }
 }
 
+// The table covers the Latin ranges (Basic Latin, Latin-1, Latin Extended-A, general
+// punctuation, ™): any other character measures `defaultWidth` here but its real width in the PDF.
 /** Each code point's advance in 1/1000 em: the terms ReportLab's stringWidth sums. */
 export function charAdvances(text: string, font: FontId): number[] {
   const { widths, defaultWidth } = TABLE[font]

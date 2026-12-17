@@ -14,6 +14,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_TEMPLATE_LENGTH,
 } from '../utils/layoutValidation'
+import { MAX_RESOLVED_TEXT_LENGTH } from '../utils/layoutEngine/planner'
 import { MAX_DATE_FORMAT_LENGTH } from '../utils/layoutEngine/template'
 
 const frontend = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
@@ -70,6 +71,10 @@ describe('label layout ids match the backend', () => {
 
   it('uses the same date format limit', () => {
     expect(MAX_DATE_FORMAT_LENGTH).toBe(data.limits.maxDateFormatLength)
+  })
+
+  it('uses the same resolved text limit', () => {
+    expect(MAX_RESOLVED_TEXT_LENGTH).toBe(data.limits.maxResolvedTextLength)
   })
 
   it('validates with the backend limits', () => {
