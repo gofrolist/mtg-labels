@@ -56,6 +56,17 @@ class TestResolveTemplate:
     def test_literal_only_always_prints(self):
         assert resolve_template(parse_template("Bulk"), {}) == "Bulk"
 
+    def test_limit_cuts_the_text(self):
+        parts = parse_template("{name}" * 30)
+        full = resolve_template(parts, {"name": "abcdefg"})
+        assert resolve_template(parts, {"name": "abcdefg"}, 200) == full[:200]  # pyright: ignore[reportOptionalSubscript]
+        assert resolve_template(parse_template("x{code}"), {"code": "D"}, 0) == ""
+
+    def test_limit_still_sees_tokens_past_the_cut(self):
+        parts = parse_template("ab{rarity}{code}")
+        assert resolve_template(parts, {"code": "DSK"}, 1) == "a"
+        assert resolve_template(parts, {}, 1) is None
+
 
 class TestFormatDate:
     @pytest.mark.parametrize(

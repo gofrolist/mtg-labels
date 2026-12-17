@@ -1,6 +1,7 @@
 from typing import Any
 
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
 from src.label_layouts.fonts import font_metrics, string_width
 from src.label_layouts.model import LabelLayout
@@ -151,3 +152,86 @@ def test_wrap_lines_share_alignment():
 def test_operations_come_in_stacking_order():
     ops = _plan(_text(), _icon(), icons={"mana_symbol": (10, 10)})
     assert [op.block_id for op in ops] == ["t", "i"]
+
+
+def test_resolved_text_is_cut_to_200_characters():
+    [op] = _plan(
+        _text(text="{name}" * 30, overflow="truncate", w=1.0, size=4),
+        values={"name": "abcdefghij"},
+    )
+    # 300 characters resolved, 200 kept; at 4 pt they don't fit 200 pt, so
+    # the cut text is truncated further.
+    assert op.text.endswith("...")
+    assert len(op.text) < 200
+    [wide] = plan_label(
+        LabelLayout.model_validate(
+            {"version": 1, "id": "l", "name": "n", "blocks": [_text(text="{name}" * 30)]}
+        ),
+        100_000,
+        100,
+        {"name": "abcdefghij"},
+        {},
+    )
+    assert isinstance(wide, TextOp) and wide.text == "abcdefghij" * 20
+
+
+def _worst_layout(overflow: str) -> LabelLayout:
+    """40 blocks of a 198-character template that resolves long, with 5 fallbacks each."""
+    template = "{name}" * 33
+    modes = ["shrink", "fit", "truncate", "wrap", overflow]
+    blocks = [
+        _text(
+            id=f"b{index}",
+            h=1.0,
+            text=template,
+            fallbacks=[template] * 5,
+            font="InterRegular",
+            size=72,
+            minSize=4,
+            overflow=modes[index % len(modes)],
+            avoid=False,  # every block fits its text: none is crowded out
+        )
+        for index in range(40)
+    ]
+    return LabelLayout.model_validate({"version": 1, "id": "l", "name": "n", "blocks": blocks})
+
+
+def test_resolved_text_is_cut_again_after_upper_casing():
+    # "ß" upper-cases to "SS": 150 characters become 300, cut to 200.
+    layout = LabelLayout.model_validate(
+        {
+            "version": 1,
+            "id": "l",
+            "name": "n",
+            "blocks": [_text(text="{name}", uppercase=True)],
+        }
+    )
+    [op] = plan_label(layout, 100_000, 100, {"name": "ß" * 150}, {})
+    assert isinstance(op, TextOp) and op.text == "S" * 200
+
+
+@pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap"])
+def test_fitting_measures_each_character_a_bounded_number_of_times(overflow):
+    """The worst valid layout costs work linear in its resolved text, not quadratic.
+
+    Every way of measuring text (ReportLab's stringWidth included) looks each
+    character's advance up in the face's charWidths, so counting the lookups
+    counts the characters measured, however the measuring is done.
+    """
+    measured = 0
+
+    class CountingWidths(dict):
+        def get(self, key, default=None):
+            nonlocal measured
+            measured += 1
+            return super().get(key, default)
+
+    face = pdfmetrics.getFont("InterRegular").face  # type: ignore[attr-defined]
+    layout = _worst_layout(overflow)
+    long_name = "The Extremely Long Fictional Set Name Of Testing Plus More Words"
+    with pytest.MonkeyPatch.context() as patcher:
+        patcher.setattr(face, "charWidths", CountingWidths(face.charWidths))
+        plan_label(layout, W, H, {"name": long_name}, {})
+    resolved = 40 * 6 * 200  # every candidate, cut to 200 characters
+    # Each candidate is measured about once, plus a dot and a space per block.
+    assert measured <= 2 * resolved

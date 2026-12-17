@@ -125,24 +125,33 @@ def format_date(raw: str, fmt: str) -> str:
     return _DATE_PART.sub(lambda match: replacements[match.group(0)], fmt)
 
 
-def resolve_template(parts: list[str | Token], values: dict[str, str]) -> str | None:
-    """The template's text for these values, or None if it has tokens and all are empty."""
+def resolve_template(
+    parts: list[str | Token], values: dict[str, str], limit: int | None = None
+) -> str | None:
+    """The template's text for these values, or None if it has tokens and all are empty.
+
+    With ``limit``, the text is cut to that many characters (and isn't built further).
+    """
     out: list[str] = []
+    length = 0
     tokens = filled = 0
     for part in parts:
         if isinstance(part, str):
-            out.append(part)
-            continue
-        tokens += 1
-        value = values.get(part.field, "")
-        if part.field == "released" and value:
-            value = format_date(value, part.fmt or DEFAULT_DATE_FORMAT)
-        if value:
-            filled += 1
-        out.append(value)
+            value = part
+        else:
+            tokens += 1
+            value = values.get(part.field, "")
+            if part.field == "released" and value:
+                value = format_date(value, part.fmt or DEFAULT_DATE_FORMAT)
+            if value:
+                filled += 1
+        if limit is None or length < limit:
+            out.append(value)
+            length += len(value)
     if tokens and not filled:
         return None
-    return "".join(out)
+    text = "".join(out)
+    return text if limit is None else text[:limit]
 
 
 def rarity_key(item: dict, view_mode: str) -> str | None:

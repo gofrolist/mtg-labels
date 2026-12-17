@@ -1,6 +1,7 @@
 """Fonts a label layout can use: each id names one TTF face, registered once."""
 
 from dataclasses import dataclass
+from itertools import repeat
 from pathlib import Path
 
 from reportlab.pdfbase import pdfmetrics
@@ -75,3 +76,13 @@ def font_metrics(font_id: str) -> FontMetrics:
 def string_width(text: str, font_id: str, size: float) -> float:
     """Advance width of ``text`` in points: ReportLab's sum of glyph widths, no kerning."""
     return pdfmetrics.stringWidth(text, font_id, size)
+
+
+def char_advances(text: str, font_id: str) -> list[float]:
+    """Each character's advance width in 1/1000 em, the terms ReportLab's stringWidth sums.
+
+    ``0.001 * size * sum(char_advances(text, font_id))`` is ``string_width(text,
+    font_id, size)`` to the last bit: the same terms, added in the same order.
+    """
+    face = pdfmetrics.getFont(font_id).face  # type: ignore[attr-defined]
+    return list(map(face.charWidths.get, map(ord, text), repeat(face.defaultWidth)))

@@ -20,6 +20,11 @@ from src.label_layouts.fields import ALL_FIELDS, parse_template
 from src.label_layouts.fonts import FONTS
 
 MAX_LAYOUT_JSON_LENGTH = 64_000
+MAX_TEMPLATE_LENGTH = 200  # a text block's template, and each fallback
+# A candidate's text after its tokens are filled in and upper-cased is cut to
+# this many characters before it is fitted: ``{name}`` repeated in a short
+# template can otherwise resolve to thousands.
+MAX_RESOLVED_TEXT_LENGTH = 200
 _EDGE_TOLERANCE = 1e-6
 
 
@@ -66,8 +71,8 @@ class _BlockBase(_Model):
 
 class TextBlock(_BlockBase):
     type: Literal["text"]
-    text: str = Field(min_length=1, max_length=200)
-    fallbacks: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+    text: str = Field(min_length=1, max_length=MAX_TEMPLATE_LENGTH)
+    fallbacks: list[Annotated[str, Field(min_length=1, max_length=MAX_TEMPLATE_LENGTH)]] = Field(
         default_factory=list, max_length=5
     )
     font: str

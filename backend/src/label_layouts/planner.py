@@ -6,10 +6,11 @@ a text operation's ``baseline`` is the y of its baseline.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 
-from src.label_layouts.fields import TEXT_FIELDS, parse_template, resolve_template
-from src.label_layouts.fonts import font_metrics, string_width
-from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
+from src.label_layouts.fields import TEXT_FIELDS, Token, parse_template, resolve_template
+from src.label_layouts.fonts import font_metrics
+from src.label_layouts.model import MAX_RESOLVED_TEXT_LENGTH, IconBlock, LabelLayout, TextBlock
 from src.label_layouts.text_fit import fit_text
 
 
@@ -141,6 +142,12 @@ def _free_span(box: Rect, obstacles: list[Rect], gap: float) -> tuple[float, flo
     return max(pieces, key=lambda piece: (piece[1] - piece[0], -piece[0]))
 
 
+@lru_cache(maxsize=4096)
+def _parsed(template: str) -> list[str | Token]:
+    """``parse_template``, once per template rather than once per label (don't mutate)."""
+    return parse_template(template)
+
+
 def _place_text(
     block: TextBlock,
     box: Rect,
@@ -149,16 +156,17 @@ def _place_text(
     gap: float,
 ) -> tuple[list[Op], list[Rect]]:
     values = dict(values)
-    main = resolve_template(parse_template(block.text), values)
+    main = resolve_template(_parsed(block.text), values, MAX_RESOLVED_TEXT_LENGTH)
     if main is None:
         return [], []
     candidates = [main]
     for fallback in block.fallbacks:
-        resolved = resolve_template(parse_template(fallback), values)
+        resolved = resolve_template(_parsed(fallback), values, MAX_RESOLVED_TEXT_LENGTH)
         if resolved is not None:
             candidates.append(resolved)
     if block.uppercase:
-        candidates = [candidate.upper() for candidate in candidates]
+        # Upper-casing can lengthen a string ("ß" -> "SS"), so cut again after it.
+        candidates = [candidate.upper()[:MAX_RESOLVED_TEXT_LENGTH] for candidate in candidates]
 
     left, right = _free_span(box, obstacles, gap)
     fitted = fit_text(
@@ -180,10 +188,9 @@ def _place_text(
 
     ops: list[Op] = []
     rects: list[Rect] = []
-    for number, line in enumerate(fitted.lines):
+    for number, (line, line_w) in enumerate(zip(fitted.lines, fitted.widths, strict=True)):
         if not line:
             continue
-        line_w = string_width(line, block.font, size)
         x = _aligned(left, right - left, line_w, block.align)
         baseline = top + number * step + metrics.ascent * size
         ops.append(TextOp(block.id, block.font, size, line, x, baseline))

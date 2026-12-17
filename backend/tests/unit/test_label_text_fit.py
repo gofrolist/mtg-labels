@@ -13,13 +13,27 @@ def _width(text: str, size: float = 10) -> float:
 
 
 class TestTruncate:
-    @pytest.mark.parametrize("max_width", [0, 5, 20, 40, 1000])
-    def test_matches_the_legacy_truncation(self, max_width):
+    @pytest.mark.parametrize("max_width", [-1, 0, 5, 20, 40, 1000])
+    @pytest.mark.parametrize("text", ["Secrets of Strixhaven", "", "W", "Æther… ™ Łódź"])
+    def test_matches_the_legacy_truncation(self, text, max_width):
         from reportlab.pdfgen.canvas import Canvas
 
-        text = "Secrets of Strixhaven"
         legacy = fit_text_to_width(text, FONT, 10, max_width, Canvas("unused.pdf"))
         assert truncate(text, FONT, 10, max_width) == legacy
+
+    def test_every_cut_matches_the_legacy_truncation(self):
+        from reportlab.pdfgen.canvas import Canvas
+
+        text = "The Extremely Long Fictional Set Name Of Testing"
+        canvas = Canvas("unused.pdf")
+        for tenth in range(0, 2600, 7):
+            max_width = tenth / 10
+            legacy = fit_text_to_width(text, FONT, 10, max_width, canvas)
+            assert truncate(text, FONT, 10, max_width) == legacy, max_width
+
+    def test_ellipsis_alone_may_be_wider_than_the_box(self):
+        assert truncate("Strixhaven", FONT, 10, 1) == "..."
+        assert _width("...") > 1
 
 
 class TestWrapLines:
@@ -32,6 +46,23 @@ class TestWrapLines:
 
 
 class TestFitText:
+    @pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap"])
+    def test_widths_are_the_reportlab_widths_of_the_lines(self, overflow):
+        fitted = fit_text(["Secrets of Strixhaven"], FONT, 10, 4, overflow, 1.2, 30, 30)
+        assert fitted.widths == tuple(
+            string_width(line, FONT, fitted.size) for line in fitted.lines
+        )
+
+    def test_fit_too_short_for_one_line_takes_the_first_that_fits_the_width_at_min_size(self):
+        width = _width("DSK - 2024", 6)
+        candidates = ["DSK - September 2024", "DSK - 2024", "DSK"]
+        fitted = fit_text(candidates, FONT, 10, 6, "fit", 1.2, width, 1)
+        assert (fitted.lines, fitted.size) == (("DSK - 2024",), 6)
+
+    def test_fit_too_short_and_too_narrow_truncates_the_last_at_min_size(self):
+        fitted = fit_text(["DSK - September 2024", "DSK - 2024"], FONT, 10, 6, "fit", 1.2, 15, 1)
+        assert fitted.lines == (truncate("DSK - 2024", FONT, 6, 15),) and fitted.size == 6
+
     def test_first_candidate_that_fits(self):
         candidates = ["DSK - September 2024", "DSK - Sep 2024", "DSK - 2024"]
         fitted = fit_text(candidates, FONT, 10, 4, "truncate", 1.2, _width("DSK - Sep 2024"), 20)
@@ -44,7 +75,7 @@ class TestFitText:
     def test_shrink_tries_every_candidate_per_size(self):
         target = _width("abcdef", 9)
         fitted = fit_text(["abcdefgh", "abcdef"], FONT, 10, 4, "shrink", 1.2, target, 20)
-        assert fitted == fitted.__class__(("abcdef",), 9.0)
+        assert (fitted.lines, fitted.size) == (("abcdef",), 9.0)
 
     def test_shrink_truncates_at_min_size(self):
         fitted = fit_text(["a very long line of text"], FONT, 10, 8, "shrink", 1.2, 20, 20)
