@@ -22,6 +22,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "label_layouts"
         ("classic-layouts.json", export.classic_layouts),
         ("planner-cases.json", export.planner_cases),
         ("label-fields.json", export.label_field_data),
+        ("layout-schema.json", export.layout_schema),
     ],
 )
 def test_fixture_is_up_to_date(name, build):

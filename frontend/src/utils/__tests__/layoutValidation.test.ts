@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { parseLayoutJson, validateLayout } from '../layoutValidation'
+import {
+  layoutNameError,
+  parseLayoutJson,
+  templateError,
+  validateLayout,
+} from '../layoutValidation'
 import { classicLayout } from '../layoutEngine/classic'
 import { LABEL_TEMPLATES } from '../../constants/templates'
 
@@ -199,5 +204,27 @@ describe('parseLayoutJson', () => {
 
   it('refuses oversized input before parsing', () => {
     expect(parseLayoutJson(' '.repeat(64_001))).toEqual({ ok: false, error: 'Layout is too large' })
+  })
+})
+
+describe('templateError', () => {
+  it('accepts a template with known fields', () => {
+    expect(templateError('{code} - {released:MMM yyyy}')).toBeNull()
+  })
+
+  it('names the problem', () => {
+    expect(templateError('')).toBe('Use 1 to 200 characters')
+    expect(templateError('x'.repeat(201))).toBe('Use 1 to 200 characters')
+    expect(templateError('{foo}')).toBe('Unknown field {foo}')
+    expect(templateError('{code')).toMatch(/Unmatched brace/)
+    expect(templateError('\ud800')).toBe('Use 1 to 200 characters')
+  })
+})
+
+describe('layoutNameError', () => {
+  it('accepts 1 to 80 characters', () => {
+    expect(layoutNameError('My layout')).toBeNull()
+    expect(layoutNameError('')).toBe('Use 1 to 80 characters')
+    expect(layoutNameError('x'.repeat(81))).toBe('Use 1 to 80 characters')
   })
 })

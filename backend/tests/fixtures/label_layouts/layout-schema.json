@@ -1,0 +1,323 @@
+{
+ "$defs": {
+  "Condition": {
+   "additionalProperties": false,
+   "properties": {
+    "field": {
+     "maxLength": 64,
+     "title": "Field",
+     "type": "string"
+    },
+    "present": {
+     "title": "Present",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "field",
+    "present"
+   ],
+   "title": "Condition",
+   "type": "object"
+  },
+  "IconBlock": {
+   "additionalProperties": false,
+   "properties": {
+    "align": {
+     "default": "left",
+     "enum": [
+      "left",
+      "center",
+      "right"
+     ],
+     "title": "Align",
+     "type": "string"
+    },
+    "h": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "title": "H",
+     "type": "number"
+    },
+    "id": {
+     "maxLength": 40,
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "locked": {
+     "default": false,
+     "title": "Locked",
+     "type": "boolean"
+    },
+    "showWhen": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "maxItems": 4,
+     "title": "Showwhen",
+     "type": "array"
+    },
+    "source": {
+     "enum": [
+      "set_symbol",
+      "mana_symbol"
+     ],
+     "title": "Source",
+     "type": "string"
+    },
+    "type": {
+     "const": "icon",
+     "title": "Type",
+     "type": "string"
+    },
+    "valign": {
+     "default": "top",
+     "enum": [
+      "top",
+      "middle",
+      "bottom"
+     ],
+     "title": "Valign",
+     "type": "string"
+    },
+    "w": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "title": "W",
+     "type": "number"
+    },
+    "x": {
+     "exclusiveMaximum": 1,
+     "minimum": 0,
+     "title": "X",
+     "type": "number"
+    },
+    "y": {
+     "exclusiveMaximum": 1,
+     "minimum": 0,
+     "title": "Y",
+     "type": "number"
+    }
+   },
+   "required": [
+    "id",
+    "x",
+    "y",
+    "w",
+    "h",
+    "type",
+    "source"
+   ],
+   "title": "IconBlock",
+   "type": "object"
+  },
+  "TextBlock": {
+   "additionalProperties": false,
+   "properties": {
+    "align": {
+     "default": "left",
+     "enum": [
+      "left",
+      "center",
+      "right"
+     ],
+     "title": "Align",
+     "type": "string"
+    },
+    "avoid": {
+     "default": true,
+     "title": "Avoid",
+     "type": "boolean"
+    },
+    "fallbacks": {
+     "items": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "maxItems": 5,
+     "title": "Fallbacks",
+     "type": "array"
+    },
+    "font": {
+     "maxLength": 64,
+     "title": "Font",
+     "type": "string"
+    },
+    "h": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "title": "H",
+     "type": "number"
+    },
+    "id": {
+     "maxLength": 40,
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "lineHeight": {
+     "default": 1.2,
+     "maximum": 3,
+     "minimum": 1,
+     "title": "Lineheight",
+     "type": "number"
+    },
+    "locked": {
+     "default": false,
+     "title": "Locked",
+     "type": "boolean"
+    },
+    "minSize": {
+     "default": 4,
+     "maximum": 72,
+     "minimum": 4,
+     "title": "Minsize",
+     "type": "number"
+    },
+    "overflow": {
+     "default": "shrink",
+     "enum": [
+      "shrink",
+      "fit",
+      "truncate",
+      "wrap",
+      "hide"
+     ],
+     "title": "Overflow",
+     "type": "string"
+    },
+    "showWhen": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "maxItems": 4,
+     "title": "Showwhen",
+     "type": "array"
+    },
+    "size": {
+     "maximum": 72,
+     "minimum": 4,
+     "title": "Size",
+     "type": "number"
+    },
+    "text": {
+     "maxLength": 200,
+     "minLength": 1,
+     "title": "Text",
+     "type": "string"
+    },
+    "type": {
+     "const": "text",
+     "title": "Type",
+     "type": "string"
+    },
+    "uppercase": {
+     "default": false,
+     "title": "Uppercase",
+     "type": "boolean"
+    },
+    "valign": {
+     "default": "top",
+     "enum": [
+      "top",
+      "middle",
+      "bottom"
+     ],
+     "title": "Valign",
+     "type": "string"
+    },
+    "w": {
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "title": "W",
+     "type": "number"
+    },
+    "x": {
+     "exclusiveMaximum": 1,
+     "minimum": 0,
+     "title": "X",
+     "type": "number"
+    },
+    "y": {
+     "exclusiveMaximum": 1,
+     "minimum": 0,
+     "title": "Y",
+     "type": "number"
+    }
+   },
+   "required": [
+    "id",
+    "x",
+    "y",
+    "w",
+    "h",
+    "type",
+    "text",
+    "font",
+    "size"
+   ],
+   "title": "TextBlock",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "blocks": {
+   "items": {
+    "discriminator": {
+     "mapping": {
+      "icon": "#/$defs/IconBlock",
+      "text": "#/$defs/TextBlock"
+     },
+     "propertyName": "type"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/$defs/TextBlock"
+     },
+     {
+      "$ref": "#/$defs/IconBlock"
+     }
+    ]
+   },
+   "maxItems": 40,
+   "minItems": 1,
+   "title": "Blocks",
+   "type": "array"
+  },
+  "gap": {
+   "default": 5,
+   "maximum": 20,
+   "minimum": 0,
+   "title": "Gap",
+   "type": "number"
+  },
+  "id": {
+   "maxLength": 64,
+   "minLength": 1,
+   "title": "Id",
+   "type": "string"
+  },
+  "name": {
+   "maxLength": 80,
+   "minLength": 1,
+   "title": "Name",
+   "type": "string"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "id",
+  "name",
+  "blocks"
+ ],
+ "title": "LabelLayout",
+ "type": "object"
+}

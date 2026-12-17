@@ -15,9 +15,33 @@ import { isRecord } from './guards'
 export const MAX_LAYOUT_JSON_LENGTH = 64_000
 export const MAX_TEMPLATE_LENGTH = 200
 export const MAX_NAME_LENGTH = 64
-const MAX_BLOCKS = 40
-const MAX_FALLBACKS = 5
-const MAX_CONDITIONS = 4
+
+/** The backend model's bounds (checked against its JSON schema by layoutSchemaContract.test.ts). */
+export const LAYOUT_BOUNDS = {
+  layoutIdLength: 64,
+  layoutNameLength: 80,
+  blockIdLength: 40,
+  blocks: { min: 1, max: 40 },
+  fallbacks: 5,
+  conditions: 4,
+  gap: { min: 0, max: 20 },
+  size: { min: 4, max: 72 },
+  lineHeight: { min: 1, max: 3 },
+} as const
+
+/** What an absent optional property means, as in the backend model. */
+export const LAYOUT_DEFAULTS = {
+  gap: 5,
+  minSize: 4,
+  lineHeight: 1.2,
+  overflow: 'shrink',
+  uppercase: false,
+  avoid: true,
+  align: 'left',
+  valign: 'top',
+  locked: false,
+} as const
+
 const EDGE_TOLERANCE = 1e-6
 
 export type LayoutResult = { ok: true; layout: LabelLayout } | { ok: false; error: string }
@@ -96,8 +120,8 @@ const ICON_KEYS = [...BASE_KEYS, 'source']
 
 function conditions(value: unknown): Condition[] {
   if (value === undefined) return []
-  if (!Array.isArray(value) || value.length > MAX_CONDITIONS) {
-    fail(`showWhen must be a list of at most ${MAX_CONDITIONS} conditions`)
+  if (!Array.isArray(value) || value.length > LAYOUT_BOUNDS.conditions) {
+    fail(`showWhen must be a list of at most ${LAYOUT_BOUNDS.conditions} conditions`)
   }
   return value.map(entry => {
     if (!isRecord(entry) || typeof entry.field !== 'string' || typeof entry.present !== 'boolean') {
@@ -114,7 +138,12 @@ function block(value: unknown): Block {
   if (!isRecord(value)) fail('not a block')
   if (value.type !== 'text' && value.type !== 'icon') fail("type must be 'text' or 'icon'")
   onlyKeys(value, value.type === 'text' ? TEXT_KEYS : ICON_KEYS, 'u')
-  const id = text(value.id, 1, 40, 'id must be 1 to 40 characters')
+  const id = text(
+    value.id,
+    1,
+    LAYOUT_BOUNDS.blockIdLength,
+    `id must be 1 to ${LAYOUT_BOUNDS.blockIdLength} characters`
+  )
   const [x, y] = (['x', 'y'] as const).map(key => {
     const v = value[key]
     if (!isNumber(v) || v < 0 || v >= 1) fail(`${key} must be at least 0 and less than 1`)
@@ -132,10 +161,20 @@ function block(value: unknown): Block {
     y,
     w,
     h,
-    align: choice(value.align, ALIGNS, 'left', 'align must be left, center or right'),
-    valign: choice(value.valign, VALIGNS, 'top', 'valign must be top, middle or bottom'),
+    align: choice(
+      value.align,
+      ALIGNS,
+      LAYOUT_DEFAULTS.align,
+      'align must be left, center or right'
+    ),
+    valign: choice(
+      value.valign,
+      VALIGNS,
+      LAYOUT_DEFAULTS.valign,
+      'valign must be top, middle or bottom'
+    ),
     showWhen: conditions(value.showWhen),
-    locked: bool(value.locked, false, 'locked'),
+    locked: bool(value.locked, LAYOUT_DEFAULTS.locked, 'locked'),
   }
   if (value.type === 'icon') {
     if (value.source !== 'set_symbol' && value.source !== 'mana_symbol') {
@@ -152,8 +191,8 @@ function block(value: unknown): Block {
   template(body)
   // `=== undefined`, not `??`: the backend rejects an explicit null.
   const fallbacks = value.fallbacks === undefined ? [] : value.fallbacks
-  if (!Array.isArray(fallbacks) || fallbacks.length > MAX_FALLBACKS) {
-    fail(`fallbacks must be a list of at most ${MAX_FALLBACKS} templates`)
+  if (!Array.isArray(fallbacks) || fallbacks.length > LAYOUT_BOUNDS.fallbacks) {
+    fail(`fallbacks must be a list of at most ${LAYOUT_BOUNDS.fallbacks} templates`)
   }
   fallbacks.forEach((fallback: unknown, i) => {
     text(
@@ -167,14 +206,18 @@ function block(value: unknown): Block {
   if (typeof value.font !== 'string') fail('font must be a string')
   if (!(FONT_IDS as readonly string[]).includes(value.font))
     fail(`Unknown font ${clip(value.font)}`)
+  const { min: sizeMin, max: sizeMax } = LAYOUT_BOUNDS.size
   const size = value.size
-  if (!isNumber(size) || size < 4 || size > 72) fail('size must be from 4 to 72 pt')
-  const minSize = value.minSize === undefined ? 4 : value.minSize
-  if (!isNumber(minSize) || minSize < 4 || minSize > 72) fail('minSize must be from 4 to 72 pt')
+  if (!isNumber(size) || size < sizeMin || size > sizeMax)
+    fail(`size must be from ${sizeMin} to ${sizeMax} pt`)
+  const minSize = value.minSize === undefined ? LAYOUT_DEFAULTS.minSize : value.minSize
+  if (!isNumber(minSize) || minSize < sizeMin || minSize > sizeMax)
+    fail(`minSize must be from ${sizeMin} to ${sizeMax} pt`)
   if (minSize > size) fail('minSize must not exceed size')
-  const lineHeight = value.lineHeight === undefined ? 1.2 : value.lineHeight
-  if (!isNumber(lineHeight) || lineHeight < 1 || lineHeight > 3)
-    fail('lineHeight must be from 1 to 3')
+  const { min: lineMin, max: lineMax } = LAYOUT_BOUNDS.lineHeight
+  const lineHeight = value.lineHeight === undefined ? LAYOUT_DEFAULTS.lineHeight : value.lineHeight
+  if (!isNumber(lineHeight) || lineHeight < lineMin || lineHeight > lineMax)
+    fail(`lineHeight must be from ${lineMin} to ${lineMax}`)
   return {
     ...base,
     type: 'text',
@@ -183,15 +226,15 @@ function block(value: unknown): Block {
     font: value.font as TextBlock['font'],
     size,
     minSize,
-    uppercase: bool(value.uppercase, false, 'uppercase'),
+    uppercase: bool(value.uppercase, LAYOUT_DEFAULTS.uppercase, 'uppercase'),
     overflow: choice(
       value.overflow,
       OVERFLOWS,
-      'shrink',
+      LAYOUT_DEFAULTS.overflow,
       'overflow must be shrink, fit, truncate, wrap or hide'
     ),
     lineHeight,
-    avoid: bool(value.avoid, true, 'avoid'),
+    avoid: bool(value.avoid, LAYOUT_DEFAULTS.avoid, 'avoid'),
   } satisfies TextBlock
 }
 
@@ -199,12 +242,28 @@ function layoutOf(value: unknown): LabelLayout {
   if (!isRecord(value)) fail('Not a label layout')
   onlyKeys(value, ['version', 'id', 'name', 'gap', 'blocks'], 'U')
   if (value.version !== 1) fail('Unsupported layout version')
-  const id = text(value.id, 1, 64, 'Layout id must be 1 to 64 characters')
-  const name = text(value.name, 1, 80, 'Layout name must be 1 to 80 characters')
-  const gap = value.gap === undefined ? 5 : value.gap
-  if (!isNumber(gap) || gap < 0 || gap > 20) fail('Gap must be from 0 to 20 pt')
-  if (!Array.isArray(value.blocks) || value.blocks.length < 1 || value.blocks.length > MAX_BLOCKS) {
-    fail(`A layout needs 1 to ${MAX_BLOCKS} blocks`)
+  const { layoutIdLength, layoutNameLength, blocks: count, gap: gapBounds } = LAYOUT_BOUNDS
+  const id = text(
+    value.id,
+    1,
+    layoutIdLength,
+    `Layout id must be 1 to ${layoutIdLength} characters`
+  )
+  const name = text(
+    value.name,
+    1,
+    layoutNameLength,
+    `Layout name must be 1 to ${layoutNameLength} characters`
+  )
+  const gap = value.gap === undefined ? LAYOUT_DEFAULTS.gap : value.gap
+  if (!isNumber(gap) || gap < gapBounds.min || gap > gapBounds.max)
+    fail(`Gap must be from ${gapBounds.min} to ${gapBounds.max} pt`)
+  if (
+    !Array.isArray(value.blocks) ||
+    value.blocks.length < count.min ||
+    value.blocks.length > count.max
+  ) {
+    fail(`A layout needs ${count.min} to ${count.max} blocks`)
   }
   const blocks = value.blocks.map((entry: unknown, i) => {
     try {
@@ -240,4 +299,31 @@ export function parseLayoutJson(raw: string): LayoutResult {
     return { ok: false, error: 'Not valid JSON' }
   }
   return validateLayout(value)
+}
+
+/** Why `value` can't be a text block's template or fallback, or null when it can. */
+export function templateError(value: string): string | null {
+  try {
+    template(text(value, 1, MAX_TEMPLATE_LENGTH, `Use 1 to ${MAX_TEMPLATE_LENGTH} characters`))
+    return null
+  } catch (error) {
+    if (error instanceof Invalid) return error.message
+    throw error
+  }
+}
+
+/** Why `name` can't be a layout's name, or null when it can. */
+export function layoutNameError(name: string): string | null {
+  try {
+    text(
+      name,
+      1,
+      LAYOUT_BOUNDS.layoutNameLength,
+      `Use 1 to ${LAYOUT_BOUNDS.layoutNameLength} characters`
+    )
+    return null
+  } catch (error) {
+    if (error instanceof Invalid) return error.message
+    throw error
+  }
 }

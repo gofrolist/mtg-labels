@@ -91,6 +91,11 @@ def label_field_data() -> dict:
     }
 
 
+def layout_schema() -> dict:
+    """The layout model's JSON schema: the frontend checks its validation bounds against it."""
+    return LabelLayout.model_json_schema(by_alias=True)
+
+
 def _templates() -> dict[str, dict[str, float]]:
     return {**LABEL_TEMPLATES, **EXTRA_TEMPLATES}
 
@@ -295,6 +300,7 @@ def write(directory: Path) -> None:
         ("classic-layouts.json", classic_layouts()),
         ("planner-cases.json", planner_cases()),
         ("label-fields.json", label_field_data()),
+        ("layout-schema.json", layout_schema()),
     ):
         (directory / name).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
 
