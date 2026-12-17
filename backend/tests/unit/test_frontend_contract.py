@@ -60,11 +60,11 @@ def test_frontend_limits_match_the_backend_caps():
 
 @pytest.mark.unit
 def test_frontend_min_label_height_matches_the_label_layout():
-    """MIN_LABEL_HEIGHT_PT is a custom label's content plus equal space above and below.
+    """MIN_LABEL_HEIGHT_PT is Classic's content plus equal space above and below.
 
-    The PDF generator hangs the set name's line (FONT_SIZE_ROW1 tall) from the
-    top inset, puts the second line's baseline FONT_SIZE_ROW1 + 4 below that,
-    and the second line's descenders reach below its baseline.
+    Classic (label_layouts/classic.py) hangs the set name's line (FONT_SIZE_ROW1
+    tall) from the top inset, puts the second line's baseline FONT_SIZE_ROW1 + 4
+    below that, and the second line's descenders reach below its baseline.
     """
     from reportlab.pdfbase import pdfmetrics
 
