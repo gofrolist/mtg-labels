@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.2.0...backend-v0.3.0) (2026-12-17)
+
+
+### Features
+
+* add rarity labels to the matrix ([#525](https://github.com/gofrolist/mtg-labels/issues/525)) ([86a67f7](https://github.com/gofrolist/mtg-labels/commit/86a67f795490ec2553329a55049dcf24fa28b5e2))
+
 ## [0.2.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.1.0...backend-v0.2.0) (2026-12-17)
 
 

@@ -1,6 +1,6 @@
 [project]
 name = "mtg-labels"
-version = "0.2.0"
+version = "0.3.0"
 description = "Printable Avery label sheet generator for Magic: The Gathering sets (FastAPI + ReportLab API)."
 authors = [
     {name = "Evgenii Vasilenko", email = "vasilenko.e@gmail.com"}
