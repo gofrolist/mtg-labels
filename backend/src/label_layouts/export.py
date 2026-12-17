@@ -110,7 +110,8 @@ _ITEMS: dict[str, dict[str, str]] = {
 }
 _ICONS = {"set_symbol": (10.0, 10.0), "mana_symbol": (10.0, 10.0)}
 
-# Layouts that exercise every overflow mode, alignment and avoid.
+# A layout that exercises wrap, shrink and fit, centre/right/bottom alignment, and avoid both
+# on and off (Classic covers truncate, fallbacks, showWhen, left/top).
 _FEATURE_LAYOUT = LabelLayout.model_validate(
     {
         "version": 1,
@@ -171,6 +172,7 @@ _FEATURE_LAYOUT = LabelLayout.model_validate(
                 "size": 7,
                 "align": "right",
                 "valign": "bottom",
+                "avoid": False,
             },
             {
                 "id": "icon",

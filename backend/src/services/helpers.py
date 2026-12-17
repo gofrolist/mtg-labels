@@ -11,14 +11,12 @@ from reportlab.pdfgen import canvas
 
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
-    ABBREVIATION_MAP,
-    LETTER_FONT_SCALE,
-    LETTER_MAX_FONT_SIZE,
-    MAX_SET_NAME_LENGTH,
     SCRYFALL_API_HEADERS,
     SCRYFALL_API_RATE_LIMIT_DELAY,
     logger,
 )
+from src.label_layouts.classic import letter_font_size as letter_font_size
+from src.label_layouts.fields import abbreviate_set_name as abbreviate_set_name
 
 # One keep-alive session for icon fetches. A fresh requests.get per icon pays a
 # new TLS handshake each time (~200 ms vs ~77 ms per icon against
@@ -27,25 +25,6 @@ from src.config import (
 # cookies, so sharing it between the refresh thread and requests is fine.
 _icon_http = requests.Session()
 _icon_http.headers["User-Agent"] = SCRYFALL_API_HEADERS["User-Agent"]
-
-
-def abbreviate_set_name(set_name: str) -> str:
-    """
-    Abbreviate set name if it's in the abbreviation map or too long.
-
-    Args:
-        set_name: Full set name to abbreviate
-
-    Returns:
-        Abbreviated or truncated set name
-    """
-    if set_name in ABBREVIATION_MAP:
-        return ABBREVIATION_MAP[set_name]
-
-    if len(set_name) > MAX_SET_NAME_LENGTH:
-        return set_name[: MAX_SET_NAME_LENGTH - 3] + "..."
-
-    return set_name
 
 
 def fit_text_to_width(
@@ -75,21 +54,6 @@ def fit_text_to_width(
         current_text = current_text + "..."
 
     return current_text
-
-
-def letter_font_size(label_height: float) -> float:
-    """Font size (points) for the alphabet divider letter on a label.
-
-    Scales with the label height so the letter stays large on tall labels and
-    shrinks on short ones, capped at ``LETTER_MAX_FONT_SIZE``.
-
-    Args:
-        label_height: Label height in points.
-
-    Returns:
-        Font size in points.
-    """
-    return min(label_height * LETTER_FONT_SCALE, LETTER_MAX_FONT_SIZE)
 
 
 class SymbolFetch(NamedTuple):

@@ -9,10 +9,15 @@ margin and label height differ too much between them.
 from collections.abc import Mapping
 from typing import Literal
 
-from src.config import FONT_SIZE_ROW1, FONT_SIZE_ROW2, SET_SYMBOL_MAX_WIDTH
+from src.config import (
+    FONT_SIZE_ROW1,
+    FONT_SIZE_ROW2,
+    LETTER_FONT_SCALE,
+    LETTER_MAX_FONT_SIZE,
+    SET_SYMBOL_MAX_WIDTH,
+)
 from src.label_layouts.fonts import FontMetrics, font_metrics
 from src.label_layouts.model import Condition, IconBlock, LabelLayout, TextBlock
-from src.services.helpers import letter_font_size
 
 CLASSIC_ID = "classic"
 TITLE_FONT = "EBGaramondBold"
@@ -20,6 +25,21 @@ SUBTITLE_FONT = "SourceSansProRegular"
 LINE_GAP = 4.0
 NARROW_LABEL_WIDTH = 60.0
 _MIN_FRACTION = 0.01
+
+
+def letter_font_size(label_height: float) -> float:
+    """Font size (points) for the alphabet divider letter on a label.
+
+    Scales with the label height so the letter stays large on tall labels and
+    shrinks on short ones, capped at ``LETTER_MAX_FONT_SIZE``.
+
+    Args:
+        label_height: Label height in points.
+
+    Returns:
+        Font size in points.
+    """
+    return min(label_height * LETTER_FONT_SCALE, LETTER_MAX_FONT_SIZE)
 
 
 def classic_layout(template: Mapping[str, float]) -> LabelLayout:

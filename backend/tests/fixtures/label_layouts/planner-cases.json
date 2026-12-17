@@ -1389,7 +1389,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -1454,7 +1454,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 97.85
+    "x": 130.2
    },
    {
     "blockId": "icon",
@@ -1554,7 +1554,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -1628,7 +1628,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 97.85
+    "x": 130.2
    },
    {
     "blockId": "icon",
@@ -1728,7 +1728,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -1769,13 +1769,13 @@
   "name": "avery5160/features/rarity",
   "ops": [
    {
-    "baseline": 63.508,
+    "baseline": 52.208,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 29.0,
-    "text": "R",
-    "x": 167.2995
+    "size": 4,
+    "text": "...",
+    "x": 131.172
    },
    {
     "baseline": 33.9,
@@ -1784,7 +1784,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 97.85
+    "x": 130.2
    },
    {
     "blockId": "icon",
@@ -1885,7 +1885,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -1932,7 +1932,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 97.85
+    "x": 130.2
    },
    {
     "blockId": "icon",
@@ -2030,7 +2030,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -3466,7 +3466,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -3531,7 +3531,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -3631,7 +3631,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -3705,7 +3705,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -3805,7 +3805,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -3846,13 +3846,13 @@
   "name": "avery64x30-r/features/rarity",
   "ops": [
    {
-    "baseline": 74.8953,
+    "baseline": 61.3353,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 34.0,
-    "text": "R",
-    "x": 158.9877
+    "size": 4,
+    "text": "...",
+    "x": 125.8639
    },
    {
     "baseline": 40.4195,
@@ -3861,7 +3861,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -3962,7 +3962,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -4009,7 +4009,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -4107,7 +4107,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -5543,7 +5543,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -5608,7 +5608,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 90.2
+    "x": 121.2
    },
    {
     "blockId": "icon",
@@ -5708,7 +5708,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -5782,7 +5782,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 90.2
+    "x": 121.2
    },
    {
     "blockId": "icon",
@@ -5882,7 +5882,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -5923,13 +5923,13 @@
   "name": "averyl7160/features/rarity",
   "ops": [
    {
-    "baseline": 96.013,
+    "baseline": 77.933,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 44.0,
-    "text": "R",
-    "x": 155.082
+    "size": 4,
+    "text": "...",
+    "x": 124.872
    },
    {
     "baseline": 52.275,
@@ -5938,7 +5938,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 90.2
+    "x": 121.2
    },
    {
     "blockId": "icon",
@@ -6039,7 +6039,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -6086,7 +6086,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 90.2
+    "x": 121.2
    },
    {
     "blockId": "icon",
@@ -6184,7 +6184,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -7620,7 +7620,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -7685,7 +7685,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -7785,7 +7785,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -7859,7 +7859,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -7959,7 +7959,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -8000,13 +8000,13 @@
   "name": "averyl7157/features/rarity",
   "ops": [
    {
-    "baseline": 61.481,
+    "baseline": 50.633,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 28.0,
-    "text": "R",
-    "x": 160.5447
+    "size": 4,
+    "text": "...",
+    "x": 125.8639
    },
    {
     "baseline": 32.775,
@@ -8015,7 +8015,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -8116,7 +8116,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -8163,7 +8163,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -8261,7 +8261,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -9697,7 +9697,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -9762,7 +9762,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -9862,7 +9862,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -9936,7 +9936,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -10036,7 +10036,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -10077,13 +10077,13 @@
   "name": "averyj8158/features/rarity",
   "ops": [
    {
-    "baseline": 67.336,
+    "baseline": 55.358,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 30.5,
-    "text": "R",
-    "x": 159.896
+    "size": 4,
+    "text": "...",
+    "x": 125.8639
    },
    {
     "baseline": 36.15,
@@ -10092,7 +10092,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -10193,7 +10193,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -10240,7 +10240,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 91.4044
+    "x": 122.617
    },
    {
     "blockId": "icon",
@@ -10338,7 +10338,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -11774,7 +11774,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -11839,7 +11839,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 44.3
+    "x": 67.2
    },
    {
     "blockId": "icon",
@@ -11939,7 +11939,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -12013,7 +12013,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 44.3
+    "x": 67.2
    },
    {
     "blockId": "icon",
@@ -12113,7 +12113,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -12154,13 +12154,13 @@
   "name": "avery94208/features/rarity",
   "ops": [
    {
-    "baseline": 42.188,
+    "baseline": 35.408,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 19.0,
-    "text": "R",
-    "x": 111.6195
+    "size": 4,
+    "text": "...",
+    "x": 87.072
    },
    {
     "baseline": 21.9,
@@ -12169,7 +12169,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 44.3
+    "x": 67.2
    },
    {
     "blockId": "icon",
@@ -12270,7 +12270,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -12317,7 +12317,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 44.3
+    "x": 67.2
    },
    {
     "blockId": "icon",
@@ -12415,7 +12415,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -13836,7 +13836,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -14001,7 +14001,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -14166,7 +14166,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -14323,7 +14323,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -14468,7 +14468,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -15904,7 +15904,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -15969,7 +15969,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 149.7
+    "x": 191.2
    },
    {
     "blockId": "icon",
@@ -16069,7 +16069,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -16143,7 +16143,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "29.09.2017 XLN",
-    "x": 149.7
+    "x": 191.2
    },
    {
     "blockId": "icon",
@@ -16243,7 +16243,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -16284,13 +16284,13 @@
   "name": "custom-tall/features/rarity",
   "ops": [
    {
-    "baseline": 132.346,
+    "baseline": 115.622,
     "blockId": "fit",
     "font": "OswaldRegular",
     "kind": "text",
-    "size": 60.5,
+    "size": 23.5,
     "text": "R",
-    "x": 215.5503
+    "x": 175.0017
    },
    {
     "baseline": 72.9,
@@ -16299,7 +16299,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "27.09.2024 DSK",
-    "x": 149.7
+    "x": 191.2
    },
    {
     "blockId": "icon",
@@ -16400,7 +16400,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,
@@ -16447,7 +16447,7 @@
     "kind": "text",
     "size": 7.0,
     "text": "08.09.2023 WOE",
-    "x": 149.7
+    "x": 191.2
    },
    {
     "blockId": "icon",
@@ -16545,7 +16545,7 @@
     },
     {
      "align": "right",
-     "avoid": true,
+     "avoid": false,
      "fallbacks": [],
      "font": "JetBrainsMonoRegular",
      "h": 0.2,

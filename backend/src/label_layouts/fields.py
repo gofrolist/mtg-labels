@@ -10,8 +10,27 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from src.config import RARITIES
-from src.services.helpers import abbreviate_set_name
+from src.config import ABBREVIATION_MAP, MAX_SET_NAME_LENGTH, RARITIES
+
+
+def abbreviate_set_name(set_name: str) -> str:
+    """
+    Abbreviate set name if it's in the abbreviation map or too long.
+
+    Args:
+        set_name: Full set name to abbreviate
+
+    Returns:
+        Abbreviated or truncated set name
+    """
+    if set_name in ABBREVIATION_MAP:
+        return ABBREVIATION_MAP[set_name]
+
+    if len(set_name) > MAX_SET_NAME_LENGTH:
+        return set_name[: MAX_SET_NAME_LENGTH - 3] + "..."
+
+    return set_name
+
 
 TEXT_FIELDS = frozenset(
     {
