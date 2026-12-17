@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MatrixBuilder } from './MatrixBuilder'
+import type { Rarity } from '../../types'
 
 const GROUPED_TYPES = {
   White: ['Creature', 'Instant'],
@@ -14,10 +15,12 @@ function baseProps(overrides: Partial<Parameters<typeof MatrixBuilder>[0]> = {})
     selectedTypeIds: [] as string[],
     groupedTypes: GROUPED_TYPES,
     alphabet: { mode: 'off' as const, customInput: '' },
+    rarities: [] as Rarity[],
     dividersPerSet: 1,
     setLabelCount: 1,
     totalLabels: 1,
     onAlphabetChange: vi.fn(),
+    onRaritiesChange: vi.fn(),
     onGoToSets: vi.fn(),
     onGoToTypes: vi.fn(),
     ...overrides,

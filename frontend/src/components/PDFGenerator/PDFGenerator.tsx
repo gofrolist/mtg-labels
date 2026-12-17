@@ -5,7 +5,7 @@ import { MAX_LABEL_ITEMS } from '../../constants/limits'
 import { presetTemplate } from '../../constants/templates'
 import { customTemplateError } from '../../utils/templateValidation'
 import { labelsPerPage as labelsPerPageFor } from '../../utils/templateUtils'
-import type { AlphabetSelection, CustomTemplateDimensions, ViewMode } from '../../types'
+import type { AlphabetSelection, CustomTemplateDimensions, Rarity, ViewMode } from '../../types'
 import { countDividersPerSet, countLabelItems, expandByQuantity } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 import { customTemplateToBackendFormat } from '../../utils/unitConversion'
@@ -24,6 +24,7 @@ interface PDFGeneratorProps {
   customTemplate?: CustomTemplateDimensions | null
   useCustomTemplate?: boolean
   alphabet?: AlphabetSelection
+  rarities?: Rarity[]
   cropMarks?: boolean
 }
 
@@ -38,6 +39,7 @@ export function PDFGenerator({
   customTemplate,
   useCustomTemplate,
   alphabet = { mode: 'off', customInput: '' },
+  rarities = [],
   cropMarks = false,
 }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
@@ -48,30 +50,35 @@ export function PDFGenerator({
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
 
   // The matrix view prints set labels, so it posts the sets view mode with the
-  // divider axes attached — the letters chosen there and the types chosen in
-  // the Types tab. Those axes are ignored everywhere else, and an invalid
+  // divider axes attached — the rarities and letters chosen there and the
+  // types chosen in the Types tab. Those axes are ignored everywhere else, and an invalid
   // custom letter spec must not block the other two views.
   const isMatrix = viewMode === 'matrix'
   const alphabetInvalid =
     isMatrix && alphabet.mode === 'custom' && !parseLetterSpec(alphabet.customInput).ok
   const letters = isMatrix ? resolveLetters(alphabet) : []
   const dividerTypes = isMatrix ? selectedTypeIds : []
+  const dividerRarities = isMatrix ? rarities : []
 
-  // Mirror the backend cap up front: one label per set, or per set x divider
-  // letter x divider type. Going over would 400, so block and explain instead
+  // Mirror the backend cap up front: one label per set, or per set x rarity x
+  // divider letter x divider type. Going over would 400, so block and explain instead
   // of failing late.
   const selectedIds = viewMode === 'types' ? selectedTypeIds : selectedSetIds
   const labelItemCount = countLabelItems(
     selectedIds,
     quantities,
     useCustomQuantity,
-    isMatrix ? countDividersPerSet(letters.length, dividerTypes.length) : 0
+    isMatrix ? countDividersPerSet(letters.length, dividerTypes.length, dividerRarities.length) : 0
   )
   const overLimit = labelItemCount > MAX_LABEL_ITEMS
   const overLimitMessage = overLimit
     ? `This selection makes ${labelItemCount.toLocaleString()} labels, over the ${MAX_LABEL_ITEMS} maximum. ` +
       `Reduce the number of ${
-        isMatrix ? 'sets, types or divider letters' : viewMode === 'sets' ? 'sets' : 'types'
+        isMatrix
+          ? 'sets, rarities, types or divider letters'
+          : viewMode === 'sets'
+            ? 'sets'
+            : 'types'
       }.`
     : null
 
@@ -90,6 +97,7 @@ export function PDFGenerator({
     useCustomTemplate ? customTemplate : null,
     letters,
     dividerTypes,
+    dividerRarities,
   ])
   const error = failure?.inputsKey === inputsKey ? failure.message : null
 
@@ -155,6 +163,7 @@ export function PDFGenerator({
               viewMode: 'sets',
               letters: letters.length > 0 ? letters : undefined,
               dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
+              rarities: dividerRarities.length > 0 ? dividerRarities : undefined,
               cropMarks,
             }
       )

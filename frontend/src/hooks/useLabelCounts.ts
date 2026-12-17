@@ -11,7 +11,7 @@ function pagesFor(placeholders: number, labels: number, perPage: number): number
 
 /**
  * Label and page totals for the counter above the list. The Matrix tab expands
- * each selected set into the letter x type cross-product, so its totals differ
+ * each selected set into the rarity x letter x type cross-product, so its totals differ
  * from the plain Sets tab; the Types tab counts the selected types.
  */
 export function useLabelCounts(
@@ -22,7 +22,11 @@ export function useLabelCounts(
 ) {
   const { selectedSetIds, quantities, useCustomQuantity, placeholders } = selection
   const letterCount = useMemo(() => resolveLetters(selection.alphabet).length, [selection.alphabet])
-  const dividersPerSet = countDividersPerSet(letterCount, selectedTypeIds.length)
+  const dividersPerSet = countDividersPerSet(
+    letterCount,
+    selectedTypeIds.length,
+    selection.rarities.length
+  )
 
   // Selected sets expanded by their custom quantities: the number of set
   // copies the matrix multiplies its dividers over.

@@ -59,6 +59,9 @@ export interface AlphabetSelection {
   customInput: string
 }
 
+// Rarity divider labels: each set printed once per chosen rarity (Matrix tab)
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'mythic'
+
 // Selection State
 export interface SelectionState {
   selectedSetIds: string[]
@@ -69,6 +72,7 @@ export interface SelectionState {
   useCustomTemplate: boolean
   useCustomQuantity: boolean // When false, all sets use quantity 1
   alphabet: AlphabetSelection // Alphabet divider labels (off by default)
+  rarities: Rarity[] // Rarity divider labels, in print order (none by default)
   cropMarks: boolean // Print cut guides, for plain sticker paper cut by hand
 }
 

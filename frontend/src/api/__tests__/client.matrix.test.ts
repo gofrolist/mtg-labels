@@ -22,7 +22,7 @@ async function sentForm(options: Partial<Parameters<typeof generatePDF>[0]>): Pr
   return fetchMock.mock.calls[0][1].body as FormData
 }
 
-// The matrix axes beyond the sets: letters and divider types. Each is sent as
+// The matrix axes beyond the sets: letters, divider types and rarities. Each is sent as
 // one comma-joined field, and only for the sets view.
 describe.each([
   { option: 'letters', field: 'letters', values: ['A', 'B', 'C'], joined: 'A,B,C' },
@@ -32,6 +32,7 @@ describe.each([
     values: ['White:Creature', 'Blue:Instant'],
     joined: 'White:Creature,Blue:Instant',
   },
+  { option: 'rarities', field: 'rarities', values: ['rare', 'mythic'], joined: 'rare,mythic' },
 ] as const)('generatePDF $option', ({ option, field, values, joined }) => {
   afterEach(() => {
     vi.unstubAllGlobals()

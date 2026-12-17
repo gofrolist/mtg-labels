@@ -14,11 +14,13 @@ function baseProps(alphabet: AlphabetSelection, onAlphabetChange = vi.fn()) {
     sampleSet: { name: 'Secrets of Strixhaven', code: 'stx', releasedAt: '2021-04-23' },
     groupedTypes: GROUPED_TYPES,
     alphabet,
+    rarities: [],
     selectedTypeIds: [],
     dividersPerSet: 1,
     setLabelCount: 1,
     totalLabels: 1,
     onAlphabetChange,
+    onRaritiesChange: vi.fn(),
     onGoToSets: vi.fn(),
     onGoToTypes: vi.fn(),
   }

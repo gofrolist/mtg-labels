@@ -30,6 +30,7 @@ describe('useSelection', () => {
         quantities: { abc: 3 },
         placeholders: 'oops',
         alphabet: { mode: 'bogus', customInput: '' },
+        rarities: ['mythic', 'special', 7, 'common'],
       })
     )
     const { result } = renderHook(() => useSelection())
@@ -38,6 +39,7 @@ describe('useSelection', () => {
     expect(result.current.selection.quantities).toEqual({ abc: 3 })
     expect(result.current.selection.placeholders).toBe(0)
     expect(result.current.selection.alphabet).toEqual({ mode: 'off', customInput: '' })
+    expect(result.current.selection.rarities).toEqual(['common', 'mythic'])
     // The hook still works after loading corrupt state.
     act(() => result.current.toggleSetSelection('set-1'))
     expect(result.current.selection.selectedSetIds).toEqual(['set-1'])
@@ -184,6 +186,13 @@ describe('useSelection alphabet', () => {
       result.current.setAlphabet({ mode: 'custom', customInput: 'A-F' })
     })
     expect(result.current.selection.alphabet).toEqual({ mode: 'custom', customInput: 'A-F' })
+  })
+
+  it('has no rarities by default and keeps chosen ones in print order', () => {
+    const { result } = renderHook(() => useSelection())
+    expect(result.current.selection.rarities).toEqual([])
+    act(() => result.current.setRarities(['mythic', 'common', 'mythic']))
+    expect(result.current.selection.rarities).toEqual(['common', 'mythic'])
   })
 
   it('keeps crop marks off by default and remembers them once on', () => {

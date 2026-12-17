@@ -496,9 +496,9 @@ class TestPDFGenerator:
         calls: list[dict] = []
         original = generator._draw_symbol
 
-        def record(local_file, label_x, label_y, set_name, left_x=None):
-            calls.append({"file": local_file, "left_x": left_x})
-            return original(local_file, label_x, label_y, set_name, left_x)
+        def record(local_file, label_x, label_y, set_name, left_x=None, rarity=None):
+            calls.append({"file": local_file, "left_x": left_x, "rarity": rarity})
+            return original(local_file, label_x, label_y, set_name, left_x, rarity)
 
         generator._draw_symbol = record
         return calls
@@ -638,3 +638,74 @@ class TestPDFGenerator:
             generator.generate()
 
         assert "STX - April 2021" in [call[2] for call in draw_calls]
+
+    def _rarity_set_data(self, **extra) -> list[dict]:
+        """A single set item carrying a rare divider."""
+        return [
+            {
+                "id": "s1",
+                "name": "Secrets of Strixhaven",
+                "code": "STX",
+                "released_at": "2021-04-23",
+                "rarity": "rare",
+                **extra,
+            }
+        ]
+
+    def test_rarity_replaces_the_release_date(self):
+        """A rarity divider prints 'CODE - Rarity' instead of the release date."""
+        generator = PDFGenerator(self._rarity_set_data())
+        draw_calls = self._record_draw_strings(generator)
+        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+            generator.generate()
+
+        drawn = [call[2] for call in draw_calls]
+        assert "STX - Rare" in drawn
+        assert not any("2021" in text for text in drawn)
+
+    def test_type_keeps_the_second_line_on_a_rarity_label(self):
+        """With a type on the label, line 2 names the type; the symbol shows the rarity."""
+        generator = PDFGenerator(
+            self._rarity_set_data(divider_color="White", divider_type="Creature")
+        )
+        draw_calls = self._record_draw_strings(generator)
+        symbol_calls = self._record_symbol_calls(generator)
+        with (
+            patch("src.services.pdf_generator.get_symbol_file", return_value="set.svg"),
+            patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
+            patch.object(PDFGenerator, "_draw_svg_symbol"),
+        ):
+            generator.generate()
+
+        drawn = [call[2] for call in draw_calls]
+        assert "White - Creature" in drawn
+        assert not any("Rare" in text for text in drawn)
+        # Only the set symbol is tinted; the mana symbol keeps its own colors.
+        assert [(c["file"], c["rarity"]) for c in symbol_calls] == [
+            ("mana.svg", None),
+            ("set.svg", "rare"),
+        ]
+
+    def test_unknown_rarity_is_ignored(self):
+        """A rarity the backend doesn't know prints the plain set label."""
+        generator = PDFGenerator(self._rarity_set_data(rarity="legendary"))
+        draw_calls = self._record_draw_strings(generator)
+        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+            generator.generate()
+
+        assert "STX - April 2021" in [call[2] for call in draw_calls]
+
+    def test_types_view_ignores_rarity(self):
+        """Rarity is a matrix (sets view) axis only."""
+        generator = PDFGenerator(
+            [{"color": "White", "type": "Creature", "name": "Creature", "rarity": "rare"}],
+            view_mode="types",
+        )
+        symbol_calls = self._record_symbol_calls(generator)
+        with (
+            patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
+            patch.object(PDFGenerator, "_draw_svg_symbol"),
+        ):
+            generator.generate()
+
+        assert [c["rarity"] for c in symbol_calls] == [None]

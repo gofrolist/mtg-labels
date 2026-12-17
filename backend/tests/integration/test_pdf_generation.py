@@ -435,6 +435,55 @@ class TestGeneratePdfEndpoint:
         assert response.status_code == 400
         assert "Too many label items" in response.text
 
+    @patch("src.api.routes.PDFGenerator")
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_generate_pdf_with_rarities_expands_items(
+        self, mock_fetch, mock_pdf_gen, client, sample_set_data
+    ):
+        """rarities expands each set into one item per rarity, in print order."""
+        mock_fetch.return_value = sample_set_data
+
+        mock_instance = Mock()
+        mock_instance.generate.return_value = BytesIO(b"%PDF-1.4 fake pdf content")
+        mock_pdf_gen.return_value = mock_instance
+
+        response = client.post(
+            "/generate-pdf",
+            data={"set_ids": ["test-set-1"], "rarities": "mythic,common", "letters": "A"},
+        )
+
+        assert response.status_code == 200
+        passed_items = mock_pdf_gen.call_args.args[0]
+        assert [(i["rarity"], i["letter"]) for i in passed_items] == [
+            ("common", "A"),
+            ("mythic", "A"),
+        ]
+
+    def test_generate_pdf_invalid_rarities_returns_400(self, client):
+        """A rarity outside common/uncommon/rare/mythic is rejected."""
+        response = client.post(
+            "/generate-pdf",
+            data={"set_ids": ["test-set-1"], "rarities": "legendary"},
+        )
+        assert response.status_code == 400
+
+    def test_generate_pdf_rarity_cross_product_capped(self, client):
+        """Rarities count toward the MAX_INPUT_ITEMS cap like the other axes."""
+        # 5 sets x 26 letters x 4 rarities = 520 label items > 500 -> rejected,
+        # though 5 x 26 = 130 alone is fine.
+        set_ids = [f"id-{i}" for i in range(5)]
+        all_letters = ",".join(chr(c) for c in range(ord("A"), ord("Z") + 1))
+        response = client.post(
+            "/generate-pdf",
+            data={
+                "set_ids": set_ids,
+                "letters": all_letters,
+                "rarities": "common,uncommon,rare,mythic",
+            },
+        )
+        assert response.status_code == 400
+        assert "Too many label items" in response.text
+
 
 class TestGeneratePdfCropMarks:
     """The crop_marks form field reaches PDFGenerator."""

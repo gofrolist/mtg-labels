@@ -121,3 +121,60 @@ class TestBuildLabelItemsDividerTypes:
         )
         assert len(items) == 1
         assert "divider_type" not in items[0]
+
+
+class TestBuildLabelItemsRarities:
+    """Tests for rarity expansion in build_label_items()."""
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_expands_each_set_per_rarity(self, mock_fetch):
+        mock_fetch.return_value = SAMPLE_SETS
+        items = build_label_items(
+            scryfall_client, "sets", ["s1", "s2"], None, 0, rarities=["common", "rare"]
+        )
+        assert [(i["id"], i["rarity"]) for i in items] == [
+            ("s1", "common"),
+            ("s1", "rare"),
+            ("s2", "common"),
+            ("s2", "rare"),
+        ]
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_rarity_is_the_outermost_divider_axis(self, mock_fetch):
+        """Within a set, every letter and type repeats under each rarity."""
+        mock_fetch.return_value = SAMPLE_SETS
+        items = build_label_items(
+            scryfall_client,
+            "sets",
+            ["s1"],
+            None,
+            0,
+            ["A", "B"],
+            [("White", "Creature")],
+            ["rare", "mythic"],
+        )
+        assert [(i["rarity"], i["letter"], i["divider_type"]) for i in items] == [
+            ("rare", "A", "Creature"),
+            ("rare", "B", "Creature"),
+            ("mythic", "A", "Creature"),
+            ("mythic", "B", "Creature"),
+        ]
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_other_axes_carry_no_rarity(self, mock_fetch):
+        mock_fetch.return_value = SAMPLE_SETS
+        items = build_label_items(scryfall_client, "sets", ["s1"], None, 0, ["A"])
+        assert "rarity" not in items[0]
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_does_not_mutate_source_set(self, mock_fetch):
+        mock_fetch.return_value = SAMPLE_SETS
+        build_label_items(scryfall_client, "sets", ["s1"], None, 0, rarities=["rare"])
+        assert "rarity" not in SAMPLE_SETS[0]
+
+    def test_types_view_ignores_rarities(self):
+        items = build_label_items(
+            scryfall_client, "types", None, ["White:Creature"], 0, rarities=["rare"]
+        )
+        assert len(items) == 1
+        assert "rarity" not in items[0]

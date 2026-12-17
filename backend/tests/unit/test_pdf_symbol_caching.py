@@ -163,3 +163,64 @@ def test_types_view_writes_each_mana_symbol_once(icons):
         pdf = _render(items, lambda _: None, view_mode="types")
     assert _icon_forms(pdf) == 2
     assert _form_uses(pdf) == 40
+
+
+# --- Rarity tints the set icon --------------------------------------------------
+
+
+def _fill_colors(pdf) -> set[tuple[float, ...]]:
+    """Every RGB fill color set on the pages or in their forms (the ``rg`` operator)."""
+    pdf.seek(0)
+    reader = PdfReader(pdf)
+    streams = []
+    for page in reader.pages:
+        streams.append(ContentStream(page.get_contents(), reader))
+        resources = page["/Resources"].get_object()
+        assert isinstance(resources, DictionaryObject)
+        for ref in resources.get("/XObject", {}).values():
+            streams.append(ContentStream(ref.get_object(), reader))
+    return {
+        tuple(round(float(value), 3) for value in operands)
+        for stream in streams
+        for operands, operator in stream.operations
+        if operator == b"rg"
+    }
+
+
+def _rgb(hex_color: str) -> tuple[float, ...]:
+    return tuple(round(int(hex_color[i : i + 2], 16) / 255, 3) for i in (1, 3, 5))
+
+
+@pytest.mark.unit
+def test_rarity_tints_the_set_icon(icons):
+    from src.config import RARITIES
+
+    icon = icons("a")
+    items = [{**_sets(["a"])[0], "rarity": rarity} for rarity in RARITIES]
+    pdf = _render(items, lambda _: icon)
+    colors = _fill_colors(pdf)
+    for _, hex_color in RARITIES.values():
+        assert _rgb(hex_color) in colors
+
+
+@pytest.mark.unit
+def test_tinting_leaves_the_cached_drawing_black(icons, empty_svg_cache):
+    """The parsed drawing is shared across PDFs, so a tint must not leak into it."""
+    icon = icons("a")
+    _render([{**_sets(["a"])[0], "rarity": "mythic"}], lambda _: icon)
+    plain = _render(_sets(["a"]), lambda _: icon)
+    assert _rgb("#BF4427") not in _fill_colors(plain)
+
+
+@pytest.mark.unit
+def test_each_rarity_of_a_set_is_its_own_form(icons):
+    """A set's icon in two tints is two forms, each written once for its labels."""
+    icon = icons("a")
+    items = [
+        {**_sets(["a"])[0], "rarity": rarity, "letter": letter}
+        for rarity in ("rare", "mythic")
+        for letter in "ABC"
+    ]
+    pdf = _render(items, lambda _: icon)
+    assert _icon_forms(pdf) == 2
+    assert _form_uses(pdf) == 6

@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import type { AlphabetSelection } from '../../types'
+import { RARITIES } from '../../constants/rarities'
+import type { AlphabetSelection, Rarity } from '../../types'
 import { formatDividerTypeLabel, sortDividerTypeIds } from '../../utils/dividerTypes'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 
@@ -16,11 +17,14 @@ interface MatrixBuilderProps {
   selectedTypeIds: string[]
   groupedTypes: Record<string, string[]>
   alphabet: AlphabetSelection
+  /** Chosen rarities, in print order. */
+  rarities: Rarity[]
   dividersPerSet: number
   /** Selected sets expanded by their custom quantities. */
   setLabelCount: number
   totalLabels: number
   onAlphabetChange: (value: AlphabetSelection) => void
+  onRaritiesChange: (value: Rarity[]) => void
   onGoToSets: () => void
   onGoToTypes: () => void
 }
@@ -38,12 +42,14 @@ function formatReleaseDate(releasedAt: string | null | undefined): string {
 }
 
 /**
- * Builds the label matrix: the sets picked in the Sets tab crossed with the
- * types picked in the Types tab and/or alphabet letters. Each combination
- * prints one label, so a set with two types and letters A-C yields six.
+ * Builds the label matrix: the sets picked in the Sets tab crossed with
+ * rarities, the types picked in the Types tab and/or alphabet letters. Each
+ * combination prints one label, so a set with two types and letters A-C yields
+ * six, and twelve split into rare and mythic.
  *
- * Both item axes are owned by their own tab — this tab only summarizes them
- * and links back, so there is one place to change each selection.
+ * Sets and types are owned by their own tab — this tab only summarizes them
+ * and links back, so there is one place to change each selection. Rarities and
+ * letters only exist in the matrix, so they are picked here.
  */
 export function MatrixBuilder({
   selectedSetCount,
@@ -51,10 +57,12 @@ export function MatrixBuilder({
   selectedTypeIds,
   groupedTypes,
   alphabet,
+  rarities,
   dividersPerSet,
   setLabelCount,
   totalLabels,
   onAlphabetChange,
+  onRaritiesChange,
   onGoToSets,
   onGoToTypes,
 }: MatrixBuilderProps) {
@@ -70,13 +78,24 @@ export function MatrixBuilder({
     sampleSet?.name ?? (selectedSetCount === 0 ? 'Secrets of Strixhaven' : 'Selected set')
   const sampleTypeLine =
     orderedTypeIds.length > 0 ? formatDividerTypeLabel(orderedTypeIds[0]) : null
-  const sampleCodeLine = sampleSet
-    ? [sampleSet.code.toUpperCase(), formatReleaseDate(sampleSet.releasedAt)]
-        .filter(Boolean)
-        .join(' - ')
-    : selectedSetCount === 0
-      ? 'STX - April 2021'
-      : ''
+  const sampleRarity = RARITIES.find(r => r.id === rarities[0]) ?? null
+  const sampleCode = sampleSet ? sampleSet.code.toUpperCase() : selectedSetCount === 0 ? 'STX' : ''
+  // Like the PDF: a type takes the second line; otherwise the rarity, then the
+  // release date, follows the set code.
+  const sampleCodeLine = [
+    sampleCode,
+    sampleRarity
+      ? sampleRarity.label
+      : sampleSet
+        ? formatReleaseDate(sampleSet.releasedAt)
+        : selectedSetCount === 0
+          ? 'April 2021'
+          : '',
+  ]
+    .filter(Boolean)
+    .join(' - ')
+  const toggleRarity = (id: Rarity) =>
+    onRaritiesChange(rarities.includes(id) ? rarities.filter(r => r !== id) : [...rarities, id])
 
   const axisButtonClasses =
     'flex items-center justify-between gap-2 bg-mtg-card-bg border border-mtg-border rounded-md px-3 py-2 text-sm text-mtg-text hover:bg-mtg-hover-bg focus-visible:ring-2 focus-visible:ring-mtg-accent'
@@ -86,11 +105,11 @@ export function MatrixBuilder({
       <div className="rounded-lg border border-mtg-border bg-mtg-card-bg p-4">
         <h2 className="text-base font-medium text-mtg-text mb-1">Matrix</h2>
         <p className="text-sm text-mtg-text-muted mb-4">
-          Every selected set is printed once per type and once per letter. Leave an axis empty to
+          Every selected set is printed once per rarity, type and letter. Leave an axis empty to
           drop it from the matrix.
         </p>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {/* Sets axis — owned by the Sets tab, summarized here. */}
           <div className="flex flex-col gap-2">
             <span className="text-sm text-mtg-text">Sets</span>
@@ -138,6 +157,43 @@ export function MatrixBuilder({
               <span className="text-xs text-mtg-text-muted shrink-0">Edit in Types</span>
             </button>
           </div>
+
+          {/* Rarities axis */}
+          <fieldset className="flex flex-col gap-2 min-w-0">
+            <legend className="text-sm text-mtg-text flex items-center gap-1 mb-2">
+              Rarities
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
+                title="Print one label per rarity for each selected set, e.g. STX - Rare. The set symbol prints in the rarity's color."
+              >
+                ?
+              </span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {RARITIES.map(rarity => (
+                <label
+                  key={rarity.id}
+                  className="flex items-center gap-1.5 bg-mtg-card-bg border border-mtg-border rounded-md px-2 py-1.5 text-sm text-mtg-text cursor-pointer hover:bg-mtg-hover-bg has-[:checked]:border-mtg-accent"
+                >
+                  <input
+                    type="checkbox"
+                    checked={rarities.includes(rarity.id)}
+                    onChange={() => toggleRarity(rarity.id)}
+                    className="w-4 h-4 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer"
+                  />
+                  {/* On white, as it prints: the common tint is near black. */}
+                  <span
+                    aria-hidden="true"
+                    className="rounded-sm bg-white px-0.5 leading-none"
+                    style={{ color: rarity.color }}
+                  >
+                    ✦
+                  </span>
+                  {rarity.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {/* Letters axis */}
           <div className="flex flex-col gap-2">
@@ -227,13 +283,23 @@ export function MatrixBuilder({
             {letters.length > 0 && (
               <span className="font-serif font-bold text-lg">{letters[0]}</span>
             )}
-            <span className="text-lg leading-none">✦</span>
+            <span
+              data-testid="preview-set-symbol"
+              className="text-lg leading-none"
+              style={sampleRarity ? { color: sampleRarity.color } : undefined}
+            >
+              ✦
+            </span>
           </div>
         </div>
         <p className="text-xs text-mtg-text-muted mt-2">
           {sampleTypeLine
             ? 'The type replaces the set code and release date, and puts the color’s mana symbol on the left.'
             : 'Pick types in the Types tab to replace the set code and release date with a color and card type.'}
+          {sampleRarity &&
+            (sampleTypeLine
+              ? ' The set symbol takes the rarity’s color.'
+              : ' The rarity replaces the release date, and the set symbol takes its color.')}
         </p>
       </div>
     </div>

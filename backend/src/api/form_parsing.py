@@ -14,6 +14,7 @@ from src.config import (
     MAX_ITEM_LENGTH,
     MAX_LABELS_PER_AXIS,
     MAX_TEMPLATE_DIMENSION,
+    RARITIES,
     logger,
 )
 
@@ -126,6 +127,41 @@ def parse_divider_types(raw: str | None) -> list[tuple[str, str]]:
             detail=f"Too many divider types. Maximum is {MAX_INPUT_ITEMS}.",
         )
     return pairs
+
+
+def parse_rarities(raw: str | None) -> list[str]:
+    """Parse the ``rarities`` form value into rarity keys, in print order.
+
+    The value is a comma-separated list of ``RARITIES`` keys (``common``,
+    ``uncommon``, ``rare``, ``mythic``), case-insensitive. The result follows
+    ``RARITIES`` order whatever order they were sent in, so a set's rarity
+    dividers always print common first.
+
+    Args:
+        raw: Comma-separated rarity keys, or ``None``/empty.
+
+    Returns:
+        The distinct rarities in ``RARITIES`` order (empty if no input).
+
+    Raises:
+        HTTPException: 400 if the value is too long or names an unknown rarity.
+    """
+    if not raw:
+        return []
+    if len(raw) > 200:
+        raise HTTPException(status_code=400, detail="Rarities value too long.")
+    requested: set[str] = set()
+    for raw_token in raw.split(","):
+        token = raw_token.strip().lower()
+        if not token:
+            continue
+        if token not in RARITIES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid rarity '{raw_token.strip()}'. Use {', '.join(RARITIES)}.",
+            )
+        requested.add(token)
+    return [rarity for rarity in RARITIES if rarity in requested]
 
 
 _CUSTOM_TEMPLATE_REQUIRED = (

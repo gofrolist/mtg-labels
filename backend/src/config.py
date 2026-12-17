@@ -250,6 +250,17 @@ CROP_MARK_CROSS_LINE_WIDTH = 0.3
 LETTER_FONT_SCALE = float(os.getenv("LETTER_FONT_SCALE", "0.5"))
 LETTER_MAX_FONT_SIZE = float(os.getenv("LETTER_MAX_FONT_SIZE", "40"))
 
+# --- Rarity Dividers ---
+# Rarities the matrix can split a set into, in the order they print, with the
+# name the label shows and the color its set symbol is tinted (the colors
+# Keyrune, the set-symbol font, uses for the symbol on a card).
+RARITIES: dict[str, tuple[str, str]] = {
+    "common": ("Common", "#1A1718"),
+    "uncommon": ("Uncommon", "#707883"),
+    "rare": ("Rare", "#A58E4A"),
+    "mythic": ("Mythic", "#BF4427"),
+}
+
 # --- Current Template Selection ---
 # The template used when a request names none (or an unknown one): a LABEL_TEMPLATES key.
 CURRENT_LABEL_TEMPLATE = os.getenv("CURRENT_LABEL_TEMPLATE", "avery5160")
