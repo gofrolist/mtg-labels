@@ -260,6 +260,7 @@ function App() {
             alphabet={selection.alphabet}
             rarities={selection.rarities}
             cropMarks={selection.cropMarks}
+            labelLayout={labelLayoutsApi.selectedLayout}
           />
         }
       />
