@@ -9,6 +9,11 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { FONT_IDS, ICON_FIELD_IDS, TEXT_FIELD_IDS } from '../types/labelLayout'
+import {
+  MAX_LAYOUT_JSON_LENGTH,
+  MAX_NAME_LENGTH,
+  MAX_TEMPLATE_LENGTH,
+} from '../utils/layoutValidation'
 import { MAX_DATE_FORMAT_LENGTH } from '../utils/layoutEngine/template'
 
 const frontend = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
@@ -65,5 +70,11 @@ describe('label layout ids match the backend', () => {
 
   it('uses the same date format limit', () => {
     expect(MAX_DATE_FORMAT_LENGTH).toBe(data.limits.maxDateFormatLength)
+  })
+
+  it('validates with the backend limits', () => {
+    expect(MAX_LAYOUT_JSON_LENGTH).toBe(data.limits.maxLayoutJsonLength)
+    expect(MAX_TEMPLATE_LENGTH).toBe(data.limits.maxTemplateLength)
+    expect(MAX_NAME_LENGTH).toBe(data.limits.maxNameLength)
   })
 })
