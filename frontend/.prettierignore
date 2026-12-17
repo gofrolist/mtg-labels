@@ -12,3 +12,7 @@ src/api/queries
 
 # Written by release-please on each release
 CHANGELOG.md
+
+# Copies of backend label-layout data (bun run layout:sync); compared byte-for-byte
+src/data/*.json
+public/mana

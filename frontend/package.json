@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "api:gen": "orval",
-    "api:gen:watch": "orval --watch"
+    "api:gen:watch": "orval --watch",
+    "layout:sync": "mkdir -p public/fonts public/mana src/data && cp ../backend/fonts/*.ttf ../backend/fonts/*.txt public/fonts/ && cp ../backend/static/images/mana_*.svg public/mana/ && cp ../backend/tests/fixtures/label_layouts/font-metrics.json ../backend/tests/fixtures/label_layouts/label-fields.json src/data/"
   },
   "dependencies": {
     "@sentry/react": "^11.25.0",
