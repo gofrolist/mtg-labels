@@ -378,7 +378,8 @@ def create_app(
             f"Generating PDF for view_mode: {view_mode}, "
             f"{len(set_ids or [])} set IDs, {len(card_type_ids or [])} card type IDs, "
             f"template: {label_template}, placeholders: {placeholders}, crop marks: {crop_marks}, "
-            f"label layout: {parsed_layout.id if parsed_layout else 'classic'}"
+            # Never the layout's own id: it is user text (newlines and all).
+            f"label layout: {'custom' if parsed_layout else 'classic'}"
         )
 
         # Calculate how many placeholders (empty labels) to insert at the start.

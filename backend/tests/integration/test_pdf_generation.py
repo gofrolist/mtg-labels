@@ -1,5 +1,6 @@
 """Integration tests for PDF generation endpoint."""
 
+import logging
 from io import BytesIO
 from unittest.mock import Mock, patch
 
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.api.rate_limit import RateLimiter
 from src.api.routes import create_app
+from src.label_layouts.model import MAX_LAYOUT_JSON_LENGTH
 
 # These tests focus on PDF generation correctness, not rate limiting, and the
 # module-level app is shared by 18+ tests all driving /generate-pdf from the
@@ -566,3 +568,39 @@ class TestGeneratePdfLabelLayout:
         )
         assert response.status_code == 400
         assert fragment in response.text
+
+    @pytest.mark.parametrize(
+        "raw, fragment",
+        [
+            (_LAYOUT + " " * MAX_LAYOUT_JSON_LENGTH, "Label layout too large"),
+            ("   \n\t ", "Invalid label layout"),
+        ],
+    )
+    def test_oversize_or_blank_layout_is_a_400(self, client, raw, fragment):
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": raw}
+        )
+        assert response.status_code == 400
+        assert fragment in response.text
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_empty_layout_means_classic(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": ""}
+        )
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"] is None
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_the_layouts_own_id_is_not_logged(self, mock_pdf_gen, client, caplog):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        layout = _LAYOUT.replace('"id":"mine"', '"id":"x\\nFAKE LOG LINE"')
+        with caplog.at_level(logging.INFO):
+            response = client.post(
+                "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": layout}
+            )
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"].id == "x\nFAKE LOG LINE"
+        assert "FAKE LOG LINE" not in caplog.text
+        assert "label layout: custom" in caplog.text

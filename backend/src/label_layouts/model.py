@@ -25,6 +25,7 @@ MAX_TEMPLATE_LENGTH = 200  # a text block's template, and each fallback
 # this many characters before it is fitted: ``{name}`` repeated in a short
 # template can otherwise resolve to thousands.
 MAX_RESOLVED_TEXT_LENGTH = 200
+MAX_NAME_LENGTH = 64  # font ids and condition fields, so an unknown one is short to echo
 _EDGE_TOLERANCE = 1e-6
 
 
@@ -40,7 +41,7 @@ class _Model(BaseModel):
 
 
 class Condition(_Model):
-    field: str
+    field: str = Field(max_length=MAX_NAME_LENGTH)
     present: bool
 
     @field_validator("field")
@@ -75,7 +76,7 @@ class TextBlock(_BlockBase):
     fallbacks: list[Annotated[str, Field(min_length=1, max_length=MAX_TEMPLATE_LENGTH)]] = Field(
         default_factory=list, max_length=5
     )
-    font: str
+    font: str = Field(max_length=MAX_NAME_LENGTH)
     size: float = Field(ge=4, le=72)
     min_size: float = Field(default=4, ge=4, le=72)
     uppercase: bool = False

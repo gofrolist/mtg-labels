@@ -99,6 +99,21 @@ def test_rejects(raw, fragment):
     assert fragment in str(error.value)
 
 
+@pytest.mark.parametrize(
+    "block",
+    [
+        _text(font="F" * 30_000),
+        _text(showWhen=[{"field": "f" * 30_000, "present": True}]),
+    ],
+)
+def test_a_long_unknown_name_is_not_echoed_back(block):
+    with pytest.raises(LabelLayoutError) as error:
+        parse_label_layout(_layout(block))
+    message = str(error.value)
+    assert "at most 64 characters" in message
+    assert len(message) < 200
+
+
 def test_hide_is_an_overflow_mode():
     [block] = LabelLayout.model_validate_json(_layout(_text(overflow="hide"))).blocks
     assert isinstance(block, TextBlock) and block.overflow == "hide"
