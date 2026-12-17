@@ -4,7 +4,11 @@ import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
 import { pageSizeKey } from '../../utils/templateUtils'
-import { customTemplateError } from '../../utils/templateValidation'
+import {
+  customTemplateError,
+  isLabelTooShort,
+  minLabelHeight,
+} from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
@@ -100,6 +104,8 @@ export function TemplateCustomizer({
 
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
+  const minHeight = minLabelHeight(template.unit)
+  const tooShort = isLabelTooShort(template)
 
   return (
     <div
@@ -415,6 +421,13 @@ export function TemplateCustomizer({
                     min={0.1}
                   />
                 </div>
+                <p
+                  role="status"
+                  className={`mt-2 text-xs ${tooShort ? 'text-amber-600 dark:text-amber-400' : 'text-mtg-text-muted'}`}
+                >
+                  Minimum height: {minHeight} {template.unit}
+                  {tooShort && '. Shorter labels push the set code and date past the bottom edge.'}
+                </p>
               </SettingsCard>
             </div>
 

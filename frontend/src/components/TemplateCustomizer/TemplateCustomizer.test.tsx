@@ -57,6 +57,19 @@ beforeAll(() => {
 })
 
 describe('TemplateCustomizer', () => {
+  it('shows the minimum label height, and a warning below it', () => {
+    renderCustomizer(cmTemplate)
+    expect(screen.getByText('Minimum height: 1.52 cm')).toBeInTheDocument()
+    expect(screen.queryByText(/past the bottom edge/)).not.toBeInTheDocument()
+  })
+
+  it('warns when the label is shorter than its content', () => {
+    renderCustomizer({ ...cmTemplate, labelHeight: 1 })
+    expect(
+      screen.getByText(/Minimum height: 1\.52 cm\. .*past the bottom edge/)
+    ).toBeInTheDocument()
+  })
+
   it('shows a template stored in centimetres with cm selected', () => {
     renderCustomizer(cmTemplate)
     expect(screen.getByLabelText('Unit')).toHaveValue('cm')
