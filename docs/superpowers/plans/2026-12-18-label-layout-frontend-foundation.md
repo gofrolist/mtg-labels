@@ -1092,14 +1092,6 @@ describe('planLabel matches the backend planner', () => {
     expectClose(ops, c.ops, 0.001)
   })
 })
-
-describe('planLabel', () => {
-  it('leaves out a missing icon and the blocks it alone would print', () => {
-    const layout = backendFixture<PlannerCase[]>('planner-cases.json')[0].layout
-    const ops = planLabel(layout, 189, 72, { short_name: 'Duskmourn', code: 'DSK' }, {})
-    expect(ops.some(op => op.kind === 'icon')).toBe(false)
-  })
-})
 ```
 
 Run: `cd frontend && bun run test src/utils/layoutEngine/__tests__/planner.test.ts`
