@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from './LabelLayoutPicker'
+import { LabelLayoutPicker } from './LabelLayoutPicker'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import { labelGeometry } from '../../utils/templateUtils'
 
@@ -28,13 +28,9 @@ const layoutJson = JSON.stringify({
 
 function setup(geo = geometry) {
   const hook = renderHook(() => useLabelLayouts())
-  const view = render(
-    <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
-  )
+  const view = render(<LabelLayoutPicker api={hook.result.current} geometry={geo} samples={[]} />)
   const rerender = () =>
-    view.rerender(
-      <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
-    )
+    view.rerender(<LabelLayoutPicker api={hook.result.current} geometry={geo} samples={[]} />)
   return { hook, view, rerender }
 }
 
@@ -51,6 +47,26 @@ describe('LabelLayoutPicker', () => {
     expect(screen.getByLabelText('Label layout')).toHaveValue('classic')
     const texts = [...view.container.querySelectorAll('text')].map(t => t.textContent)
     expect(texts[0]).toBe('Duskmourn: House of Horror')
+  })
+
+  it('previews the first sample set with its icon', () => {
+    const hook = renderHook(() => useLabelLayouts())
+    const view = render(
+      <LabelLayoutPicker
+        api={hook.result.current}
+        geometry={geometry}
+        samples={[
+          {
+            id: 's',
+            item: { name: 'Bloomburrow', code: 'blb', released_at: '2024-08-02' },
+            iconUri: 'data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2010%2010%22%3E%3C%2Fsvg%3E',
+          },
+        ]}
+      />
+    )
+    const texts = [...view.container.querySelectorAll('text')].map(t => t.textContent)
+    expect(texts[0]).toBe('Bloomburrow')
+    expect(view.container.querySelector('image')).not.toBeNull()
   })
 
   it('imports a layout from a file, selects it and previews it', async () => {

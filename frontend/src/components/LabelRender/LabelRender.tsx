@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import type { IconSizes, LabelLayout, LabelValues } from '../../types/labelLayout'
+import type { LabelLayout, LabelValues } from '../../types/labelLayout'
 import { planLabel } from '../../utils/layoutEngine/planner'
-import type { LabelIcons } from '../../utils/labelIcons'
+import { iconSizes, type LabelIcons } from '../../utils/labelIcons'
 
 interface LabelRenderProps {
   layout: LabelLayout
@@ -29,13 +29,10 @@ export function LabelRender({
   scale,
   className,
 }: LabelRenderProps) {
-  const ops = useMemo(() => {
-    const sizes: IconSizes = {}
-    for (const [source, icon] of Object.entries(icons ?? {})) {
-      if (icon) sizes[source as keyof IconSizes] = [icon.width, icon.height]
-    }
-    return planLabel(layout, width, height, values, sizes)
-  }, [layout, width, height, values, icons])
+  const ops = useMemo(
+    () => planLabel(layout, width, height, values, iconSizes(icons)),
+    [layout, width, height, values, icons]
+  )
 
   return (
     <svg

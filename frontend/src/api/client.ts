@@ -46,7 +46,7 @@ export async function customFetch<T>(url: string, init?: RequestInit): Promise<T
   } as T
 }
 
-interface GeneratePDFOptions {
+export interface GeneratePDFOptions {
   setIds?: string[]
   cardTypeIds?: string[]
   template: string

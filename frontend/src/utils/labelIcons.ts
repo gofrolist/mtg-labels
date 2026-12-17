@@ -1,4 +1,4 @@
-import type { IconFieldId } from '../types/labelLayout'
+import type { IconFieldId, IconSizes } from '../types/labelLayout'
 
 /** An icon a label can draw: where to load it and its intrinsic size (any unit). */
 export interface LabelIcon {
@@ -48,4 +48,13 @@ const MANA: Record<string, [string, number, number]> = {
 export function manaIcon(color: string): LabelIcon | undefined {
   const entry = Object.prototype.hasOwnProperty.call(MANA, color) ? MANA[color] : undefined
   return entry && { uri: `/mana/${entry[0]}`, width: entry[1], height: entry[2] }
+}
+
+/** The intrinsic size of each icon that will print, as the planner takes them. */
+export function iconSizes(icons: LabelIcons | undefined): IconSizes {
+  const sizes: IconSizes = {}
+  for (const [source, icon] of Object.entries(icons ?? {})) {
+    if (icon) sizes[source as IconFieldId] = [icon.width, icon.height]
+  }
+  return sizes
 }

@@ -3,9 +3,9 @@ import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../ty
 import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
-import type { LabelItem } from '../../types/labelLayout'
+import type { LayoutSample } from '../../types/labelLayout'
 import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
-import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from '../LabelLayoutPicker/LabelLayoutPicker'
+import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import {
   customTemplateError,
@@ -38,9 +38,8 @@ interface TemplateCustomizerProps {
   onTemplateChange: (templateId: string | null) => void
   /** Saved label layouts; the Label Layout card shows only when given. */
   labelLayoutsApi?: LabelLayoutsApi
-  /** The label the layout preview shows, and its set icon. */
-  layoutSample?: LabelItem
-  layoutSampleIconUri?: string
+  /** Sets the layout preview and editor can show (the first is previewed). */
+  layoutSamples?: LayoutSample[]
 }
 
 export function TemplateCustomizer({
@@ -59,8 +58,7 @@ export function TemplateCustomizer({
   onPlaceholdersChange,
   onTemplateChange,
   labelLayoutsApi,
-  layoutSample,
-  layoutSampleIconUri,
+  layoutSamples,
 }: TemplateCustomizerProps) {
   const loadTemplateId = useId()
   const unitId = useId()
@@ -279,8 +277,7 @@ export function TemplateCustomizer({
               <LabelLayoutPicker
                 api={labelLayoutsApi}
                 geometry={geometry}
-                sample={layoutSample ?? DEFAULT_LAYOUT_SAMPLE}
-                sampleIconUri={layoutSampleIconUri}
+                samples={layoutSamples ?? []}
               />
             </div>
           )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { iconFromUri, manaIcon, svgIntrinsicSize } from '../labelIcons'
+import { iconFromUri, iconSizes, manaIcon, svgIntrinsicSize } from '../labelIcons'
 import { svgDataUri } from '../../hooks/useSetIcons'
 
 describe('svgIntrinsicSize', () => {
@@ -39,5 +39,17 @@ describe('manaIcon', () => {
     expect(manaIcon('Purple')).toBeUndefined()
     expect(manaIcon('constructor')).toBeUndefined()
     expect(manaIcon('toString')).toBeUndefined()
+  })
+})
+
+describe('iconSizes', () => {
+  it('lists each icon that will print with its intrinsic size', () => {
+    expect(
+      iconSizes({
+        set_symbol: { uri: 'a', width: 30, height: 20 },
+        mana_symbol: { uri: 'b', width: 54, height: 100 },
+      })
+    ).toEqual({ set_symbol: [30, 20], mana_symbol: [54, 100] })
+    expect(iconSizes(undefined)).toEqual({})
   })
 })

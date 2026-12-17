@@ -1,21 +1,22 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CLASSIC_ID, type LabelGeometry, type LabelItem } from '../../types/labelLayout'
+import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { labelFields } from '../../utils/layoutEngine/fields'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
-import { iconFromUri, type LabelIcons } from '../../utils/labelIcons'
+import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
 import { inputClasses } from '../TemplateCustomizer/NumField'
 
-/** The label previewed when no set is selected: a long name shows the fitting rules. */
+/** The label previewed when the app has no sets yet: a long name shows the fitting rules. */
 // eslint-disable-next-line react-refresh/only-export-components -- a constant tied to this picker
-export const DEFAULT_LAYOUT_SAMPLE: LabelItem = {
-  name: 'Duskmourn: House of Horror',
-  code: 'dsk',
-  released_at: '2024-09-27',
-  set_type: 'expansion',
+export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
+  item: {
+    name: 'Duskmourn: House of Horror',
+    code: 'dsk',
+    released_at: '2024-09-27',
+    set_type: 'expansion',
+  },
 }
 
 const PREVIEW_WIDTH_PX = 280
@@ -25,20 +26,15 @@ const buttonClasses =
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
   geometry: LabelGeometry
-  sample: LabelItem
-  sampleIconUri?: string
+  /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
+  samples: LayoutSample[]
 }
 
 /**
  * Pick the layout labels print with (Classic or a saved one), import and export
  * layouts as JSON, and preview a sample label with the current template.
  */
-export function LabelLayoutPicker({
-  api,
-  geometry,
-  sample,
-  sampleIconUri,
-}: LabelLayoutPickerProps) {
+export function LabelLayoutPicker({ api, geometry, samples }: LabelLayoutPickerProps) {
   const selectId = useId()
   const [error, setError] = useState<string | null>(null)
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
@@ -75,11 +71,8 @@ export function LabelLayoutPicker({
     if (focusAfter === 'delete') deleteRef.current?.focus()
     if (focusAfter === 'select') selectRef.current?.focus()
   }, [focusAfter])
-  const values = useMemo(() => labelFields(sample, 'sets'), [sample])
-  const icons = useMemo<LabelIcons>(
-    () => (sampleIconUri ? { set_symbol: iconFromUri(sampleIconUri) } : {}),
-    [sampleIconUri]
-  )
+  const sample = samples[0] ?? DEFAULT_LAYOUT_SAMPLE
+  const { values, icons } = useMemo(() => sampleLabel(sample, 'set'), [sample])
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return

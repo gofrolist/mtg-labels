@@ -7,7 +7,7 @@ import { useTypeSelection } from './hooks/useTypeSelection'
 import { useSetIcons } from './hooks/useSetIcons'
 import { useCustomTemplates } from './hooks/useCustomTemplates'
 import { useLabelLayouts } from './hooks/useLabelLayouts'
-import type { LabelItem } from './types/labelLayout'
+import type { LayoutSample } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
@@ -39,6 +39,9 @@ import { ErrorDisplay } from './components/ErrorDisplay'
 import { EmptyState, NoSearchResults } from './components/EmptyState/EmptyState'
 import { LoadingSkeleton } from './components/LoadingSkeleton'
 import type { MTGSet, ViewMode } from './types'
+
+/** The most selected sets offered as layout samples. */
+const MAX_LAYOUT_SAMPLES = 20
 
 function App() {
   const { data: setsResponse, isLoading: setsLoading, error: setsError } = useGetSets()
@@ -131,13 +134,26 @@ function App() {
     return first ? { name: first.name, code: first.code, releasedAt: first.released_at } : null
   }, [rawSets, selection.selectedSetIds])
 
-  // The Label Layout card previews the first selected set (resolved against the
-  // unfiltered list, like the Matrix sample) with its icon.
-  const layoutSample = useMemo((): { item: LabelItem; iconUri?: string } | null => {
-    const first = rawSets.find(s => s.id === selection.selectedSetIds[0])
-    return first
-      ? { item: first, iconUri: setIconsMap?.[first.id] ?? first.icon_svg_uri ?? undefined }
-      : null
+  // The Label Layout card and editor preview the selected sets (resolved against
+  // the unfiltered list, like the Matrix sample), then the set with the longest
+  // name, which shows how a layout shortens text.
+  const layoutSamples = useMemo((): LayoutSample[] => {
+    const byId = new Map(rawSets.map(s => [s.id, s]))
+    const toSample = (s: MTGSet): LayoutSample => ({
+      id: s.id,
+      item: s,
+      iconUri: setIconsMap?.[s.id] ?? s.icon_svg_uri ?? undefined,
+    })
+    const samples = selection.selectedSetIds.slice(0, MAX_LAYOUT_SAMPLES).flatMap(id => {
+      const set = byId.get(id)
+      return set ? [toSample(set)] : []
+    })
+    const longest = rawSets.reduce<MTGSet | undefined>(
+      (best, s) => (best && best.name.length >= s.name.length ? best : s),
+      undefined
+    )
+    if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))
+    return samples
   }, [rawSets, selection.selectedSetIds, setIconsMap])
 
   const clearSearch = () => setSearchQuery('')
@@ -283,8 +299,7 @@ function App() {
             onPlaceholdersChange={setPlaceholders}
             onTemplateChange={setTemplate}
             labelLayoutsApi={labelLayoutsApi}
-            layoutSample={layoutSample?.item}
-            layoutSampleIconUri={layoutSample?.iconUri}
+            layoutSamples={layoutSamples}
           />
         )}
       </Suspense>

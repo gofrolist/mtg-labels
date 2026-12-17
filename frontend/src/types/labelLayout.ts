@@ -150,3 +150,13 @@ export interface LabelItem {
   type?: string | null
   color?: string | null
 }
+
+/**
+ * A set the layout preview and editor can show. `id` is Scryfall's set id: without
+ * it the real PDF can't be requested (the built-in sample has none).
+ */
+export interface LayoutSample {
+  id?: string
+  item: LabelItem
+  iconUri?: string
+}
