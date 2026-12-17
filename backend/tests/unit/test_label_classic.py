@@ -1,3 +1,5 @@
+import itertools
+
 import pytest
 
 from src.config import LABEL_TEMPLATES
@@ -72,3 +74,34 @@ def test_a_label_shorter_than_the_text_still_gets_a_valid_layout():
     assert LabelLayout.model_validate(layout.model_dump(mode="json")) == layout
     # The second line starts below a 20 pt label, so it is left out.
     assert "subtitle" not in [block.id for block in layout.blocks]
+
+
+def test_subtitle_baseline_matches_the_legacy_position():
+    template = LABEL_TEMPLATES["avery5160"]
+    layout = classic_layout(template)
+    subtitle = next(b for b in layout.blocks if b.id == "subtitle")
+    assert isinstance(subtitle, TextBlock)
+    ascent = font_metrics("SourceSansProRegular").ascent
+    baseline = subtitle.y * template["label_height"] + ascent * subtitle.size
+    assert baseline == pytest.approx(template["label_margin_y"] + 11 + 11 + 4)
+
+
+def test_any_positive_template_gets_a_valid_layout():
+    base = LABEL_TEMPLATES["avery5160"]
+    sweep = itertools.product(
+        (1, 20, 45, 60, 189, 2000),
+        (1, 7.2, 10, 20, 48, 2000),
+        (0.01, 5, 7.2, 100, 2000),
+        (0.01, 5, 7.19, 7.2, 9.99, 100, 2000),
+    )
+    for width, height, margin_x, margin_y in sweep:
+        template = {
+            **base,
+            "label_width": float(width),
+            "label_height": float(height),
+            "label_margin_x": float(margin_x),
+            "label_margin_y": float(margin_y),
+        }
+        layout = classic_layout(template)
+        assert layout.blocks, template
+        assert LabelLayout.model_validate(layout.model_dump(mode="json")) == layout, template

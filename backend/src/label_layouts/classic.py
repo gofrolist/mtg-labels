@@ -27,6 +27,25 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
     height = template["label_height"]
     margin_x = template["label_margin_x"]
     margin_y = template["label_margin_y"]
+    blocks = _classic_blocks(width, height, margin_x, margin_y)
+    if not blocks:
+        # Margins ate the label: the legacy renderer still printed, so print
+        # edge to edge instead of failing on an empty layout.
+        margin_x = margin_y = 0.0
+        blocks = _classic_blocks(width, height, margin_x, margin_y)
+    narrow = width < NARROW_LABEL_WIDTH
+    return LabelLayout(
+        version=1,
+        id=CLASSIC_ID,
+        name="Classic",
+        gap=3.0 if narrow else 5.0,
+        blocks=blocks,
+    )
+
+
+def _classic_blocks(
+    width: float, height: float, margin_x: float, margin_y: float
+) -> list[TextBlock | IconBlock]:
 
     narrow = width < NARROW_LABEL_WIDTH
     symbol_w = min(SET_SYMBOL_MAX_WIDTH, width * 0.4) if narrow else SET_SYMBOL_MAX_WIDTH
@@ -59,7 +78,9 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
         if bottom > height:
             anchor = "top"
         y0, y1 = max(top, 0.0), min(bottom, height)
-        return y0 / height, max(y1 - y0, _MIN_FRACTION * height) / height, anchor
+        if y1 - y0 < _MIN_FRACTION * height:
+            return None  # a sliver can't hold printable text or an icon
+        return y0 / height, (y1 - y0) / height, anchor
 
     def text_line(
         block_id: str,
@@ -203,10 +224,4 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
                 )
             )
 
-    return LabelLayout(
-        version=1,
-        id=CLASSIC_ID,
-        name="Classic",
-        gap=gap,
-        blocks=[block for block in blocks if block is not None],
-    )
+    return [block for block in blocks if block is not None]
