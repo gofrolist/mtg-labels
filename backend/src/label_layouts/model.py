@@ -26,6 +26,8 @@ MAX_TEMPLATE_LENGTH = 200  # a text block's template, and each fallback
 # template can otherwise resolve to thousands.
 MAX_RESOLVED_TEXT_LENGTH = 200
 MAX_NAME_LENGTH = 64  # font ids and condition fields, so an unknown one is short to echo
+# An error message is cut to this many characters: it is sent back and logged.
+MAX_ERROR_MESSAGE_LENGTH = 300
 _EDGE_TOLERANCE = 1e-6
 
 
@@ -138,6 +140,12 @@ class LabelLayoutError(ValueError):
     """A label layout the backend can't use; the message is for the user."""
 
 
+def _clean(text: str, limit: int) -> str:
+    """``text`` safe to echo and log: control characters replaced, cut to ``limit``."""
+    printable = "".join(char if char.isprintable() else "?" for char in text)
+    return printable if len(printable) <= limit else printable[: limit - 3] + "..."
+
+
 def parse_label_layout(raw: str) -> LabelLayout:
     """Parse and validate a layout sent as JSON."""
     if len(raw) > MAX_LAYOUT_JSON_LENGTH:
@@ -146,8 +154,16 @@ def parse_label_layout(raw: str) -> LabelLayout:
         return LabelLayout.model_validate_json(raw)
     except ValidationError as error:
         first = error.errors()[0]
-        where = ".".join(str(part) for part in first["loc"])
-        message = first["msg"].removeprefix("Value error, ")
+        # The location can hold a key the user sent (an unknown key), and some
+        # messages quote the user's input (an unknown block type): both are
+        # user text, of any length and with newlines.
+        where = ".".join(_clean(str(part), MAX_NAME_LENGTH) for part in first["loc"])
+        if first["type"] == "union_tag_invalid":
+            expected = first.get("ctx", {}).get("expected_tags", "")
+            message = f"Unknown block type; expected one of {expected}"
+        else:
+            message = first["msg"].removeprefix("Value error, ")
+        message = _clean(message, MAX_ERROR_MESSAGE_LENGTH)
         raise LabelLayoutError(
             f"Invalid label layout{f' at {where}' if where else ''}: {message}"
         ) from None

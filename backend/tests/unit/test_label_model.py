@@ -114,6 +114,22 @@ def test_a_long_unknown_name_is_not_echoed_back(block):
     assert len(message) < 200
 
 
+@pytest.mark.parametrize(
+    "block",
+    [
+        _text(**{"evil\nFAKE LOG LINE " + "A" * 30_000: 1}),
+        _text(type="x\nFAKE LOG LINE " + "B" * 30_000),
+        _text(font="x\nFAKE LOG LINE"),
+    ],
+)
+def test_user_text_in_an_error_is_short_and_on_one_line(block):
+    with pytest.raises(LabelLayoutError) as error:
+        parse_label_layout(_layout(block))
+    message = str(error.value)
+    assert "\n" not in message
+    assert len(message) < 200
+
+
 def test_hide_is_an_overflow_mode():
     [block] = LabelLayout.model_validate_json(_layout(_text(overflow="hide"))).blocks
     assert isinstance(block, TextBlock) and block.overflow == "hide"

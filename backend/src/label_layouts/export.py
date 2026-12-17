@@ -46,8 +46,12 @@ def font_metrics_table() -> dict:
     table: dict[str, dict] = {}
     for face in FONTS.values():
         font_face = pdfmetrics.getFont(face.id).face  # type: ignore[attr-defined]
+        # Advances go out unrounded: each is a multiple of 1/256 (exact in JSON
+        # and in a double), and the frontend sums them exactly like text_fit
+        # does. Rounding (Inter's 2048-unit advances need 8 decimals) would let
+        # its fitting decisions drift from the backend's at the boundary.
         widths = {
-            str(codepoint): _round(font_face.charWidths[codepoint])
+            str(codepoint): font_face.charWidths[codepoint]
             for codepoint in _CODEPOINTS
             if codepoint in font_face.charWidths
         }
@@ -57,7 +61,7 @@ def font_metrics_table() -> dict:
             "ascent": _round(font_face.ascent / 1000),
             "descent": _round(font_face.descent / 1000),
             "capHeight": _round(font_face.capHeight / 1000),
-            "defaultWidth": _round(font_face.defaultWidth),
+            "defaultWidth": font_face.defaultWidth,
             "widths": widths,
         }
     return table
