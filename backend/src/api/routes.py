@@ -17,6 +17,7 @@ from src.api.dependencies import setup_error_handlers
 from src.api.form_parsing import (
     parse_custom_template,
     parse_divider_types,
+    parse_label_layout_field,
     parse_letters,
     parse_rarities,
     validate_id_list,
@@ -307,6 +308,7 @@ def create_app(
         divider_types: str | None = Form(None),
         rarities: str | None = Form(None),
         crop_marks: bool = Form(False),
+        label_layout: str | None = Form(None),
     ) -> Response:
         """
         Generate PDF with labels for selected sets or card types.
@@ -325,6 +327,8 @@ def create_app(
                 mythic), each printed as its own label per set (sets view only)
             crop_marks: Print cut guides in the page margins, for plain sticker
                 paper cut by hand
+            label_layout: JSON label layout (blocks to draw on each label);
+                omitted prints Classic
 
         Returns:
             The PDF as an attachment
@@ -358,6 +362,7 @@ def create_app(
 
         # Parse and validate the custom template (raises 400 on any problem).
         custom_template_config = parse_custom_template(custom_template) if custom_template else None
+        parsed_layout = parse_label_layout_field(label_layout)
 
         # Validate and set template
         label_template = template or CURRENT_LABEL_TEMPLATE
@@ -372,7 +377,8 @@ def create_app(
         logger.info(
             f"Generating PDF for view_mode: {view_mode}, "
             f"{len(set_ids or [])} set IDs, {len(card_type_ids or [])} card type IDs, "
-            f"template: {label_template}, placeholders: {placeholders}, crop marks: {crop_marks}"
+            f"template: {label_template}, placeholders: {placeholders}, crop marks: {crop_marks}, "
+            f"label layout: {parsed_layout.id if parsed_layout else 'classic'}"
         )
 
         # Calculate how many placeholders (empty labels) to insert at the start.
@@ -440,6 +446,7 @@ def create_app(
                 view_mode=view_mode,
                 template_config=custom_template_config,
                 crop_marks=crop_marks,
+                label_layout=parsed_layout,
             )
             return pdf_generator.generate().getvalue()
 

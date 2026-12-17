@@ -513,3 +513,56 @@ class TestGeneratePdfCropMarks:
             data={"card_type_ids": ["White:Creature"], "view_mode": "types", "crop_marks": "maybe"},
         )
         assert response.status_code == 422
+
+
+_LAYOUT = (
+    '{"version":1,"id":"mine","name":"Mine","blocks":[{"id":"c","type":"text","x":0,"y":0,'
+    '"w":1,"h":0.5,"text":"{code}","font":"InterRegular","size":12}]}'
+)
+
+
+class TestGeneratePdfLabelLayout:
+    @pytest.fixture(autouse=True)
+    def _sets(self, sample_set_data):
+        with patch("src.api.routes.scryfall_client.fetch_sets", return_value=sample_set_data):
+            yield
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_layout_is_passed_to_the_generator(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": _LAYOUT}
+        )
+        assert response.status_code == 200
+        layout = mock_pdf_gen.call_args.kwargs["label_layout"]
+        assert layout.id == "mine" and layout.blocks[0].font == "InterRegular"
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_no_layout_means_classic(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post("/generate-pdf", data={"set_ids": ["test-set-1"]})
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"] is None
+
+    def test_real_pdf_with_a_layout(self, client):
+        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+            response = client.post(
+                "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": _LAYOUT}
+            )
+        assert response.status_code == 200
+        assert response.content.startswith(b"%PDF")
+
+    @pytest.mark.parametrize(
+        "raw, fragment",
+        [
+            ("{", "Invalid label layout"),
+            (_LAYOUT.replace('"InterRegular"', '"Nope"'), "Unknown font Nope"),
+            (_LAYOUT.replace("{code}", "{nope}"), "Unknown field {nope}"),
+        ],
+    )
+    def test_bad_layout_is_a_400(self, client, raw, fragment):
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": raw}
+        )
+        assert response.status_code == 400
+        assert fragment in response.text
