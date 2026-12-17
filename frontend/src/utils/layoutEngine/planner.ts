@@ -128,12 +128,16 @@ function freeSpan(box: Rect, obstacles: Rect[], gap: number): Span | null {
 }
 
 const parsedCache = new Map<string, (string | Token)[]>()
+// The editor makes a new template string per keystroke; bound the cache like the
+// backend's lru_cache(maxsize=4096) (clearing whole is simple and enough).
+const PARSED_CACHE_MAX = 4096
 
 /** `parseTemplate`, once per template rather than once per label (don't mutate). */
 function parsed(template: string): (string | Token)[] {
   let result = parsedCache.get(template)
   if (result === undefined) {
     result = parseTemplate(template)
+    if (parsedCache.size >= PARSED_CACHE_MAX) parsedCache.clear()
     parsedCache.set(template, result)
   }
   return result
