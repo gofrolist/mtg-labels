@@ -1,10 +1,17 @@
 """Unit tests for crop marks (cut guides for hand-cut sticker paper)."""
 
+from typing import Any
 from unittest.mock import patch
 
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
-from src.config import CROP_MARK_CROSS_ARM, CROP_MARK_LENGTH, CROP_MARK_OFFSET, LABEL_TEMPLATES
+from src.config import (
+    CROP_MARK_CROSS_ARM,
+    CROP_MARK_LENGTH,
+    CROP_MARK_OFFSET,
+    LABEL_TEMPLATES,
+)
 from src.services.pdf_generator import PDFGenerator, crop_mark_crosses, crop_mark_segments
 
 pytestmark = pytest.mark.unit
@@ -173,3 +180,48 @@ class TestPdfGeneratorCropMarks:
 
         assert generator._crop_mark_segments == crop_mark_segments(custom)
         assert generator._crop_mark_crosses == crop_mark_crosses(custom)
+
+
+# A custom template as the frontend sends it (default 0.1" inner margins).
+_CUSTOM = {**LABEL_TEMPLATES["avery5160"], "label_margin_y": 7.2, "top_margin": 36}
+
+
+@pytest.mark.parametrize(
+    "template", [*LABEL_TEMPLATES.values(), _CUSTOM], ids=[*LABEL_TEMPLATES, "custom"]
+)
+def test_label_content_stays_inside_the_cut_lines(template):
+    """The text and symbol print inside the label the crop marks outline.
+
+    They used to hang from the label's top edge by their baseline, so the set
+    name and symbol rose above it and a cut along the marks went through them.
+    """
+    item = {"id": "s", "name": "Set", "code": "S", "released_at": "2020-01-01", "letter": "A"}
+    generator = PDFGenerator([item], template_config=template)
+    label_top = template["page_height"] - template["top_margin"]
+    label_bottom = label_top - template["label_height"]
+
+    canvas = generator.canvas
+    font: dict[str, Any] = {}
+    drawn: list[tuple[float, float]] = []  # (baseline, cap height) of each line
+
+    def set_font(name: str, size: float) -> None:
+        font.update(name=name, size=size)
+
+    def draw_string(_x: float, y: float, _text: str) -> None:
+        face = pdfmetrics.getFont(font["name"]).face  # type: ignore[attr-defined]
+        drawn.append((y, face.capHeight / 1000 * font["size"]))
+
+    with (
+        patch("src.services.pdf_generator.get_symbol_file", return_value=None),
+        patch.object(canvas, "setFont", side_effect=set_font),
+        patch.object(canvas, "drawString", side_effect=draw_string),
+    ):
+        generator.generate()
+
+    assert len(drawn) == 3  # set name, code and date, divider letter
+    for baseline, cap_height in drawn:
+        assert baseline + cap_height <= label_top
+        assert baseline >= label_bottom
+
+    _, symbol_y = generator._calculate_symbol_position(0, label_bottom, 30, 30)
+    assert symbol_y + 30 <= label_top + 1e-6

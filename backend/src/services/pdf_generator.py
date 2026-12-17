@@ -358,10 +358,12 @@ class PDFGenerator:
         )
         label_y = label_top - self.template["label_height"]
 
-        # Align text to the very top of the label
-        # Use label_top directly to ensure text is inside the label, not on the border
+        # The content hangs label_margin_y below the label's top edge: the top
+        # of the first text line (one font size above its baseline) and the top
+        # of the symbols. Anchoring the baseline there instead put the text and
+        # symbols above the label's edge.
         text_x = label_x + self.template["label_margin_x"]
-        text_y = label_top - self.template["label_margin_y"]
+        text_y = label_top - self.template["label_margin_y"] - FONT_SIZE_ROW1
 
         padding = self.padding
 
@@ -546,8 +548,7 @@ class PDFGenerator:
             Tuple of (symbol_x, symbol_y) coordinates
         """
         label_top = label_y + self.template["label_height"]
-        text_y_pos = label_top - self.template["label_margin_y"]
-        text_top_y = text_y_pos + FONT_SIZE_ROW1
+        text_top_y = label_top - self.template["label_margin_y"]
         symbol_y = text_top_y - symbol_height
         if left_x is not None:
             return left_x, symbol_y
