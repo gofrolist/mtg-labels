@@ -151,6 +151,20 @@ describe('validateLayout', () => {
     expect(errorOf(value)).toBe(message)
   })
 
+  it.each([
+    ['name', layout([text], { name: '\ud800' })],
+    ['layout id', layout([text], { id: 'a\udfff' })],
+    ['block id', layout([{ ...text, id: '\udc00' }])],
+    ['block text', layout([{ ...text, text: 'a\udc00' }])],
+    ['fallback', layout([{ ...text, fallbacks: ['{code}\ud800'] }])],
+  ])('rejects a lone surrogate in the %s', (_where, value) => {
+    expect(validateLayout(value).ok).toBe(false)
+  })
+
+  it('accepts a paired surrogate (an emoji)', () => {
+    expect(validateLayout(layout([text], { name: 'Fire 🔥' })).ok).toBe(true)
+  })
+
   it('accepts what the backend accepts at the edges', () => {
     expect(
       validateLayout(layout([{ ...text, size: 4, minSize: 4, x: 0.5, w: 0.5000005 }])).ok

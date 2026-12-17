@@ -46,6 +46,6 @@ const MANA: Record<string, [string, number, number]> = {
 }
 
 export function manaIcon(color: string): LabelIcon | undefined {
-  const entry = MANA[color]
+  const entry = Object.prototype.hasOwnProperty.call(MANA, color) ? MANA[color] : undefined
   return entry && { uri: `/mana/${entry[0]}`, width: entry[1], height: entry[2] }
 }

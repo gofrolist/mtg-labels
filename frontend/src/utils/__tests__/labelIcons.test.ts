@@ -37,5 +37,7 @@ describe('manaIcon', () => {
     })
     expect(manaIcon('White')).toEqual({ uri: '/mana/mana_white_W.svg', width: 100, height: 100 })
     expect(manaIcon('Purple')).toBeUndefined()
+    expect(manaIcon('constructor')).toBeUndefined()
+    expect(manaIcon('toString')).toBeUndefined()
   })
 })

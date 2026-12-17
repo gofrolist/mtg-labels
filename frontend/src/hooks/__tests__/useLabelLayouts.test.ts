@@ -97,4 +97,23 @@ describe('useLabelLayouts', () => {
     act(() => result.current.saveLayout({ ...result.current.layouts[0], name: 'Renamed' }))
     expect(result.current.layouts.map(l => l.name)).toEqual(['Renamed'])
   })
+
+  it('never keeps a stored layout under the id classic', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        selectedId: 'classic',
+        layouts: [JSON.parse(json('classic', 'Fake')), JSON.parse(json('ok'))],
+      })
+    )
+    const { result } = renderHook(() => useLabelLayouts())
+    expect(result.current.layouts.map(l => l.id)).toEqual(['ok'])
+  })
+
+  it('refuses to save a layout under the id classic', () => {
+    const { result } = renderHook(() => useLabelLayouts())
+    act(() => result.current.saveLayout(JSON.parse(json('classic', 'Fake'))))
+    expect(result.current.layouts).toEqual([])
+    expect(result.current.selectedId).toBe('classic')
+  })
 })

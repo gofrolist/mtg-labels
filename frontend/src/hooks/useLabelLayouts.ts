@@ -18,7 +18,8 @@ function readStored(): StoredLayouts {
     // Keep every layout that still validates; one bad entry shouldn't cost the rest.
     for (const entry of stored.layouts) {
       const result = validateLayout(entry)
-      if (result.ok && !layouts.some(l => l.id === result.layout.id)) layouts.push(result.layout)
+      if (!result.ok || result.layout.id === CLASSIC_ID) continue
+      if (!layouts.some(l => l.id === result.layout.id)) layouts.push(result.layout)
     }
   }
   const selected = isRecord(stored) ? stored.selectedId : null
@@ -62,13 +63,16 @@ export function useLabelLayouts() {
   )
 
   const saveLayout = useCallback(
-    (layout: LabelLayout) =>
+    (layout: LabelLayout) => {
+      // `classic` is the built-in layout's id; a saved layout must not shadow it.
+      if (layout.id === CLASSIC_ID) return
       change(current => ({
         ...current,
         layouts: current.layouts.some(l => l.id === layout.id)
           ? current.layouts.map(l => (l.id === layout.id ? layout : l))
           : [...current.layouts, layout],
-      })),
+      }))
+    },
     [change]
   )
 

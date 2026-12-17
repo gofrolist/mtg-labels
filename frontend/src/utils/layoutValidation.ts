@@ -48,7 +48,9 @@ function isNumber(value: unknown): value is number {
 }
 
 function text(value: unknown, min: number, max: number, message: string): string {
+  // A lone surrogate can't be encoded as UTF-8: the backend refuses it.
   if (typeof value !== 'string' || length(value) < min || length(value) > max) fail(message)
+  if (/\p{Cs}/u.test(value)) fail(message)
   return value
 }
 
