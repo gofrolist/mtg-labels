@@ -1,5 +1,6 @@
 """PDF generation service for MTG Label Generator."""
 
+import copy
 import io
 import math
 import os
@@ -84,7 +85,9 @@ def _tinted(node: Any, color: Any) -> Any:
         group = node.copy()
         group.contents = [_tinted(child, color) for child in node.contents]
         return group
-    shape = node.copy()
+    # copy.copy, not shape.copy(): Line (an SVG <line>) has no copy() and raises
+    # NotImplementedError. Only the colors are reassigned, so shallow is enough.
+    shape = copy.copy(node)
     if getattr(shape, "fillColor", None) is not None:
         shape.fillColor = color
     if getattr(shape, "strokeColor", None) is not None:

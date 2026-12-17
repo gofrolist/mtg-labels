@@ -224,3 +224,15 @@ def test_each_rarity_of_a_set_is_its_own_form(icons):
     pdf = _render(items, lambda _: icon)
     assert _icon_forms(pdf) == 2
     assert _form_uses(pdf) == 6
+
+
+@pytest.mark.unit
+def test_rarity_tints_an_icon_drawn_with_lines(tmp_path):
+    """svglib makes an SVG <line> a ReportLab Line, which has no copy() of its own."""
+    path = tmp_path / "lines.svg"
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+        '<rect width="10" height="5"/><line x1="0" y1="8" x2="10" y2="8" stroke="black"/></svg>'
+    )
+    pdf = _render([{**_sets(["a"])[0], "rarity": "rare"}], lambda _: str(path))
+    assert _rgb("#A58E4A") in _fill_colors(pdf)
