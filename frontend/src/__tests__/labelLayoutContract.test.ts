@@ -8,6 +8,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { FONT_IDS, ICON_FIELD_IDS, TEXT_FIELD_IDS } from '../types/labelLayout'
+import { MAX_DATE_FORMAT_LENGTH } from '../utils/layoutEngine/template'
 
 const frontend = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 const backend = (path: string) =>
@@ -44,5 +46,24 @@ describe('label layout assets match the backend', () => {
       expect(css).toContain(`font-family: '${id}';`)
       expect(css).toContain(`url('/fonts/${file}')`)
     }
+  })
+})
+
+describe('label layout ids match the backend', () => {
+  const data = JSON.parse(readFileSync(frontend('src/data/label-fields.json'), 'utf8')) as {
+    textFields: string[]
+    iconFields: string[]
+    limits: Record<string, number>
+  }
+  const metrics = JSON.parse(readFileSync(frontend('src/data/font-metrics.json'), 'utf8')) as object
+
+  it('lists the same fields and fonts', () => {
+    expect([...TEXT_FIELD_IDS].sort()).toEqual(data.textFields)
+    expect([...ICON_FIELD_IDS].sort()).toEqual(data.iconFields)
+    expect([...FONT_IDS].sort()).toEqual(Object.keys(metrics).sort())
+  })
+
+  it('uses the same date format limit', () => {
+    expect(MAX_DATE_FORMAT_LENGTH).toBe(data.limits.maxDateFormatLength)
   })
 })
