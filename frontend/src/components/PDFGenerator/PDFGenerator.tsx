@@ -9,6 +9,7 @@ import type { AlphabetSelection, CustomTemplateDimensions, Rarity, ViewMode } fr
 import { countDividersPerSet, countLabelItems, expandByQuantity } from '../../utils/labelCount'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
 import { customTemplateToBackendFormat } from '../../utils/unitConversion'
+import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
 
 const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
@@ -26,6 +27,8 @@ interface PDFGeneratorProps {
   alphabet?: AlphabetSelection
   rarities?: Rarity[]
   cropMarks?: boolean
+  /** The layout labels print with; null or absent prints Classic. */
+  labelLayout?: LabelLayout | null
 }
 
 export function PDFGenerator({
@@ -41,6 +44,7 @@ export function PDFGenerator({
   alphabet = { mode: 'off', customInput: '' },
   rarities = [],
   cropMarks = false,
+  labelLayout = null,
 }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
@@ -98,6 +102,7 @@ export function PDFGenerator({
     letters,
     dividerTypes,
     dividerRarities,
+    labelLayout,
   ])
   const error = failure?.inputsKey === inputsKey ? failure.message : null
 
@@ -154,6 +159,7 @@ export function PDFGenerator({
               customTemplate: backendCustomTemplate,
               viewMode: 'types',
               cropMarks,
+              labelLayout,
             }
           : {
               setIds: expandedIds,
@@ -165,6 +171,7 @@ export function PDFGenerator({
               dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
               rarities: dividerRarities.length > 0 ? dividerRarities : undefined,
               cropMarks,
+              labelLayout,
             }
       )
 

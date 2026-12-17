@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest'
+import { parseLayoutJson, validateLayout } from '../layoutValidation'
+import { classicLayout } from '../layoutEngine/classic'
+import { LABEL_TEMPLATES } from '../../constants/templates'
+
+const text = {
+  id: 'a',
+  type: 'text',
+  x: 0,
+  y: 0,
+  w: 1,
+  h: 0.5,
+  text: '{code}',
+  font: 'InterRegular',
+  size: 12,
+}
+const layout = (blocks: unknown[], extra: object = {}) => ({
+  version: 1,
+  id: 'mine',
+  name: 'Mine',
+  blocks,
+  ...extra,
+})
+
+function errorOf(value: unknown): string {
+  const result = validateLayout(value)
+  if (result.ok) throw new Error('expected an invalid layout')
+  return result.error
+}
+
+describe('validateLayout', () => {
+  it('fills in the defaults', () => {
+    const result = validateLayout(
+      layout([text, { id: 'i', type: 'icon', x: 0.8, y: 0, w: 0.2, h: 0.5, source: 'set_symbol' }])
+    )
+    expect(result).toEqual({
+      ok: true,
+      layout: {
+        version: 1,
+        id: 'mine',
+        name: 'Mine',
+        gap: 5,
+        blocks: [
+          {
+            ...text,
+            align: 'left',
+            valign: 'top',
+            showWhen: [],
+            locked: false,
+            fallbacks: [],
+            minSize: 4,
+            uppercase: false,
+            overflow: 'shrink',
+            lineHeight: 1.2,
+            avoid: true,
+          },
+          {
+            id: 'i',
+            type: 'icon',
+            x: 0.8,
+            y: 0,
+            w: 0.2,
+            h: 0.5,
+            source: 'set_symbol',
+            align: 'left',
+            valign: 'top',
+            showWhen: [],
+            locked: false,
+          },
+        ],
+      },
+    })
+  })
+
+  it('accepts Classic for every template', () => {
+    for (const template of Object.values(LABEL_TEMPLATES)) {
+      expect(validateLayout(classicLayout(template)).ok).toBe(true)
+    }
+  })
+
+  it.each([
+    [null, 'Not a label layout'],
+    [{ ...layout([text]), extra: 1 }, 'Unknown property extra'],
+    [layout([text], { version: 2 }), 'Unsupported layout version'],
+    [layout([text], { id: '' }), 'Layout id must be 1 to 64 characters'],
+    [layout([text], { name: 'x'.repeat(81) }), 'Layout name must be 1 to 80 characters'],
+    [layout([text], { gap: 21 }), 'Gap must be from 0 to 20 pt'],
+    [layout([]), 'A layout needs 1 to 40 blocks'],
+    [
+      layout(Array.from({ length: 41 }, (_, i) => ({ ...text, id: `b${i}` }))),
+      'A layout needs 1 to 40 blocks',
+    ],
+    [layout([text, text]), 'Block ids must be unique'],
+    [layout([{ ...text, type: 'shape' }]), "Block 1: type must be 'text' or 'icon'"],
+    [layout([{ ...text, colour: 'red' }]), 'Block 1: unknown property colour'],
+    [layout([{ ...text, id: '' }]), 'Block 1: id must be 1 to 40 characters'],
+    [layout([{ ...text, x: 1 }]), 'Block 1: x must be at least 0 and less than 1'],
+    [layout([{ ...text, w: 0 }]), 'Block 1: w must be more than 0 and at most 1'],
+    [layout([{ ...text, x: 0.5, w: 0.6 }]), 'Block 1: runs off the label'],
+    [layout([{ ...text, align: 'justify' }]), 'Block 1: align must be left, center or right'],
+    [layout([{ ...text, valign: 'baseline' }]), 'Block 1: valign must be top, middle or bottom'],
+    [
+      layout([{ ...text, showWhen: Array(5).fill({ field: 'code', present: true }) }]),
+      'Block 1: showWhen must be a list of at most 4 conditions',
+    ],
+    [
+      layout([{ ...text, showWhen: [{ field: 'nope', present: true }] }]),
+      'Block 1: unknown field nope in showWhen',
+    ],
+    [
+      layout([{ ...text, showWhen: [{ field: 'code' }] }]),
+      'Block 1: each showWhen condition needs a field and present: true or false',
+    ],
+    [layout([{ ...text, text: '' }]), 'Block 1: text must be 1 to 200 characters'],
+    [layout([{ ...text, text: '{nope}' }]), 'Block 1: Unknown field {nope}'],
+    [
+      layout([{ ...text, fallbacks: ['{a}', 'b', 'c', 'd', 'e', 'f'] }]),
+      'Block 1: fallbacks must be a list of at most 5 templates',
+    ],
+    [
+      layout([{ ...text, fallbacks: ['ok', '{code:yy}'] }]),
+      'Block 1: fallback 2: {code} takes no format',
+    ],
+    [layout([{ ...text, font: 'Comic' }]), 'Block 1: Unknown font Comic'],
+    [layout([{ ...text, size: 73 }]), 'Block 1: size must be from 4 to 72 pt'],
+    [layout([{ ...text, minSize: 3 }]), 'Block 1: minSize must be from 4 to 72 pt'],
+    [layout([{ ...text, minSize: 13 }]), 'Block 1: minSize must not exceed size'],
+    [
+      layout([{ ...text, overflow: 'scroll' }]),
+      'Block 1: overflow must be shrink, fit, truncate, wrap or hide',
+    ],
+    [layout([{ ...text, lineHeight: 0.9 }]), 'Block 1: lineHeight must be from 1 to 3'],
+    [layout([{ ...text, uppercase: 'yes' }]), 'Block 1: uppercase must be true or false'],
+    [
+      layout([{ id: 'i', type: 'icon', x: 0, y: 0, w: 1, h: 1, source: 'logo' }]),
+      'Block 1: source must be set_symbol or mana_symbol',
+    ],
+    [
+      layout([{ ...text, fallbacks: null }]),
+      'Block 1: fallbacks must be a list of at most 5 templates',
+    ],
+    [layout([{ ...text, minSize: null }]), 'Block 1: minSize must be from 4 to 72 pt'],
+    [layout([{ ...text, lineHeight: null }]), 'Block 1: lineHeight must be from 1 to 3'],
+    [layout([text], { gap: null }), 'Gap must be from 0 to 20 pt'],
+    [
+      layout([{ ...text, showWhen: [{ field: 'code', present: true, extra: 1 }] }]),
+      'Block 1: showWhen condition: unknown property extra',
+    ],
+    [layout([{ ...text, fallbacks: [1] }]), 'Block 1: fallback 1 must be 1 to 200 characters'],
+  ])('rejects %j', (value, message) => {
+    expect(errorOf(value)).toBe(message)
+  })
+
+  it.each([
+    ['name', layout([text], { name: '\ud800' })],
+    ['layout id', layout([text], { id: 'a\udfff' })],
+    ['block id', layout([{ ...text, id: '\udc00' }])],
+    ['block text', layout([{ ...text, text: 'a\udc00' }])],
+    ['fallback', layout([{ ...text, fallbacks: ['{code}\ud800'] }])],
+  ])('rejects a lone surrogate in the %s', (_where, value) => {
+    expect(validateLayout(value).ok).toBe(false)
+  })
+
+  it('accepts a paired surrogate (an emoji)', () => {
+    expect(validateLayout(layout([text], { name: 'Fire 🔥' })).ok).toBe(true)
+  })
+
+  it('accepts what the backend accepts at the edges', () => {
+    expect(
+      validateLayout(layout([{ ...text, size: 4, minSize: 4, x: 0.5, w: 0.5000005 }])).ok
+    ).toBe(true)
+  })
+
+  it('cuts a long unknown name in the message', () => {
+    expect(errorOf(layout([{ ...text, font: 'x'.repeat(500) }]))).toBe(
+      `Block 1: Unknown font ${'x'.repeat(61)}...`
+    )
+  })
+
+  it('rejects a layout whose JSON is too large', () => {
+    const big = Array.from({ length: 40 }, (_, i) => ({
+      ...text,
+      id: `b${i}`,
+      text: '😀'.repeat(200),
+      fallbacks: Array(5).fill('😀'.repeat(200)),
+    }))
+    expect(errorOf(layout(big))).toBe('Layout is too large')
+  })
+})
+
+describe('parseLayoutJson', () => {
+  it('parses and validates', () => {
+    expect(parseLayoutJson(JSON.stringify(layout([text]))).ok).toBe(true)
+  })
+
+  it('explains bad JSON', () => {
+    expect(parseLayoutJson('{')).toEqual({ ok: false, error: 'Not valid JSON' })
+  })
+
+  it('refuses oversized input before parsing', () => {
+    expect(parseLayoutJson(' '.repeat(64_001))).toEqual({ ok: false, error: 'Layout is too large' })
+  })
+})

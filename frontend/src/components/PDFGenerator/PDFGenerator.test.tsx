@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen, fireEvent, waitFor } from '@testing-library/react'
 import { generatePDF } from '../../api/client'
+import type { LabelLayout } from '../../types/labelLayout'
 import { presetToCustom } from '../../utils/templateUtils'
 import { pdfButton, renderPDFGenerator } from './__tests__/renderPDFGenerator'
 
@@ -62,7 +63,20 @@ describe('PDFGenerator', () => {
         customTemplate: undefined,
         viewMode: 'sets',
         cropMarks: false,
+        labelLayout: null,
       })
+    })
+  })
+
+  it('prints with the chosen label layout', async () => {
+    vi.mocked(generatePDF).mockResolvedValue(new Blob(['pdf']))
+    const labelLayout: LabelLayout = { version: 1, id: 'mine', name: 'Mine', gap: 5, blocks: [] }
+
+    renderPDFGenerator({ labelLayout })
+    fireEvent.click(pdfButton())
+
+    await waitFor(() => {
+      expect(generatePDF).toHaveBeenCalledWith(expect.objectContaining({ labelLayout }))
     })
   })
 

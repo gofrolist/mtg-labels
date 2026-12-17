@@ -6,6 +6,9 @@ on:
     branches: [ main ]
     paths:
       - 'frontend/**'
+      - 'backend/fonts/**'
+      - 'backend/static/images/mana_*.svg'
+      - 'backend/tests/fixtures/label_layouts/**'
       - '.github/vercel-cli/**'
       - '.github/workflows/frontend-ci.yml'
       - '.github/workflows/frontend-deploy.yml'
@@ -34,6 +37,9 @@ jobs:
         with:
           filters: |
             frontend:
+              - 'backend/fonts/**'
+              - 'backend/static/images/mana_*.svg'
+              - 'backend/tests/fixtures/label_layouts/**'
               - 'frontend/**'
               # The deploy's locked Vercel CLI: its Dependabot updates must run
               # something before they auto-merge.

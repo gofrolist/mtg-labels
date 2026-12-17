@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { round2, snapPageSize, presetToCustom, getPresetUnit, pageSizeKey } from '../templateUtils'
+import {
+  round2,
+  snapPageSize,
+  presetToCustom,
+  getPresetUnit,
+  pageSizeKey,
+  labelGeometry,
+} from '../templateUtils'
 
 describe('round2', () => {
   it('rounds to 2 decimal places', () => {
@@ -65,5 +72,38 @@ describe('pageSizeKey', () => {
   it('does not match a sheet measured in another unit', () => {
     expect(pageSizeKey(210, 297, 'in', 2)).toBeNull()
     expect(pageSizeKey(8.5, 11, 'mm', 2)).toBeNull()
+  })
+})
+
+describe('labelGeometry', () => {
+  it('reads a preset', () => {
+    expect(labelGeometry('avery5160', false, null)).toEqual({
+      label_width: 189,
+      label_height: 72,
+      label_margin_x: 7.2,
+      label_margin_y: 8,
+    })
+  })
+
+  it('converts a custom template like the PDF request does', () => {
+    const custom = {
+      pageWidth: 8.5,
+      pageHeight: 11,
+      unit: 'in' as const,
+      marginLeft: 0.5,
+      marginTop: 0.5,
+      columns: 3,
+      rows: 10,
+      horizontalGap: 0.125,
+      verticalGap: 0,
+      labelWidth: 2.625,
+      labelHeight: 1,
+    }
+    expect(labelGeometry(null, true, custom)).toEqual({
+      label_width: 189,
+      label_height: 72,
+      label_margin_x: 7.2,
+      label_margin_y: 7.2,
+    })
   })
 })

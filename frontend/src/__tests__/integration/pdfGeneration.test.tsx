@@ -75,6 +75,7 @@ describe('PDF Generation Integration', () => {
         customTemplate: undefined,
         viewMode: 'sets',
         cropMarks: false,
+        labelLayout: null,
       })
     })
 

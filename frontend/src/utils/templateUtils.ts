@@ -1,6 +1,7 @@
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
 import { LABEL_TEMPLATES, PAGE_SIZES, presetTemplate } from '../constants/templates'
-import { convertValue, fromPoints } from './unitConversion'
+import type { LabelGeometry } from '../types/labelLayout'
+import { convertValue, customTemplateToBackendFormat, fromPoints } from './unitConversion'
 import { clampGridAxis } from './templateValidation'
 
 export function round2(n: number): number {
@@ -118,4 +119,22 @@ export function convertTemplateUnit(
     converted[field] = round2(convertValue(template[field], template.unit, unit))
   }
   return converted
+}
+
+/** The label size and inner margins (points) the PDF uses for this template choice. */
+export function labelGeometry(
+  templateId: string | null,
+  useCustomTemplate: boolean,
+  customTemplate: CustomTemplateDimensions | null
+): LabelGeometry {
+  const t =
+    useCustomTemplate && customTemplate
+      ? customTemplateToBackendFormat(customTemplate)
+      : presetTemplate(templateId)
+  return {
+    label_width: t.label_width,
+    label_height: t.label_height,
+    label_margin_x: t.label_margin_x,
+    label_margin_y: t.label_margin_y,
+  }
 }

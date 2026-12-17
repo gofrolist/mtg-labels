@@ -1,5 +1,6 @@
 import { API_BASE_URL } from './baseUrl'
 import { isRecord } from '../utils/guards'
+import type { LabelLayout } from '../types/labelLayout'
 
 export class ApiError extends Error {
   constructor(
@@ -59,6 +60,8 @@ interface GeneratePDFOptions {
   rarities?: string[]
   // Cut guides in the page margins, for plain sticker paper cut by hand.
   cropMarks?: boolean
+  // The label layout to print with; absent or null prints Classic.
+  labelLayout?: LabelLayout | null
 }
 
 export async function generatePDF({
@@ -72,6 +75,7 @@ export async function generatePDF({
   dividerTypes,
   rarities,
   cropMarks,
+  labelLayout,
 }: GeneratePDFOptions): Promise<Blob> {
   const formData = new FormData()
 
@@ -107,6 +111,10 @@ export async function generatePDF({
 
   if (customTemplate) {
     formData.append('custom_template', JSON.stringify(customTemplate))
+  }
+
+  if (labelLayout) {
+    formData.append('label_layout', JSON.stringify(labelLayout))
   }
 
   const response = await fetch(`${API_BASE_URL}/generate-pdf`, {

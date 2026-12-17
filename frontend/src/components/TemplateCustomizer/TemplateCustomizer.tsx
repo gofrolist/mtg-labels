@@ -1,9 +1,12 @@
-import { useState, useRef, useEffect, useId } from 'react'
+import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
 import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
-import { pageSizeKey } from '../../utils/templateUtils'
+import type { LabelItem } from '../../types/labelLayout'
+import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from '../LabelLayoutPicker/LabelLayoutPicker'
+import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import {
   customTemplateError,
   isLabelTooShort,
@@ -33,6 +36,11 @@ interface TemplateCustomizerProps {
   onCropMarksChange: (value: boolean) => void
   onPlaceholdersChange: (value: number) => void
   onTemplateChange: (templateId: string | null) => void
+  /** Saved label layouts; the Label Layout card shows only when given. */
+  labelLayoutsApi?: LabelLayoutsApi
+  /** The label the layout preview shows, and its set icon. */
+  layoutSample?: LabelItem
+  layoutSampleIconUri?: string
 }
 
 export function TemplateCustomizer({
@@ -50,6 +58,9 @@ export function TemplateCustomizer({
   onCropMarksChange,
   onPlaceholdersChange,
   onTemplateChange,
+  labelLayoutsApi,
+  layoutSample,
+  layoutSampleIconUri,
 }: TemplateCustomizerProps) {
   const loadTemplateId = useId()
   const unitId = useId()
@@ -102,6 +113,16 @@ export function TemplateCustomizer({
     return () => ro.disconnect()
   }, [isOpen])
 
+  // What the PDF prints: the same inputs as PDFGenerator, not the editor's working copy.
+  const { label_width, label_height, label_margin_x, label_margin_y } = labelGeometry(
+    templateId,
+    useCustomTemplate,
+    customTemplate
+  )
+  const geometry = useMemo(
+    () => ({ label_width, label_height, label_margin_x, label_margin_y }),
+    [label_width, label_height, label_margin_x, label_margin_y]
+  )
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
   const minHeight = minLabelHeight(template.unit)
@@ -252,6 +273,17 @@ export function TemplateCustomizer({
               </div>
             )}
           </div>
+
+          {labelLayoutsApi && (
+            <div className="mb-6">
+              <LabelLayoutPicker
+                api={labelLayoutsApi}
+                geometry={geometry}
+                sample={layoutSample ?? DEFAULT_LAYOUT_SAMPLE}
+                sampleIconUri={layoutSampleIconUri}
+              />
+            </div>
+          )}
 
           {/* Grid: controls + preview */}
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">

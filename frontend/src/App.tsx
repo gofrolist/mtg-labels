@@ -6,6 +6,8 @@ import { useSelection } from './hooks/useSelection'
 import { useTypeSelection } from './hooks/useTypeSelection'
 import { useSetIcons } from './hooks/useSetIcons'
 import { useCustomTemplates } from './hooks/useCustomTemplates'
+import { useLabelLayouts } from './hooks/useLabelLayouts'
+import type { LabelItem } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
@@ -68,6 +70,7 @@ function App() {
     reset: resetSetFilter,
   } = useSetFilterPreferences()
   const customTemplatesApi = useCustomTemplates()
+  const labelLayoutsApi = useLabelLayouts()
 
   const rawSets: MTGSet[] = useMemo(() => setsResponse?.data ?? [], [setsResponse?.data])
   const sets: MTGSet[] = useMemo(
@@ -127,6 +130,15 @@ function App() {
     const first = rawSets.find(s => s.id === selection.selectedSetIds[0])
     return first ? { name: first.name, code: first.code, releasedAt: first.released_at } : null
   }, [rawSets, selection.selectedSetIds])
+
+  // The Label Layout card previews the first selected set (resolved against the
+  // unfiltered list, like the Matrix sample) with its icon.
+  const layoutSample = useMemo((): { item: LabelItem; iconUri?: string } | null => {
+    const first = rawSets.find(s => s.id === selection.selectedSetIds[0])
+    return first
+      ? { item: first, iconUri: setIconsMap?.[first.id] ?? first.icon_svg_uri ?? undefined }
+      : null
+  }, [rawSets, selection.selectedSetIds, setIconsMap])
 
   const clearSearch = () => setSearchQuery('')
   const setCount = setBrowser.filteredSets.length
@@ -248,6 +260,7 @@ function App() {
             alphabet={selection.alphabet}
             rarities={selection.rarities}
             cropMarks={selection.cropMarks}
+            labelLayout={labelLayoutsApi.selectedLayout}
           />
         }
       />
@@ -269,6 +282,9 @@ function App() {
             onCropMarksChange={setCropMarks}
             onPlaceholdersChange={setPlaceholders}
             onTemplateChange={setTemplate}
+            labelLayoutsApi={labelLayoutsApi}
+            layoutSample={layoutSample?.item}
+            layoutSampleIconUri={layoutSample?.iconUri}
           />
         )}
       </Suspense>

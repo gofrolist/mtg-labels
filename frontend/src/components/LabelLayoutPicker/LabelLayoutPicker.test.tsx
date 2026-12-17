@@ -1,0 +1,160 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { render, renderHook, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { classicLayout } from '../../utils/layoutEngine/classic'
+import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from './LabelLayoutPicker'
+import { useLabelLayouts } from '../../hooks/useLabelLayouts'
+import { labelGeometry } from '../../utils/templateUtils'
+
+const geometry = labelGeometry('avery5160', false, null)
+const layoutJson = JSON.stringify({
+  version: 1,
+  id: 'mine',
+  name: 'Big code',
+  blocks: [
+    {
+      id: 'a',
+      type: 'text',
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 0.5,
+      text: '[{code}]',
+      font: 'InterRegular',
+      size: 12,
+    },
+  ],
+})
+
+function setup(geo = geometry) {
+  const hook = renderHook(() => useLabelLayouts())
+  const view = render(
+    <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
+  )
+  const rerender = () =>
+    view.rerender(
+      <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
+    )
+  return { hook, view, rerender }
+}
+
+const originalCreate = URL.createObjectURL
+const originalRevoke = URL.revokeObjectURL
+afterEach(() => {
+  URL.createObjectURL = originalCreate
+  URL.revokeObjectURL = originalRevoke
+})
+
+describe('LabelLayoutPicker', () => {
+  it('previews Classic by default', () => {
+    const { view } = setup()
+    expect(screen.getByLabelText('Label layout')).toHaveValue('classic')
+    const texts = [...view.container.querySelectorAll('text')].map(t => t.textContent)
+    expect(texts[0]).toBe('Duskmourn: House of Horror')
+  })
+
+  it('imports a layout from a file, selects it and previews it', async () => {
+    const { hook, view, rerender } = setup()
+    const file = new File([layoutJson], 'big-code.json', { type: 'application/json' })
+    await userEvent.upload(screen.getByLabelText('Import layout file'), file)
+    expect(hook.result.current.selectedLayout?.name).toBe('Big code')
+    rerender()
+    expect(screen.getByLabelText('Label layout')).toHaveDisplayValue('Big code')
+    expect([...view.container.querySelectorAll('text')].map(t => t.textContent)).toEqual(['[DSK]'])
+  })
+
+  it('shows why an import was refused', async () => {
+    setup()
+    const file = new File(['{"version":1}'], 'bad.json', { type: 'application/json' })
+    await userEvent.upload(screen.getByLabelText('Import layout file'), file)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Layout id must be 1 to 64 characters'
+    )
+  })
+
+  it('exports the selected layout as JSON', async () => {
+    // jsdom has no object URLs.
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:x')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0]
+    expect(JSON.parse(await blob.text())).toMatchObject({
+      version: 1,
+      id: 'classic',
+      name: 'Classic',
+    })
+  })
+
+  it('deletes a saved layout after confirming', async () => {
+    const { hook, rerender } = setup()
+    await userEvent.upload(
+      screen.getByLabelText('Import layout file'),
+      new File([layoutJson], 'big-code.json', { type: 'application/json' })
+    )
+    rerender()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    expect(hook.result.current.layouts).toEqual([])
+  })
+
+  it('round-trips Classic through export and import', async () => {
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:x')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    const { hook } = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0]
+    const exported = await blob.text()
+    await userEvent.upload(
+      screen.getByLabelText('Import layout file'),
+      new File([exported], 'classic.json', { type: 'application/json' })
+    )
+    const imported = hook.result.current.selectedLayout
+    expect(imported?.id).not.toBe('classic')
+    expect(imported?.blocks).toEqual(classicLayout(geometry).blocks)
+  })
+
+  it('refuses a file that is too large without reading it', async () => {
+    const { hook } = setup()
+    const file = new File(['x'.repeat(256_001)], 'huge.json', { type: 'application/json' })
+    const text = vi.spyOn(file, 'text')
+    await userEvent.upload(screen.getByLabelText('Import layout file'), file)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Can't import huge.json: Layout is too large"
+    )
+    expect(text).not.toHaveBeenCalled()
+    expect(hook.result.current.layouts).toEqual([])
+  })
+
+  it('says when a file could not be read', async () => {
+    setup()
+    const file = new File(['{}'], 'broken.json', { type: 'application/json' })
+    vi.spyOn(file, 'text').mockRejectedValue(new Error('denied'))
+    await userEvent.upload(screen.getByLabelText('Import layout file'), file)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Can't import broken.json: the file could not be read"
+    )
+  })
+
+  it('shows no preview and cannot export Classic for an invalid label size', () => {
+    setup({ ...geometry, label_width: 0 })
+    expect(screen.queryByRole('img', { name: 'Label preview' })).toBeNull()
+    expect(screen.getByText(/Fix the label size/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled()
+  })
+
+  it('drops the delete confirmation when the selection changes', async () => {
+    const { hook, rerender } = setup()
+    await userEvent.upload(
+      screen.getByLabelText('Import layout file'),
+      new File([layoutJson], 'big-code.json', { type: 'application/json' })
+    )
+    rerender()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByRole('button', { name: 'Confirm delete' })).toHaveFocus()
+    await userEvent.selectOptions(screen.getByLabelText('Label layout'), 'classic')
+    rerender()
+    expect(screen.queryByRole('button', { name: 'Confirm delete' })).toBeNull()
+    expect(hook.result.current.layouts).toHaveLength(1)
+  })
+})
