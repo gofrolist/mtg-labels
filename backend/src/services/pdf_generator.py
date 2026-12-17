@@ -1,15 +1,18 @@
 """PDF generation service for MTG Label Generator."""
 
+import copy
 import io
 import math
 import os
 import threading
 import time
-from collections import Counter, OrderedDict
+from collections import Counter, OrderedDict, defaultdict
 from datetime import datetime
 from typing import Any
 
 from reportlab.graphics import renderPDF
+from reportlab.graphics.shapes import Group
+from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -29,6 +32,7 @@ from src.config import (
     FONT_SIZE_ROW2,
     FONT_SOURCE_SANS_PRO_REGULAR,
     LABEL_TEMPLATES,
+    RARITIES,
     SET_SYMBOL_MAX_WIDTH,
     SVG_DRAWING_CACHE_MAX_SIZE,
     logger,
@@ -62,6 +66,33 @@ def _svg_cache_key(file_path: str) -> _SvgCacheKey | None:
         return (file_path, os.stat(file_path).st_mtime_ns)
     except OSError:
         return None
+
+
+def _icon_key(local_file: str, rarity: str | None) -> str:
+    """Names one look of an icon: its file, plus the rarity it is tinted for."""
+    return f"{local_file}#{rarity}" if rarity else local_file
+
+
+def _tinted(node: Any, color: Any) -> Any:
+    """A copy of ``node`` with every fill and stroke in ``color``.
+
+    Set icons are one solid color, so recoloring every painted shape tints the
+    symbol the way a card shows its rarity. ReportLab's ``copy()`` is shallow
+    (a group's copy shares its children), and the parsed drawing is shared
+    through the SVG cache, so the tree is rebuilt rather than recolored in place.
+    """
+    if isinstance(node, Group):
+        group = node.copy()
+        group.contents = [_tinted(child, color) for child in node.contents]
+        return group
+    # copy.copy, not shape.copy(): Line (an SVG <line>) has no copy() and raises
+    # NotImplementedError. Only the colors are reassigned, so shallow is enough.
+    shape = copy.copy(node)
+    if getattr(shape, "fillColor", None) is not None:
+        shape.fillColor = color
+    if getattr(shape, "strokeColor", None) is not None:
+        shape.strokeColor = color
+    return shape
 
 
 # Register fonts (should be done once at module import)
@@ -261,10 +292,13 @@ class PDFGenerator:
         # form made 500 distinct icons ~40% bigger than inline in the page
         # stream, which deflate compresses as a whole.) Repeats are known from the
         # request: a set fills many labels in the matrix view, and a color's mana
-        # symbol is on every label of that color. Files of those keys go in
-        # _svg_repeated as they're resolved; any other icon gets its form on its
-        # second use.
-        self._set_label_counts = Counter(item.get("id") or "" for item in selected_sets)
+        # symbol is on every label of that color. Icon keys (see _icon_key) of
+        # those go in _svg_repeated as they're resolved; any other icon gets its
+        # form on its second use. A set's icon tinted for each rarity is a
+        # different icon, so a set's labels are counted per rarity.
+        self._set_label_counts: defaultdict[str, Counter[str | None]] = defaultdict(Counter)
+        for item in selected_sets:
+            self._set_label_counts[item.get("id") or ""][item.get("rarity")] += 1
         self._color_label_counts = Counter(
             item.get("color" if view_mode == "types" else "divider_color") or ""
             for item in selected_sets
@@ -272,6 +306,8 @@ class PDFGenerator:
         self._svg_repeated: set[str] = set()
         self._svg_drawn_once: set[str] = set()
         self._svg_forms: dict[str, str] = {}
+        # Icon key -> the icon's drawing tinted for its rarity, built once per PDF.
+        self._tinted_drawings: dict[str, Any] = {}
 
         # Performance metrics
         self.start_time: float | None = None
@@ -373,6 +409,9 @@ class PDFGenerator:
         letter = set_data.get("letter") if self.view_mode == "sets" else None
         divider_color = set_data.get("divider_color") if self.view_mode == "sets" else None
         divider_type = set_data.get("divider_type") if self.view_mode == "sets" else None
+        rarity = set_data.get("rarity") if self.view_mode == "sets" else None
+        if rarity not in RARITIES:
+            rarity = None
 
         # Shorter second lines to fall back on, in order, when line2_text won't fit.
         line2_fallbacks: list[str] = []
@@ -384,6 +423,7 @@ class PDFGenerator:
             corner_symbol_file = None
             symbol_label = f"{color} {card_type}"
             mana_color = color
+            corner_rarity = None
         else:
             full_set_name = set_data.get("name", "")
             line1_text = abbreviate_set_name(full_set_name)
@@ -391,6 +431,10 @@ class PDFGenerator:
                 # A type divider names the section within the set, so it takes
                 # the second line instead of the set code and release date.
                 line2_text = f"{divider_color} - {divider_type}" if divider_color else divider_type
+            elif rarity:
+                # A rarity divider names the rarity in place of the release
+                # date; with a type on the line the tinted symbol says it alone.
+                line2_text = f"{set_data.get('code', '').upper()} - {RARITIES[rarity][0]}"
             else:
                 set_code = set_data.get("code", "").upper()
                 release_date_str = ""
@@ -413,6 +457,7 @@ class PDFGenerator:
             corner_symbol_file = self._set_symbol_file(set_data)
             symbol_label = full_set_name
             mana_color = divider_color
+            corner_rarity = rarity
 
         symbol_area_start = (
             label_x
@@ -492,7 +537,9 @@ class PDFGenerator:
 
         # Draw the set symbol in the top-right corner.
         if corner_symbol_file:
-            self._draw_symbol(corner_symbol_file, label_x, label_y, symbol_label)
+            self._draw_symbol(
+                corner_symbol_file, label_x, label_y, symbol_label, rarity=corner_rarity
+            )
 
         # Draw the alphabet divider letter, top-aligned with the set name, left
         # of the symbol.
@@ -600,8 +647,10 @@ class PDFGenerator:
         if key not in self._set_symbol_files:
             symbol_file = get_symbol_file(set_data)
             self._set_symbol_files[key] = symbol_file
-            if symbol_file and self._set_label_counts[key] > 1:
-                self._svg_repeated.add(symbol_file)
+            if symbol_file:
+                for rarity, count in self._set_label_counts[key].items():
+                    if count > 1:
+                        self._svg_repeated.add(_icon_key(symbol_file, rarity))
         return self._set_symbol_files[key]
 
     def _mana_symbol_file(self, color: str) -> str | None:
@@ -659,6 +708,7 @@ class PDFGenerator:
         label_y: float,
         set_name: str,
         left_x: float | None = None,
+        rarity: str | None = None,
     ) -> None:
         """
         Draw a symbol on a label.
@@ -670,9 +720,11 @@ class PDFGenerator:
             set_name: Name of set for logging
             left_x: X position of the symbol's left edge. Omit to place the
                 symbol in the label's top-right corner.
+            rarity: A ``RARITIES`` key to tint the symbol in that rarity's
+                color, or None to draw it as it is.
         """
         self._draw_svg_symbol(
-            local_file, label_x, label_y, self.text_block_height, set_name, left_x
+            local_file, label_x, label_y, self.text_block_height, set_name, left_x, rarity
         )
 
     def _draw_svg_symbol(
@@ -683,6 +735,7 @@ class PDFGenerator:
         target_height: float,
         set_name: str,
         left_x: float | None = None,
+        rarity: str | None = None,
     ) -> None:
         """
         Draw SVG symbol on label with lazy loading and caching.
@@ -694,6 +747,7 @@ class PDFGenerator:
             target_height: Target height for symbol
             set_name: Name of set for logging
             left_x: X position of the symbol's left edge (None = top-right corner)
+            rarity: A ``RARITIES`` key to tint the symbol for, or None
         """
         # Use cached drawing if available (lazy loading optimization)
         cache_key = _svg_cache_key(local_file)
@@ -709,6 +763,14 @@ class PDFGenerator:
 
         if drawing is None:
             return
+
+        icon_key = _icon_key(local_file, rarity)
+        if rarity:
+            tinted = self._tinted_drawings.get(icon_key)
+            if tinted is None:
+                tinted = _tinted(drawing, HexColor(RARITIES[rarity][1]))
+                self._tinted_drawings[icon_key] = tinted
+            drawing = tinted
 
         # Size the symbol in the drawing's OWN coordinate space — that is what
         # renderPDF.draw() renders in. The file viewBox is the wrong reference
@@ -751,7 +813,7 @@ class PDFGenerator:
 
         # Defining a form mid-page is safe: ReportLab sets the page's drawing
         # aside and restores it (stream and canvas state) at endForm().
-        form_name = self._svg_form(local_file, drawing, set_name)
+        form_name = self._svg_form(icon_key, drawing, set_name)
 
         logger.debug(f"Drawing SVG symbol at ({symbol_x}, {symbol_y})")
         self.canvas.saveState()
@@ -781,18 +843,19 @@ class PDFGenerator:
             self.canvas.translate(-box[0], -box[1])
         renderPDF.draw(drawing, self.canvas, 0, 0)
 
-    def _svg_form(self, local_file: str, drawing: Any, set_name: str) -> str | None:
+    def _svg_form(self, icon_key: str, drawing: Any, set_name: str) -> str | None:
         """The form XObject for a repeated icon, or None to draw this one inline.
 
         The form is written into the PDF on first use of an icon known to repeat,
         else on its second use. It holds the drawing as ``_draw_svg_at_origin``
-        draws it, so placing it is translate + scale + ``Do``.
+        draws it, so placing it is translate + scale + ``Do``. ``icon_key`` (see
+        _icon_key) tells a set's tinted icons apart from each other.
         """
-        form_name = self._svg_forms.get(local_file)
+        form_name = self._svg_forms.get(icon_key)
         if form_name is not None:
             return form_name
-        if local_file not in self._svg_repeated and local_file not in self._svg_drawn_once:
-            self._svg_drawn_once.add(local_file)
+        if icon_key not in self._svg_repeated and icon_key not in self._svg_drawn_once:
+            self._svg_drawn_once.add(icon_key)
             return None
 
         box = self._content_box(drawing, set_name)
@@ -805,7 +868,7 @@ class PDFGenerator:
         self.canvas.beginForm(form_name, -pad, -pad, width + pad, height + pad)
         self._draw_svg_at_origin(drawing, box)
         self.canvas.endForm()
-        self._svg_forms[local_file] = form_name
+        self._svg_forms[icon_key] = form_name
         return form_name
 
     def _get_cached_svg_drawing(self, key: _SvgCacheKey):

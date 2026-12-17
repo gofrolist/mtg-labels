@@ -41,6 +41,28 @@ describe('PDFGenerator matrix axes', () => {
     })
   })
 
+  it('passes rarities to generatePDF', async () => {
+    vi.mocked(generatePDF).mockResolvedValue(pdfBlob())
+    renderPDFGenerator({ viewMode: 'matrix', rarities: ['rare', 'mythic'] })
+    fireEvent.click(pdfButton())
+
+    await waitFor(() => {
+      expect(generatePDF).toHaveBeenCalledWith(
+        expect.objectContaining({ rarities: ['rare', 'mythic'], viewMode: 'sets' })
+      )
+    })
+  })
+
+  it('leaves rarities out of the plain Sets tab', async () => {
+    vi.mocked(generatePDF).mockResolvedValue(pdfBlob())
+    renderPDFGenerator({ viewMode: 'sets', rarities: ['rare'] })
+    fireEvent.click(pdfButton())
+
+    await waitFor(() => {
+      expect(generatePDF).toHaveBeenCalledWith(expect.objectContaining({ rarities: undefined }))
+    })
+  })
+
   it('expands the matrix sets by their custom quantities', async () => {
     // The matrix prints set labels, so `quantities` is keyed by set id here —
     // not by the "Color:Type" ids the divider axis uses.
@@ -112,6 +134,18 @@ describe('PDFGenerator matrix axes', () => {
       viewMode: 'matrix',
       alphabet: { mode: 'custom', customInput: 'A-C' },
       selectedTypeIds: ['White:Creature', 'Blue:Instant'],
+    })
+    expect(pdfButton()).toBeDisabled()
+    expect(screen.getByText(/600 labels, over the 500 maximum/i)).toBeInTheDocument()
+  })
+
+  it('counts rarities toward the cap', () => {
+    // 50 sets x 3 letters x 4 rarities = 600 label items; 150 without rarities.
+    renderPDFGenerator({
+      selectedSetIds: Array.from({ length: 50 }, (_, i) => `set-${i}`),
+      viewMode: 'matrix',
+      alphabet: { mode: 'custom', customInput: 'A-C' },
+      rarities: ['common', 'uncommon', 'rare', 'mythic'],
     })
     expect(pdfButton()).toBeDisabled()
     expect(screen.getByText(/600 labels, over the 500 maximum/i)).toBeInTheDocument()

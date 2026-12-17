@@ -55,6 +55,8 @@ interface GeneratePDFOptions {
   letters?: string[]
   // Type dividers as "color:type" ids; sets view only, like letters.
   dividerTypes?: string[]
+  // Rarity dividers (common, uncommon, rare, mythic); sets view only, like letters.
+  rarities?: string[]
   // Cut guides in the page margins, for plain sticker paper cut by hand.
   cropMarks?: boolean
 }
@@ -68,6 +70,7 @@ export async function generatePDF({
   viewMode,
   letters,
   dividerTypes,
+  rarities,
   cropMarks,
 }: GeneratePDFOptions): Promise<Blob> {
   const formData = new FormData()
@@ -92,6 +95,10 @@ export async function generatePDF({
 
   if (viewMode === 'sets' && dividerTypes && dividerTypes.length > 0) {
     formData.append('divider_types', dividerTypes.join(','))
+  }
+
+  if (viewMode === 'sets' && rarities && rarities.length > 0) {
+    formData.append('rarities', rarities.join(','))
   }
 
   if (cropMarks) {

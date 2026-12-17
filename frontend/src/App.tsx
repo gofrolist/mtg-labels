@@ -54,6 +54,7 @@ function App() {
     setUseCustomQuantity,
     setCropMarks,
     setAlphabet,
+    setRarities,
   } = selectionApi
   const typeSelectionApi = useTypeSelection()
   const { typeSelection, toggleTypeSelection, setTypeQuantity } = typeSelectionApi
@@ -157,10 +158,12 @@ function App() {
             selectedTypeIds={selectedTypeIds}
             groupedTypes={cardTypes}
             alphabet={selection.alphabet}
+            rarities={selection.rarities}
             dividersPerSet={counts.dividersPerSet}
             setLabelCount={counts.setLabelCount}
             totalLabels={counts.totalLabels}
             onAlphabetChange={setAlphabet}
+            onRaritiesChange={setRarities}
             onGoToSets={() => setViewMode('sets')}
             onGoToTypes={() => setViewMode('types')}
           />
@@ -243,6 +246,7 @@ function App() {
             customTemplate={selection.customTemplate}
             useCustomTemplate={selection.useCustomTemplate}
             alphabet={selection.alphabet}
+            rarities={selection.rarities}
             cropMarks={selection.cropMarks}
           />
         }

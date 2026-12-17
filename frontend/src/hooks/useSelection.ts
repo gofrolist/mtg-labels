@@ -1,15 +1,17 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import type { AlphabetSelection, CustomTemplateDimensions, SelectionState } from '../types'
+import type { AlphabetSelection, CustomTemplateDimensions, Rarity, SelectionState } from '../types'
 import { getStorageItem, setStorageItem } from '../utils/localStorage'
 import {
   isAlphabetSelection,
   isCustomTemplateDimensions,
   isFiniteNumber,
+  isOneOf,
   isRecord,
   isStringArray,
 } from '../utils/guards'
 import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../utils/selection'
 import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
+import { RARITY_IDS, sortRarities } from '../constants/rarities'
 import { labelsPerPage } from '../utils/templateUtils'
 
 const SELECTION_STORAGE_KEY = 'selection-state'
@@ -23,6 +25,7 @@ const initialState: SelectionState = {
   useCustomTemplate: false,
   useCustomQuantity: false,
   alphabet: { mode: 'off', customInput: '' },
+  rarities: [],
   cropMarks: false,
 }
 
@@ -47,6 +50,8 @@ function parseStoredSelection(value: unknown): Partial<SelectionState> {
   if (typeof value.useCustomQuantity === 'boolean')
     parsed.useCustomQuantity = value.useCustomQuantity
   if (isAlphabetSelection(value.alphabet)) parsed.alphabet = value.alphabet
+  if (Array.isArray(value.rarities))
+    parsed.rarities = sortRarities(value.rarities.filter(r => isOneOf(r, RARITY_IDS)))
   if (typeof value.cropMarks === 'boolean') parsed.cropMarks = value.cropMarks
   return parsed
 }
@@ -144,6 +149,10 @@ export function useSelection() {
     setSelection(prev => ({ ...prev, alphabet }))
   }, [])
 
+  const setRarities = useCallback((rarities: Rarity[]) => {
+    setSelection(prev => ({ ...prev, rarities: sortRarities(rarities) }))
+  }, [])
+
   return {
     selection,
     toggleSetSelection,
@@ -159,6 +168,7 @@ export function useSelection() {
     setUseCustomTemplate,
     setUseCustomQuantity,
     setAlphabet,
+    setRarities,
     setCropMarks,
   }
 }

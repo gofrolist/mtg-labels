@@ -20,6 +20,7 @@ from src.config import (
     MAX_INPUT_ITEMS,
     MAX_LABELS_PER_AXIS,
     MAX_TEMPLATE_DIMENSION,
+    RARITIES,
 )
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend"
@@ -98,3 +99,14 @@ def test_frontend_templates_match_the_backend():
         assert ours["labels_per_page"] == backend["labels_per_row"] * backend["label_rows"], (
             f"{template_id}.labels_per_page"
         )
+
+
+@pytest.mark.unit
+def test_frontend_rarities_match_the_backend():
+    """The Matrix tab offers the rarities the backend accepts, in its order and colors."""
+    source = _read("src/constants/rarities.ts")
+    entries = re.findall(r"\{ id: '(\w+)', label: '([^']+)', color: '(#[0-9A-Fa-f]{6})' \}", source)
+    assert entries, "no rarities found in frontend/src/constants/rarities.ts"
+    assert [(key, label, color.upper()) for key, label, color in entries] == [
+        (key, label, color.upper()) for key, (label, color) in RARITIES.items()
+    ]

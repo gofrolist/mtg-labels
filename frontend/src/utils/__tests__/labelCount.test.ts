@@ -26,20 +26,25 @@ describe('countLabelItems', () => {
 })
 
 describe('countDividersPerSet', () => {
-  it('is 1 when both axes are empty', () => {
-    expect(countDividersPerSet(0, 0)).toBe(1)
+  it('is 1 when every axis is empty', () => {
+    expect(countDividersPerSet(0, 0, 0)).toBe(1)
   })
 
   it('is the letter count when only letters are chosen', () => {
-    expect(countDividersPerSet(26, 0)).toBe(26)
+    expect(countDividersPerSet(26, 0, 0)).toBe(26)
   })
 
   it('is the type count when only types are chosen', () => {
-    expect(countDividersPerSet(0, 3)).toBe(3)
+    expect(countDividersPerSet(0, 3, 0)).toBe(3)
   })
 
-  it('crosses the two axes when both are chosen', () => {
-    expect(countDividersPerSet(3, 2)).toBe(6)
+  it('is the rarity count when only rarities are chosen', () => {
+    expect(countDividersPerSet(0, 0, 4)).toBe(4)
+  })
+
+  it('crosses the axes that are chosen', () => {
+    expect(countDividersPerSet(3, 2, 0)).toBe(6)
+    expect(countDividersPerSet(3, 2, 2)).toBe(12)
   })
 })
 

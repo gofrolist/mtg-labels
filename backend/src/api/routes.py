@@ -18,6 +18,7 @@ from src.api.form_parsing import (
     parse_custom_template,
     parse_divider_types,
     parse_letters,
+    parse_rarities,
     validate_id_list,
 )
 from src.api.middleware import install_middleware
@@ -304,6 +305,7 @@ def create_app(
         view_mode: str = Form("sets"),
         letters: str | None = Form(None),
         divider_types: str | None = Form(None),
+        rarities: str | None = Form(None),
         crop_marks: bool = Form(False),
     ) -> Response:
         """
@@ -319,6 +321,8 @@ def create_app(
             letters: Comma-separated alphabet divider letters (sets view only)
             divider_types: Comma-separated "Color:Type" divider entries, each
                 printed as its own label per set (sets view only)
+            rarities: Comma-separated rarities (common, uncommon, rare,
+                mythic), each printed as its own label per set (sets view only)
             crop_marks: Print cut guides in the page margins, for plain sticker
                 paper cut by hand
 
@@ -384,11 +388,16 @@ def create_app(
         # Parse the divider axes (each raises 400 on a malformed token).
         parsed_letters = parse_letters(letters)
         parsed_divider_types = parse_divider_types(divider_types)
+        parsed_rarities = parse_rarities(rarities)
 
-        # Bound the set x letter x type cross-product to the same ceiling that
+        # Bound the set x rarity x letter x type cross-product to the same ceiling that
         # limits a plain label request, so divider expansion cannot amplify a
         # small request into a huge PDF (resource-exhaustion guard).
-        divider_factor = max(len(parsed_letters), 1) * max(len(parsed_divider_types), 1)
+        divider_factor = (
+            max(len(parsed_letters), 1)
+            * max(len(parsed_divider_types), 1)
+            * max(len(parsed_rarities), 1)
+        )
         if divider_factor > 1 and set_ids and len(set_ids) * divider_factor > MAX_INPUT_ITEMS:
             raise HTTPException(
                 status_code=400,
@@ -406,6 +415,7 @@ def create_app(
             placeholder_count,
             parsed_letters,
             parsed_divider_types,
+            parsed_rarities,
         )
         if not selected_items_data:
             item_type = "card types" if view_mode == "types" else "sets"

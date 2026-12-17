@@ -3,9 +3,9 @@
  *
  * Each selected set/type produces one label per copy (its custom quantity, or 1
  * when custom quantities are off). Divider axes multiply that: every copy is
- * repeated once per divider letter and once per divider type — matching the
- * backend, which expands the set x letter x type cross-product into one label
- * item each.
+ * repeated once per rarity, divider letter and divider type — matching the
+ * backend, which expands the set x rarity x letter x type cross-product into
+ * one label item each.
  *
  * Pass `dividerCount = 0` when dividers are off, and for the types view (which
  * has no dividers).
@@ -34,9 +34,13 @@ function copiesOf(id: string, quantities: Record<string, number>, useCustomQuant
 }
 
 /**
- * Divider labels printed per set: the letter x type cross-product, with an
- * empty axis contributing a single pass. Mirrors the backend's expansion.
+ * Divider labels printed per set: the rarity x letter x type cross-product,
+ * with an empty axis contributing a single pass. Mirrors the backend's expansion.
  */
-export function countDividersPerSet(letterCount: number, typeCount: number): number {
-  return Math.max(letterCount, 1) * Math.max(typeCount, 1)
+export function countDividersPerSet(
+  letterCount: number,
+  typeCount: number,
+  rarityCount: number
+): number {
+  return Math.max(letterCount, 1) * Math.max(typeCount, 1) * Math.max(rarityCount, 1)
 }
