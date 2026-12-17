@@ -32,6 +32,7 @@ interface LabelLayout {
   version: 1
   id: string
   name: string
+  gap: number // pt kept between text and a block it flows around (0–20)
   blocks: Block[] // array order = stacking order (last is on top)
 }
 
@@ -64,6 +65,7 @@ interface TextBlock extends BlockBase {
   uppercase: boolean
   overflow: 'shrink' | 'fit' | 'truncate' | 'wrap'
   lineHeight: number // multiple of font size, used by `wrap` (default 1.2)
+  avoid: boolean // flow around visible blocks stacked above this one (default true)
 }
 
 interface IconBlock extends BlockBase {
@@ -108,23 +110,41 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
 2. Resolve tokens in `text`. If every token resolved empty, the block prints nothing. (A block of
    literal text only always prints.)
 3. Apply `uppercase`.
-4. Fitting at `size`: if the text fits the box width (and, for `wrap`, the box height), use it.
+4. Fitting at `size`: if the text fits the available span (see `avoid`) (and, for `wrap`, the box height), use it.
    Otherwise try each fallback in order (also resolved and upper-cased); the first that fits
    wins. If none fits, take the **last** candidate (the shortest by intent) into the overflow
    mode:
    - `shrink`: reduce size in 0.5 pt steps down to `minSize`; if still too wide, truncate with
-     `…` (today's `fit_text_to_width`).
-   - `fit`: ignore `size`; use the largest size ≥ `minSize` whose single line fits both box
-     width and box height (cap height ≤ box height). Used for the big divider letter.
-   - `truncate`: keep `size`, cut with `…`.
+     `...` (today's `fit_text_to_width`).
+   - `fit`: ignore `size`; use the largest size (0.5 pt steps, ≤ 72) ≥ `minSize` at which a
+     candidate's single line fits the span and its line (ascent to descent) fits the box
+     height; if none does, truncate at `minSize`.
+   `shrink` and `fit` try every candidate (text, then fallbacks) at each size before going
+   smaller.
+   - `truncate`: keep `size`, cut with `...`.
    - `wrap`: greedy word wrap at `size`, lines `size × lineHeight` apart; lines that don't fit
-     the box height are dropped and the last kept line ends in `…`.
-5. Position: horizontally by `align`, vertically by `valign` using the font's ascent/descent
-   (top = ascent touches the box top; bottom = descent touches the box bottom; middle = centred
-   between them).
+     the box height are dropped and the last kept line ends in `...`.
+5. Position: horizontally by `align` within the available span, vertically by `valign` using
+   the font's ascent/descent (top: baseline = box top + ascent × size; bottom: baseline = box
+   bottom + descent × size, descent being negative; middle: centred between those).
 
-Icons: scaled to fit the box keeping aspect ratio (using the SVG's content box, as today), then
-placed by `align`/`valign`. A missing icon leaves its box empty; no other block moves.
+**Flowing around blocks (`avoid`).** Like Word's square text wrapping: a text block's available
+span starts as its box's width, then every visible block stacked *above* it whose drawn content
+overlaps the box vertically takes the horizontal interval `[left − gap, right + gap]` of that
+content out of the span; the widest remaining piece is used (leftmost on a tie). Blocks are
+resolved from the top of the stack down, so a block's drawn content is known before anything
+below it flows around it. This is how text moves right of a mana symbol only when one is
+printed, and stops before a divider letter only on letter dividers — without duplicate blocks.
+
+**Measuring text.** Width = sum of per-character advance widths × size / 1000 (no kerning),
+which is exactly ReportLab's `stringWidth`. The backend exports each font's advance widths
+(Latin, Latin-1, Latin Extended-A, general punctuation, ™), default width, ascent, descent and
+cap height as `font-metrics.json`; the frontend measures with that table instead of
+`canvas.measureText`, so both sides make identical fitting decisions (and tests run in jsdom).
+Truncation appends `...` (three dots), as today.
+
+Icons: scaled to fit the box keeping aspect ratio (scale from the parsed drawing's own size,
+as today), then placed by `align`/`valign`. A missing icon leaves its box empty; no other block moves.
 
 ### Fonts
 
@@ -136,47 +156,58 @@ Font ids (each a single TTF face, bundled in `backend/fonts/` and `frontend/publ
 | `EBGaramondRegular` | EB Garamond Regular |
 | `EBGaramondItalic` | EB Garamond Italic |
 | `SourceSansProRegular` | Source Sans Pro Regular (today's line 2) |
-| `SourceSansProBold` | Source Sans Pro Bold |
+| `SourceSans3Bold` | Source Sans 3 Bold (Source Sans Pro's successor) |
 | `CinzelBold` | Cinzel Bold (fantasy display caps) |
 | `OswaldRegular` | Oswald Regular (condensed) |
 | `LibreBaskervilleRegular` | Libre Baskerville Regular |
 | `InterRegular` | Inter Regular |
 | `JetBrainsMonoRegular` | JetBrains Mono Regular |
 
-All are OFL-licensed; each folder keeps the licence files. Existing `FONT_*` env overrides keep
+All are OFL-licensed; each folder keeps the licence files. The new faces are static instances
+made with fontTools from the variable fonts in `google/fonts` (ReportLab can't pick a weight in a
+variable font). Existing `FONT_*` env overrides keep
 working for the two current fonts.
 
 ### Classic (default) layout
 
-Classic rebuilds today's hard-coded label from blocks, using `showWhen` for the cases where
-today's renderer moves things:
+Classic is **generated per template** by `classic_layout(template)` (Python, with a TypeScript
+twin), from the template's real `label_width/height` and `label_margin_x/y`. A single fixed
+Classic in fractions can't reproduce today's labels: the inner top margin is 3.8–8 pt and label
+heights run 48–109 pt, so proportional positions would move the second line by up to ~17 pt.
+Generated per template, Classic prints what today's renderer prints on every template. When the
+user edits Classic, the editor starts from `classic_layout(current template)`; the saved copy is
+an ordinary layout (fractions, stretches to other templates).
 
-- Set symbol icon, top-right, `align: right`, `valign: top`, `showWhen: [set_symbol present]`.
-- Mana symbol icon, left, square, `showWhen: [mana_symbol present]`.
-- Line 1 (EB Garamond Bold 11 pt, `shrink`): `{short_name}`; a second copy starting after the
-  mana symbol, shown only when `mana_symbol` is present (and the first only when it is empty).
-  Types tab uses `{card_type}` the same way.
-- Line 2 (Source Sans Pro 10 pt, `shrink`): set labels `{code} - {released:MMMM yyyy}` with
-  fallbacks `{code} - {released:MMM yyyy}`, `{code} - {released:yyyy}`; rarity dividers
-  `{code} - {rarity}`; type dividers `{divider_color} - {divider_type}`; Types tab `{color}`.
-  Each variant is its own block with `showWhen`.
-- Divider letter: EB Garamond Bold, `fit`, `align: right`, left of the set symbol,
-  `showWhen: [letter present]`.
+Blocks (stacking order bottom → top), with today's constants (`FONT_SIZE_ROW1` 11 pt EB Garamond
+Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
+`min(30, 40 % of width on labels < 60 pt)` × 25 pt, gap 5 pt or 3 pt on labels < 60 pt):
 
-For example, the set label's line 2 is shown when `rarity` and `divider_type` are both empty,
-the rarity divider's when `rarity` is present and `divider_type` is empty, and the type
-divider's when `divider_type` is present (a type divider keeps line 2 when it is also a rarity
-divider, as today).
+1. Line 1, sets: `{short_name}`, box from the left margin to the symbol area; `truncate`.
+2. Line 1, Types tab: `{card_type}`, box to the right margin.
+3. Line 2, plain set: `{code} - {released:MMMM yyyy}`, fallbacks `{code} - {released:MMM yyyy}`,
+   `{code} - {released:yyyy}`; shown when `rarity` and `divider_type` are empty.
+4. Line 2, rarity divider: `{code} - {rarity}`; shown when `rarity` present, `divider_type` empty.
+5. Line 2, type divider: `{divider_color} - {divider_type}`.
+6. Line 2, Types tab: `{color}`.
+7. Set symbol icon, top-right, `align: right`, `valign: top`.
+8. Mana symbol icon, left, `align: left`, `valign: top` (omitted on templates too narrow for it,
+   as today).
+9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, right-aligned
+   before the symbol area, bottom-aligned so its cap top lines up with line 1's.
 
-Exact acceptance: on Avery 5160 Classic produces the same strings as today's renderer for every
-label kind, with text baselines and icon boxes within 0.5 pt. On other templates it may differ
-by a few points (positions are now proportional; the symbol was a fixed 30 pt), which is
-accepted.
+Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
+are all empty don't print, so the sets/Types-tab variants need no conditions.
 
-Classic is a JSON file kept in `backend/src/label_layouts/classic.json` and
-`frontend/src/constants/classicLayout.json`; `backend/tests/unit/test_frontend_contract.py`
-asserts the two are identical (as it already does for templates and limits), and that both
-font lists match.
+Acceptance: for every built-in template and two custom ones (a narrow < 60 pt and a tall one),
+for set, long-name, rarity, letter, type-divider and Types-tab labels, Classic draws the same
+strings with the same fonts, and text baselines and icon placements within 0.5 pt of a golden
+capture of today's renderer. Known difference: on custom labels too narrow to fit a divider
+letter beside the text, today's renderer drops the letter; Classic prints it.
+
+`backend/tests/fixtures/label_layouts/` holds the backend-generated `font-metrics.json`,
+`classic-layouts.json` (Classic per template) and `planner-cases.json` (layouts × items × label
+sizes → expected draw operations); a test fails when they're stale, and the frontend's tests
+read them for parity.
 
 ## 2. Editor UI
 
@@ -194,7 +225,8 @@ the token at the caret.
 - The label at the selected template's proportions (custom template included), on white with a
   faint label outline; zoom "Fit" (default) and 100–400 %.
 - Blocks are rendered by `LabelRender` with the current sample item, plus a dashed outline in
-  the editor only.
+  the editor only. Blocks hidden for the current sample (a `showWhen` that fails, or all tokens
+  empty) are hidden in the canvas too; a "Show hidden blocks" toggle reveals them faded.
 - `react-moveable`: drag to move, 8 handles to resize, snapping to label edges, label centre
   lines and other blocks' edges/centres with guide lines; Alt disables snapping. Moves are
   clamped inside the label. Locked blocks can be selected but not moved.
@@ -233,34 +265,41 @@ Classic is read-only: editing it starts an unsaved draft that must be saved unde
 ## 3. Rendering and data flow
 
 **Request.** `/generate-pdf` gains an optional form field `label_layout` (JSON string). Absent
-→ Classic, so old tabs and API callers keep working. Validation (Pydantic) — 422 through the
-existing error envelope on failure:
+→ Classic for the request's template, so old tabs and API callers keep working. Validation
+(Pydantic) — 400 through the existing error envelope on failure, like the other form fields:
 - `version == 1`; 1–40 blocks; unique block ids; ≤ 4 `showWhen` conditions per block.
 - `0 ≤ x, y < 1`, `w, h > 0`, `x + w ≤ 1`, `y + h ≤ 1` (with a small float tolerance).
 - `text` ≤ 200 chars; ≤ 5 fallbacks; tokens reference known non-icon fields; format strings
   ≤ 20 chars.
-- `font` in the allowlist; `4 ≤ minSize ≤ size ≤ 72`; `1 ≤ lineHeight ≤ 3`.
+- `font` in the allowlist; `4 ≤ minSize ≤ size ≤ 72`; `1 ≤ lineHeight ≤ 3`; `0 ≤ gap ≤ 20`.
+- JSON keys are camelCase (`showWhen`, `minSize`, `lineHeight`) on both sides.
 - Request body limits stay as they are (`BodySizeLimitMiddleware`).
 
-**Backend modules.**
-- `src/services/label_layout.py` — Pydantic model, validation, Classic loader.
-- `src/services/label_fields.py` — `label_fields(item, view_mode) -> dict[str, str]` for every
-  label kind, reusing `abbreviate_set_name`, `RARITIES`, mana symbol lookup.
-- `src/services/layout_renderer.py` — token resolution, `showWhen`, fallback choice, overflow
-  modes, alignment, icon fitting. Icons go through the existing SVG cache, form XObjects
-  (`_svg_form`) and rarity tinting.
-- `PDFGenerator` takes `label_layout: LabelLayout`; `_draw_label` computes the label rectangle
-  and calls the renderer. The hard-coded layout code (`_draw_label_text`,
-  `_calculate_symbol_position`, `letter_font_size` / `letter_baseline_y`, the fallback date
-  logic, `FONT_SIZE_ROW*`/`SET_SYMBOL_MAX_WIDTH`/`LETTER_*` settings if nothing else uses them)
-  is removed.
-- Fonts registered once at import, as today.
+**Backend modules** (new package `src/label_layouts/`).
+- `fonts.py` — font ids → files; registers every face once at import (moved out of
+  `pdf_generator.py`).
+- `model.py` — Pydantic model and validation; `parse_label_layout(raw) -> LabelLayout`.
+- `fields.py` — `label_fields(item, view_mode) -> dict[str, str]` for every label kind (reusing
+  `abbreviate_set_name`, `RARITIES`), token parsing and date formatting.
+- `text_fit.py` — candidate choice, overflow modes, truncation, wrapping.
+- `planner.py` — `plan_label(layout, width, height, values, icon_sizes) -> list[TextOp | IconOp]`:
+  `showWhen`, empty-token rule, stacking, `avoid`, alignment. Pure (no canvas), label-local
+  coordinates with the origin top-left and y down.
+- `classic.py` — `classic_layout(template) -> LabelLayout`.
+- `export.py` — writes the parity fixtures.
+- `PDFGenerator(…, label_layout=None)`: `_draw_label` resolves the label's icons, calls
+  `plan_label`, and draws the operations (icons through the existing SVG cache, form XObjects and
+  rarity tinting). The hard-coded layout code (`_draw_label_text`, `_calculate_symbol_position`,
+  `letter_font_size` / `letter_baseline_y` call sites, the date fallback logic) moves into
+  `classic.py` or is removed. `FONT_SIZE_ROW1/2`, `SET_SYMBOL_MAX_WIDTH` and `LETTER_*` stay as
+  Classic's constants.
 
 **Frontend modules.**
 - `src/types/labelLayout.ts` — the model types.
-- `src/utils/layoutEngine.ts` — the TS twin of `label_fields` + `layout_renderer` resolution:
-  fields, date formats, `showWhen`, fallback choice, overflow. Text is measured with
-  `canvas.measureText` on the bundled fonts (loaded through `FontFace` before measuring).
+- `src/utils/layoutEngine.ts` — the TS twin of `fields`, `text_fit`, `planner` and `classic`.
+  Text is measured with `font-metrics.json` (copied from the backend export; the contract test
+  checks the copy). `LabelRender` draws with SVG `<text>` at the planned baselines, using the
+  bundled fonts through `@font-face`.
 - `src/utils/layoutValidation.ts` — the same rules as the backend model, for storage and import.
 - `src/components/LabelRender/` — draws one label as absolutely positioned DOM at a given scale.
   Used by the editor canvas and the template page preview.
@@ -270,12 +309,11 @@ existing error envelope on failure:
 - `src/components/LabelLayoutEditor/` — the editor (lazy).
 - `PDFGenerator` sends `label_layout` when the selected layout isn't Classic.
 
-**Renderer parity.** A shared fixture file (`backend/tests/fixtures/layout_cases.json`) lists
-layouts × label items with the expected resolved string of each block and which candidate
-(text or fallback index) was chosen at a given box width. Backend unit tests and frontend
-Vitest both read it, so a change to one renderer's rules without the other fails CI. Width
-measurements near a boundary may still differ by a hair between browser and ReportLab; the real
-PDF preview is the user-facing answer to that.
+**Renderer parity.** `planner-cases.json` and `classic-layouts.json` (see Classic) are generated
+by the backend; frontend Vitest runs the TS planner and Classic builder over them and must match
+to 0.01 pt. Because both sides measure with the same width table, fitting decisions match
+exactly; what can still differ is the browser's glyph drawing (kerning), which the real PDF
+preview shows.
 
 **CSP.** Fonts are served from the app's own origin; `default-src 'self'` already allows them.
 No `vercel.json` change needed.
@@ -288,7 +326,7 @@ No `vercel.json` change needed.
 - Selected layout id no longer exists (deleted in another tab): fall back to Classic.
 - Font fails to load in the browser: preview uses the CSS fallback and shows "preview may
   differ"; the PDF is unaffected.
-- Backend 422 on a bad layout: shown through the existing error display.
+- Backend 400 on a bad layout: shown through the existing error display.
 
 ## 5. Testing
 
@@ -298,10 +336,9 @@ Backend:
   dates.
 - Renderer: fallback choice, each overflow mode, alignment, `showWhen`, empty-token blocks,
   missing icon.
-- Classic parity: for each label kind on Avery 5160, strings identical to today's output and
-  positions within 0.5 pt (captured from the current renderer before it's removed, stored as a
-  fixture).
-- `/generate-pdf` with and without `label_layout`; 422 cases.
+- Classic parity: the golden capture described under Classic (all templates, all label kinds),
+  recorded from the current renderer before it's replaced.
+- `/generate-pdf` with and without `label_layout`; 400 cases.
 - Shared fixture cases. Coverage stays ≥ 80 %.
 
 Frontend:
@@ -319,8 +356,8 @@ Frontend:
 Three PRs, each squash-merged when green and branched from the updated `main`. Each is a
 `feat` (releasable):
 
-1. **Backend** — fonts, layout model, `label_fields`, renderer, Classic, optional
-   `label_layout` field, parity fixture. No visible change for existing users.
+1. **Backend** — fonts, layout model, fields, planner, Classic, optional `label_layout` field,
+   parity fixtures. No visible change for existing users.
 2. **Frontend foundation** — types, `layoutEngine`, validation, `LabelRender`, Classic JSON,
    fonts, `useLabelLayouts`, layout picker, import/export, sending `label_layout`. Custom
    layouts are usable via import before the editor exists.
