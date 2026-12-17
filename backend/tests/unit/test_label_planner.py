@@ -129,17 +129,14 @@ def test_text_ignores_blocks_that_dont_overlap_vertically():
 
 
 def test_text_takes_the_widest_free_piece():
-    # A letter in the middle-right splits the span; the left piece is wider.
-    letter = _text(id="letter", x=0.7, w=0.1, text="{letter}", align="right")
-    ops = _plan(
-        _text(text="{code} {code} {code} {code} {code}"),
-        letter,
-        values={"code": "DSK", "letter": "Q"},
-    )
+    # A letter at 30–40 % of the width splits the span; the right piece is wider,
+    # so the text starts just right of the letter.
+    letter = _text(id="letter", x=0.3, w=0.1, text="{letter}", align="right")
+    ops = _plan(_text(), letter, values={"code": "DSK", "letter": "Q"})
     [line] = [op for op in ops if op.block_id == "t"]
     [q] = [op for op in ops if op.block_id == "letter"]
-    assert line.x == 0
-    assert string_width(line.text, FONT, 10) <= q.x - 5 + 1e-6
+    assert q.x + string_width("Q", FONT, 10) == pytest.approx(80)
+    assert line.x == pytest.approx(80 + 5)
 
 
 def test_wrap_lines_share_alignment():
