@@ -169,6 +169,13 @@ cap height as `font-metrics.json`; the frontend measures with that table instead
 `canvas.measureText`, so both sides make identical fitting decisions (and tests run in jsdom).
 Truncation appends `...` (three dots), as today.
 
+**Characters** everywhere in this section (the 200-character cut, truncation prefixes,
+per-character advances) are Unicode code points, as Python's `str` counts them: the frontend
+iterates with `Array.from(text)` / `for…of`, never `.length` or `.slice` on UTF-16 units. A code
+point missing from a font's table measures `defaultWidth`. Wrap's words are Python's
+`str.split()` runs (split on any Unicode whitespace, U+001C–U+001F included); the frontend splits
+with the same character set, not JavaScript's `\s`.
+
 Icons: scaled to fit the box keeping aspect ratio (scale from the parsed drawing's own size,
 as today), then placed by `align`/`valign`. A missing icon leaves its box empty; no other block moves.
 
