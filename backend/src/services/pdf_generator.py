@@ -14,10 +14,10 @@ from reportlab.graphics import renderPDF
 from reportlab.graphics.shapes import Group
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from svglib.svglib import svg2rlg
 
+import src.label_layouts.fonts  # noqa: F401  (registers every label font with ReportLab)
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
     CROP_MARK_CROSS_ARM,
@@ -27,10 +27,8 @@ from src.config import (
     CROP_MARK_MIN_LENGTH,
     CROP_MARK_OFFSET,
     CURRENT_LABEL_TEMPLATE,
-    FONT_EB_GARAMOND_BOLD,
     FONT_SIZE_ROW1,
     FONT_SIZE_ROW2,
-    FONT_SOURCE_SANS_PRO_REGULAR,
     LABEL_TEMPLATES,
     RARITIES,
     SET_SYMBOL_MAX_WIDTH,
@@ -93,18 +91,6 @@ def _tinted(node: Any, color: Any) -> Any:
     if getattr(shape, "strokeColor", None) is not None:
         shape.strokeColor = color
     return shape
-
-
-# Register fonts (should be done once at module import)
-try:
-    pdfmetrics.registerFont(TTFont("EBGaramondBold", FONT_EB_GARAMOND_BOLD))
-except Exception:
-    logger.warning(f"Could not register font {FONT_EB_GARAMOND_BOLD}")
-
-try:
-    pdfmetrics.registerFont(TTFont("SourceSansProRegular", FONT_SOURCE_SANS_PRO_REGULAR))
-except Exception:
-    logger.warning(f"Could not register font {FONT_SOURCE_SANS_PRO_REGULAR}")
 
 
 # Scryfall symbol code of each color's mana symbol (multicolor uses {PW}).
