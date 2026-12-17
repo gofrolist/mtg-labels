@@ -1,0 +1,191 @@
+"""Turn a layout into draw operations for one label.
+
+Pure: no canvas. Coordinates are label-local points, origin top-left, y down;
+a text operation's ``baseline`` is the y of its baseline.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from src.label_layouts.fields import TEXT_FIELDS, parse_template, resolve_template
+from src.label_layouts.fonts import font_metrics, string_width
+from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
+from src.label_layouts.text_fit import fit_text
+
+
+@dataclass(frozen=True)
+class Rect:
+    x: float
+    y: float
+    w: float
+    h: float
+
+    @property
+    def right(self) -> float:
+        return self.x + self.w
+
+    @property
+    def bottom(self) -> float:
+        return self.y + self.h
+
+
+@dataclass(frozen=True)
+class TextOp:
+    block_id: str
+    font: str
+    size: float
+    text: str
+    x: float
+    baseline: float
+
+
+@dataclass(frozen=True)
+class IconOp:
+    block_id: str
+    source: str
+    x: float
+    y: float
+    w: float
+    h: float
+    scale: float
+
+
+Op = TextOp | IconOp
+
+
+def plan_label(
+    layout: LabelLayout,
+    width: float,
+    height: float,
+    values: Mapping[str, str],
+    icon_sizes: Mapping[str, tuple[float, float]],
+) -> list[Op]:
+    """Draw operations for one label, bottom of the stack first."""
+    planned: dict[int, list[Op]] = {}
+    drawn_above: list[Rect] = []
+    # Top of the stack first: a block's drawn content must be known before the
+    # text below it flows around it.
+    for index in reversed(range(len(layout.blocks))):
+        block = layout.blocks[index]
+        if not _shown(block, values, icon_sizes):
+            continue
+        box = Rect(block.x * width, block.y * height, block.w * width, block.h * height)
+        if isinstance(block, IconBlock):
+            size = icon_sizes.get(block.source)
+            if size is None:
+                continue
+            icon = _place_icon(block, box, size)
+            ops: list[Op] = [icon]
+            rects = [Rect(icon.x, icon.y, icon.w, icon.h)]
+        else:
+            obstacles = drawn_above if block.avoid else []
+            ops, rects = _place_text(block, box, values, obstacles, layout.gap)
+            if not ops:
+                continue
+        planned[index] = ops
+        drawn_above.extend(rects)
+    return [op for index in sorted(planned) for op in planned[index]]
+
+
+def _shown(
+    block: TextBlock | IconBlock,
+    values: Mapping[str, str],
+    icon_sizes: Mapping[str, tuple[float, float]],
+) -> bool:
+    for condition in block.show_when:
+        if condition.field in TEXT_FIELDS:
+            present = bool(values.get(condition.field))
+        else:
+            present = condition.field in icon_sizes
+        if present != condition.present:
+            return False
+    return True
+
+
+def _aligned(start: float, span: float, size: float, how: str) -> float:
+    if how in ("left", "top"):
+        return start
+    if how in ("center", "middle"):
+        return start + (span - size) / 2
+    return start + span - size
+
+
+def _place_icon(block: IconBlock, box: Rect, size: tuple[float, float]) -> IconOp:
+    intrinsic_w, intrinsic_h = size
+    scale = min(box.w / intrinsic_w, box.h / intrinsic_h)
+    w, h = intrinsic_w * scale, intrinsic_h * scale
+    x = _aligned(box.x, box.w, w, block.align)
+    y = _aligned(box.y, box.h, h, block.valign)
+    return IconOp(block.id, block.source, x, y, w, h, scale)
+
+
+def _free_span(box: Rect, obstacles: list[Rect], gap: float) -> tuple[float, float]:
+    """The widest piece of the box's width not covered by content above it."""
+    pieces = [(box.x, box.right)]
+    for obstacle in obstacles:
+        if obstacle.bottom <= box.y or obstacle.y >= box.bottom:
+            continue
+        low, high = obstacle.x - gap, obstacle.right + gap
+        remaining: list[tuple[float, float]] = []
+        for start, end in pieces:
+            if high <= start or low >= end:
+                remaining.append((start, end))
+                continue
+            if low > start:
+                remaining.append((start, low))
+            if high < end:
+                remaining.append((high, end))
+        pieces = remaining
+    if not pieces:
+        return box.x, box.x
+    return max(pieces, key=lambda piece: (piece[1] - piece[0], -piece[0]))
+
+
+def _place_text(
+    block: TextBlock,
+    box: Rect,
+    values: Mapping[str, str],
+    obstacles: list[Rect],
+    gap: float,
+) -> tuple[list[Op], list[Rect]]:
+    values = dict(values)
+    main = resolve_template(parse_template(block.text), values)
+    if main is None:
+        return [], []
+    candidates = [main]
+    for fallback in block.fallbacks:
+        resolved = resolve_template(parse_template(fallback), values)
+        if resolved is not None:
+            candidates.append(resolved)
+    if block.uppercase:
+        candidates = [candidate.upper() for candidate in candidates]
+
+    left, right = _free_span(box, obstacles, gap)
+    fitted = fit_text(
+        candidates,
+        block.font,
+        block.size,
+        block.min_size,
+        block.overflow,
+        block.line_height,
+        right - left,
+        box.h,
+    )
+    metrics = font_metrics(block.font)
+    size = fitted.size
+    step = size * block.line_height
+    line_box = (metrics.ascent - metrics.descent) * size
+    block_h = (len(fitted.lines) - 1) * step + line_box
+    top = _aligned(box.y, box.h, block_h, block.valign)
+
+    ops: list[Op] = []
+    rects: list[Rect] = []
+    for number, line in enumerate(fitted.lines):
+        if not line:
+            continue
+        line_w = string_width(line, block.font, size)
+        x = _aligned(left, right - left, line_w, block.align)
+        baseline = top + number * step + metrics.ascent * size
+        ops.append(TextOp(block.id, block.font, size, line, x, baseline))
+        rects.append(Rect(x, baseline - metrics.ascent * size, line_w, line_box))
+    return ops, rects
