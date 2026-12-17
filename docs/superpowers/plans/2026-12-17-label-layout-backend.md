@@ -1332,7 +1332,7 @@ class TestFitText:
         assert fit_text(["A"], FONT, 10, 4, "fit", 1.2, 10_000, 10_000).size == 72
 
     def test_wrap_fits_lines_in_the_height(self):
-        width = _width("Secrets of") + 0.01
+        width = max(_width("Secrets of"), _width("Strixhaven")) + 0.01
         fitted = fit_text(["Secrets of Strixhaven"], FONT, 10, 4, "wrap", 1.2, width, 100)
         assert fitted.lines == ("Secrets of", "Strixhaven")
 
