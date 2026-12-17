@@ -52,6 +52,7 @@ function App() {
     setCustomTemplate,
     setUseCustomTemplate,
     setUseCustomQuantity,
+    setCropMarks,
     setAlphabet,
   } = selectionApi
   const typeSelectionApi = useTypeSelection()
@@ -242,6 +243,7 @@ function App() {
             customTemplate={selection.customTemplate}
             useCustomTemplate={selection.useCustomTemplate}
             alphabet={selection.alphabet}
+            cropMarks={selection.cropMarks}
           />
         }
       />
@@ -253,12 +255,14 @@ function App() {
             customTemplate={selection.customTemplate}
             useCustomTemplate={selection.useCustomTemplate}
             useCustomQuantity={selection.useCustomQuantity}
+            cropMarks={selection.cropMarks}
             templateId={selection.templateId}
             placeholders={selection.placeholders}
             customTemplatesApi={customTemplatesApi}
             onCustomTemplateChange={setCustomTemplate}
             onUseCustomTemplateChange={setUseCustomTemplate}
             onUseCustomQuantityChange={setUseCustomQuantity}
+            onCropMarksChange={setCropMarks}
             onPlaceholdersChange={setPlaceholders}
             onTemplateChange={setTemplate}
           />

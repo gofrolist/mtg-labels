@@ -23,6 +23,7 @@ const initialState: SelectionState = {
   useCustomTemplate: false,
   useCustomQuantity: false,
   alphabet: { mode: 'off', customInput: '' },
+  cropMarks: false,
 }
 
 /**
@@ -46,6 +47,7 @@ function parseStoredSelection(value: unknown): Partial<SelectionState> {
   if (typeof value.useCustomQuantity === 'boolean')
     parsed.useCustomQuantity = value.useCustomQuantity
   if (isAlphabetSelection(value.alphabet)) parsed.alphabet = value.alphabet
+  if (typeof value.cropMarks === 'boolean') parsed.cropMarks = value.cropMarks
   return parsed
 }
 
@@ -134,6 +136,10 @@ export function useSelection() {
     setSelection(prev => ({ ...prev, useCustomQuantity }))
   }, [])
 
+  const setCropMarks = useCallback((cropMarks: boolean) => {
+    setSelection(prev => ({ ...prev, cropMarks }))
+  }, [])
+
   const setAlphabet = useCallback((alphabet: AlphabetSelection) => {
     setSelection(prev => ({ ...prev, alphabet }))
   }, [])
@@ -153,5 +159,6 @@ export function useSelection() {
     setUseCustomTemplate,
     setUseCustomQuantity,
     setAlphabet,
+    setCropMarks,
   }
 }

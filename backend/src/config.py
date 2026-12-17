@@ -219,6 +219,24 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
 # Maximum width (in points) allowed for a set symbol on a label.
 SET_SYMBOL_MAX_WIDTH = float(os.getenv("SET_SYMBOL_MAX_WIDTH", "30"))
 
+# --- Crop Marks ---
+# Ticks printed in the page margins, in line with every label edge, for sheets
+# cut by hand (plain sticker paper). They start CROP_MARK_OFFSET points clear of
+# the label grid, so a slightly crooked cut doesn't leave ink on a label, and run
+# CROP_MARK_LENGTH points outwards, shortened to fit a narrow margin. A margin too
+# narrow for CROP_MARK_MIN_LENGTH gets no ticks on that side.
+CROP_MARK_OFFSET = 3.0  # ~1 mm
+CROP_MARK_LENGTH = 14.0  # ~5 mm
+CROP_MARK_MIN_LENGTH = 4.0
+CROP_MARK_LINE_WIDTH = 0.5
+# A "+" on every label corner as well, so each label can be cut on its own (craft
+# knife, trimmer) and the grid is marked even where the printer can't reach the
+# margin. Its arms lie on the cut lines, so a clean cut removes them; they are
+# short and thinner than the margin ticks so that a slightly off cut leaves
+# little ink on the label's edge.
+CROP_MARK_CROSS_ARM = 6.0  # ~2 mm each way from the corner
+CROP_MARK_CROSS_LINE_WIDTH = 0.3
+
 # --- Alphabet Divider Letter ---
 # Big letter drawn on alphabet divider labels. Font size scales with the label
 # height (a fraction of label height), capped at a maximum point size so it

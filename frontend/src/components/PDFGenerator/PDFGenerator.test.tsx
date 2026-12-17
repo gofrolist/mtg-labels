@@ -61,7 +61,21 @@ describe('PDFGenerator', () => {
         placeholders: 0,
         customTemplate: undefined,
         viewMode: 'sets',
+        cropMarks: false,
       })
+    })
+  })
+
+  it.each(['sets', 'types'] as const)('asks for crop marks in the %s view', async viewMode => {
+    vi.mocked(generatePDF).mockResolvedValue(new Blob(['pdf']))
+
+    renderPDFGenerator({ viewMode, selectedTypeIds: ['White:Creature'], cropMarks: true })
+    fireEvent.click(pdfButton())
+
+    await waitFor(() => {
+      expect(generatePDF).toHaveBeenCalledWith(
+        expect.objectContaining({ viewMode, cropMarks: true })
+      )
     })
   })
 

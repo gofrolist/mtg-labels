@@ -74,6 +74,7 @@ describe('PDF Generation Integration', () => {
         placeholders: 0,
         customTemplate: undefined,
         viewMode: 'sets',
+        cropMarks: false,
       })
     })
 

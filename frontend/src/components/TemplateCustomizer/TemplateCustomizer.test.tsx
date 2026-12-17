@@ -25,6 +25,7 @@ function renderCustomizer(customTemplate: CustomTemplateDimensions | null) {
     onCustomTemplateChange: vi.fn(),
     onUseCustomTemplateChange: vi.fn(),
     onUseCustomQuantityChange: vi.fn(),
+    onCropMarksChange: vi.fn(),
     onPlaceholdersChange: vi.fn(),
     onTemplateChange: vi.fn(),
   }
@@ -34,6 +35,7 @@ function renderCustomizer(customTemplate: CustomTemplateDimensions | null) {
       customTemplate={customTemplate}
       useCustomTemplate={customTemplate !== null}
       useCustomQuantity={false}
+      cropMarks={false}
       templateId={null}
       placeholders={0}
       customTemplatesApi={result.current}
@@ -80,5 +82,14 @@ describe('TemplateCustomizer', () => {
     expect(screen.getByRole('checkbox', { name: 'Use Custom Template' })).not.toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: /Use Custom Quantity/ }))
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
+  })
+
+  it('turns crop marks on from their switch', async () => {
+    const user = userEvent.setup()
+    const { onCropMarksChange } = renderCustomizer(null)
+    const toggle = screen.getByRole('checkbox', { name: /Print Crop Marks/ })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+    expect(onCropMarksChange).toHaveBeenCalledWith(true)
   })
 })

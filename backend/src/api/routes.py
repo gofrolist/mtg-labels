@@ -304,6 +304,7 @@ def create_app(
         view_mode: str = Form("sets"),
         letters: str | None = Form(None),
         divider_types: str | None = Form(None),
+        crop_marks: bool = Form(False),
     ) -> Response:
         """
         Generate PDF with labels for selected sets or card types.
@@ -318,6 +319,8 @@ def create_app(
             letters: Comma-separated alphabet divider letters (sets view only)
             divider_types: Comma-separated "Color:Type" divider entries, each
                 printed as its own label per set (sets view only)
+            crop_marks: Print cut guides in the page margins, for plain sticker
+                paper cut by hand
 
         Returns:
             The PDF as an attachment
@@ -365,7 +368,7 @@ def create_app(
         logger.info(
             f"Generating PDF for view_mode: {view_mode}, "
             f"{len(set_ids or [])} set IDs, {len(card_type_ids or [])} card type IDs, "
-            f"template: {label_template}, placeholders: {placeholders}"
+            f"template: {label_template}, placeholders: {placeholders}, crop marks: {crop_marks}"
         )
 
         # Calculate how many placeholders (empty labels) to insert at the start.
@@ -426,6 +429,7 @@ def create_app(
                 template_name=label_template,
                 view_mode=view_mode,
                 template_config=custom_template_config,
+                crop_marks=crop_marks,
             )
             return pdf_generator.generate().getvalue()
 

@@ -17,6 +17,12 @@ from svglib.svglib import svg2rlg
 
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
+    CROP_MARK_CROSS_ARM,
+    CROP_MARK_CROSS_LINE_WIDTH,
+    CROP_MARK_LENGTH,
+    CROP_MARK_LINE_WIDTH,
+    CROP_MARK_MIN_LENGTH,
+    CROP_MARK_OFFSET,
     CURRENT_LABEL_TEMPLATE,
     FONT_EB_GARAMOND_BOLD,
     FONT_SIZE_ROW1,
@@ -93,6 +99,88 @@ MANA_SYMBOL_CODES = {
 _font_subset_lock = threading.Lock()
 
 
+Segment = tuple[float, float, float, float]
+
+
+def _cut_lines(template: dict[str, float]) -> tuple[list[float], list[float]]:
+    """The x of every vertical cut and the y of every horizontal one, ascending.
+
+    A cut is a distinct label edge: edges shared by touching labels are one cut.
+    Empty for a template with no labels.
+    """
+    cols = int(template["labels_per_row"])
+    rows = int(template["label_rows"])
+    width = template["label_width"]
+    height = template["label_height"]
+    if cols < 1 or rows < 1:
+        return [], []
+
+    # Rounded so the right edge of one label and the left edge of the next one
+    # (no gap) count once despite floating-point noise.
+    column_step = width + template["horizontal_gap"]
+    row_step = height + template["vertical_gap"]
+    grid_top = template["page_height"] - template["top_margin"]
+    xs = sorted(
+        {
+            round(template["left_margin"] + c * column_step + e, 3)
+            for c in range(cols)
+            for e in (0, width)
+        }
+    )
+    ys = sorted({round(grid_top - r * row_step - e, 3) for r in range(rows) for e in (0, height)})
+    return xs, ys
+
+
+def crop_mark_segments(template: dict[str, float]) -> list[Segment]:
+    """Crop-mark ticks for one page of ``template``, as (x1, y1, x2, y2) lines.
+
+    Each cut line gets a tick in the page margin at both of its ends, outside
+    the label grid, to lay a ruler across. A margin too narrow to fit a tick
+    gets none on that side. The ticks are the same on every page: the whole grid
+    is marked, whatever labels the page ends up printing.
+    """
+    xs, ys = _cut_lines(template)
+    if not xs:
+        return []
+    page_width = template["page_width"]
+    page_height = template["page_height"]
+
+    def tick_length(room: float) -> float | None:
+        length = min(CROP_MARK_LENGTH, room - CROP_MARK_OFFSET)
+        return length if length >= CROP_MARK_MIN_LENGTH else None
+
+    segments: list[Segment] = []
+    left, right, bottom, top = xs[0], xs[-1], ys[0], ys[-1]
+    if (length := tick_length(page_height - top)) is not None:
+        start = top + CROP_MARK_OFFSET
+        segments += [(x, start, x, start + length) for x in xs]
+    if (length := tick_length(bottom)) is not None:
+        start = bottom - CROP_MARK_OFFSET
+        segments += [(x, start, x, start - length) for x in xs]
+    if (length := tick_length(left)) is not None:
+        start = left - CROP_MARK_OFFSET
+        segments += [(start, y, start - length, y) for y in ys]
+    if (length := tick_length(page_width - right)) is not None:
+        start = right + CROP_MARK_OFFSET
+        segments += [(start, y, start + length, y) for y in ys]
+    return segments
+
+
+def crop_mark_crosses(template: dict[str, float]) -> list[Segment]:
+    """A "+" on every crossing of two cut lines, so on every label corner.
+
+    Each cross is a horizontal and a vertical line through the corner,
+    CROP_MARK_CROSS_ARM long each way, so its arms run along the cut lines.
+    """
+    xs, ys = _cut_lines(template)
+    arm = CROP_MARK_CROSS_ARM
+    segments: list[Segment] = []
+    for x in xs:
+        for y in ys:
+            segments += [(x - arm, y, x + arm, y), (x, y - arm, x, y + arm)]
+    return segments
+
+
 class PDFGenerator:
     """
     Generates a PDF file with labels for selected sets.
@@ -112,6 +200,7 @@ class PDFGenerator:
         template_name: str | None = None,
         view_mode: str = "sets",
         template_config: dict[str, float] | None = None,
+        crop_marks: bool = False,
     ) -> None:
         """
         Initialize PDFGenerator with selected sets or card types.
@@ -122,6 +211,8 @@ class PDFGenerator:
             view_mode: View mode - "sets" or "types" (default: "sets")
             template_config: Optional custom template dimensions dict (all values in points).
                 When provided, used directly instead of looking up from LABEL_TEMPLATES.
+            crop_marks: Print cut guides in the page margins (see crop_mark_segments),
+                for plain sticker paper cut by hand rather than pre-cut label sheets.
         """
         self.selected_sets = selected_sets
         self.view_mode = view_mode
@@ -140,6 +231,8 @@ class PDFGenerator:
             self.buffer, pagesize=(self.template["page_width"], self.template["page_height"])
         )
         self.current_label = 0
+        self._crop_mark_segments = crop_mark_segments(self.template) if crop_marks else []
+        self._crop_mark_crosses = crop_mark_crosses(self.template) if crop_marks else []
         # Set id -> icon file, resolved once per PDF however many labels a set gets.
         self._set_symbol_files: dict[str, str | None] = {}
         self.text_block_height = FONT_SIZE_ROW1 + FONT_SIZE_ROW2 + 4
@@ -202,6 +295,8 @@ class PDFGenerator:
                 self.canvas.showPage()
                 self.current_label = 0
 
+            if self.current_label == 0:
+                self._draw_crop_marks()
             self._draw_label(set_data)
             self.current_label += 1
             self.labels_processed += 1
@@ -219,6 +314,20 @@ class PDFGenerator:
         )
 
         return self.buffer
+
+    def _draw_crop_marks(self) -> None:
+        """Draw the page's crop marks (nothing when they weren't asked for)."""
+        if not (self._crop_mark_segments or self._crop_mark_crosses):
+            return
+        self.canvas.saveState()
+        self.canvas.setStrokeColorRGB(0, 0, 0)
+        if self._crop_mark_segments:
+            self.canvas.setLineWidth(CROP_MARK_LINE_WIDTH)
+            self.canvas.lines(self._crop_mark_segments)
+        if self._crop_mark_crosses:
+            self.canvas.setLineWidth(CROP_MARK_CROSS_LINE_WIDTH)
+            self.canvas.lines(self._crop_mark_crosses)
+        self.canvas.restoreState()
 
     def _draw_label(self, set_data: dict) -> None:
         """

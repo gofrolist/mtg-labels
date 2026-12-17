@@ -24,6 +24,7 @@ interface PDFGeneratorProps {
   customTemplate?: CustomTemplateDimensions | null
   useCustomTemplate?: boolean
   alphabet?: AlphabetSelection
+  cropMarks?: boolean
 }
 
 export function PDFGenerator({
@@ -37,6 +38,7 @@ export function PDFGenerator({
   customTemplate,
   useCustomTemplate,
   alphabet = { mode: 'off', customInput: '' },
+  cropMarks = false,
 }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
@@ -143,6 +145,7 @@ export function PDFGenerator({
               placeholders,
               customTemplate: backendCustomTemplate,
               viewMode: 'types',
+              cropMarks,
             }
           : {
               setIds: expandedIds,
@@ -152,6 +155,7 @@ export function PDFGenerator({
               viewMode: 'sets',
               letters: letters.length > 0 ? letters : undefined,
               dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
+              cropMarks,
             }
       )
 

@@ -19,12 +19,14 @@ interface TemplateCustomizerProps {
   customTemplate: CustomTemplateDimensions | null
   useCustomTemplate: boolean
   useCustomQuantity: boolean
+  cropMarks: boolean
   templateId: string | null
   placeholders: number
   customTemplatesApi: CustomTemplatesApi
   onCustomTemplateChange: (template: CustomTemplateDimensions | null) => void
   onUseCustomTemplateChange: (value: boolean) => void
   onUseCustomQuantityChange: (value: boolean) => void
+  onCropMarksChange: (value: boolean) => void
   onPlaceholdersChange: (value: number) => void
   onTemplateChange: (templateId: string | null) => void
 }
@@ -34,12 +36,14 @@ export function TemplateCustomizer({
   customTemplate,
   useCustomTemplate,
   useCustomQuantity,
+  cropMarks,
   templateId,
   placeholders,
   customTemplatesApi,
   onCustomTemplateChange,
   onUseCustomTemplateChange,
   onUseCustomQuantityChange,
+  onCropMarksChange,
   onPlaceholdersChange,
   onTemplateChange,
 }: TemplateCustomizerProps) {
@@ -117,6 +121,15 @@ export function TemplateCustomizer({
               <span
                 className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
                 title="Set how many labels to print for each selected item. The quantity input appears next to selected items when enabled."
+              >
+                ?
+              </span>
+            </ToggleSwitch>
+            <ToggleSwitch checked={cropMarks} onChange={onCropMarksChange}>
+              Print Crop Marks
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
+                title="For plain sticker paper you cut yourself: prints guide lines in the page margins, in line with every label edge, and a small + on every label corner."
               >
                 ?
               </span>
