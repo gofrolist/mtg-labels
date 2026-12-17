@@ -30,7 +30,7 @@ _EPS = 1e-6
 
 @dataclass(frozen=True)
 class FittedText:
-    """The lines a block prints, their size and their widths (points)."""
+    """The lines a block prints (none: it prints nothing), their size and widths (points)."""
 
     lines: tuple[str, ...]
     size: float
@@ -180,7 +180,7 @@ def fit_text(
     if overflow == "wrap":
         return _fit_wrap(candidates, measurer, size, line_height, width, height)
 
-    if overflow == "truncate":
+    if overflow in ("truncate", "hide"):
         sizes = [size]
     elif overflow == "shrink":
         sizes = _sizes_down(size, min_size)
@@ -198,6 +198,8 @@ def fit_text(
             if candidate_width <= limit:
                 return FittedText((candidate,), current, (candidate_width,))
     last = sizes[-1]
+    if overflow == "hide":
+        return FittedText((), last)
     text, text_width = _truncate(measured[-1], measurer, last, width)
     return FittedText((text,), last, (text_width,))
 

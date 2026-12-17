@@ -154,6 +154,36 @@ def test_operations_come_in_stacking_order():
     assert [op.block_id for op in ops] == ["t", "i"]
 
 
+def test_text_keeps_clear_of_an_icons_whole_box():
+    # A tall icon (10 x 40) in a 20 x 25 box draws 6.25 wide; the text still
+    # starts after the box's 20 and the gap, as it would beside a square icon.
+    ops = _plan(_text(), _icon(), icons={"mana_symbol": (10, 40)}, gap=5)
+    [icon] = [op for op in ops if isinstance(op, IconOp)]
+    assert icon.w == pytest.approx(6.25)
+    text = next(op for op in ops if isinstance(op, TextOp))
+    assert text.x == pytest.approx(20 + 5)
+
+
+def test_text_keeps_clear_of_an_icons_whole_box_height():
+    # The icon draws 20 x 5 at the top of a 20 x 25 box; text 15 pt down
+    # misses the drawing but not the box.
+    ops = _plan(_text(y=0.15, h=0.2), _icon(), icons={"mana_symbol": (40, 10)}, gap=5)
+    assert next(op for op in ops if isinstance(op, TextOp)).x == pytest.approx(25)
+
+
+def test_text_with_no_free_room_prints_nothing():
+    # The icon's box, plus the gap, covers the text's whole box.
+    ops = _plan(_text(w=0.2), _icon(w=0.2), icons={"mana_symbol": (10, 10)})
+    assert [op.block_id for op in ops] == ["i"]
+
+
+def test_hide_prints_nothing_when_the_text_doesnt_fit():
+    narrow = string_width("DSK", FONT, 10)
+    assert _plan(_text(w=(narrow - 0.5) / W, overflow="hide")) == []
+    [op] = _plan(_text(w=narrow / W, overflow="hide"))
+    assert op.text == "DSK"
+
+
 def test_resolved_text_is_cut_to_200_characters():
     [op] = _plan(
         _text(text="{name}" * 30, overflow="truncate", w=1.0, size=4),
@@ -210,7 +240,7 @@ def test_resolved_text_is_cut_again_after_upper_casing():
     assert isinstance(op, TextOp) and op.text == "S" * 200
 
 
-@pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap"])
+@pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap", "hide"])
 def test_fitting_measures_each_character_a_bounded_number_of_times(overflow):
     """The worst valid layout costs work linear in its resolved text, not quadratic.
 

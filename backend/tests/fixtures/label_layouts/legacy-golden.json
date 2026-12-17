@@ -296,6 +296,110 @@
     "y": 36.75
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 53
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswalker",
+    "x": 37.2,
+    "y": 38
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 39.0
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 156.8,
+    "y": 39.0
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 53
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Plan...",
+    "x": 37.2,
+    "y": 38
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 39.0
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 156.8,
+    "y": 39.0
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 36.0,
+    "text": "P",
+    "x": 119.948,
+    "y": 36.75
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Long ...",
+    "x": 37.2,
+    "y": 53
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendary C...",
+    "x": 37.2,
+    "y": 38
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 39.0
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 156.8,
+    "y": 39.0
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -349,6 +453,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 39.0
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 53
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 38
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 39.0
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment Arti...",
+    "x": 37.2,
+    "y": 53
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 38
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 39.0
    }
@@ -701,6 +855,110 @@
     "y": 51.344
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 70.194
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswal...",
+    "x": 37.2,
+    "y": 55.194
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 56.194
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 56.194
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 70.194
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Pl...",
+    "x": 37.2,
+    "y": 55.194
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 56.194
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 56.194
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 40.0,
+    "text": "P",
+    "x": 109.937,
+    "y": 51.344
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Lon...",
+    "x": 37.2,
+    "y": 70.194
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendary...",
+    "x": 37.2,
+    "y": 55.194
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 56.194
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 56.194
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -754,6 +1012,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 56.194
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 70.194
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 55.194
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 56.194
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment Ar...",
+    "x": 37.2,
+    "y": 70.194
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 55.194
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 56.194
    }
@@ -1106,6 +1414,110 @@
     "y": 22.35
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmo...",
+    "x": 35.76,
+    "y": 30.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolo...",
+    "x": 35.76,
+    "y": 15.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.76,
+    "y": 16.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 95.24,
+    "y": 16.8
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Du...",
+    "x": 35.76,
+    "y": 30.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Mul...",
+    "x": 35.76,
+    "y": 15.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.76,
+    "y": 16.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 95.24,
+    "y": 16.8
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 24.0,
+    "text": "P",
+    "x": 65.672,
+    "y": 22.35
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Ext...",
+    "x": 35.76,
+    "y": 30.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolo...",
+    "x": 35.76,
+    "y": 15.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.76,
+    "y": 16.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 95.24,
+    "y": 16.8
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -1159,6 +1571,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 5.76,
+    "y": 16.8
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 35.76,
+    "y": 30.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 35.76,
+    "y": 15.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.76,
+    "y": 16.8
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Ench...",
+    "x": 35.76,
+    "y": 30.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 35.76,
+    "y": 15.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 5.76,
     "y": 16.8
    }
@@ -1511,6 +1973,110 @@
     "y": 42.4875
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 60.2
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswal...",
+    "x": 37.2,
+    "y": 45.2
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 46.2
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 46.2
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 60.2
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Pl...",
+    "x": 37.2,
+    "y": 45.2
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 46.2
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 46.2
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 38.25,
+    "text": "P",
+    "x": 110.9992,
+    "y": 42.4875
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Lon...",
+    "x": 37.2,
+    "y": 60.2
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendary...",
+    "x": 37.2,
+    "y": 45.2
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 46.2
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 46.2
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -1564,6 +2130,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 46.2
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 60.2
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 45.2
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 46.2
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment Ar...",
+    "x": 37.2,
+    "y": 60.2
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 45.2
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 46.2
    }
@@ -1916,6 +2532,110 @@
     "y": 36.8062
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 52.325
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswal...",
+    "x": 37.2,
+    "y": 37.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 38.325
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 38.325
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 52.325
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Pla...",
+    "x": 37.2,
+    "y": 37.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 38.325
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 38.325
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 34.875,
+    "text": "P",
+    "x": 113.0479,
+    "y": 36.8062
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Lon...",
+    "x": 37.2,
+    "y": 52.325
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendary...",
+    "x": 37.2,
+    "y": 37.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 38.325
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 149.217,
+    "y": 38.325
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -1969,6 +2689,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 38.325
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 52.325
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 37.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 38.325
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment Ar...",
+    "x": 37.2,
+    "y": 52.325
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 37.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 38.325
    }
@@ -2321,6 +3091,110 @@
     "y": 70.975
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 89.825
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswal...",
+    "x": 37.2,
+    "y": 74.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 75.825
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 147.8,
+    "y": 75.825
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 89.825
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Pl...",
+    "x": 37.2,
+    "y": 74.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 75.825
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 147.8,
+    "y": 75.825
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 40.0,
+    "text": "P",
+    "x": 108.52,
+    "y": 70.975
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Lon...",
+    "x": 37.2,
+    "y": 89.825
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendar...",
+    "x": 37.2,
+    "y": 74.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 75.825
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 147.8,
+    "y": 75.825
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -2374,6 +3248,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 75.825
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 89.825
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 74.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 75.825
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment A...",
+    "x": 37.2,
+    "y": 89.825
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 74.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 75.825
    }
@@ -2680,6 +3604,81 @@
     "y": 15.0
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "D...",
+    "x": 5.0,
+    "y": 24
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "M...",
+    "x": 5.0,
+    "y": 9
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 2.666667,
+    "x": 25.0,
+    "y": 15.0
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "D...",
+    "x": 5.0,
+    "y": 24
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "M...",
+    "x": 5.0,
+    "y": 9
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 2.666667,
+    "x": 25.0,
+    "y": 15.0
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "T...",
+    "x": 5.0,
+    "y": 24
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "M...",
+    "x": 5.0,
+    "y": 9
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 2.666667,
+    "x": 25.0,
+    "y": 15.0
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -2728,6 +3727,56 @@
     "scale": 2.666667,
     "x": 5.0,
     "y": 15.0
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "P...",
+    "x": 28.0,
+    "y": 24
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "M...",
+    "x": 28.0,
+    "y": 9
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.0,
+    "y": 10.0
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "L...",
+    "x": 28.0,
+    "y": 24
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "M...",
+    "x": 28.0,
+    "y": 9
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 5.0,
+    "y": 10.0
    }
   ],
   "types-white": [
@@ -3078,6 +4127,110 @@
     "y": 112.95
    }
   ],
+  "type-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 131.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswalker",
+    "x": 37.2,
+    "y": 116.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 117.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 217.8,
+    "y": 117.8
+   }
+  ],
+  "type-multicolor-letter": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 37.2,
+    "y": 131.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Planeswalker",
+    "x": 37.2,
+    "y": 116.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 117.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 217.8,
+    "y": 117.8
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 40.0,
+    "text": "P",
+    "x": 178.52,
+    "y": 112.95
+   }
+  ],
+  "type-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Long Fictional ...",
+    "x": 37.2,
+    "y": 131.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor - Legendary Creature",
+    "x": 37.2,
+    "y": 116.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 117.8
+   },
+   {
+    "icon": "square",
+    "kind": "icon",
+    "scale": 3.333333,
+    "x": 217.8,
+    "y": 117.8
+   }
+  ],
   "type-rarity": [
    {
     "font": "EBGaramondBold",
@@ -3131,6 +4284,56 @@
     "icon": "mana",
     "kind": "icon",
     "scale": 3.333333,
+    "x": 7.2,
+    "y": 117.8
+   }
+  ],
+  "types-multicolor": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 37.2,
+    "y": 131.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 116.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
+    "x": 7.2,
+    "y": 117.8
+   }
+  ],
+  "types-multicolor-long": [
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Legendary Enchantment Artifact Creature",
+    "x": 37.2,
+    "y": 131.8
+   },
+   {
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 37.2,
+    "y": 116.8
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.333333,
     "x": 7.2,
     "y": 117.8
    }

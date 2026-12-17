@@ -64,8 +64,8 @@ def plan_label(
     """Draw operations for one label, bottom of the stack first."""
     planned: dict[int, list[Op]] = {}
     drawn_above: list[Rect] = []
-    # Top of the stack first: a block's drawn content must be known before the
-    # text below it flows around it.
+    # Top of the stack first: what a block takes up (an icon's box, a text's
+    # drawn lines) must be known before the text below it flows around it.
     for index in reversed(range(len(layout.blocks))):
         block = layout.blocks[index]
         if not _shown(block, values, icon_sizes):
@@ -75,9 +75,11 @@ def plan_label(
             size = icon_sizes.get(block.source)
             if size is None:
                 continue
-            icon = _place_icon(block, box, size)
-            ops: list[Op] = [icon]
-            rects = [Rect(icon.x, icon.y, icon.w, icon.h)]
+            ops: list[Op] = [_place_icon(block, box, size)]
+            # Text keeps clear of a printed icon's whole box, not just of what
+            # the drawing fills, so the box's width is the room it reserves
+            # whatever the icon's shape (a tall mana symbol included).
+            rects = [box]
         else:
             obstacles = drawn_above if block.avoid else []
             ops, rects = _place_text(block, box, values, obstacles, layout.gap)
@@ -120,8 +122,11 @@ def _place_icon(block: IconBlock, box: Rect, size: tuple[float, float]) -> IconO
     return IconOp(block.id, block.source, x, y, w, h, scale)
 
 
-def _free_span(box: Rect, obstacles: list[Rect], gap: float) -> tuple[float, float]:
-    """The widest piece of the box's width not covered by content above it."""
+def _free_span(box: Rect, obstacles: list[Rect], gap: float) -> tuple[float, float] | None:
+    """The widest piece of the box's width left free by the blocks above it.
+
+    None when nothing is left: the text then prints nothing.
+    """
     pieces = [(box.x, box.right)]
     for obstacle in obstacles:
         if obstacle.bottom <= box.y or obstacle.y >= box.bottom:
@@ -138,7 +143,7 @@ def _free_span(box: Rect, obstacles: list[Rect], gap: float) -> tuple[float, flo
                 remaining.append((high, end))
         pieces = remaining
     if not pieces:
-        return box.x, box.x
+        return None
     return max(pieces, key=lambda piece: (piece[1] - piece[0], -piece[0]))
 
 
@@ -168,7 +173,10 @@ def _place_text(
         # Upper-casing can lengthen a string ("ß" -> "SS"), so cut again after it.
         candidates = [candidate.upper()[:MAX_RESOLVED_TEXT_LENGTH] for candidate in candidates]
 
-    left, right = _free_span(box, obstacles, gap)
+    span = _free_span(box, obstacles, gap)
+    if span is None:
+        return [], []
+    left, right = span
     fitted = fit_text(
         candidates,
         block.font,

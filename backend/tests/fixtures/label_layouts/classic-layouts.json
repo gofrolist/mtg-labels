@@ -171,7 +171,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.15873015873015875,
+     "w": 0.1322751322751323,
      "x": 0.0380952380952381,
      "y": 0.1111111111111111
     },
@@ -185,15 +185,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.7121693121693123,
-     "x": 0.0380952380952381,
+     "w": 0.6857142857142858,
+     "x": 0.06455026455026455,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.6385833333333334,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.526984126984127,
+     "x": 0.2232804232804233,
      "y": 0.0
     }
    ],
@@ -373,7 +404,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.16536487760242977,
+     "w": 0.1378040646686915,
      "x": 0.03968757062458314,
      "y": 0.04521454861886899
     },
@@ -387,15 +418,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 40.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.7001383552809274,
-     "x": 0.03968757062458314,
+     "w": 0.6725775423471891,
+     "x": 0.06724838355832143,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.5364009454485589,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 40.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.5072126647447593,
+     "x": 0.2326132611607512,
      "y": 0.0
     }
    ],
@@ -575,7 +637,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.23809523809523808,
+     "w": 0.1984126984126984,
      "x": 0.045714285714285714,
      "y": 0.12916666666666668
     },
@@ -589,15 +651,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 24.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.591111111111111,
-     "x": 0.045714285714285714,
+     "w": 0.5514285714285714,
+     "x": 0.0853968253968254,
+     "y": 0.030874999999999986
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.6525,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 24.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.3133333333333333,
+     "x": 0.3234920634920635,
      "y": 0.030874999999999986
     }
    ],
@@ -777,7 +870,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.16536487760242977,
+     "w": 0.1378040646686915,
      "x": 0.03968757062458314,
      "y": 0.06928104575163399
     },
@@ -791,15 +884,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 38.25,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.7001383552809274,
-     "x": 0.03968757062458314,
+     "w": 0.6725775423471891,
+     "x": 0.06724838355832143,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.5936078431372549,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 38.25,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.5072126647447593,
+     "x": 0.2326132611607512,
      "y": 0.0
     }
    ],
@@ -979,7 +1103,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.16536487760242977,
+     "w": 0.1378040646686915,
      "x": 0.03968757062458314,
      "y": 0.09211469534050179
     },
@@ -993,15 +1117,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 34.875,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.7001383552809274,
-     "x": 0.03968757062458314,
+     "w": 0.6725775423471891,
+     "x": 0.06724838355832143,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.6213118279569892,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 34.875,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.5072126647447593,
+     "x": 0.2326132611607512,
      "y": 0.0
     }
    ],
@@ -1181,7 +1336,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.16666666666666669,
+     "w": 0.1388888888888889,
      "x": 0.04,
      "y": 0.07287356321839081
     },
@@ -1195,15 +1350,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 40.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.6977777777777778,
-     "x": 0.04,
+     "w": 0.67,
+     "x": 0.06777777777777777,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.4569655172413793,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 40.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.5033333333333334,
+     "x": 0.23444444444444446,
      "y": 0.0
     }
    ],
@@ -1402,15 +1588,15 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
+     "overflow": "hide",
      "showWhen": [],
      "size": 20.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.28,
-     "x": 0.1,
+     "w": 0.22,
+     "x": 0.16,
      "y": 0.04275000000000011
     }
    ],
@@ -1590,7 +1776,7 @@
      "source": "mana_symbol",
      "type": "icon",
      "valign": "top",
-     "w": 0.12000000000000001,
+     "w": 0.10000000000000002,
      "x": 0.0288,
      "y": 0.048
     },
@@ -1604,15 +1790,46 @@
      "lineHeight": 1.2,
      "locked": false,
      "minSize": 4.0,
-     "overflow": "truncate",
-     "showWhen": [],
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": false
+      }
+     ],
      "size": 40.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "bottom",
-     "w": 0.7824000000000001,
-     "x": 0.0288,
+     "w": 0.7624000000000001,
+     "x": 0.048799999999999996,
+     "y": 0.0
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 0.3264666666666667,
+     "id": "letter-after-mana",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "showWhen": [
+      {
+       "field": "mana_symbol",
+       "present": true
+      }
+     ],
+     "size": 40.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 0.6424000000000001,
+     "x": 0.1688,
      "y": 0.0
     }
    ],

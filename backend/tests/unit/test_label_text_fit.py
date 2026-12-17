@@ -46,12 +46,23 @@ class TestWrapLines:
 
 
 class TestFitText:
-    @pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap"])
+    @pytest.mark.parametrize("overflow", ["shrink", "fit", "truncate", "wrap", "hide"])
     def test_widths_are_the_reportlab_widths_of_the_lines(self, overflow):
         fitted = fit_text(["Secrets of Strixhaven"], FONT, 10, 4, overflow, 1.2, 30, 30)
         assert fitted.widths == tuple(
             string_width(line, FONT, fitted.size) for line in fitted.lines
         )
+
+    def test_hide_prints_the_first_candidate_that_fits(self):
+        width = _width("DSK - 2024")
+        fitted = fit_text(
+            ["DSK - September 2024", "DSK - 2024"], FONT, 10, 4, "hide", 1.2, width, 20
+        )
+        assert (fitted.lines, fitted.size) == (("DSK - 2024",), 10)
+
+    def test_hide_prints_nothing_when_no_candidate_fits(self):
+        fitted = fit_text(["DSK - September 2024", "DSK"], FONT, 10, 4, "hide", 1.2, 5, 20)
+        assert (fitted.lines, fitted.widths) == ((), ())
 
     def test_fit_too_short_for_one_line_takes_the_first_that_fits_the_width_at_min_size(self):
         width = _width("DSK - 2024", 6)

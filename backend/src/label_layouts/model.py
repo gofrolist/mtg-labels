@@ -79,7 +79,7 @@ class TextBlock(_BlockBase):
     size: float = Field(ge=4, le=72)
     min_size: float = Field(default=4, ge=4, le=72)
     uppercase: bool = False
-    overflow: Literal["shrink", "fit", "truncate", "wrap"] = "shrink"
+    overflow: Literal["shrink", "fit", "truncate", "wrap", "hide"] = "shrink"
     line_height: float = Field(default=1.2, ge=1, le=3)
     avoid: bool = True
 

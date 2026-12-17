@@ -6,6 +6,7 @@ from src.config import LABEL_TEMPLATES
 from src.label_layouts.classic import classic_layout
 from src.label_layouts.fonts import font_metrics
 from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
+from src.label_layouts.planner import TextOp, plan_label
 
 pytestmark = pytest.mark.unit
 
@@ -25,6 +26,7 @@ def test_every_builtin_template_gets_a_valid_layout(template_id):
         "set-symbol",
         "mana-symbol",
         "letter",
+        "letter-after-mana",
     ]
 
 
@@ -105,3 +107,42 @@ def test_any_positive_template_gets_a_valid_layout():
         layout = classic_layout(template)
         assert layout.blocks, template
         assert LabelLayout.model_validate(layout.model_dump(mode="json")) == layout, template
+
+
+def test_mana_symbol_box_is_the_width_the_legacy_renderer_reserved():
+    # min(symbol width 30, text block height 25): text starts 25 + gap right of
+    # the margin whatever the symbol's shape, as it did.
+    template = LABEL_TEMPLATES["avery5160"]
+    [mana] = [b for b in classic_layout(template).blocks if b.id == "mana-symbol"]
+    assert mana.w * template["label_width"] == pytest.approx(25)
+
+
+def _letter_label(template: dict, icons: dict) -> list:
+    values = {"short_name": "Duskmourn", "code": "DSK", "letter": "W", "divider_color": "Blue"}
+    values["divider_type"] = "Instant"
+    return plan_label(
+        classic_layout(template), template["label_width"], template["label_height"], values, icons
+    )
+
+
+def test_letter_is_left_out_where_the_legacy_renderer_dropped_it():
+    narrow = {
+        **LABEL_TEMPLATES["avery5160"],
+        "label_width": 50.0,
+        "label_height": 40.0,
+        "label_margin_x": 5.0,
+        "label_margin_y": 5.0,
+    }
+    ops = _letter_label(narrow, {"set_symbol": (10.0, 10.0)})
+    assert not [op for op in ops if op.block_id.startswith("letter")]
+    texts = [op.text for op in ops if isinstance(op, TextOp)]
+    assert "..." not in texts
+
+
+@pytest.mark.parametrize(
+    "icons, block_id",
+    [({}, "letter"), ({"mana_symbol": (10.0, 10.0)}, "letter-after-mana")],
+)
+def test_letter_box_starts_after_the_mana_symbol_only_when_it_prints(icons, block_id):
+    ops = _letter_label(LABEL_TEMPLATES["avery5160"], icons)
+    assert [op.block_id for op in ops if op.block_id.startswith("letter")] == [block_id]

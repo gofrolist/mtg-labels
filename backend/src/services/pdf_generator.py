@@ -260,7 +260,9 @@ class PDFGenerator:
         self._crop_mark_crosses = crop_mark_crosses(self.template) if crop_marks else []
         # Set id -> icon file, resolved once per PDF however many labels a set gets.
         self._set_symbol_files: dict[str, str | None] = {}
-        self.label_layout = label_layout or classic_layout(self.template)
+        self.label_layout = (
+            label_layout if label_layout is not None else classic_layout(self.template)
+        )
         # Icon sources the layout can print or test for; others are never looked up.
         self._icon_sources: set[str] = {
             block.source for block in self.label_layout.blocks if isinstance(block, IconBlock)

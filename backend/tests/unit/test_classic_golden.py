@@ -26,6 +26,12 @@ WIDE_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10">'
     '<rect width="20" height="10"/></svg>'
 )
+# Shaped like mana_multicolor_PW.svg: taller than wide, so it draws narrower
+# than the width the text keeps clear of it.
+TALL_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 100">'
+    '<rect width="54" height="100"/></svg>'
+)
 
 _BASE = dict(LABEL_TEMPLATES["avery5160"])
 CUSTOM_TEMPLATES: dict[str, dict[str, float]] = {
@@ -89,10 +95,35 @@ TYPE_ITEMS: dict[str, dict] = {
         "id": "Colorless:Legendary",
     },
 }
-
-# Letter dividers on labels too narrow for the letter: today's renderer drops
-# the letter, Classic prints it (accepted in the spec). Not compared.
-SKIP = {("custom-narrow", name) for name in ("letter", "letter-w", "rarity-letter", "type-letter")}
+# Labels whose mana symbol is TALL_SVG (Multicolor's shape).
+TALL_MANA_SET_ITEMS: dict[str, dict] = {
+    "type-multicolor": {**SET, "divider_color": "Multicolor", "divider_type": "Planeswalker"},
+    "type-multicolor-letter": {
+        **SET,
+        "divider_color": "Multicolor",
+        "divider_type": "Planeswalker",
+        "letter": "P",
+    },
+    "type-multicolor-long": {
+        **SET_ITEMS["long-name"],
+        "divider_color": "Multicolor",
+        "divider_type": "Legendary Creature",
+    },
+}
+TALL_MANA_TYPE_ITEMS: dict[str, dict] = {
+    "types-multicolor": {
+        "color": "Multicolor",
+        "type": "Planeswalker",
+        "name": "Planeswalker",
+        "id": "Multicolor:Planeswalker",
+    },
+    "types-multicolor-long": {
+        "color": "Multicolor",
+        "type": "Legendary Enchantment Artifact Creature",
+        "name": "Legendary Enchantment Artifact Creature",
+        "id": "Multicolor:Legendary",
+    },
+}
 
 
 @pytest.fixture
@@ -103,10 +134,14 @@ def icon_files(tmp_path):
     wide.write_text(WIDE_SVG)
     mana = tmp_path / "mana.svg"
     mana.write_text(SQUARE_SVG)
-    return {"square": str(square), "wide": str(wide), "mana": str(mana)}
+    tall = tmp_path / "tall.svg"
+    tall.write_text(TALL_SVG)
+    return {"square": str(square), "wide": str(wide), "mana": str(mana), "tall": str(tall)}
 
 
-def _record(template_id: str, view_mode: str, items: list[dict], icon_files) -> list[list[dict]]:
+def _record(
+    template_id: str, view_mode: str, items: list[dict], icon_files, mana: str = "mana"
+) -> list[list[dict]]:
     generator = PDFGenerator(items, view_mode=view_mode, template_config=TEMPLATES[template_id])
 
     def set_icon(item: dict) -> str:
@@ -115,7 +150,7 @@ def _record(template_id: str, view_mode: str, items: list[dict], icon_files) -> 
     names = {path: name for name, path in icon_files.items()}
     with (
         patch("src.services.pdf_generator.get_symbol_file", side_effect=set_icon),
-        patch.object(PDFGenerator, "_get_mana_symbol_file", return_value=icon_files["mana"]),
+        patch.object(PDFGenerator, "_get_mana_symbol_file", return_value=icon_files[mana]),
     ):
         return record_labels(generator, names)
 
@@ -125,7 +160,15 @@ def _capture(icon_files) -> dict[str, dict[str, list[dict]]]:
     for template_id in TEMPLATES:
         sets = _record(template_id, "sets", list(SET_ITEMS.values()), icon_files)
         types = _record(template_id, "types", list(TYPE_ITEMS.values()), icon_files)
-        per_item = dict(zip([*SET_ITEMS, *TYPE_ITEMS], [*sets, *types], strict=True))
+        tall_sets = _record(
+            template_id, "sets", list(TALL_MANA_SET_ITEMS.values()), icon_files, "tall"
+        )
+        tall_types = _record(
+            template_id, "types", list(TALL_MANA_TYPE_ITEMS.values()), icon_files, "tall"
+        )
+        names = [*SET_ITEMS, *TYPE_ITEMS, *TALL_MANA_SET_ITEMS, *TALL_MANA_TYPE_ITEMS]
+        labels = [*sets, *types, *tall_sets, *tall_types]
+        per_item = dict(zip(names, labels, strict=True))
         captured[template_id] = per_item
     return captured
 
@@ -144,8 +187,6 @@ def test_classic_matches_the_legacy_renderer(icon_files):
     golden = json.loads(GOLDEN.read_text())
     for template_id, items in golden.items():
         for item_name, expected in items.items():
-            if (template_id, item_name) in SKIP:
-                continue
             actual = captured[template_id][item_name]
             where = f"{template_id}/{item_name}"
             assert len(actual) == len(expected), f"{where}: {actual} != {expected}"

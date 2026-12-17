@@ -141,6 +141,7 @@ def _classic_blocks(
         block_id: str,
         source: Literal["set_symbol", "mana_symbol"],
         x0: float,
+        icon_w: float,
         align: Literal["left", "right"],
         show_when: tuple[Condition, ...] = (),
     ) -> IconBlock | None:
@@ -148,7 +149,7 @@ def _classic_blocks(
         if vertical is None:
             return None
         y, h, _ = vertical
-        x, w = span_x(x0, x0 + symbol_w)
+        x, w = span_x(x0, x0 + icon_w)
         return IconBlock(
             type="icon",
             id=block_id,
@@ -196,52 +197,73 @@ def _classic_blocks(
             *row2,
         ),
         text_line("subtitle-type", "{color}", right_margin, baseline2, *row2),
-        icon("set-symbol", "set_symbol", right_margin - symbol_w, "right"),
+        icon("set-symbol", "set_symbol", right_margin - symbol_w, symbol_w, "right"),
     ]
 
-    # The mana symbol pushes the text right by its width and the gap; where
-    # that leaves no room for text, the legacy renderer left the symbol out.
-    # Types-tab labels have more room (no set symbol), so a label can have room
-    # for it there only.
-    mana_room = margin_x + min(symbol_w, symbol_h) + gap
-    if mana_room < symbol_area_start:
-        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, "left"))
+    # The mana symbol pushes the text right by the width it reserves and the
+    # gap, whatever its shape: text keeps clear of an icon's whole box, and the
+    # box is the reserved width (a square symbol at the text block's height).
+    # Where that leaves no room for text, the legacy renderer left the symbol
+    # out. Types-tab labels have more room (no set symbol), so a label can have
+    # room for it there only.
+    mana_w = min(symbol_w, symbol_h)
+    mana_room = margin_x + mana_w + gap
+    mana_on_sets = mana_room < symbol_area_start
+    if mana_on_sets:
+        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left"))
     elif mana_room < right_margin:
         types_only = (Condition(field="card_type", present=True),)
-        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, "left", types_only))
+        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left", types_only))
 
-    # Divider letter: right-aligned before the symbol area, its cap top level
-    # with the title's cap top.
+    # Divider letter (sets view only): right-aligned before the symbol area,
+    # its cap top level with the title's cap top. The legacy renderer printed it
+    # only with a gap's room on both sides between the text start (after the
+    # mana symbol, when one prints) and the symbol area, else dropped it: a box
+    # spanning that room with overflow "hide" does the same. (Legacy wanted
+    # strictly more room than the letter; "hide" also prints it at exactly
+    # the letter's width.)
     letter_size = max(4.0, letter_font_size(height))
-    letter_right = symbol_area_start - gap
-    if letter_right > margin_x:
-        cap_top = baseline1 - title.cap_height * FONT_SIZE_ROW1
-        letter_baseline = cap_top + title.cap_height * letter_size
-        vertical = span_y(
-            letter_baseline - title.ascent * letter_size,
-            letter_baseline - title.descent * letter_size,
-            "bottom",
+    cap_top = baseline1 - title.cap_height * FONT_SIZE_ROW1
+    letter_baseline = cap_top + title.cap_height * letter_size
+    letter_vertical = span_y(
+        letter_baseline - title.ascent * letter_size,
+        letter_baseline - title.descent * letter_size,
+        "bottom",
+    )
+
+    def letter(block_id: str, text_x: float, show_when: tuple[Condition, ...]) -> TextBlock | None:
+        x0, x1 = text_x + gap, symbol_area_start - gap
+        if letter_vertical is None or x1 <= x0:
+            return None
+        y, h, valign = letter_vertical
+        return TextBlock(
+            type="text",
+            id=block_id,
+            x=x0 / width,
+            y=y,
+            w=(x1 - x0) / width,
+            h=h,
+            align="right",
+            valign=valign,
+            text="{letter}",
+            font=TITLE_FONT,
+            size=letter_size,
+            min_size=4.0,
+            overflow="hide",
+            avoid=False,
+            show_when=list(show_when),
         )
-        if vertical is not None:
-            y, h, valign = vertical
-            x, w = span_x(margin_x, letter_right)
-            blocks.append(
-                TextBlock(
-                    type="text",
-                    id="letter",
-                    x=x,
-                    y=y,
-                    w=w,
-                    h=h,
-                    align="right",
-                    valign=valign,
-                    text="{letter}",
-                    font=TITLE_FONT,
-                    size=letter_size,
-                    min_size=4.0,
-                    overflow="truncate",
-                    avoid=False,
-                )
+
+    if mana_on_sets:
+        blocks.append(letter("letter", margin_x, (Condition(field="mana_symbol", present=False),)))
+        blocks.append(
+            letter(
+                "letter-after-mana",
+                mana_room,
+                (Condition(field="mana_symbol", present=True),),
             )
+        )
+    else:
+        blocks.append(letter("letter", margin_x, ()))
 
     return [block for block in blocks if block is not None]

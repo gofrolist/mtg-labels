@@ -107,11 +107,22 @@ _ITEMS: dict[str, dict[str, str]] = {
         "divider_type": "Instant",
     },
     "types": {"card_type": "Creature", "color": "White"},
+    "types-multicolor": {"card_type": "Planeswalker", "color": "Multicolor"},
 }
 _ICONS = {"set_symbol": (10.0, 10.0), "mana_symbol": (10.0, 10.0)}
+# Multicolor's mana symbol is taller than wide (mana_multicolor_PW.svg as parsed).
+_TALL_MANA = (40.5, 75.0)
 
-# A layout that exercises wrap, shrink and fit, centre/right/bottom alignment, and avoid both
-# on and off (Classic covers truncate, fallbacks, showWhen, left/top).
+
+def _icons(item_name: str) -> dict[str, tuple[float, float]]:
+    if item_name.startswith("types"):
+        tall = item_name == "types-multicolor"
+        return {"mana_symbol": _TALL_MANA if tall else _ICONS["mana_symbol"]}
+    return dict(_ICONS)
+
+
+# A layout that exercises wrap, shrink, fit and hide, centre/right/bottom alignment, and avoid
+# both on and off (Classic covers truncate, hide, fallbacks, showWhen, left/top).
 _FEATURE_LAYOUT = LabelLayout.model_validate(
     {
         "version": 1,
@@ -175,6 +186,19 @@ _FEATURE_LAYOUT = LabelLayout.model_validate(
                 "avoid": False,
             },
             {
+                "id": "hide",
+                "type": "text",
+                "x": 0,
+                "y": 0.3,
+                "w": 0.35,
+                "h": 0.2,
+                "text": "{name}",
+                "fallbacks": ["{code} {released:yyyy}"],
+                "font": "SourceSans3Bold",
+                "size": 8,
+                "overflow": "hide",
+            },
+            {
                 "id": "icon",
                 "type": "icon",
                 "x": 0.85,
@@ -220,9 +244,7 @@ def planner_cases() -> list[dict]:
         layouts = [("classic", classic_layout(template)), ("features", _FEATURE_LAYOUT)]
         for layout_name, layout in layouts:
             for item_name, values in _ITEMS.items():
-                icons = {
-                    k: v for k, v in _ICONS.items() if item_name != "types" or k == "mana_symbol"
-                }
+                icons = _icons(item_name)
                 ops = plan_label(layout, width, height, values, icons)
                 cases.append(
                     {

@@ -90,9 +90,15 @@ def test_round_trips_as_camel_case_json():
         (_layout(_text(showWhen=[{"field": "nope", "present": True}])), "field"),
         (_layout(_text(bogus=1)), "bogus"),
         ("x" * 70_000, "too large"),
+        (_layout(_text(overflow="squeeze")), "overflow"),
     ],
 )
 def test_rejects(raw, fragment):
     with pytest.raises(LabelLayoutError, match="Invalid label layout|too large") as error:
         parse_label_layout(raw)
     assert fragment in str(error.value)
+
+
+def test_hide_is_an_overflow_mode():
+    [block] = LabelLayout.model_validate_json(_layout(_text(overflow="hide"))).blocks
+    assert isinstance(block, TextBlock) and block.overflow == "hide"
