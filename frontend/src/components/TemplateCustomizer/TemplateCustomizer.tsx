@@ -4,7 +4,11 @@ import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
 import { pageSizeKey } from '../../utils/templateUtils'
-import { customTemplateError } from '../../utils/templateValidation'
+import {
+  customTemplateError,
+  isLabelTooShort,
+  minLabelHeight,
+} from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
@@ -19,12 +23,14 @@ interface TemplateCustomizerProps {
   customTemplate: CustomTemplateDimensions | null
   useCustomTemplate: boolean
   useCustomQuantity: boolean
+  cropMarks: boolean
   templateId: string | null
   placeholders: number
   customTemplatesApi: CustomTemplatesApi
   onCustomTemplateChange: (template: CustomTemplateDimensions | null) => void
   onUseCustomTemplateChange: (value: boolean) => void
   onUseCustomQuantityChange: (value: boolean) => void
+  onCropMarksChange: (value: boolean) => void
   onPlaceholdersChange: (value: number) => void
   onTemplateChange: (templateId: string | null) => void
 }
@@ -34,12 +40,14 @@ export function TemplateCustomizer({
   customTemplate,
   useCustomTemplate,
   useCustomQuantity,
+  cropMarks,
   templateId,
   placeholders,
   customTemplatesApi,
   onCustomTemplateChange,
   onUseCustomTemplateChange,
   onUseCustomQuantityChange,
+  onCropMarksChange,
   onPlaceholdersChange,
   onTemplateChange,
 }: TemplateCustomizerProps) {
@@ -96,6 +104,8 @@ export function TemplateCustomizer({
 
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
+  const minHeight = minLabelHeight(template.unit)
+  const tooShort = isLabelTooShort(template)
 
   return (
     <div
@@ -117,6 +127,15 @@ export function TemplateCustomizer({
               <span
                 className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
                 title="Set how many labels to print for each selected item. The quantity input appears next to selected items when enabled."
+              >
+                ?
+              </span>
+            </ToggleSwitch>
+            <ToggleSwitch checked={cropMarks} onChange={onCropMarksChange}>
+              Print Crop Marks
+              <span
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
+                title="For plain sticker paper you cut yourself: prints guide lines in the page margins, in line with every label edge, and a small + on every label corner."
               >
                 ?
               </span>
@@ -402,6 +421,13 @@ export function TemplateCustomizer({
                     min={0.1}
                   />
                 </div>
+                <p
+                  role="status"
+                  className={`mt-2 text-xs ${tooShort ? 'text-amber-600 dark:text-amber-400' : 'text-mtg-text-muted'}`}
+                >
+                  Minimum height: {minHeight} {template.unit}
+                  {tooShort && '. Shorter labels push the set code and date past the bottom edge.'}
+                </p>
               </SettingsCard>
             </div>
 

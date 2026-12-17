@@ -69,6 +69,7 @@ export interface SelectionState {
   useCustomTemplate: boolean
   useCustomQuantity: boolean // When false, all sets use quantity 1
   alphabet: AlphabetSelection // Alphabet divider labels (off by default)
+  cropMarks: boolean // Print cut guides, for plain sticker paper cut by hand
 }
 
 // Theme Preference

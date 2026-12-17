@@ -1,6 +1,10 @@
-import type { CustomTemplateDimensions } from '../types'
-import { MAX_LABELS_PER_AXIS, MAX_TEMPLATE_DIMENSION_PT } from '../constants/limits'
-import { toPoints } from './unitConversion'
+import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
+import {
+  MAX_LABELS_PER_AXIS,
+  MAX_TEMPLATE_DIMENSION_PT,
+  MIN_LABEL_HEIGHT_PT,
+} from '../constants/limits'
+import { fromPoints, toPoints } from './unitConversion'
 
 const LENGTHS: { key: keyof CustomTemplateDimensions; label: string; mayBeZero: boolean }[] = [
   { key: 'pageWidth', label: 'Page width', mayBeZero: false },
@@ -42,4 +46,14 @@ export function customTemplateError(template: CustomTemplateDimensions): string 
 export function clampGridAxis(n: number): number {
   if (!Number.isFinite(n)) return 1
   return Math.min(Math.max(Math.floor(n), 1), MAX_LABELS_PER_AXIS)
+}
+
+/** `MIN_LABEL_HEIGHT_PT` in `unit`, rounded up to two decimals so entering it is enough. */
+export function minLabelHeight(unit: TemplateMeasurementUnit): number {
+  return Math.ceil(fromPoints(MIN_LABEL_HEIGHT_PT, unit) * 100) / 100
+}
+
+/** Whether this template's labels are too short for their content to fit. */
+export function isLabelTooShort(template: CustomTemplateDimensions): boolean {
+  return template.labelHeight < minLabelHeight(template.unit)
 }

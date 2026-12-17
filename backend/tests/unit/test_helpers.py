@@ -109,14 +109,16 @@ class TestLetterBaselineY:
         # letter is anchored to the top of the label.
         label_top, margin, row1, letter, cap = 100.0, 7.2, 11.0, 36.0, 0.65
         baseline = letter_baseline_y(label_top, margin, row1, letter, cap)
-        row1_cap_top = (label_top - margin) + cap * row1
+        # The set name's line starts `margin` below the label top; its
+        # baseline is one font size lower.
+        row1_cap_top = (label_top - margin - row1) + cap * row1
         letter_cap_top = baseline + cap * letter
         assert letter_cap_top == pytest.approx(row1_cap_top)
 
     def test_equal_sizes_share_baseline(self):
         # When the letter matches the row-1 font size, the baselines coincide.
         baseline = letter_baseline_y(100.0, 7.2, 11.0, 11.0, 0.65)
-        assert baseline == pytest.approx(100.0 - 7.2)
+        assert baseline == pytest.approx(100.0 - 7.2 - 11.0)
 
     def test_larger_letter_sits_above_label_center(self):
         # A large letter is top-aligned: its baseline stays above the vertical

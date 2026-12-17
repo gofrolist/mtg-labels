@@ -185,4 +185,15 @@ describe('useSelection alphabet', () => {
     })
     expect(result.current.selection.alphabet).toEqual({ mode: 'custom', customInput: 'A-F' })
   })
+
+  it('keeps crop marks off by default and remembers them once on', () => {
+    const { result, unmount } = renderHook(() => useSelection())
+    expect(result.current.selection.cropMarks).toBe(false)
+    act(() => result.current.setCropMarks(true))
+    expect(result.current.selection.cropMarks).toBe(true)
+    unmount()
+
+    const { result: reloaded } = renderHook(() => useSelection())
+    expect(reloaded.current.selection.cropMarks).toBe(true)
+  })
 })

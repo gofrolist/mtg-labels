@@ -434,3 +434,33 @@ class TestGeneratePdfEndpoint:
         )
         assert response.status_code == 400
         assert "Too many label items" in response.text
+
+
+class TestGeneratePdfCropMarks:
+    """The crop_marks form field reaches PDFGenerator."""
+
+    @staticmethod
+    def _post(client, extra: dict) -> Mock:
+        with patch("src.api.routes.PDFGenerator") as mock_pdf_gen:
+            mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4 fake")
+            response = client.post(
+                "/generate-pdf",
+                data={"card_type_ids": ["White:Creature"], "view_mode": "types", **extra},
+            )
+        assert response.status_code == 200
+        return mock_pdf_gen
+
+    def test_crop_marks_on(self, client):
+        mock_pdf_gen = self._post(client, {"crop_marks": "true"})
+        assert mock_pdf_gen.call_args.kwargs["crop_marks"] is True
+
+    def test_crop_marks_off_by_default(self, client):
+        mock_pdf_gen = self._post(client, {})
+        assert mock_pdf_gen.call_args.kwargs["crop_marks"] is False
+
+    def test_crop_marks_rejects_a_non_boolean(self, client):
+        response = client.post(
+            "/generate-pdf",
+            data={"card_type_ids": ["White:Creature"], "view_mode": "types", "crop_marks": "maybe"},
+        )
+        assert response.status_code == 422

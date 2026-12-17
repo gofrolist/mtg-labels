@@ -128,6 +128,12 @@ FONT_SOURCE_SANS_PRO_REGULAR = os.getenv(
 
 # --- Label Templates Configuration ---
 # All dimensions are in points (1 inch = 72 points)
+# The grid (top_margin, label size, gaps) is where the sheet's labels are; crop
+# marks are drawn on it. label_margin_y is how far below a label's top edge its
+# content (the set name's line and the symbols) starts, and positions the
+# content within the label. Presets used to push top_margin down instead, while
+# the content hung above the label's edge; their label_margin_y now carries
+# that offset, so each preset prints its content exactly where it did.
 LABEL_TEMPLATES: dict[str, dict[str, float]] = {
     "avery5160": {
         "page_width": 612,  # 8.5 inches
@@ -137,9 +143,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 189,  # 2.625 inches (approx)
         "label_height": 72,  # 1 inch (approx)
         "label_margin_x": 0.1 * 72,  # 0.1 inch
-        "label_margin_y": 1,
+        "label_margin_y": 8,  # label top to content top
         "left_margin": 13.5,  # Avery-suggested left margin
-        "top_margin": 54,  # Avery-suggested top margin
+        "top_margin": 36,  # labels centred on the page
         "horizontal_gap": 9,  # gap between columns
         "vertical_gap": 0,  # gap between rows (if any)
     },
@@ -151,9 +157,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 181.417,  # 64mm = 181.417 points
         "label_height": 85.039,  # 30mm = 85.039 points
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
-        "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 3.845,  # label top to content top
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery spec)
-        "top_margin": 45.869,  # ~16.18mm - increased for better vertical centering
+        "top_margin": 38.224,  # labels centred on the page
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (gap between columns)
         "vertical_gap": 0,  # 0mm - labels touch vertically (Avery spec)
     },
@@ -165,9 +171,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 180.0,  # 63.5mm = 180.0 points
         "label_height": 108.75,  # 38.1mm = 108.7 points
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
-        "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 7.925,  # label top to content top
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery L7160 spec)
-        "top_margin": 52,  # 18.5mm = 52 points (Avery L7160 spec)
+        "top_margin": 40.275,  # labels centred on the page
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (Avery L7160 spec)
         "vertical_gap": 0,  # 1mm - labels touch vertically (Avery L7160 spec)
     },
@@ -179,9 +185,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 181.417,  # 64mm = 181.417 points
         "label_height": 69.75,  # 24.3mm = 68.787 points
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
-        "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 6.425,  # label top to content top
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery spec)
-        "top_margin": 47.5,  # 16.76mm, moved down from the spec's 13.5mm (38.268 points)
+        "top_margin": 37.275,  # labels centred on the page
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (gap between columns)
         "vertical_gap": 0,  # 0mm - labels touch vertically (Avery spec)
     },
@@ -193,9 +199,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 181.417,  # 64mm = 181.417 points
         "label_height": 76.5,  # 26.99mm (the sheet spec says 26.7mm = 75.59 points)
         "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
-        "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 5.3,  # label top to content top
         "left_margin": 20.551,  # 7.25mm = 20.551 points (Avery spec)
-        "top_margin": 47.5,  # 16.76mm, moved down from 15mm (42.519 points) to center
+        "top_margin": 38.4,  # labels centred on the page
         "horizontal_gap": 7.087,  # 2.5mm = 7.087 points (gap between columns)
         "vertical_gap": 0,  # 0mm - labels touch vertically (Avery spec)
     },
@@ -207,9 +213,9 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "label_width": 126,  # 1-3/4" = 126 points
         "label_height": 48,  # 2/3" = 48 points
         "label_margin_x": 0.08 * 72,  # 0.08 inch internal margin (reduced for narrow labels)
-        "label_margin_y": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 6.2,  # label top to content top
         "left_margin": 21.6,  # 0.3" = 21.6 points (Avery spec)
-        "top_margin": 46,  # 0.64", moved down from the spec's 0.5" (36 points)
+        "top_margin": 36,  # labels centred on the page
         "horizontal_gap": 21.6,  # (612 - 2*21.6 - 4*126) / 3
         "vertical_gap": 0,  # rows touch: 15 x 48 points
     },
@@ -218,6 +224,24 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
 # --- Maximum Symbol Width ---
 # Maximum width (in points) allowed for a set symbol on a label.
 SET_SYMBOL_MAX_WIDTH = float(os.getenv("SET_SYMBOL_MAX_WIDTH", "30"))
+
+# --- Crop Marks ---
+# Ticks printed in the page margins, in line with every label edge, for sheets
+# cut by hand (plain sticker paper). They start CROP_MARK_OFFSET points clear of
+# the label grid, so a slightly crooked cut doesn't leave ink on a label, and run
+# CROP_MARK_LENGTH points outwards, shortened to fit a narrow margin. A margin too
+# narrow for CROP_MARK_MIN_LENGTH gets no ticks on that side.
+CROP_MARK_OFFSET = 3.0  # ~1 mm
+CROP_MARK_LENGTH = 14.0  # ~5 mm
+CROP_MARK_MIN_LENGTH = 4.0
+CROP_MARK_LINE_WIDTH = 0.5
+# A "+" on every label corner as well, so each label can be cut on its own (craft
+# knife, trimmer) and the grid is marked even where the printer can't reach the
+# margin. Its arms lie on the cut lines, so a clean cut removes them; they are
+# short and thinner than the margin ticks so that a slightly off cut leaves
+# little ink on the label's edge.
+CROP_MARK_CROSS_ARM = 6.0  # ~2 mm each way from the corner
+CROP_MARK_CROSS_LINE_WIDTH = 0.3
 
 # --- Alphabet Divider Letter ---
 # Big letter drawn on alphabet divider labels. Font size scales with the label

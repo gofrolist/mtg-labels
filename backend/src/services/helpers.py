@@ -107,8 +107,9 @@ def letter_baseline_y(
 
     Args:
         label_top: Y coordinate of the top edge of the label.
-        label_margin_y: Internal top margin; the set name baseline sits this
-            far below ``label_top``.
+        label_margin_y: Internal top margin: the top of the set name's line
+            (one ``row1_font_size`` above its baseline) sits this far below
+            ``label_top``.
         row1_font_size: Font size (points) of the set name's first line.
         letter_size: Font size (points) of the divider letter.
         cap_height_ratio: Cap height as a fraction of the font size (em).
@@ -116,7 +117,7 @@ def letter_baseline_y(
     Returns:
         Baseline Y (points) for the divider letter.
     """
-    row1_baseline = label_top - label_margin_y
+    row1_baseline = label_top - label_margin_y - row1_font_size
     row1_cap_top = row1_baseline + cap_height_ratio * row1_font_size
     return row1_cap_top - cap_height_ratio * letter_size
 

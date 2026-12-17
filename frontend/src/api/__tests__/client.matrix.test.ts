@@ -57,3 +57,19 @@ describe.each([
     expect(body.get(field)).toBeNull()
   })
 })
+
+describe('generatePDF cropMarks', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.each(['sets', 'types'] as const)('sends crop_marks in the %s view when on', async viewMode => {
+    const body = await sentForm({ viewMode, cropMarks: true })
+    expect(body.get('crop_marks')).toBe('true')
+  })
+
+  it('omits crop_marks when off', async () => {
+    expect((await sentForm({ cropMarks: false })).get('crop_marks')).toBeNull()
+    expect((await sentForm({})).get('crop_marks')).toBeNull()
+  })
+})

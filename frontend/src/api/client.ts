@@ -55,6 +55,8 @@ interface GeneratePDFOptions {
   letters?: string[]
   // Type dividers as "color:type" ids; sets view only, like letters.
   dividerTypes?: string[]
+  // Cut guides in the page margins, for plain sticker paper cut by hand.
+  cropMarks?: boolean
 }
 
 export async function generatePDF({
@@ -66,6 +68,7 @@ export async function generatePDF({
   viewMode,
   letters,
   dividerTypes,
+  cropMarks,
 }: GeneratePDFOptions): Promise<Blob> {
   const formData = new FormData()
 
@@ -89,6 +92,10 @@ export async function generatePDF({
 
   if (viewMode === 'sets' && dividerTypes && dividerTypes.length > 0) {
     formData.append('divider_types', dividerTypes.join(','))
+  }
+
+  if (cropMarks) {
+    formData.append('crop_marks', 'true')
   }
 
   if (customTemplate) {

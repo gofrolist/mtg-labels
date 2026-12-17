@@ -25,6 +25,7 @@ function renderCustomizer(customTemplate: CustomTemplateDimensions | null) {
     onCustomTemplateChange: vi.fn(),
     onUseCustomTemplateChange: vi.fn(),
     onUseCustomQuantityChange: vi.fn(),
+    onCropMarksChange: vi.fn(),
     onPlaceholdersChange: vi.fn(),
     onTemplateChange: vi.fn(),
   }
@@ -34,6 +35,7 @@ function renderCustomizer(customTemplate: CustomTemplateDimensions | null) {
       customTemplate={customTemplate}
       useCustomTemplate={customTemplate !== null}
       useCustomQuantity={false}
+      cropMarks={false}
       templateId={null}
       placeholders={0}
       customTemplatesApi={result.current}
@@ -55,6 +57,19 @@ beforeAll(() => {
 })
 
 describe('TemplateCustomizer', () => {
+  it('shows the minimum label height, and a warning below it', () => {
+    renderCustomizer(cmTemplate)
+    expect(screen.getByText('Minimum height: 1.52 cm')).toBeInTheDocument()
+    expect(screen.queryByText(/past the bottom edge/)).not.toBeInTheDocument()
+  })
+
+  it('warns when the label is shorter than its content', () => {
+    renderCustomizer({ ...cmTemplate, labelHeight: 1 })
+    expect(
+      screen.getByText(/Minimum height: 1\.52 cm\. .*past the bottom edge/)
+    ).toBeInTheDocument()
+  })
+
   it('shows a template stored in centimetres with cm selected', () => {
     renderCustomizer(cmTemplate)
     expect(screen.getByLabelText('Unit')).toHaveValue('cm')
@@ -80,5 +95,14 @@ describe('TemplateCustomizer', () => {
     expect(screen.getByRole('checkbox', { name: 'Use Custom Template' })).not.toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: /Use Custom Quantity/ }))
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
+  })
+
+  it('turns crop marks on from their switch', async () => {
+    const user = userEvent.setup()
+    const { onCropMarksChange } = renderCustomizer(null)
+    const toggle = screen.getByRole('checkbox', { name: /Print Crop Marks/ })
+    expect(toggle).not.toBeChecked()
+    await user.click(toggle)
+    expect(onCropMarksChange).toHaveBeenCalledWith(true)
   })
 })
