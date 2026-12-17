@@ -1,5 +1,6 @@
 """Integration tests for PDF generation endpoint."""
 
+import logging
 from io import BytesIO
 from unittest.mock import Mock, patch
 
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.api.rate_limit import RateLimiter
 from src.api.routes import create_app
+from src.label_layouts.model import MAX_LAYOUT_JSON_LENGTH
 
 # These tests focus on PDF generation correctness, not rate limiting, and the
 # module-level app is shared by 18+ tests all driving /generate-pdf from the
@@ -513,3 +515,92 @@ class TestGeneratePdfCropMarks:
             data={"card_type_ids": ["White:Creature"], "view_mode": "types", "crop_marks": "maybe"},
         )
         assert response.status_code == 422
+
+
+_LAYOUT = (
+    '{"version":1,"id":"mine","name":"Mine","blocks":[{"id":"c","type":"text","x":0,"y":0,'
+    '"w":1,"h":0.5,"text":"{code}","font":"InterRegular","size":12}]}'
+)
+
+
+class TestGeneratePdfLabelLayout:
+    @pytest.fixture(autouse=True)
+    def _sets(self, sample_set_data):
+        with patch("src.api.routes.scryfall_client.fetch_sets", return_value=sample_set_data):
+            yield
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_layout_is_passed_to_the_generator(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": _LAYOUT}
+        )
+        assert response.status_code == 200
+        layout = mock_pdf_gen.call_args.kwargs["label_layout"]
+        assert layout.id == "mine" and layout.blocks[0].font == "InterRegular"
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_no_layout_means_classic(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post("/generate-pdf", data={"set_ids": ["test-set-1"]})
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"] is None
+
+    def test_real_pdf_with_a_layout(self, client):
+        with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+            response = client.post(
+                "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": _LAYOUT}
+            )
+        assert response.status_code == 200
+        assert response.content.startswith(b"%PDF")
+
+    @pytest.mark.parametrize(
+        "raw, fragment",
+        [
+            ("{", "Invalid label layout"),
+            (_LAYOUT.replace('"InterRegular"', '"Nope"'), "Unknown font Nope"),
+            (_LAYOUT.replace("{code}", "{nope}"), "Unknown field {nope}"),
+        ],
+    )
+    def test_bad_layout_is_a_400(self, client, raw, fragment):
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": raw}
+        )
+        assert response.status_code == 400
+        assert fragment in response.text
+
+    @pytest.mark.parametrize(
+        "raw, fragment",
+        [
+            (_LAYOUT + " " * MAX_LAYOUT_JSON_LENGTH, "Label layout too large"),
+            ("   \n\t ", "Invalid label layout"),
+        ],
+    )
+    def test_oversize_or_blank_layout_is_a_400(self, client, raw, fragment):
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": raw}
+        )
+        assert response.status_code == 400
+        assert fragment in response.text
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_empty_layout_means_classic(self, mock_pdf_gen, client):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        response = client.post(
+            "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": ""}
+        )
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"] is None
+
+    @patch("src.api.routes.PDFGenerator")
+    def test_the_layouts_own_id_is_not_logged(self, mock_pdf_gen, client, caplog):
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4")
+        layout = _LAYOUT.replace('"id":"mine"', '"id":"x\\nFAKE LOG LINE"')
+        with caplog.at_level(logging.INFO):
+            response = client.post(
+                "/generate-pdf", data={"set_ids": ["test-set-1"], "label_layout": layout}
+            )
+        assert response.status_code == 200
+        assert mock_pdf_gen.call_args.kwargs["label_layout"].id == "x\nFAKE LOG LINE"
+        assert "FAKE LOG LINE" not in caplog.text
+        assert "label layout: custom" in caplog.text

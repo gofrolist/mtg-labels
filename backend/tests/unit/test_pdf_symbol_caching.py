@@ -68,14 +68,14 @@ def test_svg_is_parsed_once_and_again_after_the_file_changes(tmp_path):
 
     with patch("src.services.pdf_generator.svg2rlg", side_effect=real_parse) as parse:
         for _ in range(3):
-            generator._draw_svg_symbol(str(icon), 0, 0, 20, "Set")
+            generator._load_icon(str(icon), None, "Set")
         assert parse.call_count == 1
 
         # An icon refresh rewrites the file in place: the old drawing must go.
         icon.write_text(SVG.format(w=5))
         stat = icon.stat()
         os.utime(icon, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
-        generator._draw_svg_symbol(str(icon), 0, 0, 20, "Set")
+        generator._load_icon(str(icon), None, "Set")
         assert parse.call_count == 2
 
 

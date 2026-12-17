@@ -8,7 +8,7 @@ FastAPI app for generating printable Avery label sheets for Magic: The Gathering
 
 ## Architecture
 
-Layered: `src/api/` (`routes` app factory + endpoints, `middleware`, `form_parsing`, `pdf_request`, `rate_limit`, `dependencies` error handlers) → `src/services/` (scryfall_client, pdf_generator, helpers) → `src/models/` (set_data). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Entry point: `main.py`.
+Layered: `src/api/` (`routes` app factory + endpoints, `middleware`, `form_parsing`, `pdf_request`, `rate_limit`, `dependencies` error handlers) → `src/services/` (scryfall_client, pdf_generator, helpers) → `src/models/` (set_data). `src/label_layouts/` (label layouts: fonts, model, fields, text fitting, planner, Classic builder, fixture export). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Entry point: `main.py`.
 
 ## Commands
 
@@ -50,7 +50,8 @@ Tests run offline: `tests/conftest.py` fails any connection or DNS lookup off th
 - Backend only excludes digital-only sets via `ScryfallClient.filter_non_digital`; set-type, ignored-set, and minimum-size filtering live in the frontend (`frontend/src/utils/filtering.ts` and `useSetFilterPreferences`)
 - Label templates (Avery 5160, L7160, L7157, J8158, 94208, 64x30-R) defined in `config.py` LABEL_TEMPLATES with point-based dimensions
 - Long set names have abbreviation mappings in `config.py` ABBREVIATION_MAP
-- PDF uses EB Garamond Bold (set name) and Source Sans Pro Regular (set code/date) fonts from `fonts/`
+- Labels are drawn from a block layout (`src/label_layouts/`). `/generate-pdf` takes an optional `label_layout` JSON; without one the backend builds Classic for the template (`classic_layout`), which reproduces the original hard-coded label (guarded by `tests/unit/test_classic_golden.py` — never regenerate its golden to make a change pass). Fonts are the ten faces in `fonts/` registered by `label_layouts/fonts.py` (new faces come from `scripts/fetch_fonts.py`)
+- The frontend matches the backend's text measuring, planner and Classic through fixtures in `tests/fixtures/label_layouts/`; after changing any of those, run `make layout-fixtures` and commit the result
 - SVG set symbols cached to `static/images/` as `{set_id}.svg`, with `static/images/versions.json` mapping each id to `{version, etag, last_modified}`. Lookups pass the current version; a mismatch revalidates with a conditional request (`If-None-Match` / `If-Modified-Since`) and only downloads on a 200. This matters because Scryfall's icon version query is a global cache-buster that rolls for *every* set at once (~28 days), so without revalidation one roll would re-download ~1000 unchanged icons. Their ETag is the MD5 of the content, so a cached file with no recorded ETag is revalidated by hashing its bytes. Keeping filenames stable lets the committed cache serve as a warm cache across restarts
 - PDF rendering never waits on the network for an icon already on disk: if only an older version is cached it prints that copy and asks for a background refresh (`request_icon_refresh`, single-flight, at most every `ICON_REFRESH_MIN_INTERVAL_SECONDS`). A failed refresh also falls back to the cached copy
 - Icons downloaded at runtime on Fly are lost on the next deploy, so the committed cache is refreshed by the weekly `refresh-set-icons` workflow, which runs `uv run python -m src.services.icon_preload` (the same preload the app runs on startup) and opens a PR when anything changed

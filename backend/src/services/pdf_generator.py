@@ -7,17 +7,16 @@ import os
 import threading
 import time
 from collections import Counter, OrderedDict, defaultdict
-from datetime import datetime
+from dataclasses import dataclass
 from typing import Any
 
 from reportlab.graphics import renderPDF
 from reportlab.graphics.shapes import Group
 from reportlab.lib.colors import HexColor
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from svglib.svglib import svg2rlg
 
+import src.label_layouts.fonts  # noqa: F401  (registers every label font with ReportLab)
 from src.cache.cache_manager import get_cache_manager
 from src.config import (
     CROP_MARK_CROSS_ARM,
@@ -27,24 +26,19 @@ from src.config import (
     CROP_MARK_MIN_LENGTH,
     CROP_MARK_OFFSET,
     CURRENT_LABEL_TEMPLATE,
-    FONT_EB_GARAMOND_BOLD,
-    FONT_SIZE_ROW1,
-    FONT_SIZE_ROW2,
-    FONT_SOURCE_SANS_PRO_REGULAR,
     LABEL_TEMPLATES,
     RARITIES,
-    SET_SYMBOL_MAX_WIDTH,
     SVG_DRAWING_CACHE_MAX_SIZE,
     logger,
 )
+from src.label_layouts.classic import classic_layout
+from src.label_layouts.fields import ICON_FIELDS, label_fields, mana_color, rarity_key
+from src.label_layouts.model import IconBlock, LabelLayout
+from src.label_layouts.planner import IconOp, TextOp, plan_label
 from src.services.helpers import (
-    abbreviate_set_name,
     download_and_cache_symbol,
-    fit_text_to_width,
     get_svg_intrinsic_dimensions,
     get_symbol_file,
-    letter_baseline_y,
-    letter_font_size,
 )
 from src.services.scryfall_client import ScryfallClient, get_scryfall_client
 
@@ -93,18 +87,6 @@ def _tinted(node: Any, color: Any) -> Any:
     if getattr(shape, "strokeColor", None) is not None:
         shape.strokeColor = color
     return shape
-
-
-# Register fonts (should be done once at module import)
-try:
-    pdfmetrics.registerFont(TTFont("EBGaramondBold", FONT_EB_GARAMOND_BOLD))
-except Exception:
-    logger.warning(f"Could not register font {FONT_EB_GARAMOND_BOLD}")
-
-try:
-    pdfmetrics.registerFont(TTFont("SourceSansProRegular", FONT_SOURCE_SANS_PRO_REGULAR))
-except Exception:
-    logger.warning(f"Could not register font {FONT_SOURCE_SANS_PRO_REGULAR}")
 
 
 # Scryfall symbol code of each color's mana symbol (multicolor uses {PW}).
@@ -212,6 +194,16 @@ def crop_mark_crosses(template: dict[str, float]) -> list[Segment]:
     return segments
 
 
+@dataclass(frozen=True)
+class LoadedIcon:
+    """An icon ready to place: its parsed (maybe tinted) drawing and intrinsic size."""
+
+    key: str
+    drawing: Any
+    width: float
+    height: float
+
+
 class PDFGenerator:
     """
     Generates a PDF file with labels for selected sets.
@@ -232,6 +224,7 @@ class PDFGenerator:
         view_mode: str = "sets",
         template_config: dict[str, float] | None = None,
         crop_marks: bool = False,
+        label_layout: LabelLayout | None = None,
     ) -> None:
         """
         Initialize PDFGenerator with selected sets or card types.
@@ -244,6 +237,7 @@ class PDFGenerator:
                 When provided, used directly instead of looking up from LABEL_TEMPLATES.
             crop_marks: Print cut guides in the page margins (see crop_mark_segments),
                 for plain sticker paper cut by hand rather than pre-cut label sheets.
+            label_layout: Blocks to draw on each label. None prints Classic for the template.
         """
         self.selected_sets = selected_sets
         self.view_mode = view_mode
@@ -266,22 +260,18 @@ class PDFGenerator:
         self._crop_mark_crosses = crop_mark_crosses(self.template) if crop_marks else []
         # Set id -> icon file, resolved once per PDF however many labels a set gets.
         self._set_symbol_files: dict[str, str | None] = {}
-        self.text_block_height = FONT_SIZE_ROW1 + FONT_SIZE_ROW2 + 4
-        # Width kept free for the set symbol, and the gap around symbols and the
-        # divider letter. Narrow labels (< 60pt) get a smaller symbol (40% of the
-        # width) and a tighter gap, so the text still has room.
-        if self.template["label_width"] >= 60:
-            self.effective_symbol_width = SET_SYMBOL_MAX_WIDTH
-            self.padding = 5.0
-        else:
-            self.effective_symbol_width = min(
-                SET_SYMBOL_MAX_WIDTH, self.template["label_width"] * 0.4
-            )
-            self.padding = 3.0
-        # Cap height of the divider letter's font as a fraction of its size
-        # (ReportLab reports capHeight in 1/1000 em).
-        font_face = pdfmetrics.getFont("EBGaramondBold").face  # type: ignore[attr-defined]
-        self._letter_cap_height_ratio = font_face.capHeight / 1000.0
+        self.label_layout = (
+            label_layout if label_layout is not None else classic_layout(self.template)
+        )
+        # Icon sources the layout can print or test for; others are never looked up.
+        self._icon_sources: set[str] = {
+            block.source for block in self.label_layout.blocks if isinstance(block, IconBlock)
+        } | {
+            condition.field
+            for block in self.label_layout.blocks
+            for condition in block.show_when
+            if condition.field in ICON_FIELDS
+        }
 
         # Symbology cache for mana symbols (lazily populated from Scryfall API)
         self._symbology_cache: dict[str, str] | None = None
@@ -366,243 +356,59 @@ class PDFGenerator:
         self.canvas.restoreState()
 
     def _draw_label(self, set_data: dict) -> None:
-        """
-        Draw a single label for a set or card type.
-
-        Args:
-            set_data: Dictionary containing set or card type data
-        """
-        # Handle placeholder labels (empty slots to shift starting position)
+        """Draw one label: plan its layout, then draw the text and icons."""
         if set_data.get("__placeholder__"):
             logger.debug(f"Placeholder label at index {self.current_label}, leaving blank")
             return
 
-        label_index = self.current_label
-        row = label_index // self.template["labels_per_row"]
-        col = label_index % self.template["labels_per_row"]
-
-        # Calculate label position using template margins and gaps
-        label_x = self.template["left_margin"] + col * (
-            self.template["label_width"] + self.template["horizontal_gap"]
+        template = self.template
+        row = self.current_label // int(template["labels_per_row"])
+        col = self.current_label % int(template["labels_per_row"])
+        label_x = template["left_margin"] + col * (
+            template["label_width"] + template["horizontal_gap"]
         )
-        # Position from top: top of label = page_height - top_margin - row * (label_height + gap)
-        # Then label_y (bottom) = top - label_height
         label_top = (
-            self.template["page_height"]
-            - self.template["top_margin"]
-            - row * (self.template["label_height"] + self.template["vertical_gap"])
-        )
-        label_y = label_top - self.template["label_height"]
-
-        # The content hangs label_margin_y below the label's top edge: the top
-        # of the first text line (one font size above its baseline) and the top
-        # of the symbols. Anchoring the baseline there instead put the text and
-        # symbols above the label's edge.
-        text_x = label_x + self.template["label_margin_x"]
-        text_y = label_top - self.template["label_margin_y"] - FONT_SIZE_ROW1
-
-        padding = self.padding
-
-        # Resolve the label's text and symbols before laying them out. The set
-        # symbol (sets view) keeps the top-right corner; a color's mana symbol
-        # always sits on the left edge, ahead of the text.
-        letter = set_data.get("letter") if self.view_mode == "sets" else None
-        divider_color = set_data.get("divider_color") if self.view_mode == "sets" else None
-        divider_type = set_data.get("divider_type") if self.view_mode == "sets" else None
-        rarity = set_data.get("rarity") if self.view_mode == "sets" else None
-        if rarity not in RARITIES:
-            rarity = None
-
-        # Shorter second lines to fall back on, in order, when line2_text won't fit.
-        line2_fallbacks: list[str] = []
-        if self.view_mode == "types":
-            card_type = set_data.get("type", set_data.get("name", ""))
-            color = set_data.get("color", "")
-            line1_text = card_type
-            line2_text = color or ""
-            corner_symbol_file = None
-            symbol_label = f"{color} {card_type}"
-            mana_color = color
-            corner_rarity = None
-        else:
-            full_set_name = set_data.get("name", "")
-            line1_text = abbreviate_set_name(full_set_name)
-            if divider_type:
-                # A type divider names the section within the set, so it takes
-                # the second line instead of the set code and release date.
-                line2_text = f"{divider_color} - {divider_type}" if divider_color else divider_type
-            elif rarity:
-                # A rarity divider names the rarity in place of the release
-                # date; with a type on the line the tinted symbol says it alone.
-                line2_text = f"{set_data.get('code', '').upper()} - {RARITIES[rarity][0]}"
-            else:
-                set_code = set_data.get("code", "").upper()
-                release_date_str = ""
-                released_at = set_data.get("released_at")
-                if released_at:
-                    try:
-                        released = datetime.strptime(released_at, "%Y-%m-%d")
-                    except ValueError:
-                        release_date_str = released_at
-                    else:
-                        release_date_str = released.strftime("%B %Y")
-                        # Narrow labels can't fit "September 2024": shorten the
-                        # month, then drop it, so the year stays on the label
-                        # instead of being truncated.
-                        line2_fallbacks = [
-                            f"{set_code} - {released.strftime('%b %Y')}",
-                            f"{set_code} - {released.year}",
-                        ]
-                line2_text = f"{set_code} - {release_date_str}"
-            corner_symbol_file = self._set_symbol_file(set_data)
-            symbol_label = full_set_name
-            mana_color = divider_color
-            corner_rarity = rarity
-
-        symbol_area_start = (
-            label_x
-            + self.template["label_width"]
-            - self.template["label_margin_x"]
-            - self.effective_symbol_width
-            - padding
+            template["page_height"]
+            - template["top_margin"]
+            - row * (template["label_height"] + template["vertical_gap"])
         )
 
-        # Right edge of the span still free for text. The sets view keeps the
-        # corner reserved whether or not the set has an icon, so a missing icon
-        # never changes where the text is truncated.
-        free_edge = (
-            label_x + self.template["label_width"] - self.template["label_margin_x"]
-            if self.view_mode == "types"
-            else symbol_area_start
+        name = set_data.get("name", "")
+        icons = self._label_icons(set_data, name)
+        ops = plan_label(
+            self.label_layout,
+            template["label_width"],
+            template["label_height"],
+            label_fields(set_data, self.view_mode),
+            {source: (icon.width, icon.height) for source, icon in icons.items()},
         )
+        for op in ops:
+            if isinstance(op, TextOp):
+                self.canvas.setFont(op.font, op.size)
+                self.canvas.setFillColorRGB(0, 0, 0)
+                self.canvas.drawString(label_x + op.x, label_top - op.baseline, op.text)
+            elif isinstance(op, IconOp):
+                self._draw_icon(
+                    icons[op.source], label_x + op.x, label_top - op.y - op.h, op.scale, name
+                )
 
-        # Mana symbol on the left edge; the text starts after it. Mana symbols
-        # are square, so they render at the text block's height — reserving that
-        # keeps the gap tight instead of padding out to the max symbol width.
-        mana_symbol_file = self._mana_symbol_file(mana_color) if mana_color else None
-        mana_left_x = text_x
-        if mana_symbol_file:
-            mana_width = min(self.effective_symbol_width, self.text_block_height)
-            # On a pathologically narrow (custom) label there may be no room left
-            # for text beside a symbol; drop it rather than overlap the text or
-            # run off the label edge.
-            if text_x + mana_width + padding < free_edge:
-                text_x += mana_width + padding
-            else:
-                mana_symbol_file = None
-
-        letter_x = 0.0
-        letter_size = 0.0
-        if letter:
-            letter_size = letter_font_size(self.template["label_height"])
-            letter_width = self.canvas.stringWidth(letter, "EBGaramondBold", letter_size)
-            letter_x = free_edge - padding - letter_width
-            if letter_x - padding > text_x:
-                free_edge = letter_x - padding
-            else:
-                letter = None
-
-        max_text_width = free_edge - text_x
-
-        # Ensure max_text_width is positive
-        if max_text_width <= 0:
-            logger.warning(
-                f"Label too narrow for text: max_width={max_text_width}, "
-                f"label_width={self.template['label_width']}"
-            )
-            symbol_area = self.text_block_height + 10
-            max_text_width = max(10, self.template["label_width"] - symbol_area - 20)
-
-        # Fit text to available width
-        fitted_name = fit_text_to_width(
-            line1_text, "EBGaramondBold", FONT_SIZE_ROW1, max_text_width, self.canvas
-        )
-        for fallback in line2_fallbacks:
-            if (
-                self.canvas.stringWidth(line2_text, "SourceSansProRegular", FONT_SIZE_ROW2)
-                <= max_text_width
-            ):
-                break
-            line2_text = fallback
-        fitted_line2 = fit_text_to_width(
-            line2_text, "SourceSansProRegular", FONT_SIZE_ROW2, max_text_width, self.canvas
-        )
-
-        # Draw text
-        self._draw_label_text(text_x, text_y, fitted_name, fitted_line2)
-
-        # Draw the color's mana symbol on the left edge, ahead of the text.
-        if mana_symbol_file:
-            self._draw_symbol(mana_symbol_file, label_x, label_y, symbol_label, left_x=mana_left_x)
-
-        # Draw the set symbol in the top-right corner.
-        if corner_symbol_file:
-            self._draw_symbol(
-                corner_symbol_file, label_x, label_y, symbol_label, rarity=corner_rarity
-            )
-
-        # Draw the alphabet divider letter, top-aligned with the set name, left
-        # of the symbol.
-        if letter:
-            baseline_y = letter_baseline_y(
-                label_top,
-                self.template["label_margin_y"],
-                FONT_SIZE_ROW1,
-                letter_size,
-                self._letter_cap_height_ratio,
-            )
-            self.canvas.setFont("EBGaramondBold", letter_size)
-            self.canvas.setFillColorRGB(0, 0, 0)
-            self.canvas.drawString(letter_x, baseline_y, letter)
-
-    def _draw_label_text(self, text_x: float, text_y: float, line1: str, line2: str) -> None:
-        """Draw the two text lines on a label.
-
-        Args:
-            text_x: X position for text
-            text_y: Y position for first line
-            line1: First line text (set name or card type)
-            line2: Second line text (set code/date or color)
-        """
-        self.canvas.setFont("EBGaramondBold", FONT_SIZE_ROW1)
-        self.canvas.setFillColorRGB(0, 0, 0)
-        self.canvas.drawString(text_x, text_y, line1)
-
-        if line2:
-            second_text_y = text_y - FONT_SIZE_ROW1 - 4
-            self.canvas.setFont("SourceSansProRegular", FONT_SIZE_ROW2)
-            self.canvas.drawString(text_x, second_text_y, line2)
-
-    def _calculate_symbol_position(
-        self,
-        label_x: float,
-        label_y: float,
-        symbol_width: float,
-        symbol_height: float,
-        left_x: float | None = None,
-    ) -> tuple[float, float]:
-        """Calculate a symbol's position, top-aligned with the label text.
-
-        Args:
-            label_x: X position of label
-            label_y: Y position of label (bottom)
-            symbol_width: Width of symbol after scaling
-            symbol_height: Height of symbol after scaling
-            left_x: X position of the symbol's left edge. Omit to right-align
-                the symbol in the label's top-right corner.
-
-        Returns:
-            Tuple of (symbol_x, symbol_y) coordinates
-        """
-        label_top = label_y + self.template["label_height"]
-        text_top_y = label_top - self.template["label_margin_y"]
-        symbol_y = text_top_y - symbol_height
-        if left_x is not None:
-            return left_x, symbol_y
-        symbol_x = (
-            label_x + self.template["label_width"] - self.template["label_margin_x"] - symbol_width
-        )
-        return symbol_x, symbol_y
+    def _label_icons(self, set_data: dict, name: str) -> dict[str, LoadedIcon]:
+        """The icons this label can print, by source (missing ones left out)."""
+        icons: dict[str, LoadedIcon] = {}
+        if "set_symbol" in self._icon_sources and self.view_mode == "sets":
+            symbol_file = self._set_symbol_file(set_data)
+            if symbol_file:
+                icon = self._load_icon(symbol_file, rarity_key(set_data, self.view_mode), name)
+                if icon:
+                    icons["set_symbol"] = icon
+        color = mana_color(set_data, self.view_mode)
+        if "mana_symbol" in self._icon_sources and color:
+            mana_file = self._mana_symbol_file(color)
+            if mana_file:
+                icon = self._load_icon(mana_file, None, f"{color} {name}")
+                if icon:
+                    icons["mana_symbol"] = icon
+        return icons
 
     def _get_mana_symbol_file(self, color: str) -> str | None:
         """
@@ -701,55 +507,13 @@ class PDFGenerator:
         logger.warning(f"Symbol code '{symbol_code}' for {color} not found in symbology cache")
         return None
 
-    def _draw_symbol(
-        self,
-        local_file: str,
-        label_x: float,
-        label_y: float,
-        set_name: str,
-        left_x: float | None = None,
-        rarity: str | None = None,
-    ) -> None:
-        """
-        Draw a symbol on a label.
+    def _load_icon(self, local_file: str, rarity: str | None, set_name: str) -> LoadedIcon | None:
+        """Parse an icon (through the SVG cache), tint it for ``rarity``, and size it.
 
-        Args:
-            local_file: Path to symbol file
-            label_x: X position of label
-            label_y: Y position of label
-            set_name: Name of set for logging
-            left_x: X position of the symbol's left edge. Omit to place the
-                symbol in the label's top-right corner.
-            rarity: A ``RARITIES`` key to tint the symbol in that rarity's
-                color, or None to draw it as it is.
+        The size is the drawing's own (that is the space renderPDF.draw renders
+        in); the file viewBox is the wrong reference whenever svglib's drawing
+        coordinates differ from it (svglib 2 rescales px -> pt).
         """
-        self._draw_svg_symbol(
-            local_file, label_x, label_y, self.text_block_height, set_name, left_x, rarity
-        )
-
-    def _draw_svg_symbol(
-        self,
-        local_file: str,
-        label_x: float,
-        label_y: float,
-        target_height: float,
-        set_name: str,
-        left_x: float | None = None,
-        rarity: str | None = None,
-    ) -> None:
-        """
-        Draw SVG symbol on label with lazy loading and caching.
-
-        Args:
-            local_file: Path to SVG file
-            label_x: X position of label
-            label_y: Y position of label
-            target_height: Target height for symbol
-            set_name: Name of set for logging
-            left_x: X position of the symbol's left edge (None = top-right corner)
-            rarity: A ``RARITIES`` key to tint the symbol for, or None
-        """
-        # Use cached drawing if available (lazy loading optimization)
         cache_key = _svg_cache_key(local_file)
         drawing = self._get_cached_svg_drawing(cache_key) if cache_key else None
         if drawing is None:
@@ -759,10 +523,9 @@ class PDFGenerator:
                     self._cache_svg_drawing(cache_key, drawing)
             except Exception as e:
                 logger.error(f"Error converting SVG to drawing for set '{set_name}': {e}")
-                return
-
+                return None
         if drawing is None:
-            return
+            return None
 
         icon_key = _icon_key(local_file, rarity)
         if rarity:
@@ -772,55 +535,32 @@ class PDFGenerator:
                 self._tinted_drawings[icon_key] = tinted
             drawing = tinted
 
-        # Size the symbol in the drawing's OWN coordinate space — that is what
-        # renderPDF.draw() renders in. The file viewBox is the wrong reference
-        # whenever svglib's drawing coordinates differ from it: svglib 2.0
-        # rescales coordinates (px -> pt), and any SVG whose width/height attrs
-        # differ from its viewBox already decouples the two. Scaling by the
-        # viewBox there mis-sizes the symbol (~25% too small on svglib >= 2).
-        intrinsic_width = drawing.width
-        intrinsic_height = drawing.height
-        if intrinsic_width <= 0 or intrinsic_height <= 0:
+        width, height = drawing.width, drawing.height
+        if width <= 0 or height <= 0:
             # Fallbacks for drawings that don't report a usable size: the tight
             # content bounds, then the file viewBox.
             try:
                 bounds = drawing.getBounds()
-                intrinsic_width = bounds[2] - bounds[0]
-                intrinsic_height = bounds[3] - bounds[1]
+                width, height = bounds[2] - bounds[0], bounds[3] - bounds[1]
             except Exception as e:
                 logger.error(f"Error getting bounds from drawing for set '{set_name}': {e}")
-                intrinsic_width = intrinsic_height = 0
-            if intrinsic_width <= 0 or intrinsic_height <= 0:
+                width = height = 0
+            if width <= 0 or height <= 0:
                 dimensions = get_svg_intrinsic_dimensions(local_file)
                 if dimensions:
-                    intrinsic_width, intrinsic_height = dimensions
+                    width, height = dimensions
+        return LoadedIcon(icon_key, drawing, max(width, 1), max(height, 1))
 
-        if intrinsic_width <= 0:
-            intrinsic_width = 1
-        if intrinsic_height <= 0:
-            intrinsic_height = 1
-
-        # Calculate scale
-        scale_from_height = target_height / intrinsic_height
-        scale_from_width = self.effective_symbol_width / intrinsic_width
-        scale_factor = min(scale_from_height, scale_from_width)
-        scaled_symbol_height = intrinsic_height * scale_factor
-        scaled_width = intrinsic_width * scale_factor
-
-        symbol_x, symbol_y = self._calculate_symbol_position(
-            label_x, label_y, scaled_width, scaled_symbol_height, left_x
-        )
-
+    def _draw_icon(self, icon: LoadedIcon, x: float, y: float, scale: float, set_name: str) -> None:
+        """Draw an icon with its lower-left corner at (x, y), scaled by ``scale``."""
         # Defining a form mid-page is safe: ReportLab sets the page's drawing
         # aside and restores it (stream and canvas state) at endForm().
-        form_name = self._svg_form(icon_key, drawing, set_name)
-
-        logger.debug(f"Drawing SVG symbol at ({symbol_x}, {symbol_y})")
+        form_name = self._svg_form(icon.key, icon.drawing, set_name)
         self.canvas.saveState()
-        self.canvas.translate(symbol_x, symbol_y)
-        self.canvas.scale(scale_factor, scale_factor)
+        self.canvas.translate(x, y)
+        self.canvas.scale(scale, scale)
         if form_name is None:
-            self._draw_svg_at_origin(drawing, self._content_box(drawing, set_name))
+            self._draw_svg_at_origin(icon.drawing, self._content_box(icon.drawing, set_name))
         else:
             self.canvas.doForm(form_name)
         self.canvas.restoreState()

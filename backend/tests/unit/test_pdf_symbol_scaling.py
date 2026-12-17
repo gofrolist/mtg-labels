@@ -12,6 +12,8 @@ from svglib.svglib import svg2rlg
 from src.services.helpers import get_svg_intrinsic_dimensions
 from src.services.pdf_generator import PDFGenerator
 
+EFFECTIVE_WIDTH = 30.0
+
 # A viewBox (200) deliberately different from the width/height attrs (100). svglib
 # renders content in the width/height coordinate space, not the viewBox — exactly
 # the decoupling svglib 2.0 introduced for all SVGs (px -> pt). The old code scaled
@@ -30,19 +32,18 @@ def _write_svg(tmp_path) -> str:
 
 
 def _capture_symbol_scale(generator, monkeypatch, svg_path, target_height) -> float:
-    """Draw the symbol with the real render path, returning the scale factor the
-    generator applied to the canvas (its first canvas.scale call)."""
-    scale_calls: list[float] = []
-    real_scale = generator.canvas.scale
+    """The scale the planner gives the symbol in a box target_height tall and
+    EFFECTIVE_WIDTH wide, as the generator would draw it."""
+    from src.label_layouts.model import IconBlock
+    from src.label_layouts.planner import Rect, _place_icon
 
-    def spy_scale(sx, sy):
-        scale_calls.append(sx)
-        return real_scale(sx, sy)
-
-    monkeypatch.setattr(generator.canvas, "scale", spy_scale)
-    generator._draw_svg_symbol(svg_path, 0.0, 0.0, target_height, "TestSet")
-    assert scale_calls, "expected the symbol to be scaled onto the canvas"
-    return scale_calls[0]
+    icon = generator._load_icon(svg_path, None, "TestSet")
+    assert icon is not None
+    block = IconBlock(type="icon", id="i", x=0, y=0, w=1, h=1, source="set_symbol")
+    placed = _place_icon(
+        block, Rect(0, 0, EFFECTIVE_WIDTH, target_height), (icon.width, icon.height)
+    )
+    return placed.scale
 
 
 def test_svg_symbol_scale_uses_drawing_coordinate_space(tmp_path, monkeypatch, sample_set_data):
@@ -57,7 +58,7 @@ def test_svg_symbol_scale_uses_drawing_coordinate_space(tmp_path, monkeypatch, s
     assert drawing is not None
     expected = min(
         target_height / drawing.height,
-        generator.effective_symbol_width / drawing.width,
+        EFFECTIVE_WIDTH / drawing.width,
     )
     assert applied == pytest.approx(expected, rel=1e-3)
 
@@ -65,7 +66,7 @@ def test_svg_symbol_scale_uses_drawing_coordinate_space(tmp_path, monkeypatch, s
     viewbox = get_svg_intrinsic_dimensions(svg_path)
     assert viewbox is not None
     vb_w, vb_h = viewbox
-    viewbox_scale = min(target_height / vb_h, generator.effective_symbol_width / vb_w)
+    viewbox_scale = min(target_height / vb_h, EFFECTIVE_WIDTH / vb_w)
     assert applied != pytest.approx(viewbox_scale, rel=1e-3)
 
 

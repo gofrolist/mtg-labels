@@ -4,8 +4,9 @@ from io import BytesIO
 from unittest.mock import Mock, patch
 
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
-from src.services.pdf_generator import PDFGenerator
+from src.services.pdf_generator import LoadedIcon, PDFGenerator
 
 
 class TestPDFGenerator:
@@ -340,8 +341,8 @@ class TestPDFGenerator:
             result = generator.generate()
         assert result.read().startswith(b"%PDF")
 
-    def test_letter_dropped_on_too_narrow_label(self):
-        """A pathologically narrow custom label drops the letter without error."""
+    def test_letter_on_a_very_narrow_label_renders(self):
+        """A pathologically narrow custom label still renders (Classic keeps the letter)."""
         custom_config: dict[str, float] = {
             "page_width": 612,
             "page_height": 792,
@@ -492,15 +493,15 @@ class TestPDFGenerator:
         assert not any("STX" in text for text in drawn)
 
     def _record_symbol_calls(self, generator: PDFGenerator) -> list[dict]:
-        """Patch _draw_symbol to capture each symbol's file and placement."""
+        """Capture each icon the generator loads: its file and its tint."""
         calls: list[dict] = []
-        original = generator._draw_symbol
 
-        def record(local_file, label_x, label_y, set_name, left_x=None, rarity=None):
-            calls.append({"file": local_file, "left_x": left_x, "rarity": rarity})
-            return original(local_file, label_x, label_y, set_name, left_x, rarity)
+        def load(local_file, rarity, set_name):
+            calls.append({"file": local_file, "rarity": rarity})
+            return LoadedIcon(f"{local_file}#{rarity}", None, 10.0, 10.0)
 
-        generator._draw_symbol = record
+        generator._load_icon = load  # type: ignore[method-assign]
+        generator._draw_icon = lambda *args, **kwargs: None  # type: ignore[method-assign]
         return calls
 
     def test_divider_type_draws_mana_symbol_on_the_left(self):
@@ -511,20 +512,15 @@ class TestPDFGenerator:
         with (
             patch("src.services.pdf_generator.get_symbol_file", return_value="set.svg"),
             patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
-            patch.object(PDFGenerator, "_draw_svg_symbol"),
         ):
             generator.generate()
 
-        assert [call["file"] for call in symbol_calls] == ["mana.svg", "set.svg"]
-        mana_left_x = symbol_calls[0]["left_x"]
-        assert mana_left_x is not None
-        # The set symbol has no explicit x — it right-aligns in the corner.
-        assert symbol_calls[1]["left_x"] is None
+        assert {call["file"] for call in symbol_calls} == {"mana.svg", "set.svg"}
         # The label's left margin holds the mana symbol, so the text starts after it.
         template = generator.template
         label_left = template["left_margin"] + template["label_margin_x"]
-        assert mana_left_x == label_left
-        assert all(x > mana_left_x for x, _, _ in text_calls)
+        assert text_calls
+        assert all(x >= label_left + 25 + 5 for x, _, _ in text_calls)
 
     def test_types_view_draws_mana_symbol_on_the_left(self):
         """The types view moves its mana symbol to the left edge too."""
@@ -536,35 +532,31 @@ class TestPDFGenerator:
         text_calls = self._record_draw_strings(generator)
         with (
             patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
-            patch.object(PDFGenerator, "_draw_svg_symbol"),
         ):
             generator.generate()
 
         assert [call["file"] for call in symbol_calls] == ["mana.svg"]
         template = generator.template
         label_left = template["left_margin"] + template["label_margin_x"]
-        assert symbol_calls[0]["left_x"] == label_left
-        assert all(x > label_left for x, _, _ in text_calls)
+        assert text_calls
+        assert all(x >= label_left + 25 + 5 for x, _, _ in text_calls)
 
     def test_types_view_text_uses_the_freed_right_edge(self):
         """With no corner symbol, types-view text may run to the right margin."""
-        card_type = [{"color": "White", "type": "Creature", "name": "Creature"}]
-        widths: list[float] = []
-        generator = PDFGenerator(card_type, view_mode="types")
-
-        def record(text, font, size, max_width, canvas):
-            widths.append(max_width)
-            return text
-
-        with (
-            patch.object(PDFGenerator, "_get_mana_symbol_file", return_value=None),
-            patch("src.services.pdf_generator.fit_text_to_width", side_effect=record),
-        ):
+        long_type = "Legendary Enchantment Artifact Creature Planeswalker"
+        generator = PDFGenerator(
+            [{"color": "White", "type": long_type, "name": long_type}], view_mode="types"
+        )
+        calls = self._record_draw_strings(generator)
+        with patch.object(PDFGenerator, "_get_mana_symbol_file", return_value=None):
             generator.generate()
-
         template = generator.template
-        usable = template["label_width"] - 2 * template["label_margin_x"]
-        assert widths and all(w == pytest.approx(usable) for w in widths)
+        label_left = template["left_margin"]
+        title_x, _, title = calls[0]
+        width = pdfmetrics.stringWidth(title, "EBGaramondBold", 11)
+        right_margin = label_left + template["label_width"] - template["label_margin_x"]
+        assert title_x + width <= right_margin + 1e-6
+        assert title_x + width > right_margin - 30 - 5 - 11  # past the sets-view symbol area
 
     def test_divider_type_with_letter_renders(self):
         """Letter and type divider on one label render a valid PDF."""
@@ -607,20 +599,19 @@ class TestPDFGenerator:
         generator = PDFGenerator(
             self._divider_type_set_data(letter="Q"), template_config=custom_config
         )
-        symbol_files: list[str] = []
+        symbol_calls = self._record_symbol_calls(generator)
+        drawn: list[str] = []
+        generator._draw_icon = lambda icon, *args, **kwargs: drawn.append(icon.key)  # type: ignore[method-assign]
         with (
             patch("src.services.pdf_generator.get_symbol_file", return_value="set.svg"),
             patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
-            patch.object(
-                PDFGenerator,
-                "_draw_svg_symbol",
-                side_effect=lambda f, *a, **kw: symbol_files.append(f),
-            ),
         ):
             result = generator.generate()
 
         assert result.read().startswith(b"%PDF")
-        assert symbol_files == ["set.svg"]
+        # Both icons are loaded, but the planner drops the mana symbol: only the set's is drawn.
+        assert {c["file"] for c in symbol_calls} == {"set.svg", "mana.svg"}
+        assert [key.split("#")[0] for key in drawn] == ["set.svg"]
 
     def test_no_divider_type_keeps_code_and_date(self):
         """Without a type divider the second line is unchanged."""
@@ -673,7 +664,6 @@ class TestPDFGenerator:
         with (
             patch("src.services.pdf_generator.get_symbol_file", return_value="set.svg"),
             patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
-            patch.object(PDFGenerator, "_draw_svg_symbol"),
         ):
             generator.generate()
 
@@ -681,7 +671,7 @@ class TestPDFGenerator:
         assert "White - Creature" in drawn
         assert not any("Rare" in text for text in drawn)
         # Only the set symbol is tinted; the mana symbol keeps its own colors.
-        assert [(c["file"], c["rarity"]) for c in symbol_calls] == [
+        assert sorted((c["file"], c["rarity"]) for c in symbol_calls) == [
             ("mana.svg", None),
             ("set.svg", "rare"),
         ]
@@ -704,8 +694,44 @@ class TestPDFGenerator:
         symbol_calls = self._record_symbol_calls(generator)
         with (
             patch.object(PDFGenerator, "_get_mana_symbol_file", return_value="mana.svg"),
-            patch.object(PDFGenerator, "_draw_svg_symbol"),
         ):
             generator.generate()
 
         assert [c["rarity"] for c in symbol_calls] == [None]
+
+
+@pytest.mark.unit
+def test_user_layout_is_drawn_instead_of_classic(tmp_path):
+    from src.label_layouts.model import LabelLayout
+    from tests.label_recorder import record_labels
+
+    layout = LabelLayout.model_validate(
+        {
+            "version": 1,
+            "id": "mine",
+            "name": "Mine",
+            "blocks": [
+                {
+                    "id": "code",
+                    "type": "text",
+                    "x": 0,
+                    "y": 0,
+                    "w": 1,
+                    "h": 0.5,
+                    "text": "[{code}]",
+                    "font": "InterRegular",
+                    "size": 12,
+                    "align": "center",
+                }
+            ],
+        }
+    )
+    generator = PDFGenerator(
+        [{"id": "s1", "name": "Duskmourn", "code": "dsk", "released_at": "2024-09-27"}],
+        label_layout=layout,
+    )
+    with patch("src.services.pdf_generator.get_symbol_file", return_value=None):
+        [label] = record_labels(generator, {})
+    assert [(item["text"], item["font"], item["size"]) for item in label] == [
+        ("[DSK]", "InterRegular", 12.0)
+    ]

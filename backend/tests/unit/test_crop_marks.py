@@ -12,6 +12,7 @@ from src.config import (
     CROP_MARK_OFFSET,
     LABEL_TEMPLATES,
 )
+from src.label_layouts.planner import IconOp, plan_label
 from src.services.pdf_generator import PDFGenerator, crop_mark_crosses, crop_mark_segments
 
 pytestmark = pytest.mark.unit
@@ -223,5 +224,16 @@ def test_label_content_stays_inside_the_cut_lines(template):
         assert baseline + cap_height <= label_top
         assert baseline >= label_bottom
 
-    _, symbol_y = generator._calculate_symbol_position(0, label_bottom, 30, 30)
-    assert symbol_y + 30 <= label_top + 1e-6
+    [icon] = [
+        op
+        for op in plan_label(
+            generator.label_layout,
+            template["label_width"],
+            template["label_height"],
+            {},
+            {"set_symbol": (30.0, 30.0)},
+        )
+        if isinstance(op, IconOp)
+    ]
+    assert icon.y >= -1e-6
+    assert icon.y + icon.h <= template["label_height"] + 1e-6

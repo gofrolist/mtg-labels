@@ -17,6 +17,7 @@ from src.config import (
     RARITIES,
     logger,
 )
+from src.label_layouts.model import LabelLayout, LabelLayoutError, parse_label_layout
 
 
 def validate_id_list(ids: list[str] | None, singular: str, plural: str) -> None:
@@ -260,3 +261,18 @@ def parse_custom_template(custom_template: str) -> dict[str, float]:
 
     logger.info(f"Using custom template: {config}")
     return config
+
+
+def parse_label_layout_field(raw: str | None) -> LabelLayout | None:
+    """Parse the optional ``label_layout`` JSON; None means Classic.
+
+    Raises:
+        HTTPException(400): with the first problem, e.g. "Invalid label layout
+            at blocks.2.text.size: Input should be less than or equal to 72".
+    """
+    if not raw:
+        return None
+    try:
+        return parse_label_layout(raw)
+    except LabelLayoutError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
