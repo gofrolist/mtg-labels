@@ -63,7 +63,7 @@ interface TextBlock extends BlockBase {
   size: number // pt, 4–72; the maximum size for `shrink`, ignored by `fit`
   minSize: number // pt, lower bound for `shrink` and `fit`
   uppercase: boolean
-  overflow: 'shrink' | 'fit' | 'truncate' | 'wrap'
+  overflow: 'shrink' | 'fit' | 'truncate' | 'wrap' | 'hide'
   lineHeight: number // multiple of font size, used by `wrap` (default 1.2)
   avoid: boolean // flow around visible blocks stacked above this one (default true)
 }
@@ -109,35 +109,61 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
 1. Skip the block unless every `showWhen` condition holds.
 2. Resolve tokens in `text`. If every token resolved empty, the block prints nothing. (A block of
    literal text only always prints.)
-3. Apply `uppercase`.
+3. Apply `uppercase`, then cut the text to its first 200 characters (no ellipsis; fitting adds
+   one if it truncates further). Fallbacks are cut the same way. A template's tokens can
+   resolve to far more than the 200-character template (`{name}` 33 times), and this bounds the
+   work of fitting every label.
 4. Fitting at `size`: if the text fits the available span (see `avoid`) (and, for `wrap`, the box height), use it.
    Otherwise try each fallback in order (also resolved and upper-cased); the first that fits
    wins. If none fits, take the **last** candidate (the shortest by intent) into the overflow
    mode:
    - `shrink`: reduce size in 0.5 pt steps down to `minSize`; if still too wide, truncate with
      `...` (today's `fit_text_to_width`).
-   - `fit`: ignore `size`; use the largest size (0.5 pt steps, ≤ 72) ≥ `minSize` at which a
-     candidate's single line fits the span and its line (ascent to descent) fits the box
-     height; if none does, truncate at `minSize`.
+   - `fit`: ignore `size`. Sizes are tried from the largest 0.5 pt step ≤ min(72, box height ÷
+     the font's line height (ascent − descent) per pt) — but never below `minSize` — down to
+     `minSize`; at each size the first candidate whose single line fits the span wins. If none
+     does, the last candidate is truncated at `minSize`. So when the box is shorter than one
+     line even at `minSize`, only `minSize` is tried: the first candidate that fits the width at
+     `minSize`, else the last truncated at `minSize` (the line then overflows the box height).
    `shrink` and `fit` try every candidate (text, then fallbacks) at each size before going
    smaller.
    - `truncate`: keep `size`, cut with `...`.
    - `wrap`: greedy word wrap at `size`, lines `size × lineHeight` apart; lines that don't fit
      the box height are dropped and the last kept line ends in `...`.
+   - `hide`: keep `size`; if no candidate fits the span, the block prints nothing (and takes no
+     room from the blocks below it). Classic's divider letter uses it.
+
+   Truncation (`shrink`, `fit`, `truncate`, `wrap`) keeps the longest prefix `text[:k]` with
+   `width(text[:k] + "...") ≤ span` and appends `...`; the whole text if it fits; `...` alone
+   when even one character doesn't fit — and then `...` may be wider than the span (today's
+   behaviour). A wrapped line that loses the lines after it always gets the `...`, cut the
+   same way.
 5. Position: horizontally by `align` within the available span, vertically by `valign` using
    the font's ascent/descent (top: baseline = box top + ascent × size; bottom: baseline = box
    bottom + descent × size, descent being negative; middle: centred between those).
 
 **Flowing around blocks (`avoid`).** Like Word's square text wrapping: a text block's available
-span starts as its box's width, then every visible block stacked *above* it whose drawn content
-overlaps the box vertically takes the horizontal interval `[left − gap, right + gap]` of that
-content out of the span; the widest remaining piece is used (leftmost on a tie). Blocks are
-resolved from the top of the stack down, so a block's drawn content is known before anything
-below it flows around it. This is how text moves right of a mana symbol only when one is
-printed, and stops before a divider letter only on letter dividers — without duplicate blocks.
+span starts as its box's width, then every visible block stacked *above* it that takes up room
+overlapping the box vertically takes the horizontal interval `[left − gap, right + gap]` of that
+room out of the span; the widest remaining piece is used (leftmost on a tie). The room a block
+takes up:
+- an **icon** that prints: its whole **box** (horizontal and vertical extent), whatever the
+  drawing's shape — text wraps around the icon's frame, so a tall, narrow mana symbol keeps the
+  text as far away as a square one;
+- a **text** block: each printed line's drawn extent (its advance width × ascent-to-descent);
+- a block that prints nothing (hidden, all tokens empty, missing icon, `hide` that didn't fit):
+  nothing.
+
+If nothing of positive width is left, the text block prints nothing. Blocks are resolved from
+the top of the stack down, so what a block takes up is known before anything below it flows
+around it. This is how text moves right of a mana symbol only when one is printed, and stops
+before a divider letter only on letter dividers.
 
 **Measuring text.** Width = sum of per-character advance widths × size / 1000 (no kerning),
-which is exactly ReportLab's `stringWidth`. The backend exports each font's advance widths
+which is exactly ReportLab's `stringWidth`. Every advance in the bundled fonts is an integer or a
+multiple of 1/256 (1000 or 2048 units per em), so sums of them are exact in a double and the
+order of addition never changes a width: a candidate is measured once and its width at any size
+is `advance sum × size / 1000`. The backend exports each font's advance widths
 (Latin, Latin-1, Latin Extended-A, general punctuation, ™), default width, ascent, descent and
 cap height as `font-metrics.json`; the frontend measures with that table instead of
 `canvas.measureText`, so both sides make identical fitting decisions (and tests run in jsdom).
@@ -190,19 +216,27 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
 5. Line 2, type divider: `{divider_color} - {divider_type}`.
 6. Line 2, Types tab: `{color}`.
 7. Set symbol icon, top-right, `align: right`, `valign: top`.
-8. Mana symbol icon, left, `align: left`, `valign: top` (omitted on templates too narrow for it,
-   as today).
-9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, right-aligned
-   before the symbol area, bottom-aligned so its cap top lines up with line 1's.
+8. Mana symbol icon, left, `align: left`, `valign: top`, in a box `min(symbol width, 25)` pt
+   wide — the width today's renderer reserves for it whatever its shape — so text starts that
+   width plus the gap right of the margin. Omitted on templates too narrow for it, as today (or
+   shown on the Types tab only, where there's no set symbol and so more room).
+9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, overflow
+   `hide`, right-aligned in a box from (text start + gap) to (symbol area − gap),
+   bottom-aligned so its cap top lines up with line 1's. Text start is the left margin; where
+   the mana symbol prints on set labels it is after the symbol, so there are two letter blocks,
+   `showWhen` `mana_symbol` empty / present. The letter prints exactly when today's renderer
+   prints it: when it fits with a gap on both sides (today: strictly narrower than that room;
+   Classic also prints it at exactly that width — a tie nobody will see).
 
 Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
 are all empty don't print, so the sets/Types-tab variants need no conditions.
 
 Acceptance: for every built-in template and two custom ones (a narrow < 60 pt and a tall one),
-for set, long-name, rarity, letter, type-divider and Types-tab labels, Classic draws the same
-strings with the same fonts, and text baselines and icon placements within 0.5 pt of a golden
-capture of today's renderer. Known difference: on custom labels too narrow to fit a divider
-letter beside the text, today's renderer drops the letter; Classic prints it.
+for set, long-name, rarity, letter, type-divider and Types-tab labels — with a square mana symbol
+and with a tall one (Multicolor's shape, 54 × 100) — Classic draws the same strings with the same
+fonts, and text baselines and icon placements within 0.5 pt of a golden capture of today's
+renderer. Every captured case is compared; there are no known differences (on labels too narrow
+for a divider letter, Classic leaves it out as today's renderer does).
 
 `backend/tests/fixtures/label_layouts/` holds the backend-generated `font-metrics.json`,
 `classic-layouts.json` (Classic per template) and `planner-cases.json` (layouts × items × label
@@ -270,8 +304,11 @@ Classic is read-only: editing it starts an unsaved draft that must be saved unde
 - `version == 1`; 1–40 blocks; unique block ids; ≤ 4 `showWhen` conditions per block.
 - `0 ≤ x, y < 1`, `w, h > 0`, `x + w ≤ 1`, `y + h ≤ 1` (with a small float tolerance).
 - `text` ≤ 200 chars; ≤ 5 fallbacks; tokens reference known non-icon fields; format strings
-  ≤ 20 chars.
-- `font` in the allowlist; `4 ≤ minSize ≤ size ≤ 72`; `1 ≤ lineHeight ≤ 3`; `0 ≤ gap ≤ 20`.
+  ≤ 20 chars. Resolved text is cut to 200 chars when a label is planned (see Text resolution).
+- `font` (≤ 64 chars) in the allowlist; `showWhen` fields ≤ 64 chars and known (so an error
+  message never echoes a long unknown name); `4 ≤ minSize ≤ size ≤ 72`; `1 ≤ lineHeight ≤ 3`; `0 ≤ gap ≤ 20`.
+- The whole `label_layout` string ≤ 64,000 chars. An empty string means Classic, like an absent
+  field; anything else that isn't a valid layout (whitespace only included) is a 400.
 - JSON keys are camelCase (`showWhen`, `minSize`, `lineHeight`) on both sides.
 - Request body limits stay as they are (`BodySizeLimitMiddleware`).
 
@@ -281,7 +318,8 @@ Classic is read-only: editing it starts an unsaved draft that must be saved unde
 - `model.py` — Pydantic model and validation; `parse_label_layout(raw) -> LabelLayout`.
 - `fields.py` — `label_fields(item, view_mode) -> dict[str, str]` for every label kind (reusing
   `abbreviate_set_name`, `RARITIES`), token parsing and date formatting.
-- `text_fit.py` — candidate choice, overflow modes, truncation, wrapping.
+- `text_fit.py` — candidate choice, overflow modes, truncation, wrapping; linear in the length
+  of the candidates (each measured once).
 - `planner.py` — `plan_label(layout, width, height, values, icon_sizes) -> list[TextOp | IconOp]`:
   `showWhen`, empty-token rule, stacking, `avoid`, alignment. Pure (no canvas), label-local
   coordinates with the origin top-left and y down.
