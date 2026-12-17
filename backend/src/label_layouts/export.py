@@ -10,10 +10,17 @@ from pathlib import Path
 
 from reportlab.pdfbase import pdfmetrics
 
-from src.config import LABEL_TEMPLATES
+from src.config import ABBREVIATION_MAP, LABEL_TEMPLATES, MAX_SET_NAME_LENGTH
 from src.label_layouts.classic import classic_layout
+from src.label_layouts.fields import ICON_FIELDS, MAX_DATE_FORMAT_LENGTH, TEXT_FIELDS
 from src.label_layouts.fonts import FONTS
-from src.label_layouts.model import LabelLayout
+from src.label_layouts.model import (
+    MAX_LAYOUT_JSON_LENGTH,
+    MAX_NAME_LENGTH,
+    MAX_RESOLVED_TEXT_LENGTH,
+    MAX_TEMPLATE_LENGTH,
+    LabelLayout,
+)
 from src.label_layouts.planner import IconOp, TextOp, plan_label
 
 # Basic Latin, Latin-1, Latin Extended-A, general punctuation, trade mark.
@@ -65,6 +72,23 @@ def font_metrics_table() -> dict:
             "widths": widths,
         }
     return table
+
+
+def label_field_data() -> dict:
+    """What the frontend needs to resolve fields and validate layouts like the backend."""
+    return {
+        "abbreviations": dict(ABBREVIATION_MAP),
+        "maxSetNameLength": MAX_SET_NAME_LENGTH,
+        "textFields": sorted(TEXT_FIELDS),
+        "iconFields": sorted(ICON_FIELDS),
+        "limits": {
+            "maxTemplateLength": MAX_TEMPLATE_LENGTH,
+            "maxResolvedTextLength": MAX_RESOLVED_TEXT_LENGTH,
+            "maxLayoutJsonLength": MAX_LAYOUT_JSON_LENGTH,
+            "maxDateFormatLength": MAX_DATE_FORMAT_LENGTH,
+            "maxNameLength": MAX_NAME_LENGTH,
+        },
+    }
 
 
 def _templates() -> dict[str, dict[str, float]]:
@@ -270,6 +294,7 @@ def write(directory: Path) -> None:
         ("font-metrics.json", font_metrics_table()),
         ("classic-layouts.json", classic_layouts()),
         ("planner-cases.json", planner_cases()),
+        ("label-fields.json", label_field_data()),
     ):
         (directory / name).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
 

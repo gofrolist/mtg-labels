@@ -21,6 +21,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "label_layouts"
         ("font-metrics.json", export.font_metrics_table),
         ("classic-layouts.json", export.classic_layouts),
         ("planner-cases.json", export.planner_cases),
+        ("label-fields.json", export.label_field_data),
     ],
 )
 def test_fixture_is_up_to_date(name, build):
@@ -48,3 +49,13 @@ def test_exported_advances_are_exact():
         assert metrics["defaultWidth"] == face.defaultWidth, font_id
         for codepoint, width in metrics["widths"].items():
             assert width == face.charWidths[int(codepoint)], (font_id, codepoint)
+
+
+@pytest.mark.unit
+def test_label_field_data_lists_fields_and_limits():
+    data = export.label_field_data()
+    assert data["abbreviations"]["Adventures in the Forgotten Realms"] == "Forgotten Realms"
+    assert data["maxSetNameLength"] == 32
+    assert "short_name" in data["textFields"] and "set_symbol" not in data["textFields"]
+    assert data["iconFields"] == ["mana_symbol", "set_symbol"]
+    assert data["limits"]["maxLayoutJsonLength"] == 64_000
