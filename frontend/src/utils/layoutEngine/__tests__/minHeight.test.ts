@@ -1,52 +1,78 @@
 import { describe, expect, it } from 'vitest'
-import { blocksTooTall, layoutMinHeight, textBlockMinHeight } from '../minHeight'
+import { heightProblems, layoutMinHeight } from '../minHeight'
 import { fontMetrics } from '../fonts'
 import { iconBlock, layoutOf, textBlock } from '../../../components/LabelLayoutEditor/testLayouts'
 
-// A line fits a box up to 2% shorter than it.
-const lineOf = (size: number) => {
-  const metrics = fontMetrics('EBGaramondBold')
-  return ((metrics.ascent - metrics.descent) * size) / 1.02
-}
-const name = textBlock({
-  id: 'name',
-  text: '{short_name}',
-  font: 'EBGaramondBold',
-  h: 0.25,
-  size: 11,
-  minSize: 4,
-})
+const metrics = fontMetrics('EBGaramondBold')
+const lineOf = (size: number) => (metrics.ascent - metrics.descent) * size
+// Ink starts at cap height, this far below the line box's top.
+const inkTopOf = (size: number) => (metrics.ascent - metrics.capHeight) * size
+const text = (overrides: Parameters<typeof textBlock>[0]) =>
+  textBlock({ font: 'EBGaramondBold', size: 11, overflow: 'truncate', ...overrides })
+const ids = (layout: ReturnType<typeof layoutOf>, height: number) =>
+  heightProblems(layout, height).map(p => p.blocks.map(b => b.id))
 
 describe('label layout minimum height', () => {
-  it('is the height below which a line of the text no longer fits its box', () => {
-    expect(textBlockMinHeight(name)).toBeCloseTo(lineOf(11) / 0.25, 9)
+  it('lets a line spill past its box while it stays on the label', () => {
+    // Top-aligned at 10% of the label: the line's bottom reaches the edge at line / 0.9.
+    const layout = layoutOf([text({ id: 'name', y: 0.1, h: 0.2, valign: 'top' })])
+    expect(layoutMinHeight(layout)).toBeCloseTo(lineOf(11) / 0.9, 9)
+  })
+
+  it('keeps a middle-aligned line inside both edges', () => {
+    // Centred at 25%: the top edge binds, at (line / 2 - inkTop) / 0.25.
+    const layout = layoutOf([text({ id: 'name', y: 0.15, h: 0.2, valign: 'middle' })])
+    expect(layoutMinHeight(layout)).toBeCloseTo((lineOf(11) / 2 - inkTopOf(11)) / 0.25, 9)
+  })
+
+  it('keeps a bottom-aligned line below the top edge', () => {
+    const layout = layoutOf([text({ id: 'name', y: 0.3, h: 0.2, valign: 'bottom' })])
+    expect(layoutMinHeight(layout)).toBeCloseTo((lineOf(11) - inkTopOf(11)) / 0.5, 9)
   })
 
   it('counts a block that fits its text to the box at its minimum size', () => {
-    expect(textBlockMinHeight({ ...name, overflow: 'fit' })).toBeCloseTo(lineOf(4) / 0.25, 9)
+    const layout = layoutOf([text({ id: 'name', y: 0.1, h: 0.2, overflow: 'fit', minSize: 4 })])
+    expect(layoutMinHeight(layout)).toBeCloseTo(lineOf(4) / 0.9, 9)
   })
 
-  it('leaves out blocks that hide text that does not fit', () => {
-    expect(textBlockMinHeight({ ...name, overflow: 'hide' })).toBeNull()
+  it('keeps stacked lines from running into each other', () => {
+    const name = text({ id: 'name', y: 0.05, h: 0.3 })
+    const code = text({ id: 'code', y: 0.4, h: 0.4 })
+    const layout = layoutOf([name, code])
+    // name's bottom (0.05h + line) stays above code's ink (0.4h + inkTop).
+    const need = (lineOf(11) - inkTopOf(11)) / 0.35
+    expect(layoutMinHeight(layout)).toBeCloseTo(need, 9)
+    expect(ids(layout, need)).toEqual([])
+    expect(ids(layout, need * 0.9)).toEqual([['name', 'code']])
   })
 
-  it('is set by the block whose text needs the tallest label', () => {
-    const letter = { ...name, id: 'letter', text: '{letter}', size: 36, overflow: 'hide' as const }
-    const date = textBlock({ id: 'date', text: '{code}', h: 0.1, size: 10, font: 'EBGaramondBold' })
-    const layout = layoutOf([name, date, letter, iconBlock({ id: 'icon', source: 'set_symbol' })])
-    expect(layoutMinHeight(layout)).toBeCloseTo(lineOf(10) / 0.1, 9)
-    expect(blocksTooTall(layout, lineOf(10) / 0.1).map(b => b.id)).toEqual([])
-    expect(blocksTooTall(layout, lineOf(11) / 0.25).map(b => b.id)).toEqual(['date'])
-    expect(blocksTooTall(layout, 20).map(b => b.id)).toEqual(['name', 'date'])
+  it('leaves boxes side by side or overlapping to their design', () => {
+    // A hair apart in height, as hand-drawn boxes on one row are.
+    const name = text({ id: 'name', y: 0.1, h: 0.4, w: 0.5 })
+    const type = text({ id: 'type', x: 0.3, y: 0.1001, h: 0.4 })
+    const big = text({ id: 'letter', y: 0.3, h: 0.4, size: 30, overflow: 'hide' })
+    expect(ids(layoutOf([name, type, big]), 30).filter(p => p.length > 1)).toEqual([])
   })
 
-  it('does not count a box a hair shorter than its line', () => {
-    const exact = (lineOf(11) * 1.02) / 43.2
-    expect(blocksTooTall(layoutOf([{ ...name, h: exact * 0.995 }]), 43.2)).toEqual([])
-    expect(blocksTooTall(layoutOf([{ ...name, h: exact * 0.97 }]), 43.2)).toHaveLength(1)
+  it('ignores lines that never print together or side by side', () => {
+    const name = text({
+      id: 'name',
+      y: 0.1,
+      h: 0.4,
+      showWhen: [{ field: 'card_type', present: false }],
+    })
+    const type = text({
+      id: 'type',
+      y: 0.5,
+      h: 0.4,
+      showWhen: [{ field: 'card_type', present: true }],
+    })
+    const right = text({ id: 'right', x: 0.7, w: 0.2, y: 0.5, h: 0.4 })
+    const layout = layoutOf([name, type, right])
+    expect(ids(layout, 20).filter(p => p.length > 1)).toEqual([])
   })
 
-  it('is 0 for a layout with nothing to bound it', () => {
+  it('is 0 for a layout without text', () => {
     expect(layoutMinHeight(layoutOf([iconBlock({ id: 'icon', source: 'set_symbol' })]))).toBe(0)
   })
 })

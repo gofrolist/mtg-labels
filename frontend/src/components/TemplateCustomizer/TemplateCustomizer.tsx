@@ -8,7 +8,11 @@ import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import { customTemplateToBackendFormat, toPoints } from '../../utils/unitConversion'
-import { blocksTooTall, layoutMinHeight } from '../../utils/layoutEngine/minHeight'
+import {
+  heightProblems,
+  layoutMinHeight,
+  type HeightProblem,
+} from '../../utils/layoutEngine/minHeight'
 import {
   customTemplateError,
   isLabelTooShort,
@@ -42,6 +46,19 @@ interface TemplateCustomizerProps {
   labelLayoutsApi?: LabelLayoutsApi
   /** Sets the layout preview and editor can show (the first is previewed). */
   layoutSamples?: LayoutSample[]
+}
+
+/** "{a} past the label's edge" / "{a} into {b}", for the hint below the label height. */
+function describeProblems(problems: HeightProblem[]): string {
+  const said = new Set<string>()
+  for (const { blocks } of problems) {
+    said.add(
+      blocks.length === 1
+        ? `${blocks[0].text} past the label's edge`
+        : `${blocks[0].text} into ${blocks[1].text}`
+    )
+  }
+  return [...said].join(', ')
 }
 
 export function TemplateCustomizer({
@@ -137,19 +154,20 @@ export function TemplateCustomizer({
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
   // Classic is built for the template, so its minimum is fixed; a saved layout scales with the
-  // label while its text doesn't, so its minimum is where its text stops fitting its boxes.
+  // label while its text doesn't, so its minimum is where its text runs off the label or into
+  // other text.
   const savedLayout = labelLayoutsApi?.selectedLayout ?? null
   const layoutMin = useMemo(
     () => (savedLayout ? layoutMinHeight(savedLayout) : null),
     [savedLayout]
   )
   const minHeight = minLabelHeight(template.unit, layoutMin ?? undefined)
-  const spilling = useMemo(
+  const problems = useMemo(
     () =>
-      savedLayout ? blocksTooTall(savedLayout, toPoints(template.labelHeight, template.unit)) : [],
+      savedLayout ? heightProblems(savedLayout, toPoints(template.labelHeight, template.unit)) : [],
     [savedLayout, template.labelHeight, template.unit]
   )
-  const tooShort = savedLayout ? spilling.length > 0 : isLabelTooShort(template)
+  const tooShort = savedLayout ? problems.length > 0 : isLabelTooShort(template)
 
   return (
     <div
@@ -490,8 +508,7 @@ export function TemplateCustomizer({
                   ) : layoutMin ? (
                     <>
                       Minimum height for this layout: {minHeight} {template.unit}
-                      {tooShort &&
-                        `. Text is taller than its box in ${[...new Set(spilling.map(block => block.text))].join(', ')}: draw those boxes taller in the layout editor.`}
+                      {tooShort && `. Shorter labels push ${describeProblems(problems)}.`}
                     </>
                   ) : null}
                 </p>

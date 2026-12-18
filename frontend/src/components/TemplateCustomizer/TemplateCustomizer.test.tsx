@@ -101,20 +101,22 @@ describe('TemplateCustomizer', () => {
   })
 
   describe('with a saved layout selected', () => {
-    // A one-line layout: the name's 11 pt line fills its box on a 0.6 in label, and still fits
-    // (within 2%) down to 0.59 in.
+    // Two stacked lines: the name's bottom must stay above the code's ink (cap height below its
+    // top, at 0.5 of the label height). Placed so that holds down to 36 pt (0.5 in).
     const garamond = fontMetrics('EBGaramondBold')
     const line = (garamond.ascent - garamond.descent) * 11
+    const inkTop = (garamond.ascent - garamond.capHeight) * 11
+    const block = { font: 'EBGaramondBold' as const, size: 11, overflow: 'truncate' as const }
     const saved = layoutOf(
       [
         textBlock({
+          ...block,
           id: 'name',
           text: '{short_name}',
-          font: 'EBGaramondBold',
-          size: 11,
-          overflow: 'truncate',
-          h: line / 43.2,
+          y: 0.5 + (inkTop - line) / 36,
+          h: 0.2,
         }),
+        textBlock({ ...block, id: 'code', text: '{code}', y: 0.5, h: 0.2 }),
       ],
       { id: 'mine', name: 'Mine' }
     )
@@ -149,16 +151,16 @@ describe('TemplateCustomizer', () => {
       )
     }
 
-    it('shows the height at which its text stops fitting its boxes', () => {
-      renderWithLayout(0.6)
-      expect(screen.getByText('Minimum height for this layout: 0.59 in')).toBeInTheDocument()
+    it('shows the height below which its lines run into each other', () => {
+      renderWithLayout(0.5)
+      expect(screen.getByText('Minimum height for this layout: 0.5 in')).toBeInTheDocument()
     })
 
-    it('names the blocks whose text is taller than their box below it', () => {
-      renderWithLayout(0.5)
+    it('names the lines that run into each other below it', () => {
+      renderWithLayout(0.45)
       expect(
         screen.getByText(
-          /Minimum height for this layout: 0\.59 in\. Text is taller than its box in \{short_name\}/
+          'Minimum height for this layout: 0.5 in. Shorter labels push {short_name} into {code}.'
         )
       ).toBeInTheDocument()
     })
