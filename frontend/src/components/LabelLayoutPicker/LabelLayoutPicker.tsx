@@ -7,6 +7,7 @@ import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
 import type { TemplateMeasurementUnit } from '../../types'
+import type { PrintJob } from '../../utils/printJob'
 import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 
 // The editor (and its drag libraries) loads only when it is opened.
@@ -35,8 +36,10 @@ interface LabelLayoutPickerProps {
   geometry: LabelGeometry
   /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
   samples: LayoutSample[]
-  /** The template the editor's PDF preview prints on. */
+  /** The template the editor's PDF preview prints a sample label on. */
   pdfTemplate: PdfTemplate
+  /** What the PDF button prints, for the editor's PDF preview. */
+  printJob?: PrintJob
   /** The unit the editor shows positions in. */
   unit: TemplateMeasurementUnit
 }
@@ -50,6 +53,7 @@ export function LabelLayoutPicker({
   geometry,
   samples,
   pdfTemplate,
+  printJob,
   unit,
 }: LabelLayoutPickerProps) {
   const selectId = useId()
@@ -253,6 +257,7 @@ export function LabelLayoutPicker({
             geometry={geometry}
             samples={samples.length > 0 ? samples : [DEFAULT_LAYOUT_SAMPLE]}
             pdfTemplate={pdfTemplate}
+            printJob={printJob}
             unit={unit}
             onClose={() => setEditing(false)}
           />

@@ -1,51 +1,18 @@
 import { useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { generatePDF } from '../../api/client'
-import { MAX_LABEL_ITEMS } from '../../constants/limits'
-import { presetTemplate } from '../../constants/templates'
-import { customTemplateError } from '../../utils/templateValidation'
-import { labelsPerPage as labelsPerPageFor } from '../../utils/templateUtils'
-import type { AlphabetSelection, CustomTemplateDimensions, Rarity, ViewMode } from '../../types'
-import { countDividersPerSet, countLabelItems, expandByQuantity } from '../../utils/labelCount'
-import { parseLetterSpec, resolveLetters } from '../../utils/letters'
-import { customTemplateToBackendFormat } from '../../utils/unitConversion'
+import { printJob, type PrintInputs } from '../../utils/printJob'
 import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
 
 const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
 
-interface PDFGeneratorProps {
-  selectedSetIds: string[]
-  selectedTypeIds?: string[]
-  viewMode?: ViewMode
-  quantities: Record<string, number>
-  useCustomQuantity: boolean
-  templateId: string | null
-  placeholders: number
-  customTemplate?: CustomTemplateDimensions | null
-  useCustomTemplate?: boolean
-  alphabet?: AlphabetSelection
-  rarities?: Rarity[]
-  cropMarks?: boolean
+interface PDFGeneratorProps extends PrintInputs {
   /** The layout labels print with; null or absent prints Classic. */
   labelLayout?: LabelLayout | null
 }
 
-export function PDFGenerator({
-  selectedSetIds,
-  selectedTypeIds = [],
-  viewMode = 'sets',
-  quantities,
-  useCustomQuantity,
-  templateId,
-  placeholders,
-  customTemplate,
-  useCustomTemplate,
-  alphabet = { mode: 'off', customInput: '' },
-  rarities = [],
-  cropMarks = false,
-  labelLayout = null,
-}: PDFGeneratorProps) {
+export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
   const [showDonateModal, setShowDonateModal] = useState(false)
@@ -53,88 +20,16 @@ export function PDFGenerator({
   // once the selection, template or placeholders change, it no longer applies.
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
 
-  // The matrix view prints set labels, so it posts the sets view mode with the
-  // divider axes attached — the rarities and letters chosen there and the
-  // types chosen in the Types tab. Those axes are ignored everywhere else, and an invalid
-  // custom letter spec must not block the other two views.
-  const isMatrix = viewMode === 'matrix'
-  const alphabetInvalid =
-    isMatrix && alphabet.mode === 'custom' && !parseLetterSpec(alphabet.customInput).ok
-  const letters = isMatrix ? resolveLetters(alphabet) : []
-  const dividerTypes = isMatrix ? selectedTypeIds : []
-  const dividerRarities = isMatrix ? rarities : []
+  const { request, problem } = printJob(inputs)
 
-  // Mirror the backend cap up front: one label per set, or per set x rarity x
-  // divider letter x divider type. Going over would 400, so block and explain instead
-  // of failing late.
-  const selectedIds = viewMode === 'types' ? selectedTypeIds : selectedSetIds
-  const labelItemCount = countLabelItems(
-    selectedIds,
-    quantities,
-    useCustomQuantity,
-    isMatrix ? countDividersPerSet(letters.length, dividerTypes.length, dividerRarities.length) : 0
-  )
-  const overLimit = labelItemCount > MAX_LABEL_ITEMS
-  const overLimitMessage = overLimit
-    ? `This selection makes ${labelItemCount.toLocaleString()} labels, over the ${MAX_LABEL_ITEMS} maximum. ` +
-      `Reduce the number of ${
-        isMatrix
-          ? 'sets, rarities, types or divider letters'
-          : viewMode === 'sets'
-            ? 'sets'
-            : 'types'
-      }.`
-    : null
-
-  // A custom template the backend would reject: say why up front instead of
-  // posting it and showing the 400.
-  const templateError =
-    useCustomTemplate && customTemplate ? customTemplateError(customTemplate) : null
-  const templateMessage = templateError ? `Custom template: ${templateError}` : null
-
-  const inputsKey = JSON.stringify([
-    viewMode,
-    selectedIds,
-    useCustomQuantity ? quantities : null,
-    templateId,
-    placeholders,
-    useCustomTemplate ? customTemplate : null,
-    letters,
-    dividerTypes,
-    dividerRarities,
-    labelLayout,
-  ])
+  const inputsKey = JSON.stringify([request, labelLayout])
   const error = failure?.inputsKey === inputsKey ? failure.message : null
 
   const handleGenerate = async () => {
     const setError = (message: string | null) =>
       setFailure(message === null ? null : { message, inputsKey })
-    const hasSelection = selectedIds.length > 0
-    if (!hasSelection) {
-      setError(
-        `Please select at least one ${viewMode === 'types' ? 'type' : 'set'} before generating the PDF.`
-      )
-      return
-    }
-
-    if (overLimitMessage) {
-      setError(overLimitMessage)
-      return
-    }
-
-    if (templateMessage) {
-      setError(templateMessage)
-      return
-    }
-
-    const labelsPerPage = labelsPerPageFor(
-      templateId,
-      Boolean(useCustomTemplate),
-      customTemplate ?? null
-    )
-
-    if (placeholders < 0 || placeholders >= labelsPerPage) {
-      setError(`Placeholders must be between 0 and ${labelsPerPage - 1}.`)
+    if (problem) {
+      setError(problem.message)
       return
     }
 
@@ -142,38 +37,7 @@ export function PDFGenerator({
     setLoading(true)
 
     try {
-      const backendCustomTemplate =
-        useCustomTemplate && customTemplate
-          ? customTemplateToBackendFormat(customTemplate)
-          : undefined
-
-      const backendTemplateId = presetTemplate(templateId).id
-
-      const expandedIds = expandByQuantity(selectedIds, quantities, useCustomQuantity)
-      const blob = await generatePDF(
-        viewMode === 'types'
-          ? {
-              cardTypeIds: expandedIds,
-              template: backendTemplateId,
-              placeholders,
-              customTemplate: backendCustomTemplate,
-              viewMode: 'types',
-              cropMarks,
-              labelLayout,
-            }
-          : {
-              setIds: expandedIds,
-              template: backendTemplateId,
-              placeholders,
-              customTemplate: backendCustomTemplate,
-              viewMode: 'sets',
-              letters: letters.length > 0 ? letters : undefined,
-              dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
-              rarities: dividerRarities.length > 0 ? dividerRarities : undefined,
-              cropMarks,
-              labelLayout,
-            }
-      )
+      const blob = await generatePDF({ ...request, labelLayout })
 
       setShowDonateModal(true)
 
@@ -196,9 +60,12 @@ export function PDFGenerator({
     }
   }
 
-  // Show a click-triggered error, or proactively explain the disabled button
-  // when the selection is over the label cap or the custom template is invalid.
-  const displayMessage = error ?? overLimitMessage ?? templateMessage
+  // Over the label cap or with an invalid custom template, say up front why the button is
+  // disabled. An empty selection and bad letters are plain from the page; a bad number of
+  // skipped labels is explained on click.
+  const displayMessage =
+    error ?? (problem?.kind === 'tooMany' || problem?.kind === 'template' ? problem.message : null)
+  const blocked = problem !== null && problem.kind !== 'placeholders'
 
   return (
     <>
@@ -206,13 +73,7 @@ export function PDFGenerator({
 
       <button
         onClick={handleGenerate}
-        disabled={
-          loading ||
-          alphabetInvalid ||
-          overLimit ||
-          templateError !== null ||
-          selectedIds.length === 0
-        }
+        disabled={loading || blocked}
         className="btn btn-action px-4"
       >
         {loading ? (

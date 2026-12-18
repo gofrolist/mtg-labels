@@ -13,6 +13,7 @@ import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
 import { useTypeBrowser } from './hooks/useTypeBrowser'
 import { useLabelCounts } from './hooks/useLabelCounts'
+import { printJob, type PrintInputs } from './utils/printJob'
 import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { templateBadgeLabel } from './utils/templateUtils'
@@ -110,6 +111,22 @@ function App() {
     () => sortDividerTypeIds(selectedTypeIds, cardTypes),
     [selectedTypeIds, cardTypes]
   )
+
+  // The PDF button prints this, and the layout editor previews it.
+  const printInputs: PrintInputs = {
+    selectedSetIds: selection.selectedSetIds,
+    selectedTypeIds: orderedTypeIds,
+    viewMode,
+    quantities: viewMode === 'types' ? typeQuantities : selection.quantities,
+    useCustomQuantity: selection.useCustomQuantity,
+    templateId: selection.templateId,
+    placeholders: selection.placeholders,
+    customTemplate: selection.customTemplate,
+    useCustomTemplate: selection.useCustomTemplate,
+    alphabet: selection.alphabet,
+    rarities: selection.rarities,
+    cropMarks: selection.cropMarks,
+  }
 
   const setFilterModified = useMemo(
     () => isSetFilterModified(setFilterPreferences),
@@ -263,21 +280,7 @@ function App() {
         onSetFilterToggle={setFilterPanel.toggle}
         setFilterModified={setFilterModified}
         downloadButton={
-          <PDFGenerator
-            selectedSetIds={selection.selectedSetIds}
-            selectedTypeIds={orderedTypeIds}
-            viewMode={viewMode}
-            quantities={viewMode === 'types' ? typeQuantities : selection.quantities}
-            useCustomQuantity={selection.useCustomQuantity}
-            templateId={selection.templateId}
-            placeholders={selection.placeholders}
-            customTemplate={selection.customTemplate}
-            useCustomTemplate={selection.useCustomTemplate}
-            alphabet={selection.alphabet}
-            rarities={selection.rarities}
-            cropMarks={selection.cropMarks}
-            labelLayout={labelLayoutsApi.selectedLayout}
-          />
+          <PDFGenerator {...printInputs} labelLayout={labelLayoutsApi.selectedLayout} />
         }
       />
 
@@ -300,6 +303,7 @@ function App() {
             onTemplateChange={setTemplate}
             labelLayoutsApi={labelLayoutsApi}
             layoutSamples={layoutSamples}
+            printJob={printJob(printInputs)}
           />
         )}
       </Suspense>

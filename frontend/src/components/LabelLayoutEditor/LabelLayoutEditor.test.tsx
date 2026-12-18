@@ -7,6 +7,7 @@ import { layoutNameError } from '../../utils/layoutValidation'
 import { labelGeometry } from '../../utils/templateUtils'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import type { LayoutSample } from '../../types/labelLayout'
+import { printJob, type PrintInputs } from '../../utils/printJob'
 
 // jsdom can't lay anything out: the drag libraries are covered by the browser check.
 vi.mock('react-moveable', () => ({ default: () => null }))
@@ -24,7 +25,7 @@ const withId: LayoutSample = {
 }
 const withoutId: LayoutSample = { item: { name: 'Duskmourn: House of Horror', code: 'dsk' } }
 
-function setup(samples: LayoutSample[] = [withoutId]) {
+function setup(samples: LayoutSample[] = [withoutId], inputs?: PrintInputs) {
   const hook = renderHook(() => useLabelLayouts())
   const onClose = vi.fn()
   const editor = () => (
@@ -32,6 +33,7 @@ function setup(samples: LayoutSample[] = [withoutId]) {
       api={hook.result.current}
       geometry={geometry}
       samples={samples}
+      printJob={inputs && printJob(inputs)}
       pdfTemplate={{ template: 'avery5160' }}
       unit="in"
       onClose={onClose}
@@ -276,6 +278,56 @@ describe('LabelLayoutEditor', () => {
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('region', { name: 'PDF preview' })).not.toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  const threeSets: PrintInputs = {
+    selectedSetIds: ['set-1', 'set-2', 'set-3'],
+    quantities: { 'set-2': 2 },
+    useCustomQuantity: true,
+    templateId: 'avery5160',
+    placeholders: 4,
+    cropMarks: true,
+  }
+
+  it('previews every selected label with the unsaved layout', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId], threeSets)
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    expect(screen.getByText('4 selected labels with this layout')).toBeInTheDocument()
+    expect(generatePDF).toHaveBeenCalledTimes(1)
+    expect(generatePDF).toHaveBeenCalledWith(
+      expect.objectContaining({
+        setIds: ['set-1', 'set-2', 'set-2', 'set-3'],
+        placeholders: 4,
+        cropMarks: true,
+        labelLayout: expect.objectContaining({
+          blocks: expect.objectContaining({ length: classicLayout(geometry).blocks.length + 1 }),
+        }),
+      })
+    )
+  })
+
+  it('stays on the edited label for the next preview', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId], threeSets)
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    await userEvent.click(screen.getByRole('button', { name: 'This label' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Back to editor' }))
+    generatePDF.mockClear()
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    expect(generatePDF).toHaveBeenCalledTimes(1)
+    expect(generatePDF).toHaveBeenCalledWith(
+      expect.objectContaining({ setIds: ['set-1'], placeholders: 0 })
+    )
+  })
+
+  it('previews only the edited label with nothing selected', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId], { ...threeSets, selectedSetIds: [] })
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    expect(screen.queryByRole('button', { name: 'My labels' })).not.toBeInTheDocument()
+    expect(generatePDF).toHaveBeenCalledWith(expect.objectContaining({ setIds: ['set-1'] }))
   })
 
   it('cannot preview the built-in sample, which has no set id', () => {

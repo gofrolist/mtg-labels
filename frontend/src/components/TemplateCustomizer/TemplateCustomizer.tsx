@@ -23,6 +23,7 @@ import { NumField } from './NumField'
 import { NumberInput } from '../NumberInput/NumberInput'
 import { SettingsCard } from './SettingsCard'
 import { ToggleSwitch } from './ToggleSwitch'
+import type { PrintJob } from '../../utils/printJob'
 import { HelpTip } from '../HelpTip'
 import { StrokeIcon } from '../icons'
 
@@ -45,6 +46,8 @@ interface TemplateCustomizerProps {
   labelLayoutsApi?: LabelLayoutsApi
   /** Sets the layout preview and editor can show (the first is previewed). */
   layoutSamples?: LayoutSample[]
+  /** What the PDF button prints, for the editor's PDF preview. */
+  printJob?: PrintJob
 }
 
 /** "{a} past the label's edge" / "{a} into {b}", for the hint below the label height. */
@@ -80,6 +83,7 @@ export function TemplateCustomizer({
   onTemplateChange,
   labelLayoutsApi,
   layoutSamples,
+  printJob,
 }: TemplateCustomizerProps) {
   const unitId = useId()
   const quickSizeId = useId()
@@ -141,7 +145,7 @@ export function TemplateCustomizer({
     () => ({ label_width, label_height, label_margin_x, label_margin_y }),
     [label_width, label_height, label_margin_x, label_margin_y]
   )
-  // What the editor's PDF preview prints on: the same template PDFGenerator sends.
+  // What the editor's PDF preview prints a sample label on: the template the PDF button sends.
   const pdfTemplate = useMemo(
     () => ({
       template: presetTemplate(templateId).id,
@@ -323,6 +327,7 @@ export function TemplateCustomizer({
                   geometry={geometry}
                   samples={layoutSamples ?? []}
                   pdfTemplate={pdfTemplate}
+                  printJob={printJob}
                   unit={template.unit}
                 />
               )}
