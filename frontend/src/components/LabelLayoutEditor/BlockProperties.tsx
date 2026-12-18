@@ -165,7 +165,7 @@ export function BlockProperties({
             value={shown(key)}
             {...bounds(key)}
             disabled={block.locked}
-            step={unit === 'in' ? 0.01 : 0.5}
+            step={1 / places}
             onChange={value => setFrame(key, value)}
           />
         ))}

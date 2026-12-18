@@ -49,6 +49,7 @@ export type EditorAction =
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
   | { type: 'layout'; patch: LayoutPatch; mergeKey?: string }
+  | { type: 'rename'; name: string }
   | { type: 'undo' }
   | { type: 'redo' }
 
@@ -127,6 +128,16 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
   switch (action.type) {
     case 'load':
       return initEditorState(action.layout)
+    case 'rename': {
+      // Not an edit: the name changes in the whole history, as when the layout was saved under it.
+      const named = (layout: LabelLayout) => ({ ...layout, name: action.name })
+      return {
+        ...state,
+        draft: named(draft),
+        past: state.past.map(named),
+        future: state.future.map(named),
+      }
+    }
     case 'replace':
       return commit(state, action.layout)
     case 'select':

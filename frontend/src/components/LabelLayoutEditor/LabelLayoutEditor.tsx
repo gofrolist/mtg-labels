@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import type { GeneratePDFOptions } from '../../api/client'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { useModalDialog } from '../../hooks/useModalDialog'
@@ -11,11 +11,16 @@ import {
 } from '../../types/labelLayout'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { LAYOUT_BOUNDS, parseLayoutJson, validateLayout } from '../../utils/layoutValidation'
+import {
+  LAYOUT_BOUNDS,
+  layoutNameError,
+  parseLayoutJson,
+  validateLayout,
+} from '../../utils/layoutValidation'
 import { ModalFrame } from '../Modal/ModalFrame'
 import { editorButtonClass } from './controls'
 import { EditorCanvas, type Zoom } from './EditorCanvas'
-import { editorReducer, initEditorState } from './editorState'
+import { editorReducer, initEditorState, type EditorAction } from './editorState'
 import { EditorToolbar } from './EditorToolbar'
 import { newBlock, type PaletteFieldId } from './fieldCatalog'
 import { FieldPalette, type InsertTarget } from './FieldPalette'
@@ -95,6 +100,8 @@ export function LabelLayoutEditor({
   const layoutSelectRef = useRef<HTMLSelectElement>(null)
   // The control that raised the pending question: focus goes back to it when it closes.
   const pendingFromRef = useRef<HTMLElement | null>(null)
+  // Set when the question closes: the control is disabled until that render commits.
+  const restoreFocusRef = useRef(false)
   const fontsFailed = useFontsFailed()
 
   const { draft, selection } = state
@@ -131,11 +138,16 @@ export function LabelLayoutEditor({
   /** Close the pending question, putting focus back where it was raised. */
   const closePending = () => {
     setPending(null)
+    restoreFocusRef.current = true
+  }
+  useEffect(() => {
+    if (!restoreFocusRef.current || pending) return
+    restoreFocusRef.current = false
     const from = pendingFromRef.current
     pendingFromRef.current = null
     if (from?.isConnected) from.focus()
     else layoutSelectRef.current?.focus()
-  }
+  })
 
   // Escape steps back one thing at a time.
   const requestClose = () => {
@@ -152,7 +164,25 @@ export function LabelLayoutEditor({
     guard('Close the editor and discard unsaved changes?', onClose)
   }
   const { dialogRef, initialFocusRef } = useModalDialog<HTMLButtonElement>(requestClose)
-  useEditorShortcuts(dialogRef, dispatch, previewRequest === null && pending === null)
+  const frozen = previewRequest !== null || pending !== null
+
+  // Duplicating at the block limit does nothing in the reducer: say why.
+  const selectedCount = draft.blocks.filter(b => selection.includes(b.id)).length
+  const overLimit =
+    selectedCount > 0 && draft.blocks.length + selectedCount > LAYOUT_BOUNDS.blocks.max
+  const send = useCallback(
+    (action: EditorAction) => {
+      if (action.type === 'duplicate' && overLimit) {
+        setNotice({
+          text: `A layout holds at most ${LAYOUT_BOUNDS.blocks.max} blocks.`,
+          draft: null,
+        })
+      }
+      dispatch(action)
+    },
+    [overLimit]
+  )
+  useEditorShortcuts(dialogRef, send, !frozen)
 
   // Leaving the page with unsaved changes asks first.
   useEffect(() => {
@@ -196,7 +226,7 @@ export function LabelLayoutEditor({
     if (!validation.ok) return
     const layout = { ...validation.layout, id: crypto.randomUUID(), name }
     if (!api.saveLayout(layout)) return showNotice(`Can't save: ${STORAGE_ERROR}`)
-    dispatch({ type: 'layout', patch: { name } })
+    dispatch({ type: 'rename', name })
     setSource({ id: layout.id, layout })
     showNotice(selectForPrinting(layout.id) ?? `Saved ${name}.`)
   }
@@ -274,6 +304,7 @@ export function LabelLayoutEditor({
         previewBlocker={previewBlocker}
         onPreview={preview}
         onClose={closeEditor}
+        frozen={frozen}
       />
 
       {pending && (
@@ -300,11 +331,13 @@ export function LabelLayoutEditor({
           </button>
         </div>
       )}
-      {noticeText && (
-        <p role="status" className="border-b border-mtg-border px-3 py-1.5 text-sm text-mtg-text">
-          {noticeText}
-        </p>
-      )}
+      {/* Always mounted, so screen readers announce what is put into it. */}
+      <p
+        role="status"
+        className={noticeText ? 'border-b border-mtg-border px-3 py-1.5 text-sm text-mtg-text' : ''}
+      >
+        {noticeText}
+      </p>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
         <div className="order-2 min-h-0 overflow-auto lg:order-1" inert={previewRequest !== null}>
@@ -331,7 +364,8 @@ export function LabelLayoutEditor({
                   Some fonts didn&apos;t load: the preview may differ from the PDF.
                 </p>
               )}
-              {saveBlocker && (
+              {/* A bad name is shown next to the name field instead. */}
+              {saveBlocker && layoutNameError(draft.name) === null && (
                 <p role="alert" className="text-xs text-red-500">
                   {draft.blocks.length === 0
                     ? 'Add a field to start: drag one from the left onto the label.'
@@ -363,7 +397,7 @@ export function LabelLayoutEditor({
           <PropertiesPanel
             layout={draft}
             selection={selection}
-            dispatch={dispatch}
+            dispatch={send}
             unit={unit}
             labelWidth={geometry.label_width}
             labelHeight={geometry.label_height}

@@ -3,6 +3,7 @@ import { act, fireEvent, render, renderHook, screen, within } from '@testing-lib
 import userEvent from '@testing-library/user-event'
 import { LabelLayoutEditor } from './LabelLayoutEditor'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
+import { layoutNameError } from '../../utils/layoutValidation'
 import { labelGeometry } from '../../utils/templateUtils'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import type { LayoutSample } from '../../types/labelLayout'
@@ -47,6 +48,13 @@ const palette = (name: string) =>
   within(screen.getByRole('navigation', { name: 'Fields' })).getByRole('button', { name })
 
 afterEach(() => generatePDF.mockReset())
+
+/** Add blocks until the layout holds the most it can, with the last one selected. */
+async function fillToLimit() {
+  await userEvent.click(screen.getByLabelText('Show hidden blocks'))
+  for (let i = frames().length; i < 40; i++) await userEvent.click(palette('Free text'))
+  expect(frames()).toHaveLength(40)
+}
 
 describe('LabelLayoutEditor', () => {
   it('opens on Classic for the current template', () => {
@@ -373,6 +381,94 @@ describe('LabelLayoutEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
     expect(screen.getByRole('status')).toHaveTextContent(/Saved My layout\./)
     await userEvent.click(palette('Free text'))
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('keeps the status element mounted while there is no notice', () => {
+    setup()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('freezes the draft controls while the PDF preview shows, but not Close', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId])
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    for (const name of ['Undo', 'Redo', 'Reset', 'Save as…', 'Delete layout']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+    }
+    expect(screen.getByLabelText('Layout')).toBeDisabled()
+    expect(screen.getByLabelText('Layout name')).toBeDisabled()
+    expect(screen.getByLabelText('Import layout file')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Back to editor' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to editor' }))
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
+    expect(screen.getByLabelText('Layout name')).toBeEnabled()
+  })
+
+  it('freezes the draft controls while the discard question shows', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.getByRole('alertdialog', { name: 'Unsaved changes' })).toBeInTheDocument()
+    for (const name of ['Undo', 'Reset', 'Save as…']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+    }
+    expect(screen.getByLabelText('Layout')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
+  })
+
+  it('does not undo the name right after Save as', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    expect(screen.getByLabelText('Layout name')).toHaveValue('My layout')
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    // The undone step is the added block, not the rename.
+    expect(screen.getByLabelText('Layout name')).toHaveValue('My layout')
+  })
+
+  it('says why Duplicate does nothing at the block limit', async () => {
+    setup()
+    await fillToLimit()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
+    expect(screen.getByRole('status')).toHaveTextContent('A layout holds at most 40 blocks.')
+  })
+
+  it('says why Ctrl+D does nothing at the block limit', async () => {
+    setup()
+    await fillToLimit()
+    fireEvent.keyDown(document.body, { key: 'd', ctrlKey: true })
+    expect(screen.getByRole('status')).toHaveTextContent('A layout holds at most 40 blocks.')
+  })
+
+  it('shows a name error once, next to the name field', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    await userEvent.clear(screen.getByLabelText('Layout name'))
+    const error = layoutNameError('') as string
+    expect(screen.getAllByText(error)).toHaveLength(1)
+    expect(screen.queryAllByRole('alert').map(a => a.textContent)).toEqual([])
+  })
+
+  it('handles shortcuts after focus falls to the body', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    const base = frames().length
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    fireEvent.keyDown(document.body, { key: 'Delete' })
+    expect(frames().length).toBe(base - 1)
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
+    expect(frames().length).toBe(base)
   })
 })

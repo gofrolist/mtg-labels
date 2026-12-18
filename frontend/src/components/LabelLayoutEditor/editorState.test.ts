@@ -232,3 +232,18 @@ describe('history', () => {
     expect(run(s, { type: 'redo' })).toBe(s)
   })
 })
+
+describe('rename', () => {
+  it('renames the draft and its history without recording a step', () => {
+    let s = start(['a'])
+    s = run(s, { type: 'nudge', dx: 0.01, dy: 0 })
+    s = run(s, { type: 'undo' }, { type: 'redo' })
+    s = run(s, { type: 'undo' })
+    const before = { past: s.past.length, future: s.future.length }
+    s = run(s, { type: 'rename', name: 'Saved' })
+    expect(s.draft.name).toBe('Saved')
+    expect(s.past.every(l => l.name === 'Saved')).toBe(true)
+    expect(s.future.every(l => l.name === 'Saved')).toBe(true)
+    expect({ past: s.past.length, future: s.future.length }).toEqual(before)
+  })
+})

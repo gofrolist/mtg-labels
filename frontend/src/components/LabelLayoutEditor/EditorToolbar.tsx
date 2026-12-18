@@ -38,6 +38,8 @@ interface EditorToolbarProps {
   previewBlocker: string | null
   onPreview: () => void
   onClose: () => void
+  /** The draft can't change now (a preview or a question is showing): its controls are off. */
+  frozen?: boolean
 }
 
 export function EditorToolbar({
@@ -64,6 +66,7 @@ export function EditorToolbar({
   previewBlocker,
   onPreview,
   onClose,
+  frozen = false,
 }: EditorToolbarProps) {
   const nameId = useId()
   const nameErrorId = useId()
@@ -133,6 +136,7 @@ export function EditorToolbar({
         <select
           ref={layoutSelectRef}
           aria-label="Layout"
+          disabled={frozen}
           value={sourceId}
           onChange={e => onPick(e.target.value)}
           className={`${inputClasses} w-auto max-w-[220px]`}
@@ -153,6 +157,7 @@ export function EditorToolbar({
               id={nameId}
               type="text"
               value={name}
+              disabled={frozen}
               aria-invalid={nameError !== null}
               aria-describedby={nameError ? nameErrorId : undefined}
               onChange={e => onNameChange(e.target.value)}
@@ -171,10 +176,20 @@ export function EditorToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" className={editorButtonClass} disabled={!canUndo} onClick={onUndo}>
+        <button
+          type="button"
+          className={editorButtonClass}
+          disabled={frozen || !canUndo}
+          onClick={onUndo}
+        >
           Undo
         </button>
-        <button type="button" className={editorButtonClass} disabled={!canRedo} onClick={onRedo}>
+        <button
+          type="button"
+          className={editorButtonClass}
+          disabled={frozen || !canRedo}
+          onClick={onRedo}
+        >
           Redo
         </button>
         {!isClassic && (
@@ -192,7 +207,7 @@ export function EditorToolbar({
           type="button"
           ref={saveAsButtonRef}
           className={editorButtonClass}
-          disabled={saveBlocker !== null}
+          disabled={frozen || saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={() => {
             setSaveAs({ sourceId, name: isClassic ? 'My layout' : `${name} copy` })
@@ -201,7 +216,12 @@ export function EditorToolbar({
         >
           Save as…
         </button>
-        <button type="button" className={editorButtonClass} disabled={!dirty} onClick={onReset}>
+        <button
+          type="button"
+          className={editorButtonClass}
+          disabled={frozen || !dirty}
+          onClick={onReset}
+        >
           Reset
         </button>
         {!isClassic && (
@@ -209,6 +229,7 @@ export function EditorToolbar({
             type="button"
             ref={deleteButtonRef}
             className={editorButtonClass}
+            disabled={frozen}
             onClick={() => setDeleteFor(sourceId)}
           >
             Delete layout
@@ -216,13 +237,16 @@ export function EditorToolbar({
         )}
         <span className="mx-1 h-6 w-px bg-mtg-border" aria-hidden="true" />
         <label
-          className={`${editorButtonClass} flex cursor-pointer items-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent`}
+          className={`${editorButtonClass} flex items-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent ${
+            frozen ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+          }`}
         >
           Import…
           <input
             type="file"
             accept=".json,application/json"
             aria-label="Import layout file"
+            disabled={frozen}
             className="sr-only"
             onChange={e => {
               const file = e.target.files?.[0]
