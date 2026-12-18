@@ -1,4 +1,4 @@
-import type { Dispatch, RefObject } from 'react'
+import { useRef, type Dispatch, type RefObject } from 'react'
 import { FONT_IDS, OVERFLOWS, type TextBlock } from '../../types/labelLayout'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
 import {
@@ -40,6 +40,9 @@ export function TextProperties({ block, dispatch, insertRef }: TextPropertiesPro
     })
   const setFallbacks = (fallbacks: string[], key?: string) => patch({ fallbacks }, key)
   const { size } = LAYOUT_BOUNDS
+  // The minimum size when the Size field got focus: typing "40" passes through "4", which must
+  // not leave the minimum at 4.
+  const minBeforeTyping = useRef<number | null>(null)
 
   return (
     <div className="flex flex-col gap-3">
@@ -112,15 +115,25 @@ export function TextProperties({ block, dispatch, insertRef }: TextPropertiesPro
         onChange={font => patch({ font })}
       />
       <div className="grid grid-cols-2 gap-2">
-        <NumberField
-          label="Size (pt)"
-          value={block.size}
-          min={size.min}
-          max={size.max}
-          onChange={value =>
-            patch(value < block.minSize ? { size: value, minSize: value } : { size: value }, 'size')
-          }
-        />
+        <div
+          onFocus={() => {
+            minBeforeTyping.current = block.minSize
+          }}
+          onBlur={() => {
+            minBeforeTyping.current = null
+          }}
+        >
+          <NumberField
+            label="Size (pt)"
+            value={block.size}
+            min={size.min}
+            max={size.max}
+            onChange={value => {
+              const minSize = Math.min(minBeforeTyping.current ?? block.minSize, value)
+              patch({ size: value, minSize }, 'size')
+            }}
+          />
+        </div>
         <NumberField
           label="Min size (pt)"
           value={block.minSize}

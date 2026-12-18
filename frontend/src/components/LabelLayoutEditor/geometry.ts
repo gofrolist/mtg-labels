@@ -113,10 +113,37 @@ function alignedTo(f: Frame, b: Frame, edge: AlignEdge): Partial<Frame> {
   }
 }
 
-/** Frames aligned on `edge`: one frame to the label, several to their joint bounds. */
-export function alignFrames(frames: Frame[], edge: AlignEdge, label: Size): Frame[] {
+/** The part of a move by (dx, dy) that keeps all the frames, moved together, on the label. */
+export function limitMove(
+  frames: Frame[],
+  dx: number,
+  dy: number,
+  label: Size
+): { dx: number; dy: number } {
+  const b = bounds(frames)
+  return {
+    dx: clamp(dx, Math.min(0, -b.x), Math.max(0, label.width - b.x - b.w)),
+    dy: clamp(dy, Math.min(0, -b.y), Math.max(0, label.height - b.y - b.h)),
+  }
+}
+
+/**
+ * Frames aligned on `edge`: to the joint bounds of `anchors` (frames that stay put) when there
+ * are any, else one frame to the label and several to their joint bounds.
+ */
+export function alignFrames(
+  frames: Frame[],
+  edge: AlignEdge,
+  label: Size,
+  anchors: Frame[] = []
+): Frame[] {
   if (frames.length === 0) return frames
-  const b = frames.length === 1 ? { x: 0, y: 0, w: label.width, h: label.height } : bounds(frames)
+  const b =
+    anchors.length > 0
+      ? bounds(anchors)
+      : frames.length === 1
+        ? { x: 0, y: 0, w: label.width, h: label.height }
+        : bounds(frames)
   return frames.map(f => clampFrame({ ...f, ...alignedTo(f, b, edge) }, label))
 }
 

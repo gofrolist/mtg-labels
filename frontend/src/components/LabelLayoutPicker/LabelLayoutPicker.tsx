@@ -129,7 +129,7 @@ export function LabelLayoutPicker({
           onChange={e => {
             setConfirmingDeleteId(null)
             setFocusAfter(null)
-            api.select(e.target.value)
+            setError(api.select(e.target.value) ? null : `Can't switch layout: ${STORAGE_ERROR}`)
           }}
           className={inputClasses + ' flex-1 min-w-[160px]'}
         >

@@ -37,7 +37,9 @@ export function TemplateInput({ label, value, onChange, insertRef }: TemplateInp
 
   const update = (next: string) => {
     setDraft(next)
-    if (templateError(next) === null && next !== value) onChange(next)
+    // Not compared with `value`: `insert` is handed out at focus time, so its `value` can be
+    // older than the layout's. The reducer ignores a change that alters nothing.
+    if (templateError(next) === null) onChange(next)
   }
 
   const insert = (token: string) => {

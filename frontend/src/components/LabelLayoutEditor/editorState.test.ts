@@ -166,6 +166,17 @@ describe('moving', () => {
     expect(s.past).toHaveLength(1)
   })
 
+  it('stops a nudged selection as one at the edge', () => {
+    const s = run(start(['a', 'b']), { type: 'nudge', dx: -15, dy: 0 })
+    expect([block(s, 'a').x, block(s, 'b').x]).toEqual([0, 40])
+  })
+
+  it('aligns to a locked block in the selection', () => {
+    const locked = initEditorState(layoutOf([a, { ...b, locked: true }, c]))
+    const s = run(locked, { type: 'select', ids: ['a', 'b'] }, { type: 'align', edge: 'left' })
+    expect([block(s, 'a').x, block(s, 'b').x]).toEqual([50, 50])
+  })
+
   it('aligns and distributes the selection', () => {
     const aligned = run(start(['a', 'b']), { type: 'align', edge: 'left' })
     expect(block(aligned, 'b').x).toBe(10)

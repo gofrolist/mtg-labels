@@ -76,6 +76,8 @@ export function EditorCanvas({
   const surfaceRef = useRef<HTMLDivElement>(null)
   const moveableRef = useRef<Moveable>(null)
   const frames = useRef(new Map<string, HTMLDivElement>())
+  // Touch and pen presses also send a mousedown, which must not select (or toggle) again.
+  const pressedBy = useRef('mouse')
 
   useEffect(() => {
     if (!area || typeof ResizeObserver === 'undefined') return
@@ -132,6 +134,9 @@ export function EditorCanvas({
     [layout.blocks, selection]
   )
   const lockedSelected = layout.blocks.some(b => b.locked && selection.includes(b.id))
+  // Moveable's group area takes every press in the group's box, and reports no click for a group
+  // it can't drag. Presses go to the frames then (passDragArea below), see select().
+  const lockedGroup = lockedSelected && selection.length > 1
 
   // Frames move when the layout or zoom changes: Moveable's box must follow.
   useEffect(() => {
@@ -158,7 +163,7 @@ export function EditorCanvas({
   const select = (id: string, shiftKey: boolean, mouseDown?: MouseEvent) => {
     const selected = selection.includes(id)
     if (shiftKey) return dispatch({ type: 'toggleSelect', id })
-    if (selected) return
+    if (selected && !lockedGroup) return
     dispatch({ type: 'select', ids: [id] })
     // Start dragging in the same press, once Moveable has the new target. Moveable's drag ends on
     // the window's mouseup, so it gets the mousedown: cancelling a pointerdown would suppress that
@@ -196,8 +201,11 @@ export function EditorCanvas({
     <div
       ref={setArea}
       data-testid="canvas-area"
-      // Focusable (but not tabbable) so a click on empty canvas keeps focus in the dialog.
+      // Focusable (but not tabbable) so a press on the canvas takes the focus from a button or a
+      // field, which would keep the arrows and Delete from the selection. Done by hand, because
+      // the drag libraries cancel the mousedown that would move it.
       tabIndex={-1}
+      onPointerDownCapture={e => e.currentTarget.focus({ preventScroll: true })}
       className="relative flex outline-none h-full min-h-[240px] overflow-auto rounded border border-mtg-border bg-mtg-bg"
       onDragOver={e => {
         if (e.dataTransfer.types.includes(FIELD_MIME)) {
@@ -262,10 +270,13 @@ export function EditorCanvas({
                 // A mouse selects (and starts dragging) on mousedown, see select(); touch and pen
                 // presses select on pointerdown.
                 onPointerDown={e => {
+                  pressedBy.current = e.pointerType
                   if (e.pointerType !== 'mouse') select(block.id, e.shiftKey)
                 }}
                 onMouseDown={e => {
-                  if (e.button === 0) select(block.id, e.shiftKey, e.nativeEvent)
+                  if (e.button === 0 && pressedBy.current === 'mouse') {
+                    select(block.id, e.shiftKey, e.nativeEvent)
+                  }
                 }}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -287,6 +298,7 @@ export function EditorCanvas({
             target={targets}
             draggable={!lockedSelected}
             resizable={!lockedSelected}
+            passDragArea={lockedGroup}
             keepRatio={false}
             origin={false}
             throttleDrag={0}

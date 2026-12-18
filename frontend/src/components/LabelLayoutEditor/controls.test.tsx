@@ -41,6 +41,23 @@ describe('TemplateInput', () => {
     expect(input).toHaveValue('{name}')
   })
 
+  it('passes on an insertion that restores the value the input had when focused', async () => {
+    const onChange = vi.fn()
+    const insertRef = { current: null as InsertTarget }
+    const field = (value: string) => (
+      <TemplateInput label="Text" value={value} onChange={onChange} insertRef={insertRef} />
+    )
+    const view = render(field('{name}'))
+    const input = screen.getByLabelText('Text') as HTMLInputElement
+    await userEvent.click(input)
+    fireEvent.change(input, { target: { value: '{code}' } })
+    view.rerender(field('{code}'))
+    onChange.mockClear()
+    input.setSelectionRange(0, input.value.length)
+    act(() => insertRef.current!('{name}'))
+    expect(onChange).toHaveBeenCalledWith('{name}')
+  })
+
   it('offers a caret insertion while focused', async () => {
     const { onChange, insertRef, input } = renderTemplate('A  B')
     await userEvent.click(input)

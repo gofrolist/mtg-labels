@@ -34,6 +34,11 @@ describe('FieldPalette', () => {
     expect(onAdd).not.toHaveBeenCalled()
   })
 
+  it('leaves the press alone while a template is focused, so the field can be dragged', () => {
+    setup(vi.fn())
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Set code' }))).toBe(true)
+  })
+
   it('still adds icons while a template is focused', async () => {
     const insert = vi.fn()
     const { onAdd } = setup(insert)

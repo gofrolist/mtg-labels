@@ -146,6 +146,15 @@ describe('EditorCanvas', () => {
       expect(moveableApi.dragStart).not.toHaveBeenCalled()
     })
 
+    it('a Shift press with a pen toggles once, not again on its mousedown', () => {
+      render(<Harness showHidden />)
+      fireEvent.pointerDown(frame(/\{name\}/), { pointerType: 'pen' })
+      fireEvent.mouseDown(frame(/\{name\}/))
+      fireEvent.pointerDown(frame(/\{letter\}/), { pointerType: 'pen', shiftKey: true })
+      fireEvent.mouseDown(frame(/\{letter\}/), { shiftKey: true })
+      expect(selection()).toBe('name,letter')
+    })
+
     it('a touch selects without starting a drag', async () => {
       moveableApi.dragStart.mockClear()
       render(<Harness showHidden />)
@@ -154,6 +163,24 @@ describe('EditorCanvas', () => {
       expect(selection()).toBe('name')
       expect(moveableApi.dragStart).not.toHaveBeenCalled()
     })
+  })
+
+  it('takes the focus on a press, so the arrows and Delete reach the selection', () => {
+    render(<Harness />)
+    fireEvent.pointerDown(frame(/\{name\}/), { pointerType: 'mouse' })
+    expect(screen.getByTestId('canvas-area')).toHaveFocus()
+  })
+
+  it('lets presses through to the blocks of a selection with a locked one', () => {
+    const [name, letter, icon] = layout.blocks
+    const initial = { ...layout, blocks: [name, { ...letter, locked: true }, icon] }
+    render(<Harness initial={initial} showHidden />)
+    fireEvent.pointerDown(frame(/\{name\}/))
+    expect(moveableProps).toMatchObject({ passDragArea: false })
+    fireEvent.pointerDown(frame(/\{letter\}/), { shiftKey: true })
+    expect(moveableProps).toMatchObject({ passDragArea: true, draggable: false })
+    fireEvent.pointerDown(frame(/\{name\}/))
+    expect(selection()).toBe('name')
   })
 
   describe('clicks inside a multi-selection box', () => {

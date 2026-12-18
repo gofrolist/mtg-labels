@@ -48,6 +48,15 @@ describe('TextProperties', () => {
     expect(current()).toMatchObject({ size: 6, minSize: 6 })
   })
 
+  it('keeps the minimum size while a larger size is typed digit by digit', async () => {
+    render(<Harness initial={textBlock({ size: 10, minSize: 6 })} />)
+    const input = screen.getByLabelText('Size (pt)')
+    await userEvent.clear(input)
+    await userEvent.type(input, '40')
+    await userEvent.tab()
+    expect(current()).toMatchObject({ size: 40, minSize: 6 })
+  })
+
   it('adds, reorders and removes fallbacks', async () => {
     render(<Harness initial={textBlock({ text: '{name}' })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Add fallback' }))

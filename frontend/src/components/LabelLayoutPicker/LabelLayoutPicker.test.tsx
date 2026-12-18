@@ -241,6 +241,17 @@ describe('LabelLayoutPicker delete confirmation', () => {
     expect(screen.getByLabelText('Label layout')).toHaveFocus()
   })
 
+  it('says so when a switch could not be stored', async () => {
+    await importAndConfirmDelete()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await userEvent.selectOptions(screen.getByLabelText('Label layout'), 'classic')
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't switch layout:")
+    vi.restoreAllMocks()
+  })
+
   it('says so when the deletion could not be stored', async () => {
     const { rerender } = await importAndConfirmDelete()
     vi.spyOn(console, 'warn').mockImplementation(() => {})

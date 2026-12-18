@@ -51,6 +51,8 @@ function Harness({ dispatch }: { dispatch: () => void }) {
         <div tabIndex={-1}>Canvas</div>
         <button type="button">Block</button>
         <input aria-label="Name" />
+        <input type="checkbox" aria-label="Lock" />
+        <select aria-label="Font" />
       </div>
       <p>Elsewhere</p>
     </>
@@ -92,6 +94,16 @@ describe('useEditorShortcuts', () => {
     fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowRight' })
     expect(dispatch).not.toHaveBeenCalled()
     fireEvent.keyDown(screen.getByRole('button'), { key: 'z', ctrlKey: true })
+    expect(dispatch).toHaveBeenCalledWith({ type: 'undo' })
+  })
+
+  it.each(['Lock', 'Font'])('undoes from %s, which has no undo of its own', name => {
+    const dispatch = vi.fn()
+    render(<Harness dispatch={dispatch} />)
+    fireEvent.keyDown(screen.getByLabelText(name), { key: 'ArrowDown' })
+    fireEvent.keyDown(screen.getByLabelText(name), { key: 'Delete' })
+    expect(dispatch).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByLabelText(name), { key: 'z', ctrlKey: true })
     expect(dispatch).toHaveBeenCalledWith({ type: 'undo' })
   })
 

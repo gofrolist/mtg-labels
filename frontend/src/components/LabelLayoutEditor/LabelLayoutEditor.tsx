@@ -50,6 +50,8 @@ export interface LabelLayoutEditorProps {
 interface Source {
   id: string
   layout: LabelLayout
+  /** How many of its blocks had no room on this template's label and were left out. */
+  dropped: number
 }
 
 /** A question about dropping unsaved changes, and what runs if the user agrees. */
@@ -83,11 +85,14 @@ export function LabelLayoutEditor({
   const labelSize = { width: geometry.label_width, height: geometry.label_height }
   // A layout is edited on this template's label: one drawn on another size comes in where its
   // pins put it here, and is saved as drawn here.
-  const onThisLabel = (layout: LabelLayout) => fitLayout(layout, geometry)
+  const sourceOf = (id: string, saved: LabelLayout): Source => {
+    const layout = fitLayout(saved, geometry)
+    return { id, layout, dropped: saved.blocks.length - layout.blocks.length }
+  }
   const [source, setSource] = useState<Source>(() =>
     api.selectedLayout
-      ? { id: api.selectedLayout.id, layout: onThisLabel(api.selectedLayout) }
-      : { id: CLASSIC_ID, layout: classic }
+      ? sourceOf(api.selectedLayout.id, api.selectedLayout)
+      : sourceOf(CLASSIC_ID, classic)
   )
   const [state, dispatch] = useReducer(editorReducer, source.layout, initEditorState)
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -200,9 +205,9 @@ export function LabelLayoutEditor({
   }, [dirty])
 
   const open = (id: string, saved: LabelLayout) => {
-    const layout = onThisLabel(saved)
-    setSource({ id, layout })
-    dispatch({ type: 'load', layout })
+    const next = sourceOf(id, saved)
+    setSource(next)
+    dispatch({ type: 'load', layout: next.layout })
     setPreviewRequest(null)
   }
 
@@ -222,7 +227,7 @@ export function LabelLayoutEditor({
     if (!validation.ok || source.id === CLASSIC_ID) return
     const layout = { ...validation.layout, id: source.id }
     if (!api.saveLayout(layout)) return showNotice(`Can't save: ${STORAGE_ERROR}`)
-    setSource({ id: layout.id, layout })
+    setSource({ id: layout.id, layout, dropped: 0 })
     showNotice(selectForPrinting(layout.id) ?? `Saved ${layout.name}.`)
   }
 
@@ -231,7 +236,7 @@ export function LabelLayoutEditor({
     const layout = { ...validation.layout, id: crypto.randomUUID(), name }
     if (!api.saveLayout(layout)) return showNotice(`Can't save: ${STORAGE_ERROR}`)
     dispatch({ type: 'rename', name })
-    setSource({ id: layout.id, layout })
+    setSource({ id: layout.id, layout, dropped: 0 })
     showNotice(selectForPrinting(layout.id) ?? `Saved ${name}.`)
   }
 
@@ -370,6 +375,14 @@ export function LabelLayoutEditor({
               {fontsFailed && (
                 <p className="text-xs text-amber-500">
                   Some fonts didn&apos;t load: the preview may differ from the PDF.
+                </p>
+              )}
+              {source.dropped > 0 && (
+                <p className="text-xs text-amber-500">
+                  {source.dropped === 1 ? '1 block has' : `${source.dropped} blocks have`} no room
+                  on this label size and {source.dropped === 1 ? 'is' : 'are'} left out. Save would
+                  remove {source.dropped === 1 ? 'it' : 'them'} from the layout; Save as… keeps the
+                  original.
                 </p>
               )}
               {/* A bad name is shown next to the name field instead; it is the blocker only when

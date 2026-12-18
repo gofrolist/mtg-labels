@@ -114,6 +114,32 @@ describe('LabelLayoutEditor', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
+  it('says when blocks have no room on this label and Save would remove them', () => {
+    const hook = renderHook(() => useLabelLayouts())
+    const classic = classicLayout(labelGeometry('averyl7160', false, null))
+    const low = { ...classic.blocks[0], id: 'low', y: 90, h: 15 }
+    act(() => {
+      hook.result.current.saveLayout({
+        ...classic,
+        id: 'saved',
+        name: 'Saved',
+        blocks: [...classic.blocks, low],
+      })
+      hook.result.current.select('saved')
+    })
+    render(
+      <LabelLayoutEditor
+        api={hook.result.current}
+        geometry={geometry}
+        samples={[withoutId]}
+        pdfTemplate={{ template: 'avery5160' }}
+        unit="in"
+        onClose={vi.fn()}
+      />
+    )
+    expect(screen.getByText(/^1 block has no room on this label size/)).toBeInTheDocument()
+  })
+
   it('adds a block from the palette and undoes it', async () => {
     setup()
     // Card count is empty on the sample, so its block is hidden: show hidden blocks.

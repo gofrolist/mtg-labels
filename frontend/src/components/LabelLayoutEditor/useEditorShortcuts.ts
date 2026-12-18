@@ -8,18 +8,21 @@ export const NUDGE_LARGE = 5
 
 type ShortcutKey = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>
 
+/** Inputs without text: they have no undo of their own. */
+const TEXTLESS_INPUTS = new Set(['checkbox', 'radio', 'file', 'button'])
+
 function isTyping(target: EventTarget | null): boolean {
+  if (target instanceof HTMLInputElement) return !TEXTLESS_INPUTS.has(target.type)
   return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    target instanceof HTMLElement && (target.isContentEditable || target.tagName === 'TEXTAREA')
   )
 }
 
-/** Keys a focused button or link keeps for itself (Delete, Backspace, arrows). */
+/** Keys a focused button, link, checkbox or select keeps for itself (Delete, Backspace, arrows). */
 const OWN_KEYS = new Set(['Delete', 'Backspace', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
 function isActivatable(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest('button, a[href]') !== null
+  return target instanceof HTMLElement && target.closest('button, a[href], input, select') !== null
 }
 
 /** The editor action a key press stands for, or null. */
@@ -51,7 +54,7 @@ export function shortcutAction(e: ShortcutKey): EditorAction | null {
 /**
  * The editor's keyboard shortcuts. They listen on `document`, because focus falls to <body>
  * when the canvas is clicked or a block is dragged; they act for keys pressed there or inside
- * `root`, not in a form field, and not Delete/arrows on a button or link.
+ * `root`, not in a text field, and not Delete/arrows on a button, link, checkbox or select.
  */
 export function useEditorShortcuts(
   root: RefObject<HTMLElement | null>,

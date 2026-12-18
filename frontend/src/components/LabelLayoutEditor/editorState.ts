@@ -11,6 +11,7 @@ import {
   clampFrame,
   distributeFrames,
   frameOf,
+  limitMove,
   newBlockId,
   sameFrame,
   type AlignEdge,
@@ -175,17 +176,23 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           return frame && !b.locked ? moveBlock(b, frame, label) : b
         })
       )
-    case 'nudge':
+    case 'nudge': {
+      const movable = draft.blocks.filter(b => selected.has(b.id) && !b.locked)
+      if (movable.length === 0) return state
+      // The selection stops as one at the label's edge, so its blocks keep their places
+      // relative to each other.
+      const { dx, dy } = limitMove(movable.map(frameOf), action.dx, action.dy, label)
       return commit(
         state,
         mapBlocks(draft, b =>
           selected.has(b.id) && !b.locked
-            ? moveBlock(b, { ...frameOf(b), x: b.x + action.dx, y: b.y + action.dy }, label)
+            ? moveBlock(b, { ...frameOf(b), x: b.x + dx, y: b.y + dy }, label)
             : b
         ),
         state.selection,
         'nudge'
       )
+    }
     case 'remove':
       if (selected.size === 0) return state
       return commit(state, { ...draft, blocks: draft.blocks.filter(b => !selected.has(b.id)) }, [])
@@ -224,10 +231,13 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'align':
     case 'distribute': {
-      const movable = draft.blocks.filter(b => selected.has(b.id) && !b.locked)
+      const chosen = draft.blocks.filter(b => selected.has(b.id))
+      const movable = chosen.filter(b => !b.locked)
+      // Locked blocks stay put, so the others align to them.
+      const anchors = chosen.length > 1 ? chosen.filter(b => b.locked).map(frameOf) : []
       const frames =
         action.type === 'align'
-          ? alignFrames(movable.map(frameOf), action.edge, label)
+          ? alignFrames(movable.map(frameOf), action.edge, label, anchors)
           : distributeFrames(movable.map(frameOf), action.axis, label)
       const byId = new Map(movable.map((b, i) => [b.id, frames[i]]))
       return commit(
