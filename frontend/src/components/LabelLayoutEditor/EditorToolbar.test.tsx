@@ -33,8 +33,11 @@ function setup(overrides: Partial<ComponentProps<typeof EditorToolbar>> = {}) {
     onClose: vi.fn(),
     ...overrides,
   }
-  render(<EditorToolbar {...props} />)
-  return props
+  const view = render(<EditorToolbar {...props} />)
+  return Object.assign(props, {
+    rerenderWith: (next: Partial<ComponentProps<typeof EditorToolbar>>) =>
+      view.rerender(<EditorToolbar {...props} {...next} />),
+  })
 }
 
 describe('EditorToolbar', () => {
@@ -99,5 +102,61 @@ describe('EditorToolbar', () => {
     const button = screen.getByRole('button', { name: 'Preview PDF' })
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('title', 'Pick a set to preview the PDF')
+  })
+
+  it('drops the delete confirmation when Classic is picked', async () => {
+    const props = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    props.rerenderWith({ sourceId: 'classic', name: 'Classic' })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Delete Classic/)).not.toBeInTheDocument()
+    expect(props.onDelete).not.toHaveBeenCalled()
+  })
+
+  it('drops the delete confirmation when another saved layout is picked', async () => {
+    const other = layoutOf([textBlock()], { id: 'other', name: 'Other' })
+    const props = setup({ layouts: [saved, other] })
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    props.rerenderWith({ sourceId: 'other', name: 'Other' })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete Other' })).not.toBeInTheDocument()
+  })
+
+  it('names the saved layout, not the edited draft name', async () => {
+    setup({ name: 'Half-typed' })
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    expect(screen.getByText('Delete Mine from this browser?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Mine' })).toBeInTheDocument()
+  })
+
+  it('focuses Keep it first and returns focus to Delete layout when kept', async () => {
+    const props = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    expect(screen.getByRole('button', { name: 'Keep it' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(props.onDelete).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Delete layout' })).toHaveFocus()
+  })
+
+  it('links an empty Save as name to its alert and restores focus on cancel', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    const input = screen.getByLabelText('New layout name')
+    await userEvent.clear(input)
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Use 1 to 80 characters')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAttribute('aria-describedby', alert.id)
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Save as…' })).toHaveFocus()
+  })
+
+  it('closes Save as when another layout is picked', async () => {
+    const props = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    props.rerenderWith({ sourceId: 'classic', name: 'Classic' })
+    expect(screen.queryByLabelText('New layout name')).not.toBeInTheDocument()
   })
 })

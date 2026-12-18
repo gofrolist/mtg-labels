@@ -1,4 +1,4 @@
-import { useId, useState, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { CLASSIC_ID, type LabelLayout } from '../../types/labelLayout'
 import { layoutNameError } from '../../utils/layoutValidation'
 import { inputClasses } from '../TemplateCustomizer/NumField'
@@ -57,19 +57,51 @@ export function EditorToolbar({
   const nameId = useId()
   const nameErrorId = useId()
   const saveAsId = useId()
-  const [saveAsName, setSaveAsName] = useState<string | null>(null)
+  // Both forms belong to the layout they were opened for; they close when it changes.
+  const [saveAs, setSaveAs] = useState<{ sourceId: string; name: string } | null>(null)
   const [saveAsError, setSaveAsError] = useState<string | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleteFor, setDeleteFor] = useState<string | null>(null)
+  const [focusAfter, setFocusAfter] = useState<{ to: 'saveAs' | 'delete' } | null>(null)
+  const saveAsButtonRef = useRef<HTMLButtonElement>(null)
+  const deleteButtonRef = useRef<HTMLButtonElement>(null)
+  const keepRef = useRef<HTMLButtonElement>(null)
+  const saveAsErrorId = useId()
+  const confirmTextId = useId()
   const isClassic = sourceId === CLASSIC_ID
   const nameError = layoutNameError(name)
+  if (saveAs !== null && saveAs.sourceId !== sourceId) {
+    setSaveAs(null)
+    setSaveAsError(null)
+  }
+  if (deleteFor !== null && deleteFor !== sourceId) setDeleteFor(null)
+  const saveAsName = saveAs?.sourceId === sourceId ? saveAs.name : null
+  const savedLayout = layouts.find(layout => layout.id === sourceId)
+  const confirmingDelete = deleteFor === sourceId && !isClassic && savedLayout !== undefined
+
+  useEffect(() => {
+    if (confirmingDelete) keepRef.current?.focus()
+  }, [confirmingDelete])
+  useEffect(() => {
+    if (focusAfter?.to === 'saveAs') saveAsButtonRef.current?.focus()
+    if (focusAfter?.to === 'delete') deleteButtonRef.current?.focus()
+  }, [focusAfter])
+
+  const closeSaveAs = () => {
+    setSaveAs(null)
+    setSaveAsError(null)
+    setFocusAfter({ to: 'saveAs' })
+  }
+  const closeDelete = () => {
+    setDeleteFor(null)
+    setFocusAfter({ to: 'delete' })
+  }
 
   const submitSaveAs = () => {
     const candidate = (saveAsName ?? '').trim()
     const error = layoutNameError(candidate)
     if (error) return setSaveAsError(error)
     onSaveAs(candidate)
-    setSaveAsName(null)
-    setSaveAsError(null)
+    closeSaveAs()
   }
 
   return (
@@ -137,11 +169,12 @@ export function EditorToolbar({
         )}
         <button
           type="button"
+          ref={saveAsButtonRef}
           className={editorButtonClass}
           disabled={saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={() => {
-            setSaveAsName(isClassic ? 'My layout' : `${name} copy`)
+            setSaveAs({ sourceId, name: isClassic ? 'My layout' : `${name} copy` })
             setSaveAsError(null)
           }}
         >
@@ -153,8 +186,9 @@ export function EditorToolbar({
         {!isClassic && (
           <button
             type="button"
+            ref={deleteButtonRef}
             className={editorButtonClass}
-            onClick={() => setConfirmingDelete(true)}
+            onClick={() => setDeleteFor(sourceId)}
           >
             Delete layout
           </button>
@@ -218,42 +252,46 @@ export function EditorToolbar({
             type="text"
             value={saveAsName}
             autoFocus
-            onChange={e => setSaveAsName(e.target.value)}
+            aria-invalid={saveAsError !== null}
+            aria-describedby={saveAsError ? saveAsErrorId : undefined}
+            onChange={e => setSaveAs({ sourceId, name: e.target.value })}
             className={`${inputClasses} w-56`}
           />
           <button type="submit" className={editorButtonClass}>
             Save copy
           </button>
-          <button type="button" className={editorButtonClass} onClick={() => setSaveAsName(null)}>
+          <button type="button" className={editorButtonClass} onClick={closeSaveAs}>
             Cancel
           </button>
-          {saveAsError && <span className="text-xs text-red-500">{saveAsError}</span>}
+          {saveAsError && (
+            <span id={saveAsErrorId} role="alert" className="text-xs text-red-500">
+              {saveAsError}
+            </span>
+          )}
         </form>
       )}
 
-      {confirmingDelete && (
+      {confirmingDelete && savedLayout && (
         <div
           role="alertdialog"
           aria-label="Delete layout"
+          aria-describedby={confirmTextId}
           className="flex flex-wrap items-center gap-2"
         >
-          <span className="text-sm text-mtg-text">Delete {name} from this browser?</span>
+          <span id={confirmTextId} className="text-sm text-mtg-text">
+            Delete {savedLayout.name} from this browser?
+          </span>
           <button
             type="button"
             className={`${editorButtonClass} text-red-500`}
-            autoFocus
             onClick={() => {
-              setConfirmingDelete(false)
+              closeDelete()
               onDelete()
             }}
           >
-            Delete {name}
+            Delete {savedLayout.name}
           </button>
-          <button
-            type="button"
-            className={editorButtonClass}
-            onClick={() => setConfirmingDelete(false)}
-          >
+          <button type="button" ref={keepRef} className={editorButtonClass} onClick={closeDelete}>
             Keep it
           </button>
         </div>

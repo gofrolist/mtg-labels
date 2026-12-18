@@ -1,6 +1,6 @@
 import type { LayoutSample } from '../../types/labelLayout'
 import { inputClasses } from '../TemplateCustomizer/NumField'
-import { CheckboxField } from './controls'
+import { ButtonGroup, CheckboxField } from './controls'
 import { ZOOMS, type Zoom } from './EditorCanvas'
 import { SAMPLE_KINDS, type SampleKind } from './samples'
 
@@ -43,26 +43,12 @@ export function SampleBar({
           </option>
         ))}
       </select>
-      <div role="radiogroup" aria-label="Label kind" className="flex flex-wrap">
-        {SAMPLE_KINDS.map((option, i) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={kind === option.id}
-            onClick={() => onKindChange(option.id)}
-            className={`h-8 border border-mtg-border px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent ${
-              i === 0 ? 'rounded-l' : '-ml-px'
-            } ${i === SAMPLE_KINDS.length - 1 ? 'rounded-r' : ''} ${
-              kind === option.id
-                ? 'bg-mtg-accent text-black'
-                : 'text-mtg-text hover:bg-mtg-hover-bg'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <ButtonGroup
+        label="Label kind"
+        value={kind}
+        options={SAMPLE_KINDS.map(option => ({ value: option.id, label: option.label }))}
+        onChange={onKindChange}
+      />
       <CheckboxField
         label="Show hidden blocks"
         checked={showHidden}
