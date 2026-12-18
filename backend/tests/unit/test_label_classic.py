@@ -1,10 +1,11 @@
 import itertools
+from string import ascii_uppercase
 
 import pytest
 
 from src.config import LABEL_TEMPLATES
 from src.label_layouts.classic import classic_layout
-from src.label_layouts.fonts import font_metrics
+from src.label_layouts.fonts import font_metrics, string_width
 from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
 from src.label_layouts.planner import IconOp, TextOp, plan_label
 
@@ -198,16 +199,30 @@ def test_a_copy_prints_on_another_template_as_classic_does(source, target):
                 assert (mine.x, mine.y, mine.w) == pytest.approx((theirs.x, theirs.y, theirs.w))
 
 
-def test_a_copys_letter_stays_centred_on_the_symbol_on_a_short_label():
-    """At the shortest label the rows print on, the letter's box is not cut either."""
+def test_the_letters_box_is_level_with_the_symbols():
+    for template in LABEL_TEMPLATES.values():
+        layout = classic_layout(template)
+        letter, symbol = _block(layout, "letter"), _block(layout, "set-symbol")
+        assert (letter.y, letter.h) == pytest.approx((symbol.y, symbol.h))
+
+
+def test_the_letters_box_holds_every_letter():
+    for template in LABEL_TEMPLATES.values():
+        letter = _block(classic_layout(template), "letter")
+        assert isinstance(letter, TextBlock)
+        widest = max(string_width(c, letter.font, letter.size) for c in ascii_uppercase)
+        assert widest <= letter.w <= 44
+
+
+def test_a_copys_letter_stays_level_with_the_symbol_on_a_short_label():
     layout = classic_layout(LABEL_TEMPLATES["avery5160"])
     values = {"short_name": "Duskmourn", "code": "DSK", "letter": "A"}
     icons = {"set_symbol": (10.0, 10.0)}
-    letter_box, symbol_box = _block(layout, "letter"), _block(layout, "set-symbol")
-    assert letter_box.h == pytest.approx(symbol_box.h)
-    assert letter_box.y + letter_box.h <= symbol_box.y + symbol_box.h
-    ops = {op.block_id: op for op in plan_label(layout, 189, 36.5, values, icons)}
-    letter, symbol = ops["letter"], ops["set-symbol"]
-    assert isinstance(letter, TextOp) and isinstance(symbol, IconOp)
-    capitals_middle = letter.baseline - font_metrics(letter.font).cap_height * letter.size / 2
-    assert capitals_middle == pytest.approx(symbol.y + symbol.h / 2, abs=0.01)
+
+    def letter_below_symbol(height: float) -> float:
+        ops = {op.block_id: op for op in plan_label(layout, 189, height, values, icons)}
+        letter, symbol = ops["letter"], ops["set-symbol"]
+        assert isinstance(letter, TextOp) and isinstance(symbol, IconOp)
+        return letter.baseline - symbol.y
+
+    assert letter_below_symbol(36.5) == pytest.approx(letter_below_symbol(72), abs=0.01)

@@ -22,6 +22,8 @@ const FONT_SIZE_ROW1 = 11
 const FONT_SIZE_ROW2 = 10
 const SET_SYMBOL_MAX_WIDTH = 30
 const LETTER_FONT_SIZE = 36
+// The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
+const LETTER_BOX_WIDTH = 44
 const TITLE_FONT: FontId = 'EBGaramondBold'
 const SUBTITLE_FONT: FontId = 'SourceSansProRegular'
 const LINE_GAP = 4
@@ -220,32 +222,29 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   }
 
   // Divider letter (sets view only): right-aligned a gap before the set
-  // symbol, its capitals centred on the symbol row. Its box starts a gap after
-  // the text start, past the mana symbol wherever one can print on set labels,
-  // so one block serves labels with and without it; overflow "hide" drops the
-  // letter where that room is too narrow for it. The box is centred on the letter
-  // and no taller than the symbol row (the letter's own line is taller: it would
-  // reach the label's edges), so a shorter label needn't cut it.
-  const letterSize = LETTER_FONT_SIZE
-  const letterBaseline = (symbolTop + symbolBottom) / 2 + (title.capHeight * letterSize) / 2
-  const letterMiddle = letterBaseline - ((title.ascent + title.descent) * letterSize) / 2
-  const letterHalf = Math.min(symbolH / 2, letterMiddle, height - letterMiddle)
-  const letterX = (manaOnSets ? manaRoom : marginX) + gap
-  if (letterHalf * 2 >= MIN_FRACTION * height && letterX < symbolAreaStart) {
+  // symbol, in a box as tall as the symbol's and level with it. The box is wide
+  // enough for any letter, but starts no further left than a gap after the text
+  // start (past the mana symbol wherever one can print on set labels), so one
+  // block serves labels with and without it; overflow "hide" drops the letter
+  // where that room is too narrow for it.
+  const rowMiddle = (symbolTop + symbolBottom) / 2
+  const letterHalf = Math.min(symbolH / 2, rowMiddle, height - rowMiddle)
+  const letterStart = (manaOnSets ? manaRoom : marginX) + gap
+  const letterX = Math.max(letterStart, symbolAreaStart - LETTER_BOX_WIDTH)
+  if (letterHalf * 2 >= MIN_FRACTION * height && letterStart < symbolAreaStart) {
     blocks.push(
       textBlock({
         id: 'letter',
         x: letterX,
-        y: letterMiddle - letterHalf,
+        y: rowMiddle - letterHalf,
         w: symbolAreaStart - letterX,
         h: letterHalf * 2,
-        // From past the mana symbol to before the set symbol.
-        pinX: 'stretch',
+        pinX: 'right',
         align: 'right',
         valign: 'middle',
         text: '{letter}',
         font: TITLE_FONT,
-        size: letterSize,
+        size: LETTER_FONT_SIZE,
         overflow: 'hide',
         avoid: false,
       })

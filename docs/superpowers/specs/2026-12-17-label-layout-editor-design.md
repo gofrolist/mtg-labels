@@ -223,8 +223,8 @@ heights run 48–109 pt, so proportional positions would move the second line by
 Generated per template, Classic prints what today's renderer prints on every template. When the
 user edits Classic, the editor starts from `classic_layout(current template)`; the saved copy is
 an ordinary layout drawn on that template's label. Classic's pins keep a copy close to Classic on
-other templates: its text rows are pinned top and stretch across, the set symbol is pinned
-top-right, the mana symbol top-left, the divider letter stretches between them. The editor always
+other templates: its text rows are pinned top and stretch across, the set symbol and the
+divider letter are pinned top-right, the mana symbol top-left. The editor always
 edits on the current template's label: a layout drawn on another size opens where its pins put it,
 and saving stores it as drawn on this one.
 
@@ -246,11 +246,10 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    shown on the Types tab only, where there's no set symbol and so more room).
 9. Divider letter `{letter}`, EB Garamond Bold at 36 pt on every template (like the rows and the
    symbol; it was `min(0.5 × label height, 40)`, so copies didn't match), overflow
-   `hide`, right-aligned in a box from (text start + gap) to a gap before the set symbol, its
-   capitals centred on the symbol row. Text start is past the mana symbol wherever one can print
-   on set labels, else the left margin, so one block serves both. The box is centred on the
-   letter and no taller than the symbol row, so a shorter label needn't cut it. The letter prints
-   when it fits with a gap on both sides.
+   `hide`, right-aligned in a box that ends a gap before the set symbol, as tall as the symbol's
+   and level with it. The box is 44 pt wide (the widest letter, W, is 36.7 pt) but starts no
+   further left than a gap after the text start, which is past the mana symbol wherever one can
+   print on set labels, so one block serves both. The letter prints when it fits that room.
 
 Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
 are all empty don't print, so the sets/Types-tab variants need no conditions.

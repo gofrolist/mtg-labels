@@ -5,7 +5,7 @@ every template (recorded by test_classic_golden.py). It started as the label
 the hard-coded renderer printed; since then its symbols span both text lines
 and its divider letter sits against the set symbol. Its pins keep a copy of it
 close to Classic on other templates: the rows stay at the top and stretch
-across, the set symbol stays in the top-right corner.
+across, the set symbol and the divider letter stay at the top right.
 """
 
 from collections.abc import Mapping
@@ -25,6 +25,8 @@ TITLE_FONT = "EBGaramondBold"
 SUBTITLE_FONT = "SourceSansProRegular"
 LINE_GAP = 4.0
 NARROW_LABEL_WIDTH = 60.0
+# The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
+LETTER_BOX_WIDTH = 44.0
 _MIN_FRACTION = 0.01
 
 
@@ -212,33 +214,30 @@ def _classic_blocks(
         blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left", types_only))
 
     # Divider letter (sets view only): right-aligned a gap before the set
-    # symbol, its capitals centred on the symbol row. Its box starts a gap after
-    # the text start, past the mana symbol wherever one can print on set labels,
-    # so one block serves labels with and without it; overflow "hide" drops the
-    # letter where that room is too narrow for it. The box is centred on the
-    # letter and no taller than the symbol row (the letter's own line is taller:
-    # it would reach the label's edges), so a shorter label needn't cut it.
-    letter_size = LETTER_FONT_SIZE
-    letter_baseline = (symbol_top + symbol_bottom) / 2 + title.cap_height * letter_size / 2
-    letter_middle = letter_baseline - (title.ascent + title.descent) * letter_size / 2
-    letter_half = min(symbol_h / 2, letter_middle, height - letter_middle)
+    # symbol, in a box as tall as the symbol's and level with it. The box is wide
+    # enough for any letter, but starts no further left than a gap after the text
+    # start (past the mana symbol wherever one can print on set labels), so one
+    # block serves labels with and without it; overflow "hide" drops the letter
+    # where that room is too narrow for it.
+    row_middle = (symbol_top + symbol_bottom) / 2
+    letter_half = min(symbol_h / 2, row_middle, height - row_middle)
     x0 = (mana_room if mana_on_sets else margin_x) + gap
+    letter_x = max(x0, symbol_area_start - LETTER_BOX_WIDTH)
     if letter_half * 2 >= _MIN_FRACTION * height and x0 < symbol_area_start:
         blocks.append(
             TextBlock(
                 type="text",
                 id="letter",
-                x=x0,
-                y=letter_middle - letter_half,
-                w=symbol_area_start - x0,
+                x=letter_x,
+                y=row_middle - letter_half,
+                w=symbol_area_start - letter_x,
                 h=letter_half * 2,
-                # From past the mana symbol to before the set symbol.
-                pin_x="stretch",
+                pin_x="right",
                 align="right",
                 valign="middle",
                 text="{letter}",
                 font=TITLE_FONT,
-                size=letter_size,
+                size=LETTER_FONT_SIZE,
                 min_size=4.0,
                 overflow="hide",
                 avoid=False,
