@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useReducer } from 'react'
-import { createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { EditorCanvas } from './EditorCanvas'
 import { editorReducer, initEditorState } from './editorState'
 import { sampleLabel } from './samples'
@@ -9,7 +9,13 @@ import { iconBlock, layoutOf, textBlock } from './testLayouts'
 import type { LabelLayout } from '../../types/labelLayout'
 
 // jsdom can't lay anything out: the drag libraries are covered by the browser check.
-vi.mock('react-moveable', () => ({ default: () => null }))
+let moveableProps: { onClickGroup: (e: unknown) => void }
+vi.mock('react-moveable', () => ({
+  default: (props: typeof moveableProps) => {
+    moveableProps = props
+    return null
+  },
+}))
 vi.mock('react-selecto', () => ({ default: () => null }))
 
 const sample = sampleLabel(
@@ -87,6 +93,37 @@ describe('EditorCanvas', () => {
     expect(selection()).toBe('name')
     fireEvent.pointerDown(screen.getByTestId('label-surface'))
     expect(selection()).toBe('')
+  })
+
+  describe('clicks inside a multi-selection box', () => {
+    // Moveable reports the element under the pointer once its drag area steps aside.
+    const click = (inputTarget: Element, shiftKey = false) =>
+      act(() => moveableProps.onClickGroup({ inputTarget, inputEvent: { shiftKey } }))
+
+    function selectBoth() {
+      render(<Harness showHidden />)
+      fireEvent.pointerDown(frame(/\{name\}/))
+      fireEvent.pointerDown(frame(/\{letter\}/), { shiftKey: true })
+      expect(selection()).toBe('name,letter')
+    }
+
+    it('Shift-click on a member removes it from the selection', () => {
+      selectBoth()
+      click(frame(/\{letter\}/), true)
+      expect(selection()).toBe('name')
+    })
+
+    it('a plain click on a member selects only that block', () => {
+      selectBoth()
+      click(frame(/\{name\}/))
+      expect(selection()).toBe('name')
+    })
+
+    it('a plain click on empty label space clears the selection', () => {
+      selectBoth()
+      click(screen.getByTestId('label-surface'))
+      expect(selection()).toBe('')
+    })
   })
 
   it('selects from the keyboard', () => {

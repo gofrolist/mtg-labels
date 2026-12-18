@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch } from 'react'
-import Moveable, { type OnRender, type OnRenderGroup } from 'react-moveable'
+import Moveable, { type OnClickGroup, type OnRender, type OnRenderGroup } from 'react-moveable'
 import Selecto from 'react-selecto'
 import type { Block, LabelLayout } from '../../types/labelLayout'
 import { iconSizes } from '../../utils/labelIcons'
@@ -113,8 +113,12 @@ export function EditorCanvas({
     return new Set(ops.map(op => op.blockId))
   }, [layout, width, height, sample])
 
-  // Functions, so Moveable reads the elements when it needs them, not during render.
-  // Moveable's types want a non-null element; a frame is always mounted while its id is listed.
+  // Functions, so the elements are looked up each time Moveable asks. Moveable calls them
+  // during its own render, which can come before React attaches a frame's ref (a block added
+  // and selected in one action) and fixes itself up in componentDidUpdate. A getter can also
+  // return undefined for good (a selected block hidden for this sample has no frame); Moveable
+  // drops falsy targets and guideline elements.
+  // The cast is only for the types: Moveable's getter type does not allow undefined.
   const frameOf = (id: string) => () => frames.current.get(id) as HTMLDivElement
   const targets = useMemo(() => selection.map(frameOf), [selection])
   const guides = useMemo(
@@ -155,6 +159,20 @@ export function EditorCanvas({
     if (nativeEvent && moveable) {
       void moveable.waitToChangeTarget().then(() => moveable.dragStart(nativeEvent))
     }
+  }
+
+  /**
+   * With 2+ targets Moveable's drag area covers the group's box above the frames, so a press
+   * there never reaches a frame's onPointerDown. On release without a drag it reports
+   * onClickGroup; its inputTarget is the element under the pointer once the area has stepped
+   * aside (the frame, or the surface on empty space).
+   */
+  const clickInGroup = (e: OnClickGroup) => {
+    const id = (e.inputTarget as Element).closest<HTMLElement>('.layout-block')?.dataset.blockId
+    const shiftKey = Boolean((e.inputEvent as MouseEvent | undefined)?.shiftKey)
+    if (id && shiftKey) dispatch({ type: 'toggleSelect', id })
+    else if (id) dispatch({ type: 'select', ids: [id] })
+    else if (!shiftKey) dispatch({ type: 'select', ids: [] })
   }
 
   return (
@@ -259,6 +277,7 @@ export function EditorCanvas({
             onRenderGroup={(e: OnRenderGroup) => {
               for (const event of e.events) event.target.style.cssText += event.cssText
             }}
+            onClickGroup={clickInGroup}
             onRenderEnd={e => {
               if (e.isDrag) commit([e.target])
             }}
