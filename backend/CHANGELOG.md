@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.3.0...backend-v0.4.0) (2026-12-18)
+
+
+### Features
+
+* **backend:** draw labels from block layouts ([#527](https://github.com/gofrolist/mtg-labels/issues/527)) ([81033c1](https://github.com/gofrolist/mtg-labels/commit/81033c18c4e67f0fec753e254bc17c0c46d4ff26))
+* **frontend:** label layout editor ([#530](https://github.com/gofrolist/mtg-labels/issues/530)) ([c41371a](https://github.com/gofrolist/mtg-labels/commit/c41371a8c16beeba56d3fe31bf066637dc09e434))
+* **frontend:** label layouts — preview, import/export, print ([#529](https://github.com/gofrolist/mtg-labels/issues/529)) ([27027a9](https://github.com/gofrolist/mtg-labels/commit/27027a953e4ec06b4b310c88268acdd60c230b16))
+
 ## [0.3.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.2.0...backend-v0.3.0) (2026-12-17)
 
 
