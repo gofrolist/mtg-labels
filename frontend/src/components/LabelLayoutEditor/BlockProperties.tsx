@@ -104,18 +104,20 @@ export function BlockProperties({
     Math.ceil(inUnit(fraction, key) - 1e-9) / places
   const roundDown = (fraction: number, key: keyof Frame) =>
     Math.floor(inUnit(fraction, key) + 1e-9) / places
+  // The shown value rounds to nearest, so it can sit a step outside the inward-rounded
+  // bounds; widen them to contain it, or a plain focus and blur would "clamp" the block.
   const bounds = (key: keyof Frame) => {
     const f = frameOf(block)
-    switch (key) {
-      case 'x':
-        return { min: 0, max: roundDown(1 - f.w, key) }
-      case 'y':
-        return { min: 0, max: roundDown(1 - f.h, key) }
-      case 'w':
-        return { min: roundUp(MIN_SIDE, key), max: roundDown(1 - f.x, key) }
-      case 'h':
-        return { min: roundUp(MIN_SIDE, key), max: roundDown(1 - f.y, key) }
-    }
+    const current = shown(key)
+    const [lo, hi] =
+      key === 'x'
+        ? [0, roundDown(1 - f.w, key)]
+        : key === 'y'
+          ? [0, roundDown(1 - f.h, key)]
+          : key === 'w'
+            ? [roundUp(MIN_SIDE, key), roundDown(1 - f.x, key)]
+            : [roundUp(MIN_SIDE, key), roundDown(1 - f.y, key)]
+    return { min: Math.min(lo, current), max: Math.max(hi, current) }
   }
   const setFrame = (key: keyof Frame, value: number) =>
     patch(clampFrame({ ...frameOf(block), [key]: toPoints(value, unit) / side(key) }), key)

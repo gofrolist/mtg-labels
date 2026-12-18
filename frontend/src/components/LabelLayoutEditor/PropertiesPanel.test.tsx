@@ -11,6 +11,7 @@ const layout = layoutOf([
   textBlock({ id: 'a', x: 0.1, y: 0.1, w: 0.2, h: 0.2 }),
   textBlock({ id: 'b', x: 0.5, y: 0.4, w: 0.3, h: 0.4 }),
   iconBlock({ id: 'c', x: 0.7, y: 0.1, w: 0.2, h: 0.2 }),
+  textBlock({ id: 'e', x: 0.7, y: 0.9, w: 0.3, h: 0.1 }),
 ])
 
 function Harness({ selection }: { selection: string[] }) {
@@ -29,11 +30,13 @@ function Harness({ selection }: { selection: string[] }) {
         insertRef={{ current: null }}
       />
       <output data-testid="state">{JSON.stringify(state.draft)}</output>
+      <output data-testid="history">{state.past.length}</output>
       <output data-testid="selection">{state.selection.join(',')}</output>
     </>
   )
 }
 
+const history = () => Number(screen.getByTestId('history').textContent)
 const draft = () => JSON.parse(screen.getByTestId('state').textContent!) as LabelLayout
 const find = (id: string) => draft().blocks.find(b => b.id === id)!
 
@@ -75,11 +78,11 @@ describe('PropertiesPanel', () => {
     expect(find('a').locked).toBe(true)
     expect(screen.getByRole('button', { name: 'Send backward' })).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: 'Bring forward' }))
-    expect(draft().blocks.map(b => b.id)).toEqual(['b', 'a', 'c'])
+    expect(draft().blocks.map(b => b.id)).toEqual(['b', 'a', 'c', 'e'])
     await userEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
-    expect(draft().blocks).toHaveLength(4)
+    expect(draft().blocks).toHaveLength(5)
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    expect(draft().blocks).toHaveLength(3)
+    expect(draft().blocks).toHaveLength(4)
   })
 
   it('changes an icon block source', async () => {
@@ -127,5 +130,23 @@ describe('PropertiesPanel', () => {
     await userEvent.click(screen.getByLabelText('Lock position'))
     for (const label of ['X (in)', 'Y (in)', 'W (in)', 'H (in)'])
       expect(screen.getByLabelText(label)).toBeDisabled()
+  })
+
+  it('leaves a block flush to the edge alone on focus and blur', () => {
+    render(<Harness selection={['e']} />)
+    const w = screen.getByLabelText('W (in)') as HTMLInputElement
+    expect(w.value).toBe('0.788')
+    fireEvent.focus(w)
+    fireEvent.blur(w)
+    expect(w.value).toBe('0.788')
+    expect(find('e')).toMatchObject({ x: 0.7, w: 0.3 })
+    expect(history()).toBe(0)
+  })
+
+  it('re-enables the fields when the lock is cleared', async () => {
+    render(<Harness selection={['a']} />)
+    await userEvent.click(screen.getByLabelText('Lock position'))
+    await userEvent.click(screen.getByLabelText('Lock position'))
+    expect(screen.getByLabelText('X (in)')).toBeEnabled()
   })
 })
