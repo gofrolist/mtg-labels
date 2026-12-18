@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type Ref, type RefObject } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { CLASSIC_ID, type LabelLayout } from '../../types/labelLayout'
 import { layoutNameError } from '../../utils/layoutValidation'
 import { inputClasses } from '../TemplateCustomizer/NumField'
@@ -97,6 +105,15 @@ export function EditorToolbar({
   const closeDelete = () => {
     setDeleteFor(null)
     setFocusAfter({ to: 'delete' })
+  }
+
+  // Escape closes the form it was pressed in. The dialog listens on `document`, and a
+  // React handler runs at the root below it, so stopping the event here keeps it from
+  // stepping the whole editor back.
+  const onEscapeClose = (close: () => void) => (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'Escape') return
+    e.stopPropagation()
+    close()
   }
 
   const submitSaveAs = () => {
@@ -243,6 +260,7 @@ export function EditorToolbar({
       {saveAsName !== null && (
         <form
           className="flex flex-wrap items-center gap-2"
+          onKeyDown={onEscapeClose(closeSaveAs)}
           onSubmit={e => {
             e.preventDefault()
             submitSaveAs()
@@ -280,6 +298,7 @@ export function EditorToolbar({
           role="alertdialog"
           aria-label="Delete layout"
           aria-describedby={confirmTextId}
+          onKeyDown={onEscapeClose(closeDelete)}
           className="flex flex-wrap items-center gap-2"
         >
           <span id={confirmTextId} className="text-sm text-mtg-text">

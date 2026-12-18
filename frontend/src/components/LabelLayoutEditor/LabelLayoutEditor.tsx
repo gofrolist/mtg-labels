@@ -87,7 +87,9 @@ export function LabelLayoutEditor({
   const [showHidden, setShowHidden] = useState(false)
   const [zoom, setZoom] = useState<Zoom>('fit')
   const [pending, setPending] = useState<Pending | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  // The success/error notice, and the draft it was shown for (null until the render
+  // after it was raised): it goes away once the draft differs.
+  const [notice, setNotice] = useState<{ text: string; draft: LabelLayout | null } | null>(null)
   const [previewRequest, setPreviewRequest] = useState<GeneratePDFOptions | null>(null)
   const insertRef = useRef<InsertTarget>(null)
   const layoutSelectRef = useRef<HTMLSelectElement>(null)
@@ -96,6 +98,11 @@ export function LabelLayoutEditor({
   const fontsFailed = useFontsFailed()
 
   const { draft, selection } = state
+  if (notice && notice.draft === null) setNotice({ ...notice, draft })
+  const noticeText =
+    notice && (notice.draft === null || notice.draft === draft) ? notice.text : null
+  const showNotice = (text: string | null) =>
+    setNotice(text === null ? null : { text, draft: null })
   const validation = useMemo(() => validateLayout(draft), [draft])
   const savedVersion = useMemo(() => normalized(source.layout), [source.layout])
   const dirty = !sameLayout(validation.ok ? validation.layout : draft, savedVersion)
@@ -130,11 +137,18 @@ export function LabelLayoutEditor({
     else layoutSelectRef.current?.focus()
   }
 
-  // Escape (and ×, and the backdrop) steps back one thing at a time.
+  // Escape steps back one thing at a time.
   const requestClose = () => {
     if (pending) return closePending()
     if (previewRequest) return setPreviewRequest(null)
     if (selection.length > 0) return dispatch({ type: 'select', ids: [] })
+    guard('Close the editor and discard unsaved changes?', onClose)
+  }
+  // × and the backdrop close the editor (asking first with unsaved changes), whatever
+  // is selected or showing; an open question is dropped and asked afresh.
+  const closeEditor = () => {
+    setPending(null)
+    pendingFromRef.current = null
     guard('Close the editor and discard unsaved changes?', onClose)
   }
   const { dialogRef, initialFocusRef } = useModalDialog<HTMLButtonElement>(requestClose)
@@ -143,7 +157,11 @@ export function LabelLayoutEditor({
   // Leaving the page with unsaved changes asks first.
   useEffect(() => {
     if (!dirty) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      // Older browsers only ask when this is set.
+      e.returnValue = ''
+    }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
@@ -162,31 +180,31 @@ export function LabelLayoutEditor({
     guard('Open another layout and discard unsaved changes?', () => {
       const layout = id === CLASSIC_ID ? classic : api.layouts.find(l => l.id === id)
       if (!layout) return
-      setNotice(selectForPrinting(id))
+      showNotice(selectForPrinting(id))
       open(id, layout)
     })
 
   const save = () => {
     if (!validation.ok || source.id === CLASSIC_ID) return
     const layout = { ...validation.layout, id: source.id }
-    if (!api.saveLayout(layout)) return setNotice(`Can't save: ${STORAGE_ERROR}`)
+    if (!api.saveLayout(layout)) return showNotice(`Can't save: ${STORAGE_ERROR}`)
     setSource({ id: layout.id, layout })
-    setNotice(selectForPrinting(layout.id) ?? `Saved ${layout.name}.`)
+    showNotice(selectForPrinting(layout.id) ?? `Saved ${layout.name}.`)
   }
 
   const saveAs = (name: string) => {
     if (!validation.ok) return
     const layout = { ...validation.layout, id: crypto.randomUUID(), name }
-    if (!api.saveLayout(layout)) return setNotice(`Can't save: ${STORAGE_ERROR}`)
+    if (!api.saveLayout(layout)) return showNotice(`Can't save: ${STORAGE_ERROR}`)
     dispatch({ type: 'layout', patch: { name } })
     setSource({ id: layout.id, layout })
-    setNotice(selectForPrinting(layout.id) ?? `Saved ${name}.`)
+    showNotice(selectForPrinting(layout.id) ?? `Saved ${name}.`)
   }
 
   const remove = () => {
-    if (!api.deleteLayout(source.id)) return setNotice(`Can't delete: ${STORAGE_ERROR}`)
+    if (!api.deleteLayout(source.id)) return showNotice(`Can't delete: ${STORAGE_ERROR}`)
     // Deleting the layout in use already falls back to Classic; this covers the rest.
-    setNotice(selectForPrinting(CLASSIC_ID))
+    showNotice(selectForPrinting(CLASSIC_ID))
     open(CLASSIC_ID, classic)
     // The Delete button goes away with the saved layout.
     layoutSelectRef.current?.focus()
@@ -194,22 +212,22 @@ export function LabelLayoutEditor({
 
   const importFile = async (file: File) => {
     const read = await readLayoutFile(file)
-    if (!read.ok) return setNotice(`Can't import ${file.name}: ${read.error}`)
+    if (!read.ok) return showNotice(`Can't import ${file.name}: ${read.error}`)
     // Check it before asking to drop unsaved changes for it.
     const parsed = parseLayoutJson(read.text)
-    if (!parsed.ok) return setNotice(`Can't import ${file.name}: ${parsed.error}`)
+    if (!parsed.ok) return showNotice(`Can't import ${file.name}: ${parsed.error}`)
     guard('Import this layout and discard unsaved changes?', () => {
       // Importing also selects the layout for printing.
       const result = api.importLayout(read.text)
-      if (!result.ok) return setNotice(`Can't import ${file.name}: ${result.error}`)
-      setNotice(`Imported ${result.layout.name}.`)
+      if (!result.ok) return showNotice(`Can't import ${file.name}: ${result.error}`)
+      showNotice(`Imported ${result.layout.name}.`)
       open(result.layout.id, result.layout)
     })
   }
 
   const addField = (field: PaletteFieldId, at: Point = CENTER) => {
     if (draft.blocks.length >= LAYOUT_BOUNDS.blocks.max) {
-      return setNotice(`A layout holds at most ${LAYOUT_BOUNDS.blocks.max} blocks.`)
+      return showNotice(`A layout holds at most ${LAYOUT_BOUNDS.blocks.max} blocks.`)
     }
     dispatch({ type: 'add', block: newBlock(field, at, newBlockId(draft.blocks.map(b => b.id))) })
   }
@@ -227,7 +245,7 @@ export function LabelLayoutEditor({
   return (
     <ModalFrame
       dialogRef={dialogRef}
-      onClose={requestClose}
+      onClose={closeEditor}
       labelledBy={titleId}
       backdropClassName="bg-black/70"
       panelClassName="flex h-[94vh] w-[min(1400px,96vw)] flex-col overflow-hidden rounded-lg border border-mtg-border bg-mtg-card-bg shadow-xl"
@@ -255,7 +273,7 @@ export function LabelLayoutEditor({
         onImport={file => void importFile(file)}
         previewBlocker={previewBlocker}
         onPreview={preview}
-        onClose={requestClose}
+        onClose={closeEditor}
       />
 
       {pending && (
@@ -282,14 +300,14 @@ export function LabelLayoutEditor({
           </button>
         </div>
       )}
-      {notice && (
+      {noticeText && (
         <p role="status" className="border-b border-mtg-border px-3 py-1.5 text-sm text-mtg-text">
-          {notice}
+          {noticeText}
         </p>
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
-        <div className="order-2 min-h-0 overflow-auto lg:order-1">
+        <div className="order-2 min-h-0 overflow-auto lg:order-1" inert={previewRequest !== null}>
           <FieldPalette onAdd={field => addField(field)} insertRef={insertRef} />
         </div>
         <div className="order-1 flex min-h-[320px] flex-col gap-2 lg:order-2">
@@ -341,7 +359,7 @@ export function LabelLayoutEditor({
             </>
           )}
         </div>
-        <div className="order-3 min-h-0 overflow-auto">
+        <div className="order-3 min-h-0 overflow-auto" inert={previewRequest !== null}>
           <PropertiesPanel
             layout={draft}
             selection={selection}

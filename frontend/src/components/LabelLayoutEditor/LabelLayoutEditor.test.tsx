@@ -79,14 +79,13 @@ describe('LabelLayoutEditor', () => {
 
   it('adds a block from the palette and undoes it', async () => {
     setup()
-    const before = frames().length
-    await userEvent.click(palette('Card count'))
-    // Card count is empty on the sample, so its block is hidden: count via Show hidden.
+    // Card count is empty on the sample, so its block is hidden: show hidden blocks.
     await userEvent.click(screen.getByLabelText('Show hidden blocks'))
-    const withHidden = frames().length
+    const base = frames().length
+    await userEvent.click(palette('Card count'))
+    expect(frames().length).toBe(base + 1)
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(frames().length).toBe(withHidden - 1)
-    expect(before).toBeLessThanOrEqual(withHidden - 1)
+    expect(frames().length).toBe(base)
   })
 
   it('edits the selected block and shows it on the label', async () => {
@@ -253,5 +252,127 @@ describe('LabelLayoutEditor', () => {
     expect(frames()).toHaveLength(0)
     expect(screen.getByText(/Add a field to start/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save as…' })).toBeDisabled()
+  })
+
+  it('asks to discard on Close with a block selected and changes', async () => {
+    const { onClose } = setup()
+    await userEvent.click(palette('Free text'))
+    expect(screen.getByLabelText('Text')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.getByText(/discard unsaved changes/i)).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('closes at once on Close with a block selected and no changes', async () => {
+    const { onClose } = setup()
+    fireEvent.pointerDown(frames()[0])
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('Close dismisses the open question and asks again', async () => {
+    const { onClose } = setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.getAllByText(/discard unsaved changes/i)).toHaveLength(1)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('Close leaves the PDF preview and closes', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    const { onClose } = setup([withId])
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('treats a backdrop click like Close', async () => {
+    const { onClose } = setup()
+    await userEvent.click(palette('Free text'))
+    fireEvent.mouseDown(dialog())
+    fireEvent.click(dialog())
+    expect(screen.getByText(/discard unsaved changes/i)).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('closes a clean editor on a backdrop click with a block selected', () => {
+    const { onClose } = setup()
+    fireEvent.pointerDown(frames()[0])
+    fireEvent.mouseDown(dialog())
+    fireEvent.click(dialog())
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('Escape in the Save as form closes only the form', async () => {
+    const { onClose } = setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    expect(screen.getByLabelText('New layout name')).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByLabelText('New layout name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save as…' })).toHaveFocus()
+    // The block is still selected and nothing was asked or closed.
+    expect(screen.getByLabelText('Text')).toBeInTheDocument()
+    expect(screen.queryByText(/discard unsaved changes/i)).not.toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('Escape in the delete confirmation closes only the confirmation', async () => {
+    const { hook, onClose, rerender } = setup()
+    act(() => {
+      hook.result.current.saveLayout({ ...classicLayout(geometry), id: 'saved', name: 'Saved' })
+    })
+    rerender()
+    await userEvent.selectOptions(screen.getByLabelText('Layout'), 'saved')
+    rerender()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    expect(screen.getByRole('button', { name: 'Keep it' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog', { name: 'Delete layout' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete layout' })).toHaveFocus()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('saves over an existing layout and leaves nothing to reset', async () => {
+    const { hook, rerender } = setup()
+    act(() => {
+      hook.result.current.saveLayout({ ...classicLayout(geometry), id: 'saved', name: 'Saved' })
+    })
+    rerender()
+    await userEvent.selectOptions(screen.getByLabelText('Layout'), 'saved')
+    rerender()
+    const blocks = hook.result.current.layouts[0].blocks.length
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(hook.result.current.layouts).toHaveLength(1)
+    expect(hook.result.current.layouts[0].blocks).toHaveLength(blocks + 1)
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled()
+  })
+
+  it('offers neither Save nor Delete on Classic', () => {
+    setup()
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete layout' })).not.toBeInTheDocument()
+  })
+
+  it('makes the side columns inert while the PDF preview shows', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId])
+    expect(dialog().querySelectorAll('[inert]')).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    expect(dialog().querySelectorAll('[inert]')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Back to editor' }))
+    expect(dialog().querySelectorAll('[inert]')).toHaveLength(0)
+  })
+
+  it('clears the success notice once the draft changes', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    expect(screen.getByRole('status')).toHaveTextContent(/Saved My layout\./)
+    await userEvent.click(palette('Free text'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
