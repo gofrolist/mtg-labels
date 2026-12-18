@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
+import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
@@ -14,17 +15,6 @@ import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 const LabelLayoutEditor = lazy(() =>
   import('../LabelLayoutEditor/LabelLayoutEditor').then(m => ({ default: m.LabelLayoutEditor }))
 )
-
-/** The label previewed when the app has no sets yet: a long name shows the fitting rules. */
-// eslint-disable-next-line react-refresh/only-export-components -- a constant tied to this picker
-export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
-  item: {
-    name: 'Duskmourn: House of Horror',
-    code: 'dsk',
-    released_at: '2024-09-27',
-    set_type: 'expansion',
-  },
-}
 
 /** What every label is scaled to fit: as tall as the two rows of controls beside it. A wide
  * label also shrinks to its column. */
