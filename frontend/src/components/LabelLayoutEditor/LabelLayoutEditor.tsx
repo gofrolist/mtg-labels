@@ -11,7 +11,7 @@ import {
 } from '../../types/labelLayout'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { fitLayout } from '../../utils/layoutEngine/pins'
+import { fitLayout } from '../../utils/layoutEngine/fitLayout'
 import {
   LAYOUT_BOUNDS,
   layoutNameError,

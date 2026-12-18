@@ -307,3 +307,29 @@ def test_a_block_pinned_off_the_label_does_not_print():
     assert plan_label(layout, 100, H, {}, {"mana_symbol": (10, 10)}) == []
     [op] = plan_label(layout, W, H, {}, {"mana_symbol": (10, 10)})
     assert isinstance(op, IconOp)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"y": 0, "h": 0.6, "valign": "bottom"},
+        {"y": 0, "h": 0.6, "valign": "middle"},
+        {"y": 0.4, "h": 0.6, "valign": "top", "pinY": "bottom"},
+    ],
+)
+def test_cutting_a_box_to_the_label_does_not_move_its_text(overrides):
+    layout = _layout(_text(**overrides))
+    [full] = plan_label(layout, W, H, {"code": "DSK"}, {})
+    [cut] = plan_label(layout, W, 50, {"code": "DSK"}, {})
+    assert isinstance(full, TextOp) and isinstance(cut, TextOp)
+    moved = 50 - H if overrides.get("pinY") == "bottom" else 0
+    assert cut.baseline == pytest.approx(full.baseline + moved)
+
+
+def test_text_sized_to_its_box_is_aligned_in_the_cut_box():
+    layout = _layout(_text(y=0, h=1, valign="middle", overflow="fit", size=72, minSize=4))
+    [op] = plan_label(layout, W, 30, {"code": "DSK"}, {})
+    assert isinstance(op, TextOp)
+    metrics = font_metrics(FONT)
+    middle = op.baseline - (metrics.ascent + metrics.descent) * op.size / 2
+    assert middle == pytest.approx(15)

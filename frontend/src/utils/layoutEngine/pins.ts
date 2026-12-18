@@ -3,7 +3,7 @@
  * distance from the edges it is pinned to. Twin of `resolve_box` in the
  * backend's planner. Free of the width table, so the app's main chunk may use it.
  */
-import type { Block, LabelLayout, PinX, PinY } from '../../types/labelLayout'
+import type { Block, LabelLayout, PinX, PinY, TextBlock } from '../../types/labelLayout'
 
 /** A box in label-local points, origin top-left, y down. */
 export interface Rect {
@@ -14,7 +14,7 @@ export interface Rect {
 }
 
 // A box cut down to this many points or less holds nothing printable.
-const MIN_BOX = 1e-6
+export const MIN_BOX = 1e-6
 
 function pinned(start: number, size: number, pin: PinX | PinY, grow: number): [number, number] {
   if (pin === 'right' || pin === 'bottom') return [start + grow, size]
@@ -38,6 +38,21 @@ export function resolveBox(
   const bottom = Math.min(y + h, height)
   if (right - left <= MIN_BOX || bottom - top <= MIN_BOX) return null
   return { x: left, y: top, w: right - left, h: bottom - top }
+}
+
+/**
+ * The [y, height] a text block's text is aligned in on a label `height` tall: its box before it
+ * was cut to the label, so that a cut doesn't move the text. Text sized to its box's height
+ * ("fit", "wrap") is aligned in the cut box instead.
+ */
+export function alignSpan(
+  block: TextBlock,
+  box: Rect,
+  layout: LabelLayout,
+  height: number
+): [number, number] {
+  if (block.overflow === 'fit' || block.overflow === 'wrap') return [box.y, box.h]
+  return pinned(block.y, block.h, block.pinY, height - layout.height)
 }
 
 // A box this much (a fraction of the label) nearer one edge than the other is pinned to it.
@@ -66,17 +81,4 @@ export function guessPins(box: Rect, width: number, height: number): { pinX: Pin
   const pinY: PinY =
     box.h > (height * 3) / 4 ? 'stretch' : bottom < top - height * NEARER ? 'bottom' : 'top'
   return { pinX, pinY }
-}
-
-/**
- * The layout redrawn on a `width` × `height` label: each block where it prints
- * there, pins kept. A block left with no room there is dropped.
- */
-export function fitLayout(layout: LabelLayout, width: number, height: number): LabelLayout {
-  if (layout.width === width && layout.height === height) return layout
-  const blocks = layout.blocks.flatMap(block => {
-    const box = resolveBox(block, layout, width, height)
-    return box ? [{ ...block, ...box }] : []
-  })
-  return { ...layout, width, height, blocks }
 }

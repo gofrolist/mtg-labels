@@ -191,3 +191,18 @@ def test_a_copy_prints_on_another_template_as_classic_does():
             assert (mine.x, mine.y, mine.w) == pytest.approx(
                 (theirs.x, theirs.y, theirs.w), abs=0.1
             )
+
+
+def test_a_copys_letter_stays_centred_on_the_symbol_on_a_short_label():
+    """At the shortest label the rows print on, the letter's box is not cut either."""
+    layout = classic_layout(LABEL_TEMPLATES["avery5160"])
+    values = {"short_name": "Duskmourn", "code": "DSK", "letter": "A"}
+    icons = {"set_symbol": (10.0, 10.0)}
+    letter_box, symbol_box = _block(layout, "letter"), _block(layout, "set-symbol")
+    assert letter_box.h == pytest.approx(symbol_box.h)
+    assert letter_box.y + letter_box.h <= symbol_box.y + symbol_box.h
+    ops = {op.block_id: op for op in plan_label(layout, 189, 36.5, values, icons)}
+    letter, symbol = ops["letter"], ops["set-symbol"]
+    assert isinstance(letter, TextOp) and isinstance(symbol, IconOp)
+    capitals_middle = letter.baseline - font_metrics(letter.font).cap_height * letter.size / 2
+    assert capitals_middle == pytest.approx(symbol.y + symbol.h / 2, abs=0.01)

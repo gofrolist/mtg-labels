@@ -229,29 +229,27 @@ def _classic_blocks(
     # symbol, its capitals centred on the symbol row. Its box starts a gap after
     # the text start, past the mana symbol wherever one can print on set labels,
     # so one block serves labels with and without it; overflow "hide" drops the
-    # letter where that room is too narrow for it.
+    # letter where that room is too narrow for it. The box is centred on the
+    # letter and no taller than the symbol row (the letter's own line is taller:
+    # it would reach the label's edges), so a shorter label needn't cut it.
     letter_size = max(4.0, letter_font_size(height))
     letter_baseline = (symbol_top + symbol_bottom) / 2 + title.cap_height * letter_size / 2
-    letter_vertical = span_y(
-        letter_baseline - title.ascent * letter_size,
-        letter_baseline - title.descent * letter_size,
-        "bottom",
-    )
+    letter_middle = letter_baseline - (title.ascent + title.descent) * letter_size / 2
+    letter_half = min(symbol_h / 2, letter_middle, height - letter_middle)
     x0 = (mana_room if mana_on_sets else margin_x) + gap
-    if letter_vertical is not None and x0 < symbol_area_start:
-        y, h, valign = letter_vertical
+    if letter_half * 2 >= _MIN_FRACTION * height and x0 < symbol_area_start:
         blocks.append(
             TextBlock(
                 type="text",
                 id="letter",
                 x=x0,
-                y=y,
+                y=letter_middle - letter_half,
                 w=symbol_area_start - x0,
-                h=h,
+                h=letter_half * 2,
                 # From past the mana symbol to before the set symbol.
                 pin_x="stretch",
                 align="right",
-                valign=valign,
+                valign="middle",
                 text="{letter}",
                 font=TITLE_FONT,
                 size=letter_size,

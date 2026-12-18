@@ -14,7 +14,7 @@ import type {
   TextOp,
 } from '../../types/labelLayout'
 import { fontMetrics } from './fonts'
-import { resolveBox, type Rect } from './pins'
+import { alignSpan, resolveBox, type Rect } from './pins'
 import { isTextField, parseTemplate, resolveTemplate, type Token } from './template'
 import { fitText } from './textFit'
 
@@ -53,7 +53,14 @@ export function planLabel(
       rects = [box]
     } else {
       const obstacles = block.avoid ? drawnAbove : []
-      ;[ops, rects] = placeText(block, box, values, obstacles, layout.gap)
+      ;[ops, rects] = placeText(
+        block,
+        box,
+        alignSpan(block, box, layout, height),
+        values,
+        obstacles,
+        layout.gap
+      )
       if (ops.length === 0) continue
     }
     planned.set(index, ops)
@@ -136,6 +143,7 @@ function parsed(template: string): (string | Token)[] {
 function placeText(
   block: TextBlock,
   box: Rect,
+  [alignY, alignH]: Span,
   values: LabelValues,
   obstacles: Rect[],
   gap: number
@@ -172,7 +180,7 @@ function placeText(
   const step = size * block.lineHeight
   const lineBox = (metrics.ascent - metrics.descent) * size
   const blockH = (fitted.lines.length - 1) * step + lineBox
-  const top = aligned(box.y, box.h, blockH, block.valign)
+  const top = aligned(alignY, alignH, blockH, block.valign)
 
   const ops: TextOp[] = []
   const rects: Rect[] = []

@@ -287,9 +287,19 @@ def _op_json(op: TextOp | IconOp) -> dict:
 
 def planner_cases() -> list[dict]:
     cases: list[dict] = []
-    for template_id, template in _templates().items():
-        width, height = template["label_width"], template["label_height"]
-        layouts = [("classic", classic_layout(template)), ("features", _FEATURE_LAYOUT)]
+    labels = [
+        (
+            template_id,
+            template["label_width"],
+            template["label_height"],
+            [("classic", classic_layout(template)), ("features", _FEATURE_LAYOUT)],
+        )
+        for template_id, template in _templates().items()
+    ]
+    # Shorter than the label the layouts were drawn on, so boxes are cut to it.
+    copy = classic_layout(_templates()["avery5160"])
+    labels.append(("short", 180.0, 36.5, [("classic-copy", copy), ("features", _FEATURE_LAYOUT)]))
+    for template_id, width, height, layouts in labels:
         for layout_name, layout in layouts:
             for item_name, values in _ITEMS.items():
                 icons = _icons(item_name)

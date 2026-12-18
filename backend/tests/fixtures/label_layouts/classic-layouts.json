@@ -196,7 +196,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -209,10 +209,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -418,7 +418,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -431,10 +431,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -640,7 +640,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -653,10 +653,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -862,7 +862,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -875,10 +875,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -1084,7 +1084,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1097,10 +1097,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -1306,7 +1306,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1319,10 +1319,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -1533,7 +1533,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1546,10 +1546,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -1755,7 +1755,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1768,10 +1768,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,

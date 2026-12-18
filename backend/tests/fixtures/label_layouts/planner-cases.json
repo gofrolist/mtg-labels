@@ -207,7 +207,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -220,10 +220,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -490,7 +490,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -503,10 +503,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -773,7 +773,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -786,10 +786,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -1057,7 +1057,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1070,10 +1070,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -1347,7 +1347,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1360,10 +1360,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -1614,7 +1614,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 44.639500000000005,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -1627,10 +1627,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 101.02300000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 6.861000000000008
     }
    ],
    "gap": 5.0,
@@ -3003,7 +3003,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -3016,10 +3016,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -3286,7 +3286,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -3299,10 +3299,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -3569,7 +3569,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -3582,10 +3582,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -3853,7 +3853,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -3866,10 +3866,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -4143,7 +4143,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -4156,10 +4156,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -4410,7 +4410,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.9765,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -4423,10 +4423,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 0.0
+     "y": 2.5880000000000045
     }
    ],
    "gap": 5.0,
@@ -5799,7 +5799,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -5812,10 +5812,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -6082,7 +6082,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -6095,10 +6095,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -6365,7 +6365,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -6378,10 +6378,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -6649,7 +6649,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -6662,10 +6662,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -6939,7 +6939,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -6952,10 +6952,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -7206,7 +7206,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 47.0565,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -7219,10 +7219,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 6.668000000000005
     }
    ],
    "gap": 5.0,
@@ -8595,7 +8595,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -8608,10 +8608,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -8878,7 +8878,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -8891,10 +8891,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -9161,7 +9161,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -9174,10 +9174,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -9445,7 +9445,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -9458,10 +9458,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -9735,7 +9735,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -9748,10 +9748,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -10002,7 +10002,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 42.363625,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -10015,10 +10015,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 5.319187500000007
     }
    ],
    "gap": 5.0,
@@ -11391,7 +11391,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -11404,10 +11404,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -11674,7 +11674,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -11687,10 +11687,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -11957,7 +11957,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -11970,10 +11970,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -12241,7 +12241,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -12254,10 +12254,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -12308,7 +12308,7 @@
     "y": 5.223
    },
    {
-    "baseline": 31.9427,
+    "baseline": 31.9428,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
@@ -12531,7 +12531,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -12544,10 +12544,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -12798,7 +12798,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 43.341249999999995,
+     "h": 28.576999999999995,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -12811,10 +12811,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 0.0
+     "y": 4.094625000000002
     }
    ],
    "gap": 5.0,
@@ -14187,7 +14187,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -14200,10 +14200,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -14470,7 +14470,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -14483,10 +14483,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -14753,7 +14753,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -14766,10 +14766,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -15037,7 +15037,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -15050,10 +15050,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -15327,7 +15327,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -15340,10 +15340,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -15594,7 +15594,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 31.319999999999997,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -15607,10 +15607,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 4.043500000000005
+     "y": 5.4150000000000045
     }
    ],
    "gap": 5.0,
@@ -17006,7 +17006,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -17019,10 +17019,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -17284,7 +17284,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -17297,10 +17297,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -17562,7 +17562,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -17575,10 +17575,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -17841,7 +17841,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -17854,10 +17854,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -18117,7 +18117,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -18130,10 +18130,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -18389,7 +18389,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 26.099999999999998,
+     "h": 28.576999999999998,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -18402,10 +18402,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 5.571500000000004
+     "y": 4.3330000000000055
     }
    ],
    "gap": 3.0,
@@ -19724,7 +19724,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -19737,10 +19737,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -20007,7 +20007,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -20020,10 +20020,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -20290,7 +20290,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -20303,10 +20303,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -20574,7 +20574,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -20587,10 +20587,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -20864,7 +20864,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -20877,10 +20877,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -21131,7 +21131,7 @@
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
-     "h": 46.331500000000005,
+     "h": 28.577,
      "id": "letter",
      "lineHeight": 1.2,
      "locked": false,
@@ -21144,10 +21144,10 @@
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
-     "valign": "bottom",
+     "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 0.0
+     "y": 5.943000000000007
     }
    ],
    "gap": 5.0,
@@ -22311,5 +22311,2783 @@
    "color": "Multicolor"
   },
   "width": 250
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/plain",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "DSK - September 2024",
+    "x": 40.777
+   },
+   {
+    "blockId": "set-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "set_symbol",
+    "w": 28.577,
+    "x": 143.5115,
+    "y": 7.923
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "mana_symbol",
+    "w": 28.577,
+    "x": 7.2,
+    "y": 7.923
+   }
+  ],
+  "values": {
+   "code": "DSK",
+   "name": "Duskmourn",
+   "released": "2024-09-27",
+   "short_name": "Duskmourn"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/long",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "The Extremely Lon...",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "XLN - September 2017",
+    "x": 40.777
+   },
+   {
+    "blockId": "set-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "set_symbol",
+    "w": 28.577,
+    "x": 143.5115,
+    "y": 7.923
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "mana_symbol",
+    "w": 28.577,
+    "x": 7.2,
+    "y": 7.923
+   }
+  ],
+  "values": {
+   "code": "XLN",
+   "name": "The Extremely Long Fictional Set Name Of Testing",
+   "released": "2017-09-29",
+   "short_name": "The Extremely Long Fictional S..."
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/rarity",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Duskmourn",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle-rarity",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "DSK - Rare",
+    "x": 40.777
+   },
+   {
+    "blockId": "set-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "set_symbol",
+    "w": 28.577,
+    "x": 143.5115,
+    "y": 7.923
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "mana_symbol",
+    "w": 28.577,
+    "x": 7.2,
+    "y": 7.923
+   }
+  ],
+  "values": {
+   "code": "DSK",
+   "rarity": "Rare",
+   "rarity_code": "R",
+   "released": "2024-09-27",
+   "short_name": "Duskmourn"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/letter-divider",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Wilds of ...",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle-divider",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Blue - Insta...",
+    "x": 40.777
+   },
+   {
+    "blockId": "set-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "set_symbol",
+    "w": 28.577,
+    "x": 143.5115,
+    "y": 7.923
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "mana_symbol",
+    "w": 28.577,
+    "x": 7.2,
+    "y": 7.923
+   },
+   {
+    "baseline": 33.9115,
+    "blockId": "letter",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 36.0,
+    "text": "W",
+    "x": 101.08
+   }
+  ],
+  "values": {
+   "code": "WOE",
+   "divider_color": "Blue",
+   "divider_type": "Instant",
+   "letter": "W",
+   "released": "2023-09-08",
+   "short_name": "Wilds of Eldraine"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/types",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title-type",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Creature",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle-type",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "White",
+    "x": 40.777
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 2.8577,
+    "source": "mana_symbol",
+    "w": 28.577,
+    "x": 7.2,
+    "y": 7.923
+   }
+  ],
+  "values": {
+   "card_type": "Creature",
+   "color": "White"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    40.5,
+    75.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{short_name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 14.354999999999997,
+     "id": "title-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 11.0,
+     "text": "{card_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} - {released:MMM yyyy}",
+      "{code} - {released:yyyy}"
+     ],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": false
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {released:MMMM yyyy}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-rarity",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [
+      {
+       "field": "rarity",
+       "present": true
+      },
+      {
+       "field": "divider_type",
+       "present": false
+      }
+     ],
+     "size": 10.0,
+     "text": "{code} - {rarity}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-divider",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{divider_color} - {divider_type}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 139.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "SourceSansProRegular",
+     "h": 10.0,
+     "id": "subtitle-type",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "truncate",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{color}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 174.60000000000002,
+     "x": 7.2,
+     "y": 26.5
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "set-symbol",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 30.0,
+     "x": 151.8,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "center",
+     "h": 28.576999999999998,
+     "id": "mana-symbol",
+     "locked": false,
+     "pinX": "left",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "mana_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.577,
+     "x": 7.2,
+     "y": 7.923000000000002
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "EBGaramondBold",
+     "h": 28.576999999999998,
+     "id": "letter",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 36.0,
+     "text": "{letter}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 101.02300000000001,
+     "x": 45.777,
+     "y": 6.861000000000008
+    }
+   ],
+   "gap": 5.0,
+   "height": 72.0,
+   "id": "classic",
+   "name": "Classic",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/classic-copy/types-multicolor",
+  "ops": [
+   {
+    "baseline": 19.0,
+    "blockId": "title-type",
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 11.0,
+    "text": "Planeswalker",
+    "x": 40.777
+   },
+   {
+    "baseline": 34.0,
+    "blockId": "subtitle-type",
+    "font": "SourceSansProRegular",
+    "kind": "text",
+    "size": 10.0,
+    "text": "Multicolor",
+    "x": 40.777
+   },
+   {
+    "blockId": "mana-symbol",
+    "h": 28.577,
+    "kind": "icon",
+    "scale": 0.381,
+    "source": "mana_symbol",
+    "w": 15.4316,
+    "x": 13.7727,
+    "y": 7.923
+   }
+  ],
+  "values": {
+   "card_type": "Planeswalker",
+   "color": "Multicolor"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/plain",
+  "ops": [
+   {
+    "baseline": 9.272,
+    "blockId": "shrink",
+    "font": "CinzelBold",
+    "kind": "text",
+    "size": 9.5,
+    "text": "DUSKMOURN",
+    "x": 45.152
+   },
+   {
+    "baseline": 16.15,
+    "blockId": "date",
+    "font": "JetBrainsMonoRegular",
+    "kind": "text",
+    "size": 7.0,
+    "text": "27.09.2024 DSK",
+    "x": 121.2
+   },
+   {
+    "baseline": 12.042,
+    "blockId": "hide",
+    "font": "SourceSans3Bold",
+    "kind": "text",
+    "size": 8.0,
+    "text": "Duskmourn",
+    "x": 0.0
+   },
+   {
+    "blockId": "icon",
+    "h": 28.35,
+    "kind": "icon",
+    "scale": 2.835,
+    "source": "set_symbol",
+    "w": 28.35,
+    "x": 151.65,
+    "y": 0.225
+   }
+  ],
+  "values": {
+   "code": "DSK",
+   "name": "Duskmourn",
+   "released": "2024-09-27",
+   "short_name": "Duskmourn"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/long",
+  "ops": [
+   {
+    "baseline": 5.856,
+    "blockId": "shrink",
+    "font": "CinzelBold",
+    "kind": "text",
+    "size": 6.0,
+    "text": "THE EXTREMELY LONG ...",
+    "x": 36.496
+   },
+   {
+    "baseline": 16.15,
+    "blockId": "date",
+    "font": "JetBrainsMonoRegular",
+    "kind": "text",
+    "size": 7.0,
+    "text": "29.09.2017 XLN",
+    "x": 121.2
+   },
+   {
+    "baseline": 12.042,
+    "blockId": "hide",
+    "font": "SourceSans3Bold",
+    "kind": "text",
+    "size": 8.0,
+    "text": "XLN 2017",
+    "x": 0.0
+   },
+   {
+    "blockId": "icon",
+    "h": 28.35,
+    "kind": "icon",
+    "scale": 2.835,
+    "source": "set_symbol",
+    "w": 28.35,
+    "x": 151.65,
+    "y": 0.225
+   }
+  ],
+  "values": {
+   "code": "XLN",
+   "name": "The Extremely Long Fictional Set Name Of Testing",
+   "released": "2017-09-29",
+   "short_name": "The Extremely Long Fictional S..."
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/rarity",
+  "ops": [
+   {
+    "baseline": 34.91,
+    "blockId": "fit",
+    "font": "OswaldRegular",
+    "kind": "text",
+    "size": 5.0,
+    "text": "R",
+    "x": 150.3525
+   },
+   {
+    "baseline": 16.15,
+    "blockId": "date",
+    "font": "JetBrainsMonoRegular",
+    "kind": "text",
+    "size": 7.0,
+    "text": "27.09.2024 DSK",
+    "x": 121.2
+   },
+   {
+    "blockId": "icon",
+    "h": 28.35,
+    "kind": "icon",
+    "scale": 2.835,
+    "source": "set_symbol",
+    "w": 28.35,
+    "x": 151.65,
+    "y": 0.225
+   }
+  ],
+  "values": {
+   "code": "DSK",
+   "rarity": "Rare",
+   "rarity_code": "R",
+   "released": "2024-09-27",
+   "short_name": "Duskmourn"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ],
+   "set_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/letter-divider",
+  "ops": [
+   {
+    "baseline": 16.15,
+    "blockId": "date",
+    "font": "JetBrainsMonoRegular",
+    "kind": "text",
+    "size": 7.0,
+    "text": "08.09.2023 WOE",
+    "x": 121.2
+   },
+   {
+    "blockId": "icon",
+    "h": 28.35,
+    "kind": "icon",
+    "scale": 2.835,
+    "source": "set_symbol",
+    "w": 28.35,
+    "x": 151.65,
+    "y": 0.225
+   }
+  ],
+  "values": {
+   "code": "WOE",
+   "divider_color": "Blue",
+   "divider_type": "Instant",
+   "letter": "W",
+   "released": "2023-09-08",
+   "short_name": "Wilds of Eldraine"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    10.0,
+    10.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/types",
+  "ops": [],
+  "values": {
+   "card_type": "Creature",
+   "color": "White"
+  },
+  "width": 180.0
+ },
+ {
+  "height": 36.5,
+  "iconSizes": {
+   "mana_symbol": [
+    40.5,
+    75.0
+   ]
+  },
+  "layout": {
+   "blocks": [
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "EBGaramondRegular",
+     "h": 36.0,
+     "id": "wrap",
+     "lineHeight": 1.1,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "wrap",
+     "pinX": "left",
+     "pinY": "bottom",
+     "showWhen": [],
+     "size": 9.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 113.4,
+     "x": 0.0,
+     "y": 36.0
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "CinzelBold",
+     "h": 21.6,
+     "id": "shrink",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 6.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "top",
+     "showWhen": [],
+     "size": 14.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": true,
+     "valign": "top",
+     "w": 132.3,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "align": "center",
+     "avoid": true,
+     "fallbacks": [],
+     "font": "OswaldRegular",
+     "h": 43.2,
+     "id": "fit",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "fit",
+     "pinX": "right",
+     "pinY": "stretch",
+     "showWhen": [],
+     "size": 10.0,
+     "text": "{rarity_code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "middle",
+     "w": 56.7,
+     "x": 132.3,
+     "y": 28.8
+    },
+    {
+     "align": "right",
+     "avoid": false,
+     "fallbacks": [],
+     "font": "JetBrainsMonoRegular",
+     "h": 14.4,
+     "id": "date",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "shrink",
+     "pinX": "stretch",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 7.0,
+     "text": "{released:dd.MM.yyyy} {code}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "bottom",
+     "w": 132.3,
+     "x": 56.7,
+     "y": 21.6
+    },
+    {
+     "align": "left",
+     "avoid": true,
+     "fallbacks": [
+      "{code} {released:yyyy}"
+     ],
+     "font": "SourceSans3Bold",
+     "h": 14.4,
+     "id": "hide",
+     "lineHeight": 1.2,
+     "locked": false,
+     "minSize": 4.0,
+     "overflow": "hide",
+     "pinX": "center",
+     "pinY": "middle",
+     "showWhen": [],
+     "size": 8.0,
+     "text": "{name}",
+     "type": "text",
+     "uppercase": false,
+     "valign": "top",
+     "w": 66.15,
+     "x": 0.0,
+     "y": 21.6
+    },
+    {
+     "align": "center",
+     "h": 28.8,
+     "id": "icon",
+     "locked": false,
+     "pinX": "right",
+     "pinY": "top",
+     "showWhen": [],
+     "source": "set_symbol",
+     "type": "icon",
+     "valign": "middle",
+     "w": 28.35,
+     "x": 160.65,
+     "y": 0.0
+    }
+   ],
+   "gap": 4.0,
+   "height": 72.0,
+   "id": "features",
+   "name": "Features",
+   "version": 2,
+   "width": 189.0
+  },
+  "name": "short/features/types-multicolor",
+  "ops": [],
+  "values": {
+   "card_type": "Planeswalker",
+   "color": "Multicolor"
+  },
+  "width": 180.0
  }
 ]

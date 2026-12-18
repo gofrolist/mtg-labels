@@ -48,7 +48,9 @@ interface BlockBase {
   h: number // pt, > 0
   // On a label of another size (Δ = new size − drawn size): left/top keep x/y; right/bottom
   // move by Δ; center/middle move by Δ/2; stretch keeps x/y and grows w/h by Δ. The box is then
-  // cut to the label; a block left with no room doesn't print. Defaults: left, top.
+  // cut to the label; a block left with no room doesn't print. A cut doesn't move text: it is
+  // aligned vertically in the uncut box, except text sized to its box ("fit", "wrap").
+  // Defaults: left, top.
   pinX?: 'left' | 'center' | 'right' | 'stretch'
   pinY?: 'top' | 'middle' | 'bottom' | 'stretch'
   align: 'left' | 'center' | 'right'
@@ -239,10 +241,10 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    width plus the gap right of the margin. Omitted on templates too narrow for it, as today (or
    shown on the Types tab only, where there's no set symbol and so more room).
 9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, overflow
-   `hide`, right-aligned in a box from (text start + gap) to (symbol area − gap),
-   bottom-aligned so its cap top lines up with line 1's. Text start is the left margin; where
-   the mana symbol prints on set labels it is after the symbol, so there are two letter blocks,
-   `showWhen` `mana_symbol` empty / present. The letter prints exactly when today's renderer
+   `hide`, right-aligned in a box from (text start + gap) to a gap before the set symbol, its
+   capitals centred on the symbol row. Text start is past the mana symbol wherever one can print
+   on set labels, else the left margin, so one block serves both. The box is centred on the
+   letter and no taller than the symbol row, so a shorter label needn't cut it. The letter prints exactly when today's renderer
    prints it: when it fits with a gap on both sides (today: strictly narrower than that room;
    Classic also prints it at exactly that width — a tie nobody will see).
 

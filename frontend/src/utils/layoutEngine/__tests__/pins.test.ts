@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { fitLayout, guessPins, resolveBox } from '../pins'
-import { iconBlock, layoutOf } from '../../../components/LabelLayoutEditor/testLayouts'
+import { fitLayout } from '../fitLayout'
+import { guessPins, resolveBox } from '../pins'
+import { planLabel } from '../planner'
+import { iconBlock, layoutOf, textBlock } from '../../../components/LabelLayoutEditor/testLayouts'
 import type { PinX, PinY } from '../../../types/labelLayout'
 
 // Drawn at x 20-60, y 10-30 on 100 × 100; resolved on 160 × 80 (60 wider, 20 shorter).
@@ -58,5 +60,26 @@ describe('fitLayout', () => {
     expect(fitted).toMatchObject({ width: 60, height: 100 })
     expect(fitted.blocks.map(b => [b.id, b.x])).toEqual([['kept', 40]])
     expect(fitLayout(layout, 100, 100)).toBe(layout)
+  })
+
+  it.each([
+    { y: 0, h: 65, valign: 'bottom' },
+    { y: 0, h: 65, valign: 'middle' },
+    { y: 0, h: 65, valign: 'top' },
+    { y: 35, h: 65, valign: 'top', pinY: 'bottom' },
+  ] as const)('keeps the text where it prints when it cuts its box: %j', overrides => {
+    const layout = layoutOf([
+      textBlock({ text: 'A', x: 0, w: 100, size: 20, overflow: 'hide', ...overrides }),
+    ])
+    const fitted = fitLayout(layout, 100, 60)
+    const [block] = fitted.blocks
+    expect(block.y).toBeGreaterThanOrEqual(0)
+    expect(block.y + block.h).toBeLessThanOrEqual(60 + 1e-9)
+    const baseline = (l: typeof layout) => {
+      const [op] = planLabel(l, 100, 60, {}, {})
+      if (op.kind !== 'text') throw new Error('expected text')
+      return op.baseline
+    }
+    expect(baseline(fitted)).toBeCloseTo(baseline(layout), 9)
   })
 })

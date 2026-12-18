@@ -227,28 +227,26 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   // symbol, its capitals centred on the symbol row. Its box starts a gap after
   // the text start, past the mana symbol wherever one can print on set labels,
   // so one block serves labels with and without it; overflow "hide" drops the
-  // letter where that room is too narrow for it.
+  // letter where that room is too narrow for it. The box is centred on the letter
+  // and no taller than the symbol row (the letter's own line is taller: it would
+  // reach the label's edges), so a shorter label needn't cut it.
   const letterSize = Math.max(4, letterFontSize(height))
   const letterBaseline = (symbolTop + symbolBottom) / 2 + (title.capHeight * letterSize) / 2
-  const letterVertical = spanY(
-    letterBaseline - title.ascent * letterSize,
-    letterBaseline - title.descent * letterSize,
-    'bottom'
-  )
+  const letterMiddle = letterBaseline - ((title.ascent + title.descent) * letterSize) / 2
+  const letterHalf = Math.min(symbolH / 2, letterMiddle, height - letterMiddle)
   const letterX = (manaOnSets ? manaRoom : marginX) + gap
-  if (letterVertical !== null && letterX < symbolAreaStart) {
-    const [y, h, valign] = letterVertical
+  if (letterHalf * 2 >= MIN_FRACTION * height && letterX < symbolAreaStart) {
     blocks.push(
       textBlock({
         id: 'letter',
         x: letterX,
-        y,
+        y: letterMiddle - letterHalf,
         w: symbolAreaStart - letterX,
-        h,
+        h: letterHalf * 2,
         // From past the mana symbol to before the set symbol.
         pinX: 'stretch',
         align: 'right',
-        valign,
+        valign: 'middle',
         text: '{letter}',
         font: TITLE_FONT,
         size: letterSize,

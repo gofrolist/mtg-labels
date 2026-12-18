@@ -92,6 +92,19 @@ def resolve_box(
     return Rect(left, top, right - left, bottom - top)
 
 
+def _align_span(
+    block: TextBlock, box: Rect, layout: LabelLayout, height: float
+) -> tuple[float, float]:
+    """The (y, height) the block's text is aligned in on a label ``height`` tall.
+
+    Its box before it was cut to the label, so that a cut doesn't move the text.
+    Text sized to its box's height ("fit", "wrap") is aligned in the cut box.
+    """
+    if block.overflow in ("fit", "wrap"):
+        return box.y, box.h
+    return _pinned(block.y, block.h, block.pin_y, height - layout.height)
+
+
 def plan_label(
     layout: LabelLayout,
     width: float,
@@ -122,7 +135,8 @@ def plan_label(
             rects = [box]
         else:
             obstacles = drawn_above if block.avoid else []
-            ops, rects = _place_text(block, box, values, obstacles, layout.gap)
+            align_in = _align_span(block, box, layout, height)
+            ops, rects = _place_text(block, box, align_in, values, obstacles, layout.gap)
             if not ops:
                 continue
         planned[index] = ops
@@ -196,10 +210,15 @@ def _parsed(template: str) -> list[str | Token]:
 def _place_text(
     block: TextBlock,
     box: Rect,
+    align_in: tuple[float, float],
     values: Mapping[str, str],
     obstacles: list[Rect],
     gap: float,
 ) -> tuple[list[Op], list[Rect]]:
+    """The text's draw operations and the rectangles its lines take up.
+
+    ``align_in`` is the (y, height) it is aligned in vertically (``_align_span``).
+    """
     values = dict(values)
     main = resolve_template(_parsed(block.text), values, MAX_RESOLVED_TEXT_LENGTH)
     if main is None:
@@ -232,7 +251,7 @@ def _place_text(
     step = size * block.line_height
     line_box = (metrics.ascent - metrics.descent) * size
     block_h = (len(fitted.lines) - 1) * step + line_box
-    top = _aligned(box.y, box.h, block_h, block.valign)
+    top = _aligned(*align_in, block_h, block.valign)
 
     ops: list[Op] = []
     rects: list[Rect] = []
