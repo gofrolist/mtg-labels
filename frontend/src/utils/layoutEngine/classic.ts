@@ -23,7 +23,7 @@ const FONT_SIZE_ROW2 = 10
 const SET_SYMBOL_MAX_WIDTH = 30
 const LETTER_FONT_SIZE = 36
 // The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
-const LETTER_BOX_WIDTH = 44
+const LETTER_BOX_WIDTH = 36.8
 const LETTER_MIN_SIZE = 18
 const LETTER_MIN_ROOM = 18.5 // the widest letter, W, at that size
 const TITLE_FONT: FontId = 'EBGaramondBold'
@@ -223,13 +223,13 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
     )
   }
 
-  // Divider letter (sets view only): right-aligned a gap before the set
-  // symbol, in a box as tall as the symbol's and level with it. The box is wide
-  // enough for any letter, but starts no further left than a gap after the text
-  // start (past the mana symbol wherever one can print on set labels), so one
-  // block serves labels with and without it. A letter too big for its room shrinks
-  // (the tail of a Q on a short label, a W on a narrow one); where not even
-  // its smallest size would have room, there is none.
+  // Divider letter (sets view only): centred in a box a gap before the set symbol,
+  // so that letters line up down a sheet. The box is as tall as the symbol's and
+  // level with it, and wide enough for any letter, but starts no further left than
+  // a gap after the text start (past the mana symbol wherever one can print on set
+  // labels), so one block serves labels with and without it. A letter too big for
+  // its room shrinks (the tail of a Q on a short label, a W on a narrow one); where
+  // not even its smallest size would have room, there is none.
   const rowMiddle = (symbolTop + symbolBottom) / 2
   const letterHalf = Math.min(symbolH / 2, rowMiddle, height - rowMiddle)
   const letterStart = (manaOnSets ? manaRoom : marginX) + gap
@@ -243,7 +243,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
         w: symbolAreaStart - letterX,
         h: letterHalf * 2,
         pinX: 'right',
-        align: 'right',
+        align: 'center',
         valign: 'middle',
         text: '{letter}',
         font: TITLE_FONT,

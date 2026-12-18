@@ -203,7 +203,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -221,8 +221,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -492,7 +492,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -510,8 +510,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -781,7 +781,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -799,8 +799,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -1071,7 +1071,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -1089,8 +1089,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -1154,7 +1154,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 110.08
+    "x": 110.04
    }
   ],
   "values": {
@@ -1371,7 +1371,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -1389,8 +1389,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -1415,7 +1415,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eldr...",
+    "text": "Wilds of Eld...",
     "x": 40.777
    },
    {
@@ -1454,7 +1454,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 119.44
+    "x": 114.72
    }
   ],
   "values": {
@@ -1665,7 +1665,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -1683,8 +1683,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -1938,7 +1938,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -1956,8 +1956,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -2215,7 +2215,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -2233,8 +2233,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -2504,7 +2504,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -2522,8 +2522,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -2793,7 +2793,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -2811,8 +2811,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -3083,7 +3083,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -3101,8 +3101,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -3166,7 +3166,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 110.08
+    "x": 110.04
    }
   ],
   "values": {
@@ -3383,7 +3383,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -3401,8 +3401,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -3427,7 +3427,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eldr...",
+    "text": "Wilds of Eld...",
     "x": 40.777
    },
    {
@@ -3466,7 +3466,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 119.44
+    "x": 114.72
    }
   ],
   "values": {
@@ -3677,7 +3677,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -3695,8 +3695,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -3950,7 +3950,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -3968,8 +3968,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -5571,7 +5571,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -5589,8 +5589,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -5860,7 +5860,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -5878,8 +5878,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -6149,7 +6149,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -6167,8 +6167,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -6439,7 +6439,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -6457,8 +6457,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -6522,7 +6522,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -6739,7 +6739,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -6757,8 +6757,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -6783,7 +6783,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -6792,7 +6792,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -6822,7 +6822,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -7033,7 +7033,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -7051,8 +7051,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -7306,7 +7306,7 @@
      "y": 3.7680000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -7324,8 +7324,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 3.7680000000000007
     }
    ],
@@ -7583,7 +7583,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -7601,8 +7601,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -7872,7 +7872,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -7890,8 +7890,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -8161,7 +8161,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -8179,8 +8179,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -8451,7 +8451,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -8469,8 +8469,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -8534,7 +8534,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -8751,7 +8751,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -8769,8 +8769,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -8795,7 +8795,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -8804,7 +8804,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -8834,7 +8834,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -9045,7 +9045,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -9063,8 +9063,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -9318,7 +9318,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -9336,8 +9336,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -10939,7 +10939,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -10957,8 +10957,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -11228,7 +11228,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -11246,8 +11246,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -11517,7 +11517,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -11535,8 +11535,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -11807,7 +11807,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -11825,8 +11825,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -11890,7 +11890,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 101.08
+    "x": 101.04
    }
   ],
   "values": {
@@ -12107,7 +12107,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -12125,8 +12125,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -12151,7 +12151,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of El...",
+    "text": "Wilds of E...",
     "x": 40.777
    },
    {
@@ -12160,7 +12160,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -12190,7 +12190,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 110.44
+    "x": 105.72
    }
   ],
   "values": {
@@ -12401,7 +12401,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -12419,8 +12419,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -12674,7 +12674,7 @@
      "y": 7.8480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -12692,8 +12692,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 93.80000000000001,
+     "w": 36.8,
+     "x": 101.00000000000001,
      "y": 7.848000000000001
     }
    ],
@@ -12951,7 +12951,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -12969,8 +12969,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -13240,7 +13240,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -13258,8 +13258,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -13529,7 +13529,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -13547,8 +13547,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -13819,7 +13819,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -13837,8 +13837,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -13902,7 +13902,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 101.08
+    "x": 101.04
    }
   ],
   "values": {
@@ -14119,7 +14119,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -14137,8 +14137,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -14163,7 +14163,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of El...",
+    "text": "Wilds of E...",
     "x": 40.777
    },
    {
@@ -14172,7 +14172,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -14202,7 +14202,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 110.44
+    "x": 105.72
    }
   ],
   "values": {
@@ -14413,7 +14413,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -14431,8 +14431,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -14686,7 +14686,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -14704,8 +14704,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -16307,7 +16307,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -16325,8 +16325,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -16596,7 +16596,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -16614,8 +16614,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -16885,7 +16885,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -16903,8 +16903,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -17175,7 +17175,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -17193,8 +17193,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -17258,7 +17258,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -17475,7 +17475,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -17493,8 +17493,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -17519,7 +17519,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -17528,7 +17528,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -17558,7 +17558,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -17769,7 +17769,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -17787,8 +17787,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -18042,7 +18042,7 @@
      "y": 6.3480000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -18060,8 +18060,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 6.348000000000001
     }
    ],
@@ -18319,7 +18319,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -18337,8 +18337,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -18608,7 +18608,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -18626,8 +18626,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -18897,7 +18897,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -18915,8 +18915,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -19187,7 +19187,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -19205,8 +19205,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -19270,7 +19270,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -19487,7 +19487,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -19505,8 +19505,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -19531,7 +19531,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -19540,7 +19540,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -19570,7 +19570,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -19781,7 +19781,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -19799,8 +19799,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -20054,7 +20054,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -20072,8 +20072,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -21675,7 +21675,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -21693,8 +21693,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -21964,7 +21964,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -21982,8 +21982,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -22253,7 +22253,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -22271,8 +22271,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -22543,7 +22543,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -22561,8 +22561,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -22626,7 +22626,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -22843,7 +22843,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -22861,8 +22861,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -22887,7 +22887,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -22896,7 +22896,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -22926,7 +22926,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -23137,7 +23137,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -23155,8 +23155,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -23410,7 +23410,7 @@
      "y": 5.2230000000000025
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -23428,8 +23428,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 95.21700000000001,
+     "w": 36.8,
+     "x": 102.41700000000002,
      "y": 5.223000000000001
     }
    ],
@@ -23687,7 +23687,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -23705,8 +23705,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -23976,7 +23976,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -23994,8 +23994,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -24265,7 +24265,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -24283,8 +24283,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -24555,7 +24555,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -24573,8 +24573,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -24638,7 +24638,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 102.497
+    "x": 102.457
    }
   ],
   "values": {
@@ -24855,7 +24855,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -24873,8 +24873,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -24899,7 +24899,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -24908,7 +24908,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -24938,7 +24938,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 111.857
+    "x": 107.137
    }
   ],
   "values": {
@@ -25149,7 +25149,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -25167,8 +25167,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -25422,7 +25422,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -25440,8 +25440,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -27043,7 +27043,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -27061,8 +27061,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -27332,7 +27332,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -27350,8 +27350,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -27621,7 +27621,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -27639,8 +27639,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -27911,7 +27911,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -27929,8 +27929,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -27994,7 +27994,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 48.52
+    "x": 48.48
    }
   ],
   "values": {
@@ -28211,7 +28211,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -28229,8 +28229,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -28294,7 +28294,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 57.88
+    "x": 53.16
    }
   ],
   "values": {
@@ -28505,7 +28505,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -28523,8 +28523,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -28778,7 +28778,7 @@
      "y": 6.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -28796,8 +28796,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 40.90299999999999,
-     "x": 44.337,
+     "w": 36.8,
+     "x": 48.44,
      "y": 6.123000000000003
     }
    ],
@@ -29055,7 +29055,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -29073,8 +29073,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -29344,7 +29344,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -29362,8 +29362,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -29633,7 +29633,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -29651,8 +29651,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -29923,7 +29923,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -29941,8 +29941,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -30006,7 +30006,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 48.52
+    "x": 48.48
    }
   ],
   "values": {
@@ -30223,7 +30223,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -30241,8 +30241,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -30306,7 +30306,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 57.88
+    "x": 53.16
    }
   ],
   "values": {
@@ -30517,7 +30517,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -30535,8 +30535,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -30790,7 +30790,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -30808,8 +30808,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -34247,7 +34247,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -34265,8 +34265,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -34518,7 +34518,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -34536,8 +34536,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -34789,7 +34789,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -34807,8 +34807,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -35061,7 +35061,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -35079,8 +35079,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -35126,7 +35126,7 @@
     "kind": "text",
     "size": 18.0,
     "text": "...",
-    "x": -3.338
+    "x": -1.669
    }
   ],
   "values": {
@@ -35343,7 +35343,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -35361,8 +35361,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -35408,7 +35408,7 @@
     "kind": "text",
     "size": 18.0,
     "text": "...",
-    "x": -3.338
+    "x": -1.669
    }
   ],
   "values": {
@@ -35619,7 +35619,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -35637,8 +35637,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -35892,7 +35892,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -35910,8 +35910,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -37450,7 +37450,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -37468,8 +37468,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -37739,7 +37739,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -37757,8 +37757,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -38028,7 +38028,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -38046,8 +38046,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -38318,7 +38318,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -38336,8 +38336,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -38401,7 +38401,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 171.08
+    "x": 171.04
    }
   ],
   "values": {
@@ -38618,7 +38618,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -38636,8 +38636,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -38701,7 +38701,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 180.44
+    "x": 175.72
    }
   ],
   "values": {
@@ -38912,7 +38912,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -38930,8 +38930,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -39185,7 +39185,7 @@
      "y": 7.123000000000001
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -39203,8 +39203,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 163.8,
+     "w": 36.80000000000001,
+     "x": 171.0,
      "y": 7.123000000000003
     }
    ],
@@ -39462,7 +39462,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -39480,8 +39480,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -39751,7 +39751,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -39769,8 +39769,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -40040,7 +40040,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -40058,8 +40058,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -40330,7 +40330,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -40348,8 +40348,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -40413,7 +40413,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 171.08
+    "x": 171.04
    }
   ],
   "values": {
@@ -40630,7 +40630,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -40648,8 +40648,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -40713,7 +40713,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "Q",
-    "x": 180.44
+    "x": 175.72
    }
   ],
   "values": {
@@ -40924,7 +40924,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -40942,8 +40942,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -41197,7 +41197,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -41215,8 +41215,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -42818,7 +42818,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -42836,8 +42836,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -43107,7 +43107,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -43125,8 +43125,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -43396,7 +43396,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -43414,8 +43414,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -43686,7 +43686,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -43704,8 +43704,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -43769,7 +43769,7 @@
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 101.08
+    "x": 101.04
    }
   ],
   "values": {
@@ -43986,7 +43986,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -44004,8 +44004,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -44030,7 +44030,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eld...",
+    "text": "Wilds of El...",
     "x": 40.777
    },
    {
@@ -44039,7 +44039,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "WOE - Sep 2023",
+    "text": "WOE - 2023",
     "x": 40.777
    },
    {
@@ -44069,7 +44069,7 @@
     "kind": "text",
     "size": 32.5,
     "text": "Q",
-    "x": 113.1
+    "x": 107.05
    }
   ],
   "values": {
@@ -44280,7 +44280,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -44298,8 +44298,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],
@@ -44553,7 +44553,7 @@
      "y": 7.923000000000002
     },
     {
-     "align": "right",
+     "align": "center",
      "avoid": false,
      "fallbacks": [],
      "font": "EBGaramondBold",
@@ -44571,8 +44571,8 @@
      "type": "text",
      "uppercase": false,
      "valign": "middle",
-     "w": 44.0,
-     "x": 102.80000000000001,
+     "w": 36.8,
+     "x": 110.00000000000001,
      "y": 7.923000000000002
     }
    ],

@@ -3,7 +3,7 @@
 Built from the template's own size and inner margins, so it prints alike on
 every template (recorded by test_classic_golden.py). It started as the label
 the hard-coded renderer printed; since then its symbols span both text lines
-and its divider letter sits against the set symbol. Its pins keep a copy of it
+and its divider letter sits beside the set symbol. Its pins keep a copy of it
 close to Classic on other templates: the rows stay at the top and stretch
 across, the set symbol and the divider letter stay at the top right.
 """
@@ -26,7 +26,7 @@ SUBTITLE_FONT = "SourceSansProRegular"
 LINE_GAP = 4.0
 NARROW_LABEL_WIDTH = 60.0
 # The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
-LETTER_BOX_WIDTH = 44.0
+LETTER_BOX_WIDTH = 36.8
 LETTER_MIN_SIZE = 18.0
 LETTER_MIN_ROOM = 18.5  # the widest letter, W, at that size
 _MIN_FRACTION = 0.01
@@ -215,13 +215,13 @@ def _classic_blocks(
         types_only = (Condition(field="card_type", present=True),)
         blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left", types_only))
 
-    # Divider letter (sets view only): right-aligned a gap before the set
-    # symbol, in a box as tall as the symbol's and level with it. The box is wide
-    # enough for any letter, but starts no further left than a gap after the text
-    # start (past the mana symbol wherever one can print on set labels), so one
-    # block serves labels with and without it. A letter too big for its room shrinks
-    # (the tail of a Q on a short label, a W on a narrow one); where not even
-    # its smallest size would have room, there is none.
+    # Divider letter (sets view only): centred in a box a gap before the set symbol,
+    # so that letters line up down a sheet. The box is as tall as the symbol's and
+    # level with it, and wide enough for any letter, but starts no further left than
+    # a gap after the text start (past the mana symbol wherever one can print on set
+    # labels), so one block serves labels with and without it. A letter too big for
+    # its room shrinks (the tail of a Q on a short label, a W on a narrow one); where
+    # not even its smallest size would have room, there is none.
     row_middle = (symbol_top + symbol_bottom) / 2
     letter_half = min(symbol_h / 2, row_middle, height - row_middle)
     x0 = (mana_room if mana_on_sets else margin_x) + gap
@@ -236,7 +236,7 @@ def _classic_blocks(
                 w=symbol_area_start - letter_x,
                 h=letter_half * 2,
                 pin_x="right",
-                align="right",
+                align="center",
                 valign="middle",
                 text="{letter}",
                 font=TITLE_FONT,

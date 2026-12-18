@@ -157,10 +157,10 @@ def test_one_letter_block_prints_with_or_without_a_mana_symbol(icons):
     assert [(op.block_id, op.text) for op in ops if op.block_id == "letter"] == [("letter", "W")]
 
 
-def test_letter_is_right_aligned_a_gap_before_the_set_symbol():
+def test_letter_is_centred_in_a_box_a_gap_before_the_set_symbol():
     layout = classic_layout(LABEL_TEMPLATES["avery5160"])
     letter, symbol = _block(layout, "letter"), _block(layout, "set-symbol")
-    assert letter.align == "right"
+    assert letter.align == "center"
     assert symbol.x - letter.x - letter.w == pytest.approx(layout.gap)
 
 
@@ -211,7 +211,7 @@ def test_the_letters_box_holds_every_letter():
         letter = _block(classic_layout(template), "letter")
         assert isinstance(letter, TextBlock)
         widest = max(string_width(c, letter.font, letter.size) for c in ascii_uppercase)
-        assert widest <= letter.w <= 44
+        assert widest <= letter.w == pytest.approx(36.8)
 
 
 def test_a_copys_letter_stays_level_with_the_symbol_on_a_short_label():

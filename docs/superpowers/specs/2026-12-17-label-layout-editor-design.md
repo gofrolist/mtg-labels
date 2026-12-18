@@ -248,8 +248,8 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    shown on the Types tab only, where there's no set symbol and so more room).
 9. Divider letter `{letter}`, EB Garamond Bold at 36 pt on every template (like the rows and the
    symbol; it was `min(0.5 × label height, 40)`, so copies didn't match), overflow
-   `shrink` down to 18 pt, right-aligned in a box that ends a gap before the set symbol, as tall as the symbol's
-   and level with it. The box is 44 pt wide (the widest letter, W, is 36.7 pt) but starts no
+   `shrink` down to 18 pt, centred (so letters line up down a sheet) in a box that ends a gap before the set symbol, as tall as the symbol's
+   and level with it. The box is 36.8 pt wide (the widest letter, W, is 36.7 pt) but starts no
    further left than a gap after the text start, which is past the mana symbol wherever one can
    print on set labels, so one block serves both. Where that leaves less than 18.5 pt (a W at 18 pt), there is none.
 
