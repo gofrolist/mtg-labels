@@ -123,6 +123,28 @@ describe('PdfPreviewPanel', () => {
     expect(generatePDF).toHaveBeenCalledTimes(3)
   })
 
+  it('shows a resent request as loading, not its old error', async () => {
+    generatePDF.mockRejectedValueOnce(new Error('Too many requests'))
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    render(<Panel views={both} />)
+    await screen.findByRole('alert')
+    await userEvent.click(screen.getByRole('button', { name: 'This label' }))
+    await userEvent.click(screen.getByRole('button', { name: 'My labels' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Generating PDF')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows each PDF in its own frame, so switching adds no browser history', async () => {
+    generatePDF.mockImplementation(() => Promise.resolve(new Blob(['%PDF'])))
+    vi.mocked(URL.createObjectURL).mockReturnValueOnce('blob:mine').mockReturnValueOnce('blob:this')
+    render(<Panel views={both} />)
+    await screen.findByTitle('PDF preview')
+    await userEvent.click(screen.getByRole('button', { name: 'This label' }))
+    const frame = await screen.findByTitle('PDF preview')
+    await userEvent.click(screen.getByRole('button', { name: 'My labels' }))
+    expect(screen.getByTitle('PDF preview')).not.toBe(frame)
+  })
+
   it("says why a selection can't be printed instead of sending it", () => {
     render(
       <Panel views={{ ...both, selection: { ...both.selection!, problem: 'Too many labels.' } }} />

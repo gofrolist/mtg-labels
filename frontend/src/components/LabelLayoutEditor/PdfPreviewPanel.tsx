@@ -79,7 +79,9 @@ export function PdfPreviewPanel({ views, scope, onScopeChange, onClose }: PdfPre
       ) : 'error' in result ? (
         <ErrorDisplay message={result.error} />
       ) : (
+        // Keyed: a new `src` on the same frame would add a browser history entry.
         <iframe
+          key={result.url}
           title="PDF preview"
           src={result.url}
           className="min-h-[360px] w-full flex-1 rounded border border-mtg-border bg-white"
@@ -92,13 +94,24 @@ export function PdfPreviewPanel({ views, scope, onScopeChange, onClose }: PdfPre
 /**
  * The PDF for `request`, or null while it is generated. Each request is sent once and its PDF
  * kept until unmount: the backend limits PDFs per minute, so switching back and forth must not
- * use them up. Only a failed request is sent again.
+ * use them up. Only a failed request is sent again, when it is switched back to.
  */
 function usePdf(request: GeneratePDFOptions | null): Result | null {
   const [results, setResults] = useState<ReadonlyMap<GeneratePDFOptions, Result>>(new Map())
   const sent = useRef(new Set<GeneratePDFOptions>())
   const urls = useRef<string[]>([])
   const mounted = useRef(false)
+  // Switching to a failed request sends it again: drop its old error, so it shows as loading.
+  const [lastRequest, setLastRequest] = useState(request)
+  if (request !== lastRequest) {
+    setLastRequest(request)
+    const previous = request && results.get(request)
+    if (previous && 'error' in previous) {
+      const kept = new Map(results)
+      kept.delete(request)
+      setResults(kept)
+    }
+  }
 
   useEffect(() => {
     mounted.current = true
