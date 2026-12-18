@@ -351,7 +351,7 @@ export function TemplateCustomizer({
               >
                 <div className="flex items-end gap-2 mb-3">
                   <div className="flex-1">
-                    <label className="text-xs text-mtg-text-muted block mb-1">Width</label>
+                    <label className="text-xs text-mtg-text-muted block mb-1.5">Width</label>
                     <NumberInput
                       value={template.pageWidth}
                       min={1}
@@ -362,7 +362,7 @@ export function TemplateCustomizer({
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="text-xs text-mtg-text-muted block mb-1">Height</label>
+                    <label className="text-xs text-mtg-text-muted block mb-1.5">Height</label>
                     <NumberInput
                       value={template.pageHeight}
                       min={1}
@@ -373,7 +373,7 @@ export function TemplateCustomizer({
                     />
                   </div>
                   <div className="w-16">
-                    <label htmlFor={unitId} className="text-xs text-mtg-text-muted block mb-1">
+                    <label htmlFor={unitId} className="text-xs text-mtg-text-muted block mb-1.5">
                       Unit
                     </label>
                     <select
@@ -389,7 +389,7 @@ export function TemplateCustomizer({
                   </div>
                 </div>
                 <div>
-                  <label htmlFor={quickSizeId} className="text-xs text-mtg-text-muted block mb-1">
+                  <label htmlFor={quickSizeId} className="text-xs text-mtg-text-muted block mb-1.5">
                     Quick Size
                   </label>
                   <select
@@ -412,30 +412,6 @@ export function TemplateCustomizer({
                       </option>
                     ))}
                   </select>
-                </div>
-              </SettingsCard>
-
-              <SettingsCard
-                title="Page Margins"
-                icon={
-                  <>
-                    <path d="M3 3v18h18" />
-                    <path d="M7 12h10" />
-                    <path d="M12 7v10" />
-                  </>
-                }
-              >
-                <div className="grid grid-cols-2 gap-3">
-                  <NumField
-                    label="Top"
-                    value={template.marginTop}
-                    onChange={v => update({ marginTop: v })}
-                  />
-                  <NumField
-                    label="Left"
-                    value={template.marginLeft}
-                    onChange={v => update({ marginLeft: v })}
-                  />
                 </div>
               </SettingsCard>
 
@@ -477,6 +453,30 @@ export function TemplateCustomizer({
                     label="V Gap"
                     value={template.verticalGap}
                     onChange={v => update({ verticalGap: v })}
+                  />
+                </div>
+              </SettingsCard>
+
+              <SettingsCard
+                title="Page Margins"
+                icon={
+                  <>
+                    <path d="M3 3v18h18" />
+                    <path d="M7 12h10" />
+                    <path d="M12 7v10" />
+                  </>
+                }
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <NumField
+                    label="Top"
+                    value={template.marginTop}
+                    onChange={v => update({ marginTop: v })}
+                  />
+                  <NumField
+                    label="Left"
+                    value={template.marginLeft}
+                    onChange={v => update({ marginLeft: v })}
                   />
                 </div>
               </SettingsCard>
