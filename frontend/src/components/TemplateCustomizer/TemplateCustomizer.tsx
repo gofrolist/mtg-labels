@@ -7,7 +7,8 @@ import type { LayoutSample } from '../../types/labelLayout'
 import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
-import { customTemplateToBackendFormat } from '../../utils/unitConversion'
+import { customTemplateToBackendFormat, toPoints } from '../../utils/unitConversion'
+import { blocksTooTall, layoutMinHeight } from '../../utils/layoutEngine/minHeight'
 import {
   customTemplateError,
   isLabelTooShort,
@@ -135,8 +136,20 @@ export function TemplateCustomizer({
   )
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
-  const minHeight = minLabelHeight(template.unit)
-  const tooShort = isLabelTooShort(template)
+  // Classic is built for the template, so its minimum is fixed; a saved layout scales with the
+  // label while its text doesn't, so its minimum is where its text stops fitting its boxes.
+  const savedLayout = labelLayoutsApi?.selectedLayout ?? null
+  const layoutMin = useMemo(
+    () => (savedLayout ? layoutMinHeight(savedLayout) : null),
+    [savedLayout]
+  )
+  const minHeight = minLabelHeight(template.unit, layoutMin ?? undefined)
+  const spilling = useMemo(
+    () =>
+      savedLayout ? blocksTooTall(savedLayout, toPoints(template.labelHeight, template.unit)) : [],
+    [savedLayout, template.labelHeight, template.unit]
+  )
+  const tooShort = savedLayout ? spilling.length > 0 : isLabelTooShort(template)
 
   return (
     <div
@@ -468,8 +481,19 @@ export function TemplateCustomizer({
                   role="status"
                   className={`mt-2 text-xs ${tooShort ? 'text-amber-600 dark:text-amber-400' : 'text-mtg-text-muted'}`}
                 >
-                  Minimum height: {minHeight} {template.unit}
-                  {tooShort && '. Shorter labels push the set code and date past the bottom edge.'}
+                  {!savedLayout ? (
+                    <>
+                      Minimum height: {minHeight} {template.unit}
+                      {tooShort &&
+                        '. Shorter labels push the set code and date past the bottom edge.'}
+                    </>
+                  ) : layoutMin ? (
+                    <>
+                      Minimum height for this layout: {minHeight} {template.unit}
+                      {tooShort &&
+                        `. Text is taller than its box in ${[...new Set(spilling.map(block => block.text))].join(', ')}: draw those boxes taller in the layout editor.`}
+                    </>
+                  ) : null}
                 </p>
               </SettingsCard>
             </div>

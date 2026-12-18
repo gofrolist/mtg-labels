@@ -48,9 +48,16 @@ export function clampGridAxis(n: number): number {
   return Math.min(Math.max(Math.floor(n), 1), MAX_LABELS_PER_AXIS)
 }
 
-/** `MIN_LABEL_HEIGHT_PT` in `unit`, rounded up to two decimals so entering it is enough. */
-export function minLabelHeight(unit: TemplateMeasurementUnit): number {
-  return Math.ceil(fromPoints(MIN_LABEL_HEIGHT_PT, unit) * 100) / 100
+/**
+ * A minimum label height (`MIN_LABEL_HEIGHT_PT`, Classic's, unless given) in `unit`, rounded up
+ * to two decimals so entering it is enough.
+ */
+export function minLabelHeight(
+  unit: TemplateMeasurementUnit,
+  points = MIN_LABEL_HEIGHT_PT
+): number {
+  // Floating-point error must not push an exact value up a step (43.2 pt is 0.6 in, not 0.61).
+  return Math.ceil(fromPoints(points, unit) * 100 - 1e-9) / 100
 }
 
 /** Whether this template's labels are too short for their content to fit. */

@@ -5,6 +5,8 @@ import { TemplateCustomizer } from './TemplateCustomizer'
 import { useCustomTemplates } from '../../hooks/useCustomTemplates'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import type { CustomTemplateDimensions } from '../../types'
+import { layoutOf, textBlock } from '../LabelLayoutEditor/testLayouts'
+import { fontMetrics } from '../../utils/layoutEngine/fonts'
 
 const cmTemplate: CustomTemplateDimensions = {
   pageWidth: 21,
@@ -96,6 +98,69 @@ describe('TemplateCustomizer', () => {
     expect(screen.getByRole('checkbox', { name: 'Use Custom Template' })).not.toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: /Use Custom Quantity/ }))
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
+  })
+
+  describe('with a saved layout selected', () => {
+    // A one-line layout: the name's 11 pt line fills its box on a 0.6 in label.
+    const garamond = fontMetrics('EBGaramondBold')
+    const line = (garamond.ascent - garamond.descent) * 11
+    const saved = layoutOf(
+      [
+        textBlock({
+          id: 'name',
+          text: '{short_name}',
+          font: 'EBGaramondBold',
+          size: 11,
+          overflow: 'truncate',
+          h: line / 43.2,
+        }),
+      ],
+      { id: 'mine', name: 'Mine' }
+    )
+    const inches: CustomTemplateDimensions = { ...cmTemplate, labelWidth: 2.63, unit: 'in' }
+
+    function renderWithLayout(labelHeight: number) {
+      const templates = renderHook(() => useCustomTemplates()).result.current
+      const layouts = renderHook(() => useLabelLayouts()).result.current
+      render(
+        <TemplateCustomizer
+          isOpen
+          customTemplate={{ ...inches, labelHeight }}
+          useCustomTemplate
+          useCustomQuantity={false}
+          cropMarks={false}
+          templateId={null}
+          placeholders={0}
+          customTemplatesApi={templates}
+          labelLayoutsApi={{
+            ...layouts,
+            layouts: [saved],
+            selectedId: saved.id,
+            selectedLayout: saved,
+          }}
+          onCustomTemplateChange={vi.fn()}
+          onUseCustomTemplateChange={vi.fn()}
+          onUseCustomQuantityChange={vi.fn()}
+          onCropMarksChange={vi.fn()}
+          onPlaceholdersChange={vi.fn()}
+          onTemplateChange={vi.fn()}
+        />
+      )
+    }
+
+    it('shows the height at which its text stops fitting its boxes', () => {
+      renderWithLayout(0.6)
+      expect(screen.getByText('Minimum height for this layout: 0.6 in')).toBeInTheDocument()
+    })
+
+    it('names the blocks whose text is taller than their box below it', () => {
+      renderWithLayout(0.5)
+      expect(
+        screen.getByText(
+          /Minimum height for this layout: 0\.6 in\. Text is taller than its box in \{short_name\}/
+        )
+      ).toBeInTheDocument()
+    })
   })
 
   it('turns crop marks on from their switch', async () => {

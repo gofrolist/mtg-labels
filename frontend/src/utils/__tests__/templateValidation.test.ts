@@ -63,6 +63,12 @@ describe('minLabelHeight', () => {
     expect(minLabelHeight('cm')).toBe(1.52)
     expect(minLabelHeight('in')).toBe(0.6)
   })
+
+  it("rounds a layout's minimum up without floating-point error", () => {
+    // 43.2 pt is exactly 0.6 in, though 43.2 / 72 * 100 is 60.00000000000001.
+    expect(minLabelHeight('in', 43.2)).toBe(0.6)
+    expect(minLabelHeight('in', 43.21)).toBe(0.61)
+  })
 })
 
 describe('isLabelTooShort', () => {
