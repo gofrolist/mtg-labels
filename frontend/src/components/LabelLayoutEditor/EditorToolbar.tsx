@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type Ref, type RefObject } from 'react'
 import { CLASSIC_ID, type LabelLayout } from '../../types/labelLayout'
 import { layoutNameError } from '../../utils/layoutValidation'
 import { inputClasses } from '../TemplateCustomizer/NumField'
@@ -8,6 +8,8 @@ import { editorButtonClass } from './controls'
 interface EditorToolbarProps {
   titleId: string
   closeRef: RefObject<HTMLButtonElement | null>
+  /** The Layout select, for the editor to move focus to (after a delete, say). */
+  layoutSelectRef?: Ref<HTMLSelectElement>
   layouts: LabelLayout[]
   sourceId: string
   onPick: (id: string) => void
@@ -33,6 +35,7 @@ interface EditorToolbarProps {
 export function EditorToolbar({
   titleId,
   closeRef,
+  layoutSelectRef,
   layouts,
   sourceId,
   onPick,
@@ -111,6 +114,7 @@ export function EditorToolbar({
           Label layout editor
         </h2>
         <select
+          ref={layoutSelectRef}
           aria-label="Layout"
           value={sourceId}
           onChange={e => onPick(e.target.value)}

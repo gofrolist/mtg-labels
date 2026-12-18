@@ -6,6 +6,10 @@ import { LabelLayoutPicker } from './LabelLayoutPicker'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import { labelGeometry } from '../../utils/templateUtils'
 
+// jsdom can't lay anything out: the editor's drag libraries are covered by the browser check.
+vi.mock('react-moveable', () => ({ default: () => null }))
+vi.mock('react-selecto', () => ({ default: () => null }))
+
 const geometry = labelGeometry('avery5160', false, null)
 const layoutJson = JSON.stringify({
   version: 1,
@@ -28,9 +32,17 @@ const layoutJson = JSON.stringify({
 
 function setup(geo = geometry) {
   const hook = renderHook(() => useLabelLayouts())
-  const view = render(<LabelLayoutPicker api={hook.result.current} geometry={geo} samples={[]} />)
-  const rerender = () =>
-    view.rerender(<LabelLayoutPicker api={hook.result.current} geometry={geo} samples={[]} />)
+  const picker = () => (
+    <LabelLayoutPicker
+      api={hook.result.current}
+      geometry={geo}
+      samples={[]}
+      pdfTemplate={{ template: 'avery5160' }}
+      unit="in"
+    />
+  )
+  const view = render(picker())
+  const rerender = () => view.rerender(picker())
   return { hook, view, rerender }
 }
 
@@ -55,6 +67,8 @@ describe('LabelLayoutPicker', () => {
       <LabelLayoutPicker
         api={hook.result.current}
         geometry={geometry}
+        pdfTemplate={{ template: 'avery5160' }}
+        unit="in"
         samples={[
           {
             id: 's',
@@ -157,6 +171,17 @@ describe('LabelLayoutPicker', () => {
     expect(screen.queryByRole('img', { name: 'Label preview' })).toBeNull()
     expect(screen.getByText(/Fix the label size/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled()
+  })
+
+  it('opens the editor', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit…' }))
+    expect(await screen.findByRole('dialog', { name: 'Label layout editor' })).toBeInTheDocument()
+  })
+
+  it('cannot edit without a valid label size', () => {
+    setup({ ...geometry, label_width: 0 })
+    expect(screen.getByRole('button', { name: 'Edit…' })).toBeDisabled()
   })
 
   it('drops the delete confirmation when the selection changes', async () => {

@@ -1,0 +1,358 @@
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
+import type { GeneratePDFOptions } from '../../api/client'
+import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { useModalDialog } from '../../hooks/useModalDialog'
+import type { TemplateMeasurementUnit } from '../../types'
+import {
+  CLASSIC_ID,
+  type LabelGeometry,
+  type LabelLayout,
+  type LayoutSample,
+} from '../../types/labelLayout'
+import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
+import { classicLayout } from '../../utils/layoutEngine/classic'
+import { LAYOUT_BOUNDS, parseLayoutJson, validateLayout } from '../../utils/layoutValidation'
+import { ModalFrame } from '../Modal/ModalFrame'
+import { editorButtonClass } from './controls'
+import { EditorCanvas, type Zoom } from './EditorCanvas'
+import { editorReducer, initEditorState } from './editorState'
+import { EditorToolbar } from './EditorToolbar'
+import { newBlock, type PaletteFieldId } from './fieldCatalog'
+import { FieldPalette, type InsertTarget } from './FieldPalette'
+import { newBlockId, type Point } from './geometry'
+import { PdfPreviewPanel } from './PdfPreviewPanel'
+import { PropertiesPanel } from './PropertiesPanel'
+import { SampleBar } from './SampleBar'
+import { sampleLabel, sampleRequest, type SampleKind } from './samples'
+import { useEditorShortcuts } from './useEditorShortcuts'
+import { useFontsFailed } from './useFontsFailed'
+
+/** The template the PDF preview prints on: what PDFGenerator sends. */
+export type PdfTemplate = Pick<GeneratePDFOptions, 'template' | 'customTemplate'>
+
+export interface LabelLayoutEditorProps {
+  api: LabelLayoutsApi
+  geometry: LabelGeometry
+  /** At least one. */
+  samples: LayoutSample[]
+  pdfTemplate: PdfTemplate
+  unit: TemplateMeasurementUnit
+  onClose: () => void
+}
+
+/** The layout being edited: CLASSIC_ID or a saved layout's id, and its saved version. */
+interface Source {
+  id: string
+  layout: LabelLayout
+}
+
+/** A question about dropping unsaved changes, and what runs if the user agrees. */
+interface Pending {
+  message: string
+  run: () => void
+}
+
+/** `layout` as it would be saved (defaults filled in), or itself while it is invalid. */
+function normalized(layout: LabelLayout): LabelLayout {
+  const result = validateLayout(layout)
+  return result.ok ? result.layout : layout
+}
+
+/** Two layouts are the same edit when everything but their ids is. */
+function sameLayout(a: LabelLayout, b: LabelLayout): boolean {
+  return JSON.stringify({ ...a, id: '' }) === JSON.stringify({ ...b, id: '' })
+}
+
+const CENTER: Point = { x: 0.5, y: 0.5 }
+
+/** The label layout editor, as a full-screen dialog. Mount only while open. */
+export function LabelLayoutEditor({
+  api,
+  geometry,
+  samples,
+  pdfTemplate,
+  unit,
+  onClose,
+}: LabelLayoutEditorProps) {
+  const titleId = useId()
+  const classic = useMemo(() => classicLayout(geometry), [geometry])
+  const [source, setSource] = useState<Source>(() =>
+    api.selectedLayout
+      ? { id: api.selectedLayout.id, layout: api.selectedLayout }
+      : { id: CLASSIC_ID, layout: classic }
+  )
+  const [state, dispatch] = useReducer(editorReducer, source.layout, initEditorState)
+  const [sampleIndex, setSampleIndex] = useState(0)
+  const [kind, setKind] = useState<SampleKind>('set')
+  const [showHidden, setShowHidden] = useState(false)
+  const [zoom, setZoom] = useState<Zoom>('fit')
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [previewRequest, setPreviewRequest] = useState<GeneratePDFOptions | null>(null)
+  const insertRef = useRef<InsertTarget>(null)
+  const layoutSelectRef = useRef<HTMLSelectElement>(null)
+  // The control that raised the pending question: focus goes back to it when it closes.
+  const pendingFromRef = useRef<HTMLElement | null>(null)
+  const fontsFailed = useFontsFailed()
+
+  const { draft, selection } = state
+  const validation = useMemo(() => validateLayout(draft), [draft])
+  const savedVersion = useMemo(() => normalized(source.layout), [source.layout])
+  const dirty = !sameLayout(validation.ok ? validation.layout : draft, savedVersion)
+  const sample = samples[Math.min(sampleIndex, samples.length - 1)]
+  const label = useMemo(() => sampleLabel(sample, kind), [sample, kind])
+  const request = sampleRequest(sample, kind)
+
+  const saveBlocker =
+    draft.blocks.length === 0
+      ? "Add a field to the label first: an empty layout can't be saved"
+      : validation.ok
+        ? null
+        : validation.error
+  const previewBlocker = !request
+    ? 'Pick one of your sets as the sample to preview the PDF'
+    : saveBlocker
+
+  /** Run `action` now, or after the user agrees to drop unsaved changes. */
+  const guard = (message: string, action: () => void) => {
+    if (!dirty) return action()
+    pendingFromRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setPending({ message, run: action })
+  }
+
+  /** Close the pending question, putting focus back where it was raised. */
+  const closePending = () => {
+    setPending(null)
+    const from = pendingFromRef.current
+    pendingFromRef.current = null
+    if (from?.isConnected) from.focus()
+    else layoutSelectRef.current?.focus()
+  }
+
+  // Escape (and ×, and the backdrop) steps back one thing at a time.
+  const requestClose = () => {
+    if (pending) return closePending()
+    if (previewRequest) return setPreviewRequest(null)
+    if (selection.length > 0) return dispatch({ type: 'select', ids: [] })
+    guard('Close the editor and discard unsaved changes?', onClose)
+  }
+  const { dialogRef, initialFocusRef } = useModalDialog<HTMLButtonElement>(requestClose)
+  useEditorShortcuts(dialogRef, dispatch, previewRequest === null && pending === null)
+
+  // Leaving the page with unsaved changes asks first.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const open = (id: string, layout: LabelLayout) => {
+    setSource({ id, layout })
+    dispatch({ type: 'load', layout })
+    setPreviewRequest(null)
+  }
+
+  /** Select `id` for printing; the notice to show when that couldn't be stored. */
+  const selectForPrinting = (id: string): string | null =>
+    api.select(id) ? null : `Couldn't use it for printing: ${STORAGE_ERROR}`
+
+  const pick = (id: string) =>
+    guard('Open another layout and discard unsaved changes?', () => {
+      const layout = id === CLASSIC_ID ? classic : api.layouts.find(l => l.id === id)
+      if (!layout) return
+      setNotice(selectForPrinting(id))
+      open(id, layout)
+    })
+
+  const save = () => {
+    if (!validation.ok || source.id === CLASSIC_ID) return
+    const layout = { ...validation.layout, id: source.id }
+    if (!api.saveLayout(layout)) return setNotice(`Can't save: ${STORAGE_ERROR}`)
+    setSource({ id: layout.id, layout })
+    setNotice(selectForPrinting(layout.id) ?? `Saved ${layout.name}.`)
+  }
+
+  const saveAs = (name: string) => {
+    if (!validation.ok) return
+    const layout = { ...validation.layout, id: crypto.randomUUID(), name }
+    if (!api.saveLayout(layout)) return setNotice(`Can't save: ${STORAGE_ERROR}`)
+    dispatch({ type: 'layout', patch: { name } })
+    setSource({ id: layout.id, layout })
+    setNotice(selectForPrinting(layout.id) ?? `Saved ${name}.`)
+  }
+
+  const remove = () => {
+    if (!api.deleteLayout(source.id)) return setNotice(`Can't delete: ${STORAGE_ERROR}`)
+    // Deleting the layout in use already falls back to Classic; this covers the rest.
+    setNotice(selectForPrinting(CLASSIC_ID))
+    open(CLASSIC_ID, classic)
+    // The Delete button goes away with the saved layout.
+    layoutSelectRef.current?.focus()
+  }
+
+  const importFile = async (file: File) => {
+    const read = await readLayoutFile(file)
+    if (!read.ok) return setNotice(`Can't import ${file.name}: ${read.error}`)
+    // Check it before asking to drop unsaved changes for it.
+    const parsed = parseLayoutJson(read.text)
+    if (!parsed.ok) return setNotice(`Can't import ${file.name}: ${parsed.error}`)
+    guard('Import this layout and discard unsaved changes?', () => {
+      // Importing also selects the layout for printing.
+      const result = api.importLayout(read.text)
+      if (!result.ok) return setNotice(`Can't import ${file.name}: ${result.error}`)
+      setNotice(`Imported ${result.layout.name}.`)
+      open(result.layout.id, result.layout)
+    })
+  }
+
+  const addField = (field: PaletteFieldId, at: Point = CENTER) => {
+    if (draft.blocks.length >= LAYOUT_BOUNDS.blocks.max) {
+      return setNotice(`A layout holds at most ${LAYOUT_BOUNDS.blocks.max} blocks.`)
+    }
+    dispatch({ type: 'add', block: newBlock(field, at, newBlockId(draft.blocks.map(b => b.id))) })
+  }
+
+  const preview = () => {
+    if (!request || !validation.ok) return
+    setPreviewRequest({
+      ...request,
+      ...pdfTemplate,
+      placeholders: 0,
+      labelLayout: validation.layout,
+    })
+  }
+
+  return (
+    <ModalFrame
+      dialogRef={dialogRef}
+      onClose={requestClose}
+      labelledBy={titleId}
+      backdropClassName="bg-black/70"
+      panelClassName="flex h-[94vh] w-[min(1400px,96vw)] flex-col overflow-hidden rounded-lg border border-mtg-border bg-mtg-card-bg shadow-xl"
+    >
+      <EditorToolbar
+        titleId={titleId}
+        closeRef={initialFocusRef}
+        layoutSelectRef={layoutSelectRef}
+        layouts={api.layouts}
+        sourceId={source.id}
+        onPick={pick}
+        name={draft.name}
+        onNameChange={name => dispatch({ type: 'layout', patch: { name }, mergeKey: 'name' })}
+        canUndo={state.past.length > 0}
+        canRedo={state.future.length > 0}
+        onUndo={() => dispatch({ type: 'undo' })}
+        onRedo={() => dispatch({ type: 'redo' })}
+        dirty={dirty}
+        saveBlocker={saveBlocker}
+        onSave={save}
+        onSaveAs={saveAs}
+        onDelete={remove}
+        onReset={() => dispatch({ type: 'replace', layout: source.layout })}
+        onExport={() => validation.ok && downloadLayout(validation.layout)}
+        onImport={file => void importFile(file)}
+        previewBlocker={previewBlocker}
+        onPreview={preview}
+        onClose={requestClose}
+      />
+
+      {pending && (
+        <div
+          role="alertdialog"
+          aria-label="Unsaved changes"
+          className="flex flex-wrap items-center gap-2 border-b border-mtg-border bg-mtg-bg px-3 py-2"
+        >
+          <span className="text-sm text-mtg-text">{pending.message}</span>
+          <button
+            type="button"
+            className={`${editorButtonClass} text-red-500`}
+            onClick={() => {
+              const { run } = pending
+              closePending()
+              run()
+            }}
+          >
+            Discard changes
+          </button>
+          {/* The safe answer has focus, as in the toolbar's delete confirmation. */}
+          <button type="button" autoFocus className={editorButtonClass} onClick={closePending}>
+            Keep editing
+          </button>
+        </div>
+      )}
+      {notice && (
+        <p role="status" className="border-b border-mtg-border px-3 py-1.5 text-sm text-mtg-text">
+          {notice}
+        </p>
+      )}
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
+        <div className="order-2 min-h-0 overflow-auto lg:order-1">
+          <FieldPalette onAdd={field => addField(field)} insertRef={insertRef} />
+        </div>
+        <div className="order-1 flex min-h-[320px] flex-col gap-2 lg:order-2">
+          {previewRequest ? (
+            <PdfPreviewPanel request={previewRequest} onClose={() => setPreviewRequest(null)} />
+          ) : (
+            <>
+              <SampleBar
+                samples={samples}
+                sampleIndex={sampleIndex}
+                onSampleChange={setSampleIndex}
+                kind={kind}
+                onKindChange={setKind}
+                showHidden={showHidden}
+                onShowHiddenChange={setShowHidden}
+                zoom={zoom}
+                onZoomChange={setZoom}
+              />
+              {fontsFailed && (
+                <p className="text-xs text-amber-500">
+                  Some fonts didn&apos;t load: the preview may differ from the PDF.
+                </p>
+              )}
+              {saveBlocker && (
+                <p role="alert" className="text-xs text-red-500">
+                  {draft.blocks.length === 0
+                    ? 'Add a field to start: drag one from the left onto the label.'
+                    : saveBlocker}
+                </p>
+              )}
+              <div className="min-h-[240px] flex-1">
+                <EditorCanvas
+                  layout={draft}
+                  selection={selection}
+                  dispatch={dispatch}
+                  width={geometry.label_width}
+                  height={geometry.label_height}
+                  sample={label}
+                  zoom={zoom}
+                  showHidden={showHidden}
+                  onDropField={addField}
+                />
+              </div>
+              <p className="text-xs text-mtg-text-muted">
+                Drag to move, drag the handles to resize; hold Alt to stop snapping. Shift-click or
+                drag a box to select several. Arrows nudge (Shift: more), Delete removes, Ctrl/Cmd+D
+                duplicates, Ctrl/Cmd+Z undoes.
+              </p>
+            </>
+          )}
+        </div>
+        <div className="order-3 min-h-0 overflow-auto">
+          <PropertiesPanel
+            layout={draft}
+            selection={selection}
+            dispatch={dispatch}
+            unit={unit}
+            labelWidth={geometry.label_width}
+            labelHeight={geometry.label_height}
+            insertRef={insertRef}
+          />
+        </div>
+      </div>
+    </ModalFrame>
+  )
+}

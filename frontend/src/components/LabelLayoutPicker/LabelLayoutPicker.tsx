@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
@@ -7,6 +7,13 @@ import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
 import { inputClasses } from '../TemplateCustomizer/NumField'
+import type { TemplateMeasurementUnit } from '../../types'
+import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
+
+// The editor (and its drag libraries) loads only when it is opened.
+const LabelLayoutEditor = lazy(() =>
+  import('../LabelLayoutEditor/LabelLayoutEditor').then(m => ({ default: m.LabelLayoutEditor }))
+)
 
 /** The label previewed when the app has no sets yet: a long name shows the fitting rules. */
 // eslint-disable-next-line react-refresh/only-export-components -- a constant tied to this picker
@@ -28,14 +35,25 @@ interface LabelLayoutPickerProps {
   geometry: LabelGeometry
   /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
   samples: LayoutSample[]
+  /** The template the editor's PDF preview prints on. */
+  pdfTemplate: PdfTemplate
+  /** The unit the editor shows positions in. */
+  unit: TemplateMeasurementUnit
 }
 
 /**
- * Pick the layout labels print with (Classic or a saved one), import and export
- * layouts as JSON, and preview a sample label with the current template.
+ * Pick the layout labels print with (Classic or a saved one), open it in the editor,
+ * import and export layouts as JSON, and preview a sample label with the current template.
  */
-export function LabelLayoutPicker({ api, geometry, samples }: LabelLayoutPickerProps) {
+export function LabelLayoutPicker({
+  api,
+  geometry,
+  samples,
+  pdfTemplate,
+  unit,
+}: LabelLayoutPickerProps) {
   const selectId = useId()
+  const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const confirmRef = useRef<HTMLButtonElement>(null)
@@ -122,6 +140,17 @@ export function LabelLayoutPicker({ api, geometry, samples }: LabelLayoutPickerP
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => {
+            setConfirmingDeleteId(null)
+            setEditing(true)
+          }}
+          disabled={!validGeometry}
+          className={buttonClasses}
+        >
+          Edit…
+        </button>
         <label className={buttonClasses + ' flex items-center cursor-pointer'}>
           Import…
           <input
@@ -206,6 +235,18 @@ export function LabelLayoutPicker({ api, geometry, samples }: LabelLayoutPickerP
       ) : (
         <p className="mt-3 text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
       )}
+      <Suspense fallback={null}>
+        {editing && (
+          <LabelLayoutEditor
+            api={api}
+            geometry={geometry}
+            samples={samples.length > 0 ? samples : [DEFAULT_LAYOUT_SAMPLE]}
+            pdfTemplate={pdfTemplate}
+            unit={unit}
+            onClose={() => setEditing(false)}
+          />
+        )}
+      </Suspense>
     </SettingsCard>
   )
 }

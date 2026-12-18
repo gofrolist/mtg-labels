@@ -1,0 +1,257 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { LabelLayoutEditor } from './LabelLayoutEditor'
+import { useLabelLayouts } from '../../hooks/useLabelLayouts'
+import { labelGeometry } from '../../utils/templateUtils'
+import { classicLayout } from '../../utils/layoutEngine/classic'
+import type { LayoutSample } from '../../types/labelLayout'
+
+// jsdom can't lay anything out: the drag libraries are covered by the browser check.
+vi.mock('react-moveable', () => ({ default: () => null }))
+vi.mock('react-selecto', () => ({ default: () => null }))
+const generatePDF = vi.fn()
+vi.mock('../../api/client', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../api/client')>()),
+  generatePDF: (options: unknown) => generatePDF(options),
+}))
+
+const geometry = labelGeometry('avery5160', false, null)
+const withId: LayoutSample = {
+  id: 'set-1',
+  item: { name: 'Bloomburrow', code: 'blb', released_at: '2024-08-02' },
+}
+const withoutId: LayoutSample = { item: { name: 'Duskmourn: House of Horror', code: 'dsk' } }
+
+function setup(samples: LayoutSample[] = [withoutId]) {
+  const hook = renderHook(() => useLabelLayouts())
+  const onClose = vi.fn()
+  const editor = () => (
+    <LabelLayoutEditor
+      api={hook.result.current}
+      geometry={geometry}
+      samples={samples}
+      pdfTemplate={{ template: 'avery5160' }}
+      unit="in"
+      onClose={onClose}
+    />
+  )
+  const view = render(editor())
+  const rerender = () => view.rerender(editor())
+  return { hook, onClose, rerender }
+}
+
+const dialog = () => screen.getByRole('dialog', { name: 'Label layout editor' })
+const frames = () => screen.queryAllByRole('button', { name: /block:/ })
+const palette = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Fields' })).getByRole('button', { name })
+
+afterEach(() => generatePDF.mockReset())
+
+describe('LabelLayoutEditor', () => {
+  it('opens on Classic for the current template', () => {
+    setup()
+    expect(dialog()).toBeInTheDocument()
+    expect(screen.getByLabelText('Layout')).toHaveValue('classic')
+    expect(screen.getByText(/Classic is built in/)).toBeInTheDocument()
+    expect(frames().length).toBeGreaterThan(0)
+  })
+
+  it('opens on the layout selected for printing', () => {
+    const hook = renderHook(() => useLabelLayouts())
+    act(() => {
+      hook.result.current.saveLayout({ ...classicLayout(geometry), id: 'saved', name: 'Saved' })
+      hook.result.current.select('saved')
+    })
+    render(
+      <LabelLayoutEditor
+        api={hook.result.current}
+        geometry={geometry}
+        samples={[withoutId]}
+        pdfTemplate={{ template: 'avery5160' }}
+        unit="in"
+        onClose={vi.fn()}
+      />
+    )
+    expect(screen.getByLabelText('Layout')).toHaveValue('saved')
+    expect(screen.getByLabelText('Layout name')).toHaveValue('Saved')
+  })
+
+  it('adds a block from the palette and undoes it', async () => {
+    setup()
+    const before = frames().length
+    await userEvent.click(palette('Card count'))
+    // Card count is empty on the sample, so its block is hidden: count via Show hidden.
+    await userEvent.click(screen.getByLabelText('Show hidden blocks'))
+    const withHidden = frames().length
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(frames().length).toBe(withHidden - 1)
+    expect(before).toBeLessThanOrEqual(withHidden - 1)
+  })
+
+  it('edits the selected block and shows it on the label', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'Hello' } })
+    expect(within(dialog()).getByText('Hello')).toBeInTheDocument()
+  })
+
+  it('saves Classic changes as a new layout and selects it for printing', async () => {
+    const { hook } = setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    const input = screen.getByLabelText('New layout name')
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Mine')
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    expect(hook.result.current.layouts.map(l => l.name)).toEqual(['Mine'])
+    expect(hook.result.current.selectedLayout?.name).toBe('Mine')
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled()
+  })
+
+  it('asks before closing with unsaved changes', async () => {
+    const { onClose } = setup()
+    await userEvent.click(palette('Free text'))
+    // Escape first clears the selection, then asks.
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByText(/discard unsaved changes/i)).not.toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByText(/discard unsaved changes/i)).toBeInTheDocument()
+    // The safe choice has focus; Escape closes the question first.
+    expect(screen.getByRole('button', { name: 'Keep editing' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByText(/discard unsaved changes/i)).not.toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('closes at once without changes', async () => {
+    const { onClose } = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('closes on Escape without changes', async () => {
+    const { onClose } = setup()
+    await userEvent.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('resets to the saved version', async () => {
+    setup()
+    const classicCount = frames().length
+    await userEvent.click(palette('Free text'))
+    expect(frames().length).toBe(classicCount + 1)
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(frames().length).toBe(classicCount)
+  })
+
+  it('deletes a saved layout and goes back to Classic', async () => {
+    const { hook, rerender } = setup()
+    act(() => {
+      hook.result.current.saveLayout({ ...classicLayout(geometry), id: 'saved', name: 'Saved' })
+    })
+    rerender()
+    await userEvent.selectOptions(screen.getByLabelText('Layout'), 'saved')
+    rerender()
+    expect(hook.result.current.selectedId).toBe('saved')
+    expect(screen.getByLabelText('Layout name')).toHaveValue('Saved')
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    // The confirmation names the saved layout.
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Saved' }))
+    rerender()
+    expect(hook.result.current.layouts).toEqual([])
+    expect(hook.result.current.selectedId).toBe('classic')
+    expect(screen.getByLabelText('Layout')).toHaveValue('classic')
+    expect(screen.getByLabelText('Layout')).toHaveFocus()
+  })
+
+  it('asks before opening another layout over unsaved changes', async () => {
+    const { hook, rerender } = setup()
+    act(() => {
+      hook.result.current.saveLayout({ ...classicLayout(geometry), id: 'saved', name: 'Saved' })
+    })
+    rerender()
+    await userEvent.click(palette('Free text'))
+    await userEvent.selectOptions(screen.getByLabelText('Layout'), 'saved')
+    expect(screen.getByText(/Open another layout/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Layout')).toHaveValue('classic')
+    await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+    rerender()
+    expect(screen.getByLabelText('Layout')).toHaveValue('saved')
+    expect(hook.result.current.selectedId).toBe('saved')
+  })
+
+  it('previews the real PDF for a sample with a set id', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    setup([withId])
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    expect(screen.getByRole('region', { name: 'PDF preview' })).toBeInTheDocument()
+    expect(generatePDF).toHaveBeenCalledWith(
+      expect.objectContaining({
+        viewMode: 'sets',
+        setIds: ['set-1'],
+        template: 'avery5160',
+        placeholders: 0,
+        labelLayout: expect.objectContaining({ version: 1 }),
+      })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Back to editor' }))
+    expect(screen.queryByRole('region', { name: 'PDF preview' })).not.toBeInTheDocument()
+    expect(frames().length).toBeGreaterThan(0)
+  })
+
+  it('leaves the PDF preview on Escape before closing', async () => {
+    generatePDF.mockReturnValue(new Promise(() => {}))
+    const { onClose } = setup([withId])
+    await userEvent.click(screen.getByRole('button', { name: 'Preview PDF' }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'PDF preview' })).not.toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('cannot preview the built-in sample, which has no set id', () => {
+    setup([withoutId])
+    expect(screen.getByRole('button', { name: 'Preview PDF' })).toBeDisabled()
+  })
+
+  it('imports a layout file and opens it', async () => {
+    const { hook } = setup()
+    const json = JSON.stringify({ ...classicLayout(geometry), id: 'x', name: 'Imported' })
+    await userEvent.upload(
+      screen.getByLabelText('Import layout file'),
+      new File([json], 'imported.json', { type: 'application/json' })
+    )
+    expect(hook.result.current.layouts.map(l => l.name)).toEqual(['Imported'])
+    expect(hook.result.current.selectedLayout?.name).toBe('Imported')
+    expect(await screen.findByDisplayValue('Imported')).toBeInTheDocument()
+  })
+
+  it('says why an import was refused', async () => {
+    const { hook } = setup()
+    await userEvent.upload(
+      screen.getByLabelText('Import layout file'),
+      new File(['{"version":1}'], 'bad.json', { type: 'application/json' })
+    )
+    expect(await screen.findByText(/Can't import bad.json/)).toBeInTheDocument()
+    expect(hook.result.current.layouts).toEqual([])
+  })
+
+  it('refuses an empty layout with a hint', async () => {
+    setup()
+    await userEvent.click(screen.getByLabelText('Show hidden blocks'))
+    for (const frame of frames()) fireEvent.pointerDown(frame, { shiftKey: true })
+    // The shortcut is ignored while the checkbox has focus: press Delete on a frame.
+    act(() => frames()[0].focus())
+    await userEvent.keyboard('{Delete}')
+    expect(frames()).toHaveLength(0)
+    expect(screen.getByText(/Add a field to start/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save as…' })).toBeDisabled()
+  })
+})

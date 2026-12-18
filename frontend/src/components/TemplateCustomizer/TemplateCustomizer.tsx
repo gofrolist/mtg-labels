@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../../types'
-import { LABEL_TEMPLATES, PAGE_SIZES } from '../../constants/templates'
+import { LABEL_TEMPLATES, PAGE_SIZES, presetTemplate } from '../../constants/templates'
 import type { CustomTemplatesApi } from '../../hooks/useCustomTemplates'
 import { useTemplateEditor } from '../../hooks/useTemplateEditor'
 import type { LayoutSample } from '../../types/labelLayout'
 import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
+import { customTemplateToBackendFormat } from '../../utils/unitConversion'
 import {
   customTemplateError,
   isLabelTooShort,
@@ -120,6 +121,17 @@ export function TemplateCustomizer({
   const geometry = useMemo(
     () => ({ label_width, label_height, label_margin_x, label_margin_y }),
     [label_width, label_height, label_margin_x, label_margin_y]
+  )
+  // What the editor's PDF preview prints on: the same template PDFGenerator sends.
+  const pdfTemplate = useMemo(
+    () => ({
+      template: presetTemplate(templateId).id,
+      customTemplate:
+        useCustomTemplate && customTemplate
+          ? customTemplateToBackendFormat(customTemplate)
+          : undefined,
+    }),
+    [templateId, useCustomTemplate, customTemplate]
   )
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
@@ -278,6 +290,8 @@ export function TemplateCustomizer({
                 api={labelLayoutsApi}
                 geometry={geometry}
                 samples={layoutSamples ?? []}
+                pdfTemplate={pdfTemplate}
+                unit={template.unit}
               />
             </div>
           )}
