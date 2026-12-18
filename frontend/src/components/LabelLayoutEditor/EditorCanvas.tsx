@@ -149,15 +149,26 @@ export function EditorCanvas({
     if (moved.size > 0) dispatch({ type: 'setFrames', frames: moved })
   }
 
-  const select = (id: string, shiftKey: boolean, nativeEvent?: PointerEvent) => {
+  const select = (id: string, shiftKey: boolean, mouseDown?: MouseEvent) => {
     const selected = selection.includes(id)
     if (shiftKey) return dispatch({ type: 'toggleSelect', id })
     if (selected) return
     dispatch({ type: 'select', ids: [id] })
-    // Start dragging in the same press, once Moveable has the new target.
+    // Start dragging in the same press, once Moveable has the new target. Moveable's drag ends on
+    // the window's mouseup, so it gets the mousedown: cancelling a pointerdown would suppress that
+    // mouseup and leave the block following the pointer. A press already released by the time
+    // Moveable is ready was a click: it only selects.
     const moveable = moveableRef.current
-    if (nativeEvent && moveable) {
-      void moveable.waitToChangeTarget().then(() => moveable.dragStart(nativeEvent))
+    if (mouseDown && moveable) {
+      let released = false
+      const release = () => {
+        released = true
+      }
+      window.addEventListener('mouseup', release, { capture: true, once: true })
+      void moveable.waitToChangeTarget().then(() => {
+        window.removeEventListener('mouseup', release, true)
+        if (!released) moveable.dragStart(mouseDown)
+      })
     }
   }
 
@@ -239,7 +250,14 @@ export function EditorCanvas({
                   selected ? 'border-transparent' : 'border-sky-500/70'
                 } ${shown ? '' : 'bg-sky-100/40 opacity-50'}`}
                 style={frameStyle(block)}
-                onPointerDown={e => select(block.id, e.shiftKey, e.nativeEvent)}
+                // A mouse selects (and starts dragging) on mousedown, see select(); touch and pen
+                // presses select on pointerdown.
+                onPointerDown={e => {
+                  if (e.pointerType !== 'mouse') select(block.id, e.shiftKey)
+                }}
+                onMouseDown={e => {
+                  if (e.button === 0) select(block.id, e.shiftKey, e.nativeEvent)
+                }}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()

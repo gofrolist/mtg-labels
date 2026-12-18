@@ -10,12 +10,25 @@ import type { LabelLayout } from '../../types/labelLayout'
 
 // jsdom can't lay anything out: the drag libraries are covered by the browser check.
 let moveableProps: { onClickGroup: (e: unknown) => void }
-vi.mock('react-moveable', () => ({
-  default: (props: typeof moveableProps) => {
-    moveableProps = props
-    return null
-  },
-}))
+const moveableApi = {
+  updateRect: vi.fn(),
+  waitToChangeTarget: vi.fn(() => Promise.resolve()),
+  dragStart: vi.fn(),
+}
+vi.mock('react-moveable', async () => {
+  const { Component } = await import('react')
+  // A class, like the real one, so the canvas's ref gets these methods.
+  class MockMoveable extends Component<typeof moveableProps> {
+    updateRect = moveableApi.updateRect
+    waitToChangeTarget = moveableApi.waitToChangeTarget
+    dragStart = moveableApi.dragStart
+    render() {
+      moveableProps = this.props
+      return null
+    }
+  }
+  return { default: MockMoveable }
+})
 vi.mock('react-selecto', () => ({ default: () => null }))
 
 const sample = sampleLabel(
@@ -93,6 +106,50 @@ describe('EditorCanvas', () => {
     expect(selection()).toBe('name')
     fireEvent.pointerDown(screen.getByTestId('label-surface'))
     expect(selection()).toBe('')
+  })
+
+  describe('pressing a block that is not selected', () => {
+    // Moveable takes the new target after a render; only then can the press become a drag.
+    const settle = () => act(async () => {})
+
+    it('hands the mousedown to Moveable while the button is held', async () => {
+      moveableApi.dragStart.mockClear()
+      render(<Harness showHidden />)
+      fireEvent.mouseDown(frame(/\{name\}/))
+      await settle()
+      expect(selection()).toBe('name')
+      expect(moveableApi.dragStart).toHaveBeenCalledTimes(1)
+      // Moveable ends its drag on mouseup, which a cancelled pointerdown would suppress.
+      expect(moveableApi.dragStart.mock.calls[0][0]).toMatchObject({ type: 'mousedown' })
+    })
+
+    it('only selects on a quick click, so the block does not follow the pointer', async () => {
+      moveableApi.dragStart.mockClear()
+      render(<Harness showHidden />)
+      fireEvent.mouseDown(frame(/\{name\}/))
+      fireEvent.mouseUp(window)
+      await settle()
+      expect(selection()).toBe('name')
+      expect(moveableApi.dragStart).not.toHaveBeenCalled()
+    })
+
+    it('a mouse pointerdown leaves the press to mousedown', async () => {
+      moveableApi.dragStart.mockClear()
+      render(<Harness showHidden />)
+      fireEvent.pointerDown(frame(/\{name\}/), { pointerType: 'mouse' })
+      await settle()
+      expect(selection()).toBe('')
+      expect(moveableApi.dragStart).not.toHaveBeenCalled()
+    })
+
+    it('a touch selects without starting a drag', async () => {
+      moveableApi.dragStart.mockClear()
+      render(<Harness showHidden />)
+      fireEvent.pointerDown(frame(/\{name\}/), { pointerType: 'touch' })
+      await settle()
+      expect(selection()).toBe('name')
+      expect(moveableApi.dragStart).not.toHaveBeenCalled()
+    })
   })
 
   describe('clicks inside a multi-selection box', () => {
