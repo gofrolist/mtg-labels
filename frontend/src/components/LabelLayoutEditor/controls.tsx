@@ -5,7 +5,7 @@ import { inputClasses } from '../TemplateCustomizer/NumField'
 import type { InsertTarget } from './FieldPalette'
 
 export const editorButtonClass =
-  'h-8 px-2.5 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent'
+  'h-9 px-3 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent'
 
 const labelClass = 'text-xs text-mtg-text-muted'
 
@@ -187,6 +187,8 @@ export function CheckboxField({ label, checked, onChange }: CheckboxFieldProps) 
 
 interface ButtonGroupProps<T extends string> {
   label: string
+  /** Name the group for screen readers only, to line it up with unlabelled controls. */
+  hideLabel?: boolean
   value: T
   options: readonly { value: T; label: string }[]
   onChange: (value: T) => void
@@ -194,13 +196,14 @@ interface ButtonGroupProps<T extends string> {
 
 export function ButtonGroup<T extends string>({
   label,
+  hideLabel,
   value,
   options,
   onChange,
 }: ButtonGroupProps<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1">
-      <span className={labelClass}>{label}</span>
+      {!hideLabel && <span className={labelClass}>{label}</span>}
       <div className="flex">
         {options.map((option, i) => (
           <button
@@ -208,7 +211,7 @@ export function ButtonGroup<T extends string>({
             type="button"
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`h-8 flex-1 border border-mtg-border px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent ${
+            className={`h-9 flex-auto border border-mtg-border px-2 text-sm leading-4 xl:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent ${
               i === 0 ? 'rounded-l' : '-ml-px'
             } ${i === options.length - 1 ? 'rounded-r' : ''} ${
               option.value === value
@@ -240,7 +243,7 @@ export function IconButton({ label, onClick, disabled, children }: IconButtonPro
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="h-9 w-8 shrink-0 rounded border border-mtg-border text-sm text-mtg-text hover:bg-mtg-hover-bg disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent"
+      className="h-9 w-9 shrink-0 rounded border border-mtg-border text-sm text-mtg-text hover:bg-mtg-hover-bg disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent"
     >
       {children}
     </button>

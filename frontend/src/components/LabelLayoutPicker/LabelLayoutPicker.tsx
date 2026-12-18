@@ -26,9 +26,11 @@ export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
   },
 }
 
-const PREVIEW_WIDTH_PX = 280
+/** The box the sample label is scaled to fit. */
+const PREVIEW_WIDTH_PX = 168
+const PREVIEW_HEIGHT_PX = 80
 const buttonClasses =
-  'h-9 px-3 py-0 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
+  'h-9 px-3 py-0 text-sm border border-mtg-border rounded text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
 
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
@@ -120,7 +122,7 @@ export function LabelLayoutPicker({
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex gap-2">
         <select
           id={selectId}
           ref={selectRef}
@@ -131,7 +133,7 @@ export function LabelLayoutPicker({
             setFocusAfter(null)
             setError(api.select(e.target.value) ? null : `Can't switch layout: ${STORAGE_ERROR}`)
           }}
-          className={inputClasses + ' flex-1 min-w-[160px]'}
+          className={inputClasses + ' flex-1 min-w-0'}
         >
           <option value={CLASSIC_ID}>Classic</option>
           {api.layouts.map(l => (
@@ -151,73 +153,15 @@ export function LabelLayoutPicker({
         >
           Edit…
         </button>
-        <label className={buttonClasses + ' flex items-center cursor-pointer'}>
-          Import…
-          <input
-            type="file"
-            accept=".json,application/json"
-            aria-label="Import layout file"
-            className="sr-only"
-            onChange={e => {
-              void handleImport(e.target.files?.[0])
-              e.target.value = ''
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => layout && downloadLayout(layout)}
-          disabled={!layout}
-          className={buttonClasses}
-        >
-          Export
-        </button>
-        {api.selectedLayout &&
-          (confirmId ? (
-            <>
-              <button
-                ref={confirmRef}
-                type="button"
-                onClick={() =>
-                  api.selectedLayout && handleDelete(confirmId, api.selectedLayout.name)
-                }
-                className={buttonClasses + ' text-red-500'}
-              >
-                Confirm delete
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmingDeleteId(null)
-                  setFocusAfter('delete')
-                }}
-                className={buttonClasses}
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
-            <button
-              ref={deleteRef}
-              type="button"
-              onClick={() => {
-                setFocusAfter(null)
-                setConfirmingDeleteId(api.selectedId)
-              }}
-              className={buttonClasses}
-            >
-              Delete
-            </button>
-          ))}
       </div>
       {error && (
         <p role="alert" className="mt-2 text-xs text-red-500">
           {error}
         </p>
       )}
-      {layout && validGeometry ? (
-        <>
-          <div className="mt-3 flex justify-center">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        {layout && validGeometry ? (
+          <div title="A sample label with this template. The PDF can differ slightly in letter spacing.">
             <LabelRender
               layout={layout}
               width={label_width}
@@ -225,17 +169,74 @@ export function LabelLayoutPicker({
               height={label_height}
               values={values}
               icons={icons}
-              scale={PREVIEW_WIDTH_PX / label_width}
+              scale={Math.min(PREVIEW_WIDTH_PX / label_width, PREVIEW_HEIGHT_PX / label_height)}
               className="bg-white border border-dashed border-gray-300"
             />
           </div>
-          <p className="mt-2 text-xs text-mtg-text-muted">
-            A sample label with this template. The PDF can differ slightly in letter spacing.
-          </p>
-        </>
-      ) : (
-        <p className="mt-3 text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
-      )}
+        ) : (
+          <p className="text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <label className={buttonClasses + ' flex items-center cursor-pointer'}>
+            Import…
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label="Import layout file"
+              className="sr-only"
+              onChange={e => {
+                void handleImport(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => layout && downloadLayout(layout)}
+            disabled={!layout}
+            className={buttonClasses}
+          >
+            Export
+          </button>
+          {api.selectedLayout &&
+            (confirmId ? (
+              <>
+                <button
+                  ref={confirmRef}
+                  type="button"
+                  onClick={() =>
+                    api.selectedLayout && handleDelete(confirmId, api.selectedLayout.name)
+                  }
+                  className={buttonClasses + ' text-red-500'}
+                >
+                  Confirm delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmingDeleteId(null)
+                    setFocusAfter('delete')
+                  }}
+                  className={buttonClasses}
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                ref={deleteRef}
+                type="button"
+                onClick={() => {
+                  setFocusAfter(null)
+                  setConfirmingDeleteId(api.selectedId)
+                }}
+                className={buttonClasses}
+              >
+                Delete
+              </button>
+            ))}
+        </div>
+      </div>
       <Suspense fallback={null}>
         {editing && (
           <LabelLayoutEditor

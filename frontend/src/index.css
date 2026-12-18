@@ -34,6 +34,7 @@
   --mtg-section-header-bg: #f3f4f6;
   --mtg-input-bg: #ffffff;
   --mtg-hover-bg: rgba(0, 0, 0, 0.04);
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
 }
 
 .dark {
@@ -51,6 +52,7 @@
   --mtg-section-header-bg: #333333;
   --mtg-input-bg: #1e1e1e;
   --mtg-hover-bg: rgba(255, 255, 255, 0.06);
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
 }
 
 body {
@@ -104,6 +106,16 @@ input[type='checkbox'],
 input[type='radio'] {
   min-height: 0;
   min-width: 0;
+}
+
+/* Browsers pin the native arrow to the right edge whatever the padding, so draw our own. */
+select {
+  appearance: none;
+  padding-right: 1.625rem;
+  background-image: var(--mtg-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 0.75rem;
 }
 
 /* Navbar brand (also in the static header in index.html) */

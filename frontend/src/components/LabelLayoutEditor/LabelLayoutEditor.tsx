@@ -352,7 +352,7 @@ export function LabelLayoutEditor({
         {noticeText}
       </p>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[200px_minmax(0,1fr)_300px]">
+      <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-auto p-3 lg:auto-rows-auto lg:grid-cols-[200px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_320px]">
         <div className="order-2 min-h-0 overflow-auto lg:order-1" inert={previewRequest !== null}>
           <FieldPalette onAdd={field => addField(field)} insertRef={insertRef} />
         </div>

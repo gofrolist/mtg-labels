@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { CLASSIC_ID, type LabelLayout } from '../../types/labelLayout'
 import { layoutNameError } from '../../utils/layoutValidation'
-import { inputClasses } from '../TemplateCustomizer/NumField'
+import { fieldClasses } from '../TemplateCustomizer/NumField'
 import { CloseIconButton } from '../Modal/ModalFrame'
 import { editorButtonClass } from './controls'
 
@@ -139,7 +139,7 @@ export function EditorToolbar({
           disabled={frozen}
           value={sourceId}
           onChange={e => onPick(e.target.value)}
-          className={`${inputClasses} w-auto max-w-[220px]`}
+          className={`${fieldClasses} min-w-[160px] max-w-[220px]`}
         >
           <option value={CLASSIC_ID}>Classic</option>
           {layouts.map(layout => (
@@ -161,7 +161,7 @@ export function EditorToolbar({
               aria-invalid={nameError !== null}
               aria-describedby={nameError ? nameErrorId : undefined}
               onChange={e => onNameChange(e.target.value)}
-              className={`${inputClasses} w-48`}
+              className={`${fieldClasses} w-48`}
             />
             {nameError && (
               <span id={nameErrorId} className="text-xs text-red-500">
@@ -302,7 +302,7 @@ export function EditorToolbar({
             aria-invalid={saveAsError !== null}
             aria-describedby={saveAsError ? saveAsErrorId : undefined}
             onChange={e => setSaveAs({ sourceId, name: e.target.value })}
-            className={`${inputClasses} w-56`}
+            className={`${fieldClasses} w-56`}
           />
           <button type="submit" disabled={frozen} className={editorButtonClass}>
             Save copy

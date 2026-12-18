@@ -80,7 +80,6 @@ export function TemplateCustomizer({
   labelLayoutsApi,
   layoutSamples,
 }: TemplateCustomizerProps) {
-  const loadTemplateId = useId()
   const unitId = useId()
   const quickSizeId = useId()
   const [showFullPreview, setShowFullPreview] = useState(false)
@@ -194,7 +193,7 @@ export function TemplateCustomizer({
       <div className="min-h-0 overflow-hidden">
         <div className="container mx-auto px-4 py-4">
           {/* Toggle switches */}
-          <div className="flex flex-col gap-3 mb-6">
+          <div className="flex flex-wrap gap-x-8 gap-y-3 mb-4">
             <ToggleSwitch checked={useCustomTemplate} onChange={handleToggle}>
               Use Custom Template
             </ToggleSwitch>
@@ -218,133 +217,129 @@ export function TemplateCustomizer({
             </ToggleSwitch>
           </div>
 
-          {/* Load template */}
-          <div className="flex flex-wrap items-end gap-4 mb-6">
-            <div className="min-w-[200px] flex-1">
-              <label htmlFor={loadTemplateId} className="block text-sm text-mtg-text mb-2">
-                Load template
-              </label>
-              <div className="flex gap-2">
-                <select
-                  id={loadTemplateId}
-                  value={templateId ?? ''}
-                  onChange={e => handleTemplateSelect(e.target.value)}
-                  className={inputClasses + ' flex-1'}
-                >
-                  <option value="" disabled>
-                    Select a template…
-                  </option>
-                  <optgroup label="Presets">
-                    {Object.values(LABEL_TEMPLATES).map(t => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  {savedTemplates.length > 0 && (
-                    <optgroup label="Saved">
-                      {savedTemplates.map(t => (
-                        <option key={t.id} value={'saved:' + t.id}>
+          {/* Grid: controls + preview */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
+            {/* Controls - two columns on desktop, stacked on mobile */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <SettingsCard
+                title="Template"
+                icon={
+                  <>
+                    <path d="m12 2 10 5-10 5L2 7Z" />
+                    <path d="m2 12 10 5 10-5" />
+                    <path d="m2 17 10 5 10-5" />
+                  </>
+                }
+              >
+                <div className="flex gap-2">
+                  <select
+                    aria-label="Load template"
+                    value={templateId ?? ''}
+                    onChange={e => handleTemplateSelect(e.target.value)}
+                    className={inputClasses + ' flex-1 min-w-0'}
+                  >
+                    <option value="" disabled>
+                      Select a template…
+                    </option>
+                    <optgroup label="Presets">
+                      {Object.values(LABEL_TEMPLATES).map(t => (
+                        <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
                       ))}
                     </optgroup>
-                  )}
-                </select>
-                {selectedSavedId &&
-                  (confirmingDeleteId === selectedSavedId ? (
-                    <div className="flex gap-1 shrink-0">
+                    {savedTemplates.length > 0 && (
+                      <optgroup label="Saved">
+                        {savedTemplates.map(t => (
+                          <option key={t.id} value={'saved:' + t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  {selectedSavedId &&
+                    (confirmingDeleteId === selectedSavedId ? (
+                      <div className="flex gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSaved(selectedSavedId)}
+                          className="h-9 flex items-center px-3 py-0 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingDeleteId(null)}
+                          className="h-9 flex items-center px-3 py-0 text-sm border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
                       <button
                         type="button"
                         onClick={() => handleDeleteSaved(selectedSavedId)}
-                        className="h-9 flex items-center px-3 py-0 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                        className="h-9 flex items-center px-3 py-0 text-red-600 text-sm hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-300 dark:border-red-800 shrink-0"
+                        title="Delete this template"
+                        aria-label="Delete selected template"
                       >
-                        Confirm
+                        Delete
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmingDeleteId(null)}
-                        className="h-9 flex items-center px-3 py-0 text-sm border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSaved(selectedSavedId)}
-                      className="h-9 flex items-center px-3 py-0 text-red-600 text-sm hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-300 dark:border-red-800 shrink-0"
-                      title="Delete this template"
-                      aria-label="Delete selected template"
-                    >
-                      Delete
-                    </button>
-                  ))}
-              </div>
-            </div>
-            <div className="flex items-end gap-2 min-w-[200px] flex-1">
-              <div className="flex-1 min-w-[120px]">
-                <label className="block text-sm text-mtg-text mb-2">Save as</label>
-                <div className="flex h-9">
+                    ))}
+                </div>
+                <div className="flex gap-2 mt-3">
                   <input
                     type="text"
-                    placeholder="Template name…"
+                    placeholder="Save as…"
                     autoComplete="off"
                     value={saveName}
                     onChange={e => setSaveName(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleSave()}
                     aria-label="Save template as"
-                    className={inputClasses + ' !h-full'}
+                    className={inputClasses + ' flex-1 min-w-0'}
                   />
+                  <button
+                    onClick={handleSave}
+                    disabled={!saveName.trim() || !useCustomTemplate}
+                    className="h-9 flex items-center justify-center px-3 py-0 bg-mtg-accent text-gray-900 font-medium rounded text-sm hover:bg-mtg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
+                  >
+                    Save
+                  </button>
                 </div>
-              </div>
-              <button
-                onClick={handleSave}
-                disabled={!saveName.trim() || !useCustomTemplate}
-                className="h-9 flex items-center justify-center px-3 py-0 bg-mtg-accent text-gray-900 font-medium rounded text-sm hover:bg-mtg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
-              >
-                Save
-              </button>
-            </div>
-            {confirmOverwrite && (
-              <div className="flex items-center gap-2 w-full mt-2 px-3 py-2 bg-mtg-section-bg border border-mtg-border rounded-lg text-sm">
-                <span className="text-mtg-text">
-                  Overwrite &ldquo;{confirmOverwrite.name}&rdquo;?
-                </span>
-                <button
-                  type="button"
-                  onClick={handleConfirmOverwrite}
-                  className="h-7 px-2 py-0 bg-mtg-accent text-gray-900 font-medium rounded text-xs hover:bg-mtg-accent-hover transition-colors"
-                >
-                  Overwrite
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmOverwrite(null)}
-                  className="h-7 px-2 py-0 border border-mtg-border rounded text-xs hover:bg-mtg-hover-bg transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-          </div>
+                {confirmOverwrite && (
+                  <div className="flex flex-wrap items-center gap-2 mt-2 px-3 py-2 bg-mtg-card-bg border border-mtg-border rounded-lg text-sm">
+                    <span className="text-mtg-text">
+                      Overwrite &ldquo;{confirmOverwrite.name}&rdquo;?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleConfirmOverwrite}
+                      className="h-9 px-3 py-0 bg-mtg-accent text-gray-900 font-medium rounded text-sm hover:bg-mtg-accent-hover transition-colors"
+                    >
+                      Overwrite
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmOverwrite(null)}
+                      className="h-9 px-3 py-0 border border-mtg-border rounded text-sm hover:bg-mtg-hover-bg transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </SettingsCard>
 
-          {labelLayoutsApi && (
-            <div className="mb-6">
-              <LabelLayoutPicker
-                api={labelLayoutsApi}
-                geometry={geometry}
-                samples={layoutSamples ?? []}
-                pdfTemplate={pdfTemplate}
-                unit={template.unit}
-              />
-            </div>
-          )}
+              {labelLayoutsApi && (
+                <LabelLayoutPicker
+                  api={labelLayoutsApi}
+                  geometry={geometry}
+                  samples={layoutSamples ?? []}
+                  pdfTemplate={pdfTemplate}
+                  unit={template.unit}
+                />
+              )}
 
-          {/* Grid: controls + preview */}
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-            {/* Controls - 2x2 grid on desktop, stacked on mobile */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <SettingsCard
                 title="Page Size"
                 icon={

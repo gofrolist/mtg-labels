@@ -73,7 +73,7 @@ export function PropertiesPanel({
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid gap-1">
           <button
             type="button"
             className={editorButtonClass}
