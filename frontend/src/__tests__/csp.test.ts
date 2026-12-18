@@ -70,6 +70,11 @@ describe('Content-Security-Policy sources', () => {
     // Sets whose icon isn't in /api/set-icons fall back to Scryfall's SVG URL.
     expect(cspDirectives().get('img-src')).toContain('https://svgs.scryfall.io')
   })
+
+  it('lets the layout editor show its PDF preview in a frame', () => {
+    // The preview is a blob: URL in an <iframe>; plugins stay blocked (object-src 'none').
+    expect(cspDirectives().get('frame-src')).toEqual(["'self'", 'blob:'])
+  })
 })
 
 describe('Security headers', () => {
