@@ -15,7 +15,6 @@ from src.config import (
     SCRYFALL_API_RATE_LIMIT_DELAY,
     logger,
 )
-from src.label_layouts.classic import letter_font_size as letter_font_size
 from src.label_layouts.fields import abbreviate_set_name as abbreviate_set_name
 
 # One keep-alive session for icon fetches. A fresh requests.get per icon pays a

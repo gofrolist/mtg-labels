@@ -14,8 +14,6 @@ from pathlib import Path
 import pytest
 
 from src.config import (
-    FONT_SIZE_ROW1,
-    FONT_SIZE_ROW2,
     LABEL_TEMPLATES,
     MAX_INPUT_ITEMS,
     MAX_LABELS_PER_AXIS,
@@ -56,27 +54,6 @@ def test_frontend_limits_match_the_backend_caps():
     assert _ts_number(limits, "MAX_LABEL_ITEMS") == MAX_INPUT_ITEMS
     assert _ts_number(limits, "MAX_LABELS_PER_AXIS") == MAX_LABELS_PER_AXIS
     assert _ts_number(limits, "MAX_TEMPLATE_DIMENSION_PT") == MAX_TEMPLATE_DIMENSION
-
-
-@pytest.mark.unit
-def test_frontend_min_label_height_matches_the_label_layout():
-    """MIN_LABEL_HEIGHT_PT is Classic's content plus equal space above and below.
-
-    Classic (label_layouts/classic.py) hangs the set name's line (FONT_SIZE_ROW1
-    tall) from the top inset, puts the second line's baseline FONT_SIZE_ROW1 + 4
-    below that, and the second line's descenders reach below its baseline.
-    """
-    from reportlab.pdfbase import pdfmetrics
-
-    from src.api.form_parsing import _CUSTOM_TEMPLATE_DEFAULTS
-    from src.services import pdf_generator  # noqa: F401  (registers the fonts)
-
-    inset = float(_CUSTOM_TEMPLATE_DEFAULTS["label_margin_y"])  # type: ignore[arg-type]
-    descent = -pdfmetrics.getFont("SourceSansProRegular").face.descent / 1000 * FONT_SIZE_ROW2  # type: ignore[attr-defined]
-    content = FONT_SIZE_ROW1 + FONT_SIZE_ROW1 + 4 + descent
-    expected = round(inset + content + inset, 1)
-    limits = _read("src/constants/limits.ts")
-    assert _ts_number(limits, "MIN_LABEL_HEIGHT_PT") == expected
 
 
 def _ts_templates(source: str) -> dict[str, dict[str, float]]:

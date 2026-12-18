@@ -4798,14 +4798,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -5087,14 +5087,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -5376,14 +5376,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -5666,14 +5666,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -5706,7 +5706,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Blue - Inst...",
+    "text": "Blue - Instant",
     "x": 40.777
    },
    {
@@ -5730,13 +5730,13 @@
     "y": 3.768
    },
    {
-    "baseline": 31.0565,
+    "baseline": 29.7565,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 98.417
+    "x": 102.497
    }
   ],
   "values": {
@@ -5962,14 +5962,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -6235,14 +6235,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -9380,14 +9380,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -9669,14 +9669,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -9958,14 +9958,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -10248,14 +10248,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -10288,7 +10288,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Blue - Inst...",
+    "text": "Blue - Insta...",
     "x": 40.777
    },
    {
@@ -10312,13 +10312,13 @@
     "y": 7.848
    },
    {
-    "baseline": 35.1365,
+    "baseline": 33.8365,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 97.0
+    "x": 101.08
    }
   ],
   "values": {
@@ -10544,14 +10544,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -10817,14 +10817,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -13962,14 +13962,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -14251,14 +14251,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -14540,14 +14540,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -14830,14 +14830,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -14861,7 +14861,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of E...",
+    "text": "Wilds of ...",
     "x": 40.777
    },
    {
@@ -14894,13 +14894,13 @@
     "y": 6.348
    },
    {
-    "baseline": 31.9709,
+    "baseline": 32.3365,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "W",
-    "x": 103.6445
+    "x": 102.497
    }
   ],
   "values": {
@@ -15126,14 +15126,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -15399,14 +15399,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -18544,14 +18544,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -18833,14 +18833,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -19122,14 +19122,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -19412,14 +19412,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -19452,7 +19452,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Blue - Insta...",
+    "text": "Blue - Instant",
     "x": 40.777
    },
    {
@@ -19476,13 +19476,13 @@
     "y": 5.223
    },
    {
-    "baseline": 31.9428,
+    "baseline": 31.2115,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "W",
-    "x": 100.202
+    "x": 102.497
    }
   ],
   "values": {
@@ -19708,14 +19708,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -19981,14 +19981,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -23126,14 +23126,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -23415,14 +23415,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -23704,14 +23704,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -23994,14 +23994,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -24034,7 +24034,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Bl...",
+    "text": "...",
     "x": 39.337
    },
    {
@@ -24058,13 +24058,13 @@
     "y": 6.123
    },
    {
-    "baseline": 28.2115,
+    "baseline": 32.1115,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "W",
-    "x": 60.76
+    "x": 48.52
    }
   ],
   "values": {
@@ -24290,14 +24290,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -24563,14 +24563,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -27731,14 +27731,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -28015,14 +28015,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -28299,14 +28299,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -28584,14 +28584,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -28866,14 +28866,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -29144,14 +29144,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -32154,14 +32154,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,
@@ -32443,14 +32443,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,
@@ -32732,14 +32732,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,
@@ -33022,14 +33022,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,
@@ -33086,13 +33086,13 @@
     "y": 7.123
    },
    {
-    "baseline": 34.4115,
+    "baseline": 33.1115,
     "blockId": "letter",
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 167.0
+    "x": 171.08
    }
   ],
   "values": {
@@ -33318,14 +33318,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,
@@ -33591,14 +33591,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,

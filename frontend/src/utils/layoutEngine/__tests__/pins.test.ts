@@ -64,7 +64,7 @@ const on = (width: number, height: number, marginX = 8, marginY = 6) => ({
 describe('fitLayout', () => {
   it('makes a copy of Classic print as Classic on every template', () => {
     const { avery5160, ...others } = LABEL_TEMPLATES
-    const values = { short_name: 'Duskmourn', code: 'DSK', released: '2024-09-27' }
+    const values = { short_name: 'Duskmourn', code: 'DSK', released: '2024-09-27', letter: 'W' }
     const icons = { set_symbol: [10, 10] as const }
     for (const template of Object.values(others)) {
       const copy = fitLayout(classicLayout(avery5160), template)

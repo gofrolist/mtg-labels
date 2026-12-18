@@ -16,14 +16,5 @@ export const MAX_LABEL_ITEMS = 500
 export const MAX_LABELS_PER_AXIS = 100
 export const MAX_TEMPLATE_DIMENSION_PT = 5000
 
-/**
- * Shortest custom label (points) whose content fits with the same space below
- * it as above: the 7.2pt top inset, the set name (11pt) and the second line
- * (10pt, 4pt below it, with its descenders), then 7.2pt again. Shorter labels
- * still print, but the second line runs toward, then past, the bottom edge.
- * Backend CI recomputes it from the font sizes (test_frontend_contract.py).
- */
-export const MIN_LABEL_HEIGHT_PT = 42.9
-
 /** A custom label's inner margins (points): the backend's defaults in `api/form_parsing.py`. */
 export const CUSTOM_LABEL_MARGIN_PT = 7.2

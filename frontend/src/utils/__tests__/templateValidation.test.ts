@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import {
-  clampGridAxis,
-  customTemplateError,
-  isLabelTooShort,
-  minLabelHeight,
-} from '../templateValidation'
+import { clampGridAxis, customTemplateError, minLabelHeight } from '../templateValidation'
 import { labelsPerPage, presetToCustom } from '../templateUtils'
-import { LABEL_TEMPLATES } from '../../constants/templates'
 
 const VALID = presetToCustom('avery5160', 'in')
 
@@ -59,28 +53,14 @@ describe('labelsPerPage with a grid being edited', () => {
 describe('minLabelHeight', () => {
   it('rounds the minimum up in each unit', () => {
     // 42.9 pt is 15.134 mm / 1.5134 cm / 0.5958 in.
-    expect(minLabelHeight('mm')).toBe(15.14)
-    expect(minLabelHeight('cm')).toBe(1.52)
-    expect(minLabelHeight('in')).toBe(0.6)
+    expect(minLabelHeight('mm', 42.9)).toBe(15.14)
+    expect(minLabelHeight('cm', 42.9)).toBe(1.52)
+    expect(minLabelHeight('in', 42.9)).toBe(0.6)
   })
 
   it("rounds a layout's minimum up without floating-point error", () => {
     // 43.2 pt is exactly 0.6 in, though 43.2 / 72 * 100 is 60.00000000000001.
     expect(minLabelHeight('in', 43.2)).toBe(0.6)
     expect(minLabelHeight('in', 43.21)).toBe(0.61)
-  })
-})
-
-describe('isLabelTooShort', () => {
-  const mm = presetToCustom('avery5160', 'mm')
-
-  it('flags labels below the minimum and accepts the minimum itself', () => {
-    expect(isLabelTooShort({ ...mm, labelHeight: 10 })).toBe(true)
-    expect(isLabelTooShort({ ...mm, labelHeight: 15.13 })).toBe(true)
-    expect(isLabelTooShort({ ...mm, labelHeight: 15.14 })).toBe(false)
-  })
-
-  it.each(Object.keys(LABEL_TEMPLATES))('accepts the %s preset', id => {
-    expect(isLabelTooShort(presetToCustom(id, 'mm'))).toBe(false)
   })
 })

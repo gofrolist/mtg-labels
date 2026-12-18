@@ -5,6 +5,9 @@ import { TemplateCustomizer } from './TemplateCustomizer'
 import { useCustomTemplates } from '../../hooks/useCustomTemplates'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import type { CustomTemplateDimensions } from '../../types'
+import type { LabelLayout } from '../../types/labelLayout'
+import { LABEL_TEMPLATES } from '../../constants/templates'
+import { classicLayout } from '../../utils/layoutEngine/classic'
 import { layoutOf, textBlock } from '../LabelLayoutEditor/testLayouts'
 import { fontMetrics } from '../../utils/layoutEngine/fonts'
 
@@ -62,14 +65,15 @@ beforeAll(() => {
 describe('TemplateCustomizer', () => {
   it('shows the minimum label height, and a warning below it', () => {
     renderCustomizer(cmTemplate)
-    expect(screen.getByText('Minimum height: 1.52 cm')).toBeInTheDocument()
-    expect(screen.queryByText(/past the bottom edge/)).not.toBeInTheDocument()
+    // Where Classic's date line reaches the edge: 35.7 pt on a custom template.
+    expect(screen.getByText('Minimum height for this layout: 1.26 cm')).toBeInTheDocument()
+    expect(screen.queryByText(/past the label's edge/)).not.toBeInTheDocument()
   })
 
   it('warns when the label is shorter than its content', () => {
     renderCustomizer({ ...cmTemplate, labelHeight: 1 })
     expect(
-      screen.getByText(/Minimum height: 1\.52 cm\. .*past the bottom edge/)
+      screen.getByText(/Minimum height for this layout: 1\.26 cm\. .*past the label's edge/)
     ).toBeInTheDocument()
   })
 
@@ -98,6 +102,44 @@ describe('TemplateCustomizer', () => {
     expect(screen.getByRole('checkbox', { name: 'Use Custom Template' })).not.toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: /Use Custom Quantity/ }))
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
+  })
+
+  it.each(Object.keys(LABEL_TEMPLATES))('shows one minimum for Classic and its copy: %s', id => {
+    const templates = renderHook(() => useCustomTemplates()).result.current
+    const layouts = renderHook(() => useLabelLayouts()).result.current
+    const copy = { ...classicLayout(LABEL_TEMPLATES.avery5160), id: 'copy', name: 'Copy' }
+    const hintWith = (selected: LabelLayout | null) => {
+      const { unmount } = render(
+        <TemplateCustomizer
+          isOpen
+          customTemplate={null}
+          useCustomTemplate={false}
+          useCustomQuantity={false}
+          cropMarks={false}
+          templateId={id}
+          placeholders={0}
+          customTemplatesApi={templates}
+          labelLayoutsApi={{
+            ...layouts,
+            layouts: [copy],
+            selectedId: selected?.id ?? 'classic',
+            selectedLayout: selected,
+          }}
+          onCustomTemplateChange={vi.fn()}
+          onUseCustomTemplateChange={vi.fn()}
+          onUseCustomQuantityChange={vi.fn()}
+          onCropMarksChange={vi.fn()}
+          onPlaceholdersChange={vi.fn()}
+          onTemplateChange={vi.fn()}
+        />
+      )
+      const hint = screen.getByText(/Minimum height for this layout/).textContent
+      unmount()
+      return hint
+    }
+    const classic = hintWith(null)
+    expect(classic).not.toMatch(/Shorter labels/)
+    expect(hintWith(copy)).toBe(classic)
   })
 
   describe('with a saved layout selected', () => {

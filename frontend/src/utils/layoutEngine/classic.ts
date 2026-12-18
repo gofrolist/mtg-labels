@@ -21,18 +21,12 @@ import { fontMetrics, type FontMetrics } from './fonts'
 const FONT_SIZE_ROW1 = 11
 const FONT_SIZE_ROW2 = 10
 const SET_SYMBOL_MAX_WIDTH = 30
-const LETTER_FONT_SCALE = 0.5
-const LETTER_MAX_FONT_SIZE = 40
+const LETTER_FONT_SIZE = 36
 const TITLE_FONT: FontId = 'EBGaramondBold'
 const SUBTITLE_FONT: FontId = 'SourceSansProRegular'
 const LINE_GAP = 4
 const NARROW_LABEL_WIDTH = 60
 const MIN_FRACTION = 0.01
-
-/** Font size (points) for the alphabet divider letter on a label of this height. */
-export function letterFontSize(labelHeight: number): number {
-  return Math.min(labelHeight * LETTER_FONT_SCALE, LETTER_MAX_FONT_SIZE)
-}
 
 export function classicLayout(template: LabelGeometry): LabelLayout {
   const width = template.label_width
@@ -232,7 +226,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   // letter where that room is too narrow for it. The box is centred on the letter
   // and no taller than the symbol row (the letter's own line is taller: it would
   // reach the label's edges), so a shorter label needn't cut it.
-  const letterSize = Math.max(4, letterFontSize(height))
+  const letterSize = LETTER_FONT_SIZE
   const letterBaseline = (symbolTop + symbolBottom) / 2 + (title.capHeight * letterSize) / 2
   const letterMiddle = letterBaseline - ((title.ascent + title.descent) * letterSize) / 2
   const letterHalf = Math.min(symbolH / 2, letterMiddle, height - letterMiddle)

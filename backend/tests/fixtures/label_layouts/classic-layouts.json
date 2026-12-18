@@ -429,14 +429,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000001,
      "x": 45.777,
-     "y": 2.5880000000000045
+     "y": 2.7060000000000066
     }
    ],
    "gap": 5.0,
@@ -653,14 +653,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 24.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 40.90299999999999,
      "x": 44.337,
-     "y": 5.4150000000000045
+     "y": 5.061000000000009
     }
    ],
    "gap": 5.0,
@@ -877,14 +877,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 38.25,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 4.094625000000002
+     "y": 4.161000000000007
     }
    ],
    "gap": 5.0,
@@ -1101,14 +1101,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 34.875,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 93.44000000000003,
      "x": 45.776999999999994,
-     "y": 5.319187500000007
+     "y": 5.286000000000007
     }
    ],
    "gap": 5.0,
@@ -1325,14 +1325,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 92.02300000000002,
      "x": 45.776999999999994,
-     "y": 6.668000000000005
+     "y": 6.786000000000007
     }
    ],
    "gap": 5.0,
@@ -1554,14 +1554,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 20.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 14.0,
      "x": 8.0,
-     "y": 4.3330000000000055
+     "y": 3.8610000000000078
     }
    ],
    "gap": 3.0,
@@ -1778,14 +1778,14 @@
      "pinX": "stretch",
      "pinY": "top",
      "showWhen": [],
-     "size": 40.0,
+     "size": 36.0,
      "text": "{letter}",
      "type": "text",
      "uppercase": false,
      "valign": "middle",
      "w": 162.02300000000002,
      "x": 45.777,
-     "y": 5.943000000000007
+     "y": 6.061000000000009
     }
    ],
    "gap": 5.0,

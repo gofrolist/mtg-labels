@@ -244,13 +244,13 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    wide — the width today's renderer reserves for it whatever its shape — so text starts that
    width plus the gap right of the margin. Omitted on templates too narrow for it, as today (or
    shown on the Types tab only, where there's no set symbol and so more room).
-9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, overflow
+9. Divider letter `{letter}`, EB Garamond Bold at 36 pt on every template (like the rows and the
+   symbol; it was `min(0.5 × label height, 40)`, so copies didn't match), overflow
    `hide`, right-aligned in a box from (text start + gap) to a gap before the set symbol, its
    capitals centred on the symbol row. Text start is past the mana symbol wherever one can print
    on set labels, else the left margin, so one block serves both. The box is centred on the
-   letter and no taller than the symbol row, so a shorter label needn't cut it. The letter prints exactly when today's renderer
-   prints it: when it fits with a gap on both sides (today: strictly narrower than that room;
-   Classic also prints it at exactly that width — a tie nobody will see).
+   letter and no taller than the symbol row, so a shorter label needn't cut it. The letter prints
+   when it fits with a gap on both sides.
 
 Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
 are all empty don't print, so the sets/Types-tab variants need no conditions.

@@ -611,10 +611,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "A",
-    "x": 110.417,
-    "y": 53.9825
+    "x": 113.297,
+    "y": 55.2825
    }
   ],
   "letter-w": [
@@ -644,10 +644,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 98.417,
-    "y": 53.9825
+    "x": 102.497,
+    "y": 55.2825
    }
   ],
   "long-name": [
@@ -777,10 +777,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "M",
-    "x": 102.537,
-    "y": 53.9825
+    "x": 106.205,
+    "y": 55.2825
    }
   ],
   "type": [
@@ -849,10 +849,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "B",
-    "x": 114.177,
-    "y": 53.9825
+    "x": 116.681,
+    "y": 55.2825
    }
   ],
   "type-multicolor": [
@@ -900,7 +900,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Pl...",
+    "text": "Multicolor - Pla...",
     "x": 40.777,
     "y": 55.194
    },
@@ -921,10 +921,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "P",
-    "x": 114.937,
-    "y": 53.9825
+    "x": 117.365,
+    "y": 55.2825
    }
   ],
   "type-multicolor-long": [
@@ -1148,7 +1148,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmourn",
+    "text": "Duskmo...",
     "x": 5.76,
     "y": 30.8
    },
@@ -1170,10 +1170,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "A",
-    "x": 67.96,
-    "y": 19.7885
+    "x": 59.32,
+    "y": 15.8885
    }
   ],
   "letter-w": [
@@ -1181,7 +1181,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of...",
+    "text": "Wilds...",
     "x": 5.76,
     "y": 30.8
    },
@@ -1189,7 +1189,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "DSK - 2024",
+    "text": "DSK - 2...",
     "x": 5.76,
     "y": 15.8
    },
@@ -1203,10 +1203,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "W",
-    "x": 60.76,
-    "y": 19.7885
+    "x": 48.52,
+    "y": 15.8885
    }
   ],
   "long-name": [
@@ -1314,7 +1314,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmo...",
+    "text": "Dusk...",
     "x": 5.76,
     "y": 30.8
    },
@@ -1322,7 +1322,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "DSK - Mythic",
+    "text": "DSK - M...",
     "x": 5.76,
     "y": 15.8
    },
@@ -1336,10 +1336,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "M",
-    "x": 63.232,
-    "y": 19.7885
+    "x": 52.228,
+    "y": 15.8885
    }
   ],
   "type": [
@@ -1379,7 +1379,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Du...",
+    "text": "D...",
     "x": 39.337,
     "y": 30.8
    },
@@ -1387,7 +1387,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Blu...",
+    "text": "Bl...",
     "x": 39.337,
     "y": 15.8
    },
@@ -1408,10 +1408,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "B",
-    "x": 70.216,
-    "y": 19.7885
+    "x": 62.704,
+    "y": 15.8885
    }
   ],
   "type-multicolor": [
@@ -1451,7 +1451,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Du...",
+    "text": "D...",
     "x": 39.337,
     "y": 30.8
    },
@@ -1459,7 +1459,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Mult...",
+    "text": "M...",
     "x": 39.337,
     "y": 15.8
    },
@@ -1480,10 +1480,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 24.0,
+    "size": 36.0,
     "text": "P",
-    "x": 70.672,
-    "y": 19.7885
+    "x": 63.388,
+    "y": 15.8885
    }
   ],
   "type-multicolor-long": [
@@ -1729,10 +1729,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "A",
-    "x": 111.677,
-    "y": 44.5572
+    "x": 113.297,
+    "y": 45.2885
    }
   ],
   "letter-w": [
@@ -1762,10 +1762,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "W",
-    "x": 100.202,
-    "y": 44.5572
+    "x": 102.497,
+    "y": 45.2885
    }
   ],
   "long-name": [
@@ -1895,10 +1895,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "M",
-    "x": 104.1418,
-    "y": 44.5572
+    "x": 106.205,
+    "y": 45.2885
    }
   ],
   "type": [
@@ -1967,10 +1967,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "B",
-    "x": 115.2725,
-    "y": 44.5572
+    "x": 116.681,
+    "y": 45.2885
    }
   ],
   "type-multicolor": [
@@ -2018,7 +2018,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Pl...",
+    "text": "Multicolor - Pla...",
     "x": 40.777,
     "y": 45.2
    },
@@ -2039,10 +2039,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 38.25,
+    "size": 36.0,
     "text": "P",
-    "x": 115.9993,
-    "y": 44.5572
+    "x": 117.365,
+    "y": 45.2885
    }
   ],
   "type-multicolor-long": [
@@ -2288,10 +2288,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "A",
-    "x": 114.107,
-    "y": 37.7791
+    "x": 113.297,
+    "y": 37.4135
    }
   ],
   "letter-w": [
@@ -2321,10 +2321,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "W",
-    "x": 103.6445,
-    "y": 37.7791
+    "x": 102.497,
+    "y": 37.4135
    }
   ],
   "long-name": [
@@ -2454,10 +2454,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "M",
-    "x": 107.2366,
-    "y": 37.7791
+    "x": 106.205,
+    "y": 37.4135
    }
   ],
   "type": [
@@ -2526,10 +2526,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "B",
-    "x": 117.3852,
-    "y": 37.7791
+    "x": 116.681,
+    "y": 37.4135
    }
   ],
   "type-multicolor": [
@@ -2598,10 +2598,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 34.875,
+    "size": 36.0,
     "text": "P",
-    "x": 118.0479,
-    "y": 37.7791
+    "x": 117.365,
+    "y": 37.4135
    }
   ],
   "type-multicolor-long": [
@@ -2847,10 +2847,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "A",
-    "x": 109.0,
-    "y": 73.6135
+    "x": 111.88,
+    "y": 74.9135
    }
   ],
   "letter-w": [
@@ -2880,10 +2880,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 97.0,
-    "y": 73.6135
+    "x": 101.08,
+    "y": 74.9135
    }
   ],
   "long-name": [
@@ -3013,10 +3013,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "M",
-    "x": 101.12,
-    "y": 73.6135
+    "x": 104.788,
+    "y": 74.9135
    }
   ],
   "type": [
@@ -3085,10 +3085,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "B",
-    "x": 112.76,
-    "y": 73.6135
+    "x": 115.264,
+    "y": 74.9135
    }
   ],
   "type-multicolor": [
@@ -3157,10 +3157,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "P",
-    "x": 113.52,
-    "y": 73.6135
+    "x": 115.948,
+    "y": 74.9135
    }
   ],
   "type-multicolor-long": [
@@ -3584,7 +3584,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "...",
+    "text": "D...",
     "x": 5.0,
     "y": 24.0
    },
@@ -3592,7 +3592,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "...",
+    "text": "Bl...",
     "x": 5.0,
     "y": 9.0
    },
@@ -3602,14 +3602,6 @@
     "scale": 2.666667,
     "x": 25.0,
     "y": 10.7885
-   },
-   {
-    "font": "EBGaramondBold",
-    "kind": "text",
-    "size": 20.0,
-    "text": "B",
-    "x": 9.48,
-    "y": 14.2885
    }
   ],
   "type-multicolor": [
@@ -3642,7 +3634,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "...",
+    "text": "D...",
     "x": 5.0,
     "y": 24.0
    },
@@ -3650,7 +3642,7 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "...",
+    "text": "M...",
     "x": 5.0,
     "y": 9.0
    },
@@ -3660,14 +3652,6 @@
     "scale": 2.666667,
     "x": 25.0,
     "y": 10.7885
-   },
-   {
-    "font": "EBGaramondBold",
-    "kind": "text",
-    "size": 20.0,
-    "text": "P",
-    "x": 9.86,
-    "y": 14.2885
    }
   ],
   "type-multicolor-long": [
@@ -3899,10 +3883,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "A",
-    "x": 179.0,
-    "y": 115.5885
+    "x": 181.88,
+    "y": 116.8885
    }
   ],
   "letter-w": [
@@ -3932,10 +3916,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "W",
-    "x": 167.0,
-    "y": 115.5885
+    "x": 171.08,
+    "y": 116.8885
    }
   ],
   "long-name": [
@@ -4065,10 +4049,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "M",
-    "x": 171.12,
-    "y": 115.5885
+    "x": 174.788,
+    "y": 116.8885
    }
   ],
   "type": [
@@ -4137,10 +4121,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "B",
-    "x": 182.76,
-    "y": 115.5885
+    "x": 185.264,
+    "y": 116.8885
    }
   ],
   "type-multicolor": [
@@ -4209,10 +4193,10 @@
    {
     "font": "EBGaramondBold",
     "kind": "text",
-    "size": 40.0,
+    "size": 36.0,
     "text": "P",
-    "x": 183.52,
-    "y": 115.5885
+    "x": 185.948,
+    "y": 116.8885
    }
   ],
   "type-multicolor-long": [

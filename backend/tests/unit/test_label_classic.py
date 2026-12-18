@@ -176,7 +176,12 @@ def test_a_copy_prints_on_another_template_as_classic_does(source, target):
     template = LABEL_TEMPLATES[target]
     size = template["label_width"], template["label_height"]
     margins = template["label_margin_x"], template["label_margin_y"]
-    values = {"short_name": "Duskmourn", "code": "DSK", "released": "2024-09-27"}
+    values = {
+        "short_name": "Duskmourn",
+        "code": "DSK",
+        "released": "2024-09-27",
+        "letter": "W",
+    }
     icons = {"set_symbol": (10.0, 10.0)}
     for mana in ({}, {"mana_symbol": (10.0, 10.0)}):
         copy = plan_label(
@@ -187,7 +192,7 @@ def test_a_copy_prints_on_another_template_as_classic_does(source, target):
         for mine, theirs in zip(copy, classic, strict=True):
             assert type(mine) is type(theirs) and mine.block_id == theirs.block_id
             if isinstance(mine, TextOp) and isinstance(theirs, TextOp):
-                assert mine.text == theirs.text
+                assert (mine.text, mine.size) == (theirs.text, theirs.size)
                 assert (mine.x, mine.baseline) == pytest.approx((theirs.x, theirs.baseline))
             elif isinstance(mine, IconOp) and isinstance(theirs, IconOp):
                 assert (mine.x, mine.y, mine.w) == pytest.approx((theirs.x, theirs.y, theirs.w))

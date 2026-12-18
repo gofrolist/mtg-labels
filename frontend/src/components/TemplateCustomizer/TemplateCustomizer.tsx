@@ -8,16 +8,13 @@ import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import { customTemplateToBackendFormat, toPoints } from '../../utils/unitConversion'
+import { classicLayout } from '../../utils/layoutEngine/classic'
 import {
   heightProblems,
   layoutMinHeight,
   type HeightProblem,
 } from '../../utils/layoutEngine/minHeight'
-import {
-  customTemplateError,
-  isLabelTooShort,
-  minLabelHeight,
-} from '../../utils/templateValidation'
+import { customTemplateError, minLabelHeight } from '../../utils/templateValidation'
 import { PagePreview } from './PagePreview'
 import { FullPreviewDialog } from './FullPreviewDialog'
 import { PlaceholdersInput } from './PlaceholdersInput'
@@ -60,6 +57,9 @@ function describeProblems(problems: HeightProblem[]): string {
   }
   return [...said].join(', ')
 }
+
+/** A label height (points) Classic has room for all its rows on, whatever the template. */
+const CLASSIC_FULL_HEIGHT_PT = 100
 
 export function TemplateCustomizer({
   isOpen,
@@ -153,33 +153,30 @@ export function TemplateCustomizer({
   )
   const totalLabels = template.columns * template.rows
   const templateError = useCustomTemplate ? customTemplateError(template) : null
-  // Classic is built for the template, so its minimum is fixed; a saved layout scales with the
-  // label while its text doesn't, so its minimum is where its text runs off the label or into
-  // other text.
+  // The shortest label the selected layout's text prints whole on. Classic is built for each
+  // template and leaves out what a short label has no room for, so it is measured as built for
+  // one with room for all of it: its rows hang from the top at any height.
   const savedLayout = labelLayoutsApi?.selectedLayout ?? null
+  const layout = useMemo(
+    () => savedLayout ?? classicLayout({ ...geometry, label_height: CLASSIC_FULL_HEIGHT_PT }),
+    [savedLayout, geometry]
+  )
   const margins = useMemo(
     () => [geometry.label_margin_x, geometry.label_margin_y] as const,
     [geometry]
   )
   const labelWidthPt = toPoints(template.labelWidth, template.unit)
-  const layoutMin = useMemo(
-    () => (savedLayout ? layoutMinHeight(savedLayout, labelWidthPt, margins) : null),
-    [savedLayout, labelWidthPt, margins]
+  const minHeightPt = useMemo(
+    () => layoutMinHeight(layout, labelWidthPt, margins),
+    [layout, labelWidthPt, margins]
   )
-  const minHeight = minLabelHeight(template.unit, layoutMin ?? undefined)
+  const minHeight = minLabelHeight(template.unit, minHeightPt)
   const problems = useMemo(
     () =>
-      savedLayout
-        ? heightProblems(
-            savedLayout,
-            labelWidthPt,
-            toPoints(template.labelHeight, template.unit),
-            margins
-          )
-        : [],
-    [savedLayout, labelWidthPt, margins, template.labelHeight, template.unit]
+      heightProblems(layout, labelWidthPt, toPoints(template.labelHeight, template.unit), margins),
+    [layout, labelWidthPt, margins, template.labelHeight, template.unit]
   )
-  const tooShort = savedLayout ? problems.length > 0 : isLabelTooShort(template)
+  const tooShort = problems.length > 0
 
   return (
     <div
@@ -511,18 +508,15 @@ export function TemplateCustomizer({
                   role="status"
                   className={`mt-2 text-xs ${tooShort ? 'text-amber-600 dark:text-amber-400' : 'text-mtg-text-muted'}`}
                 >
-                  {!savedLayout ? (
-                    <>
-                      Minimum height: {minHeight} {template.unit}
-                      {tooShort &&
-                        '. Shorter labels push the set code and date past the bottom edge.'}
-                    </>
-                  ) : layoutMin ? (
+                  {minHeightPt > 0 && (
                     <>
                       Minimum height for this layout: {minHeight} {template.unit}
-                      {tooShort && `. Shorter labels push ${describeProblems(problems)}.`}
+                      {tooShort &&
+                        (savedLayout
+                          ? `. Shorter labels push ${describeProblems(problems)}.`
+                          : ". Shorter labels push the set code and date past the label's edge.")}
                     </>
-                  ) : null}
+                  )}
                 </p>
               </SettingsCard>
             </div>

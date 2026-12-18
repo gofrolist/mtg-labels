@@ -14,8 +14,7 @@ from typing import Literal
 from src.config import (
     FONT_SIZE_ROW1,
     FONT_SIZE_ROW2,
-    LETTER_FONT_SCALE,
-    LETTER_MAX_FONT_SIZE,
+    LETTER_FONT_SIZE,
     SET_SYMBOL_MAX_WIDTH,
 )
 from src.label_layouts.fonts import FontMetrics, font_metrics
@@ -27,21 +26,6 @@ SUBTITLE_FONT = "SourceSansProRegular"
 LINE_GAP = 4.0
 NARROW_LABEL_WIDTH = 60.0
 _MIN_FRACTION = 0.01
-
-
-def letter_font_size(label_height: float) -> float:
-    """Font size (points) for the alphabet divider letter on a label.
-
-    Scales with the label height so the letter stays large on tall labels and
-    shrinks on short ones, capped at ``LETTER_MAX_FONT_SIZE``.
-
-    Args:
-        label_height: Label height in points.
-
-    Returns:
-        Font size in points.
-    """
-    return min(label_height * LETTER_FONT_SCALE, LETTER_MAX_FONT_SIZE)
 
 
 def classic_layout(template: Mapping[str, float]) -> LabelLayout:
@@ -234,7 +218,7 @@ def _classic_blocks(
     # letter where that room is too narrow for it. The box is centred on the
     # letter and no taller than the symbol row (the letter's own line is taller:
     # it would reach the label's edges), so a shorter label needn't cut it.
-    letter_size = max(4.0, letter_font_size(height))
+    letter_size = LETTER_FONT_SIZE
     letter_baseline = (symbol_top + symbol_bottom) / 2 + title.cap_height * letter_size / 2
     letter_middle = letter_baseline - (title.ascent + title.descent) * letter_size / 2
     letter_half = min(symbol_h / 2, letter_middle, height - letter_middle)
