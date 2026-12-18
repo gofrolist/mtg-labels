@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { ALIGNS, OVERFLOWS, VALIGNS } from '../types/labelLayout'
+import { ALIGNS, OVERFLOWS, PINS_X, PINS_Y, VALIGNS } from '../types/labelLayout'
 import {
   LAYOUT_BOUNDS,
   LAYOUT_DEFAULTS,
@@ -19,6 +19,9 @@ import {
 interface Property {
   minimum?: number
   maximum?: number
+  exclusiveMinimum?: number
+  exclusiveMaximum?: number
+  const?: unknown
   minLength?: number
   maxLength?: number
   minItems?: number
@@ -50,6 +53,11 @@ describe('layout bounds match the backend model', () => {
     expect(layout.blocks.maxItems).toBe(LAYOUT_BOUNDS.blocks.max)
     expect(layout.gap.minimum).toBe(LAYOUT_BOUNDS.gap.min)
     expect(layout.gap.maximum).toBe(LAYOUT_BOUNDS.gap.max)
+    expect(layout.version.const).toBe(2)
+    for (const key of ['width', 'height']) {
+      expect(layout[key].exclusiveMinimum).toBe(0)
+      expect(layout[key].maximum).toBe(LAYOUT_BOUNDS.labelSize)
+    }
   })
 
   it('bounds every block', () => {
@@ -58,6 +66,10 @@ describe('layout bounds match the backend model', () => {
       expect(block.showWhen.maxItems).toBe(LAYOUT_BOUNDS.conditions)
       expect(block.align.enum).toEqual([...ALIGNS])
       expect(block.valign.enum).toEqual([...VALIGNS])
+      expect(block.pinX.enum).toEqual([...PINS_X])
+      expect(block.pinY.enum).toEqual([...PINS_Y])
+      expect(block.x.exclusiveMaximum).toBe(LAYOUT_BOUNDS.labelSize)
+      expect(block.w.maximum).toBe(LAYOUT_BOUNDS.labelSize)
     }
   })
 
@@ -83,13 +95,17 @@ describe('layout bounds match the backend model', () => {
     expect(text.align.default).toBe(LAYOUT_DEFAULTS.align)
     expect(text.valign.default).toBe(LAYOUT_DEFAULTS.valign)
     expect(text.locked.default).toBe(LAYOUT_DEFAULTS.locked)
+    expect(text.pinX.default).toBe(LAYOUT_DEFAULTS.pinX)
+    expect(text.pinY.default).toBe(LAYOUT_DEFAULTS.pinY)
   })
 
   it('fills in those defaults when validating', () => {
     const result = validateLayout({
-      version: 1,
+      version: 2,
       id: 'x',
       name: 'X',
+      width: 1,
+      height: 1,
       blocks: [
         {
           id: 'a',
@@ -114,6 +130,8 @@ describe('layout bounds match the backend model', () => {
       avoid: LAYOUT_DEFAULTS.avoid,
       align: LAYOUT_DEFAULTS.align,
       valign: LAYOUT_DEFAULTS.valign,
+      pinX: LAYOUT_DEFAULTS.pinX,
+      pinY: LAYOUT_DEFAULTS.pinY,
       locked: LAYOUT_DEFAULTS.locked,
     })
   })

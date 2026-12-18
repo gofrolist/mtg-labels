@@ -3,9 +3,11 @@ import { downloadLayout, MAX_IMPORT_BYTES, readLayoutFile } from '../layoutFile'
 import type { LabelLayout } from '../../types/labelLayout'
 
 const layout: LabelLayout = {
-  version: 1,
+  version: 2,
   id: 'x',
   name: 'My Layout: v2',
+  width: 189,
+  height: 72,
   gap: 5,
   blocks: [],
 }

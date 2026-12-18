@@ -19,10 +19,13 @@ const text = {
   font: 'InterRegular',
   size: 12,
 }
+// Drawn on a 1 × 1 pt label, so the blocks' points read as fractions of it.
 const layout = (blocks: unknown[], extra: object = {}) => ({
-  version: 1,
+  version: 2,
   id: 'mine',
   name: 'Mine',
+  width: 1,
+  height: 1,
   blocks,
   ...extra,
 })
@@ -41,13 +44,17 @@ describe('validateLayout', () => {
     expect(result).toEqual({
       ok: true,
       layout: {
-        version: 1,
+        version: 2,
         id: 'mine',
         name: 'Mine',
+        width: 1,
+        height: 1,
         gap: 5,
         blocks: [
           {
             ...text,
+            pinX: 'left',
+            pinY: 'top',
             align: 'left',
             valign: 'top',
             showWhen: [],
@@ -66,6 +73,8 @@ describe('validateLayout', () => {
             y: 0,
             w: 0.2,
             h: 0.5,
+            pinX: 'left',
+            pinY: 'top',
             source: 'set_symbol',
             align: 'left',
             valign: 'top',
@@ -77,6 +86,34 @@ describe('validateLayout', () => {
     })
   })
 
+  it('takes a version 1 layout as drawn on Avery 5160, pinned to the edges it sits near', () => {
+    const v1 = {
+      version: 1,
+      id: 'old',
+      name: 'Old',
+      blocks: [
+        { ...text, w: 0.7, h: 0.3 },
+        { id: 'i', type: 'icon', x: 0.8, y: 0.1, w: 0.15, h: 0.4, source: 'set_symbol' },
+      ],
+    }
+    const result = validateLayout(v1)
+    if (!result.ok) throw new Error(result.error)
+    expect(result.layout).toMatchObject({ version: 2, width: 189, height: 72 })
+    expect(result.layout.blocks[0]).toMatchObject({
+      x: 0,
+      w: 0.7 * 189,
+      h: 0.3 * 72,
+      pinX: 'stretch',
+      pinY: 'top',
+    })
+    expect(result.layout.blocks[1]).toMatchObject({ pinX: 'right', pinY: 'top' })
+    // Pins are version 2 properties.
+    expect(errorOf({ ...v1, blocks: [{ ...text, pinX: 'left' }] })).toBe(
+      'Block 1: unknown property pinX'
+    )
+    expect(errorOf({ ...v1, width: 189 })).toBe('Unknown property width')
+  })
+
   it('accepts Classic for every template', () => {
     for (const template of Object.values(LABEL_TEMPLATES)) {
       expect(validateLayout(classicLayout(template)).ok).toBe(true)
@@ -86,7 +123,14 @@ describe('validateLayout', () => {
   it.each([
     [null, 'Not a label layout'],
     [{ ...layout([text]), extra: 1 }, 'Unknown property extra'],
-    [layout([text], { version: 2 }), 'Unsupported layout version'],
+    [layout([text], { version: 3 }), 'Unsupported layout version'],
+    [
+      { ...layout([text]), width: undefined },
+      'Label width must be more than 0 and at most 5000 pt',
+    ],
+    [layout([text], { height: 5001 }), 'Label height must be more than 0 and at most 5000 pt'],
+    [layout([{ ...text, pinX: 'top' }]), 'Block 1: pinX must be left, center, right or stretch'],
+    [layout([{ ...text, pinY: 'left' }]), 'Block 1: pinY must be top, middle, bottom or stretch'],
     [layout([text], { id: '' }), 'Layout id must be 1 to 64 characters'],
     [layout([text], { name: 'x'.repeat(81) }), 'Layout name must be 1 to 80 characters'],
     [layout([text], { gap: 21 }), 'Gap must be from 0 to 20 pt'],
@@ -99,8 +143,9 @@ describe('validateLayout', () => {
     [layout([{ ...text, type: 'shape' }]), "Block 1: type must be 'text' or 'icon'"],
     [layout([{ ...text, colour: 'red' }]), 'Block 1: unknown property colour'],
     [layout([{ ...text, id: '' }]), 'Block 1: id must be 1 to 40 characters'],
-    [layout([{ ...text, x: 1 }]), 'Block 1: x must be at least 0 and less than 1'],
-    [layout([{ ...text, w: 0 }]), 'Block 1: w must be more than 0 and at most 1'],
+    [layout([{ ...text, x: -1 }]), 'Block 1: x must be at least 0 and less than 5000'],
+    [layout([{ ...text, w: 0 }]), 'Block 1: w must be more than 0 and at most 5000'],
+    [layout([{ ...text, x: 1 }]), 'Block 1: runs off the label'],
     [layout([{ ...text, x: 0.5, w: 0.6 }]), 'Block 1: runs off the label'],
     [layout([{ ...text, align: 'justify' }]), 'Block 1: align must be left, center or right'],
     [layout([{ ...text, valign: 'baseline' }]), 'Block 1: valign must be top, middle or bottom'],

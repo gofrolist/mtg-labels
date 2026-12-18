@@ -85,6 +85,35 @@ describe('LabelLayoutEditor', () => {
     expect(screen.getByLabelText('Layout name')).toHaveValue('Saved')
   })
 
+  it('fits a layout drawn on another label size to this one by its pins', async () => {
+    const hook = renderHook(() => useLabelLayouts())
+    // Classic as built for Avery L7160 (180 × 108.75 pt), edited on Avery 5160 (189 × 72 pt).
+    const l7160 = classicLayout(labelGeometry('averyl7160', false, null))
+    act(() => {
+      hook.result.current.saveLayout({ ...l7160, id: 'saved', name: 'Saved' })
+      hook.result.current.select('saved')
+    })
+    render(
+      <LabelLayoutEditor
+        api={hook.result.current}
+        geometry={geometry}
+        samples={[withoutId]}
+        pdfTemplate={{ template: 'avery5160' }}
+        unit="in"
+        onClose={vi.fn()}
+      />
+    )
+    // The set symbol is pinned to the right edge: 9 pt further right here. Its X field shows it.
+    await userEvent.click(screen.getByLabelText('Show hidden blocks'))
+    await userEvent.click(screen.getByRole('button', { name: /Icon block: Set symbol/ }))
+    const symbol = l7160.blocks.find(b => b.id === 'set-symbol')!
+    expect(screen.getByLabelText('X (in)')).toHaveValue(
+      Math.round(((symbol.x + 9) / 72) * 1000) / 1000
+    )
+    // Fitting it is not an edit.
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  })
+
   it('adds a block from the palette and undoes it', async () => {
     setup()
     // Card count is empty on the sample, so its block is hidden: show hidden blocks.
@@ -206,7 +235,7 @@ describe('LabelLayoutEditor', () => {
         setIds: ['set-1'],
         template: 'avery5160',
         placeholders: 0,
-        labelLayout: expect.objectContaining({ version: 1 }),
+        labelLayout: expect.objectContaining({ version: 2 }),
       })
     )
     await userEvent.click(screen.getByRole('button', { name: 'Back to editor' }))

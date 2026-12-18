@@ -53,9 +53,9 @@ describe('LabelRender', () => {
     expect(image).toHaveAttribute('href', 'data:image/svg+xml,x')
     // A square icon fills its box's height (shorter than its width), centred across it.
     const box = layout.blocks.find(block => block.id === 'set-symbol')!
-    const size = box.h * 72
-    expect(Number(image.getAttribute('x'))).toBeCloseTo(box.x * 189 + (box.w * 189 - size) / 2, 6)
-    expect(Number(image.getAttribute('y'))).toBeCloseTo(box.y * 72, 6)
+    const size = box.h
+    expect(Number(image.getAttribute('x'))).toBeCloseTo(box.x + (box.w - size) / 2, 6)
+    expect(Number(image.getAttribute('y'))).toBeCloseTo(box.y, 6)
     expect(Number(image.getAttribute('width'))).toBeCloseTo(size, 6)
     expect(Number(image.getAttribute('height'))).toBeCloseTo(size, 6)
   })

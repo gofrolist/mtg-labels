@@ -35,11 +35,15 @@ const sample = sampleLabel(
   { id: 's', item: { name: 'Bloomburrow', code: 'blb', released_at: '2024-08-02' } },
   'set'
 )
-const layout = layoutOf([
-  textBlock({ id: 'name', text: '{name}', x: 0, y: 0, w: 0.6, h: 0.4 }),
-  textBlock({ id: 'letter', text: '{letter}', x: 0.6, y: 0, w: 0.3, h: 0.4 }),
-  iconBlock({ id: 'icon', source: 'set_symbol' }),
-])
+// Drawn on the 189 × 72 pt label the canvas shows.
+const layout = layoutOf(
+  [
+    textBlock({ id: 'name', text: '{name}', x: 0, y: 0, w: 113.4, h: 28.8 }),
+    textBlock({ id: 'letter', text: '{letter}', x: 113.4, y: 0, w: 56.7, h: 28.8 }),
+    iconBlock({ id: 'icon', source: 'set_symbol', x: 132.3, y: 7.2, w: 37.8, h: 36 }),
+  ],
+  { width: 189, height: 72 }
+)
 
 function Harness({
   initial = layout,
@@ -202,7 +206,8 @@ describe('EditorCanvas', () => {
     const drop = createEvent.drop(area, { dataTransfer })
     Object.defineProperties(drop, { clientX: { value: 50 }, clientY: { value: 25 } })
     fireEvent(area, drop)
-    expect(onDropField).toHaveBeenCalledWith('code', { x: 0.25, y: 0.25 })
+    // A quarter of the way across and down the 189 × 72 pt label.
+    expect(onDropField).toHaveBeenCalledWith('code', { x: 47.25, y: 18 })
   })
 
   it('ignores drops that are not palette fields', () => {

@@ -44,14 +44,20 @@ describe('field catalog', () => {
 })
 
 describe('newBlock', () => {
+  // Avery 5160: 189 × 72 pt.
+  const label = { width: 189, height: 72 }
+
   it('makes a text block for a text field, centred on the point', () => {
-    expect(newBlock('code', { x: 0.5, y: 0.5 }, 'b-1')).toEqual({
+    expect(newBlock('code', { x: 94.5, y: 36 }, 'b-1', label)).toEqual({
       id: 'b-1',
       type: 'text',
-      x: 0.25,
-      y: 0.375,
-      w: 0.5,
-      h: 0.25,
+      x: 47.25,
+      y: 27,
+      w: 94.5,
+      h: 18,
+      // Dropped in the middle, no wider than half the label: it stays centred.
+      pinX: 'center',
+      pinY: 'top',
       align: 'left',
       valign: 'top',
       showWhen: [],
@@ -69,24 +75,33 @@ describe('newBlock', () => {
   })
 
   it('makes an icon block for an icon field and plain text for free text', () => {
-    expect(newBlock('mana_symbol', { x: 0, y: 0 }, 'b-2')).toMatchObject({
+    expect(newBlock('mana_symbol', { x: 0, y: 0 }, 'b-2', label)).toMatchObject({
       type: 'icon',
       source: 'mana_symbol',
       x: 0,
       y: 0,
-      w: 0.2,
-      h: 0.4,
+      w: 37.8,
+      h: 28.8,
+      pinX: 'left',
+      pinY: 'top',
       align: 'center',
       valign: 'middle',
     })
-    expect(newBlock(FREE_TEXT, { x: 0.5, y: 0.5 }, 'b-3')).toMatchObject({ text: 'Text' })
+    expect(newBlock(FREE_TEXT, { x: 94.5, y: 36 }, 'b-3', label)).toMatchObject({ text: 'Text' })
+  })
+
+  it('pins a block to the edges it is dropped near', () => {
+    expect(newBlock('set_symbol', { x: 189, y: 72 }, 'b-4', label)).toMatchObject({
+      pinX: 'right',
+      pinY: 'bottom',
+    })
   })
 
   it('makes blocks the validator accepts', () => {
     const blocks = [...TEXT_FIELD_IDS, ...ICON_FIELD_IDS, FREE_TEXT].map((f, i) =>
-      newBlock(f, { x: 0.9, y: 0.9 }, `b-${i}`)
+      newBlock(f, { x: 170, y: 65 }, `b-${i}`, label)
     )
-    const result = validateLayout({ version: 1, id: 'x', name: 'X', gap: 5, blocks })
-    expect(result).toEqual({ ok: true, layout: { version: 1, id: 'x', name: 'X', gap: 5, blocks } })
+    const layout = { version: 2, id: 'x', name: 'X', ...label, gap: 5, blocks } as const
+    expect(validateLayout(layout)).toEqual({ ok: true, layout })
   })
 })

@@ -2,8 +2,9 @@ import { useEffect, type Dispatch, type RefObject } from 'react'
 import type { EditorAction } from './editorState'
 
 /** Arrow-key steps, as fractions of the label: 1 %, and 5 % with Shift. */
-export const NUDGE = 0.01
-export const NUDGE_LARGE = 0.05
+/** How far an arrow key moves the selection (points; with Shift: NUDGE_LARGE). */
+export const NUDGE = 1
+export const NUDGE_LARGE = 5
 
 type ShortcutKey = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>
 

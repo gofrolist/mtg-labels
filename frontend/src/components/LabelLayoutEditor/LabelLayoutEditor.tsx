@@ -11,6 +11,7 @@ import {
 } from '../../types/labelLayout'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { classicLayout } from '../../utils/layoutEngine/classic'
+import { fitLayout } from '../../utils/layoutEngine/pins'
 import {
   LAYOUT_BOUNDS,
   layoutNameError,
@@ -68,8 +69,6 @@ function sameLayout(a: LabelLayout, b: LabelLayout): boolean {
   return JSON.stringify({ ...a, id: '' }) === JSON.stringify({ ...b, id: '' })
 }
 
-const CENTER: Point = { x: 0.5, y: 0.5 }
-
 /** The label layout editor, as a full-screen dialog. Mount only while open. */
 export function LabelLayoutEditor({
   api,
@@ -81,9 +80,14 @@ export function LabelLayoutEditor({
 }: LabelLayoutEditorProps) {
   const titleId = useId()
   const classic = useMemo(() => classicLayout(geometry), [geometry])
+  const labelSize = { width: geometry.label_width, height: geometry.label_height }
+  // A layout is edited on this template's label: one drawn on another size comes in where its
+  // pins put it here, and is saved as drawn here.
+  const onThisLabel = (layout: LabelLayout) =>
+    fitLayout(layout, geometry.label_width, geometry.label_height)
   const [source, setSource] = useState<Source>(() =>
     api.selectedLayout
-      ? { id: api.selectedLayout.id, layout: api.selectedLayout }
+      ? { id: api.selectedLayout.id, layout: onThisLabel(api.selectedLayout) }
       : { id: CLASSIC_ID, layout: classic }
   )
   const [state, dispatch] = useReducer(editorReducer, source.layout, initEditorState)
@@ -196,7 +200,8 @@ export function LabelLayoutEditor({
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
-  const open = (id: string, layout: LabelLayout) => {
+  const open = (id: string, saved: LabelLayout) => {
+    const layout = onThisLabel(saved)
     setSource({ id, layout })
     dispatch({ type: 'load', layout })
     setPreviewRequest(null)
@@ -255,11 +260,15 @@ export function LabelLayoutEditor({
     })
   }
 
-  const addField = (field: PaletteFieldId, at: Point = CENTER) => {
+  const addField = (
+    field: PaletteFieldId,
+    at: Point = { x: labelSize.width / 2, y: labelSize.height / 2 }
+  ) => {
     if (draft.blocks.length >= LAYOUT_BOUNDS.blocks.max) {
       return showNotice(`A layout holds at most ${LAYOUT_BOUNDS.blocks.max} blocks.`)
     }
-    dispatch({ type: 'add', block: newBlock(field, at, newBlockId(draft.blocks.map(b => b.id))) })
+    const id = newBlockId(draft.blocks.map(b => b.id))
+    dispatch({ type: 'add', block: newBlock(field, at, id, labelSize) })
   }
 
   const preview = () => {

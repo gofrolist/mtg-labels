@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { useReducer } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PropertiesPanel } from './PropertiesPanel'
 import { editorReducer, initEditorState } from './editorState'
 import { iconBlock, layoutOf, textBlock } from './testLayouts'
 import type { LabelLayout } from '../../types/labelLayout'
 
-const layout = layoutOf([
-  textBlock({ id: 'a', x: 0.1, y: 0.1, w: 0.2, h: 0.2 }),
-  textBlock({ id: 'b', x: 0.5, y: 0.4, w: 0.3, h: 0.4 }),
-  iconBlock({ id: 'c', x: 0.7, y: 0.1, w: 0.2, h: 0.2 }),
-  textBlock({ id: 'e', x: 0.7, y: 0.9, w: 0.3, h: 0.1 }),
-])
+// Drawn on Avery 5160 (189 × 72 pt), the label the panel shows.
+const layout = layoutOf(
+  [
+    textBlock({ id: 'a', x: 18.9, y: 7.2, w: 37.8, h: 14.4 }),
+    textBlock({ id: 'b', x: 94.5, y: 28.8, w: 56.7, h: 28.8 }),
+    iconBlock({ id: 'c', x: 132.3, y: 7.2, w: 37.8, h: 14.4 }),
+    textBlock({ id: 'e', x: 132.3, y: 64.8, w: 56.7, h: 7.2 }),
+  ],
+  { width: 189, height: 72 }
+)
 
 function Harness({ selection, unit = 'in' }: { selection: string[]; unit?: 'in' | 'mm' }) {
   const [state, dispatch] = useReducer(editorReducer, layout, l =>
@@ -49,8 +53,10 @@ describe('PropertiesPanel', () => {
 
   it('aligns a block inside its box', async () => {
     render(<Harness selection={['a']} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Center' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Bottom' }))
+    const align = screen.getByRole('group', { name: 'Align' })
+    await userEvent.click(within(align).getByRole('button', { name: 'Center' }))
+    const valign = screen.getByRole('group', { name: 'Vertical align' })
+    await userEvent.click(within(valign).getByRole('button', { name: 'Bottom' }))
     expect(find('a')).toMatchObject({ align: 'center', valign: 'bottom' })
   })
 
@@ -64,10 +70,23 @@ describe('PropertiesPanel', () => {
 
   it('shows and edits the position in the template unit', () => {
     render(<Harness selection={['a']} />)
-    // 0.1 × 189 pt = 18.9 pt = 0.2625 in
+    // 18.9 pt = 0.2625 in
     expect(screen.getByLabelText('X (in)')).toHaveValue(0.263)
     fireEvent.change(screen.getByLabelText('X (in)'), { target: { value: '0.5' } })
-    expect(find('a').x).toBeCloseTo(36 / 189, 4)
+    expect(find('a').x).toBeCloseTo(36, 4)
+  })
+
+  it('pins a block for labels of another size', async () => {
+    render(<Harness selection={['a']} />)
+    const across = screen.getByRole('group', { name: 'Pin horizontally' })
+    const down = screen.getByRole('group', { name: 'Pin vertically' })
+    expect(within(across).getByRole('button', { name: 'Left' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await userEvent.click(within(across).getByRole('button', { name: 'Stretch' }))
+    await userEvent.click(within(down).getByRole('button', { name: 'Bottom' }))
+    expect(find('a')).toMatchObject({ pinX: 'stretch', pinY: 'bottom' })
   })
 
   it('edits show-when conditions', async () => {
@@ -104,7 +123,7 @@ describe('PropertiesPanel', () => {
     expect(screen.getByText('2 blocks selected')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Distribute horizontally' })).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: 'Align left edges' }))
-    expect(find('b').x).toBe(0.1)
+    expect(find('b').x).toBe(18.9)
   })
 
   it('keeps what is typed into a size field instead of clamping each keystroke', () => {
@@ -114,7 +133,7 @@ describe('PropertiesPanel', () => {
       fireEvent.change(w, { target: { value: typed } })
       expect((w as HTMLInputElement).value).toBe(typed)
     }
-    expect(find('a').w).toBeCloseTo(36 / 189, 4)
+    expect(find('a').w).toBeCloseTo(36, 4)
   })
 
   it('refuses an out-of-range position while typing and clamps on blur', () => {
@@ -125,10 +144,10 @@ describe('PropertiesPanel', () => {
     expect(x.value).toBe('2')
     expect(find('b').x).toBe(before)
     fireEvent.blur(x)
-    // (1 - 0.3) × 189 pt = 132.3 pt = 1.8375 in, rounded down to 1.837
+    // 189 - 56.7 pt = 132.3 pt = 1.8375 in, rounded down to 1.837
     expect(x.value).toBe('1.837')
-    expect(find('b').x).toBeLessThanOrEqual(0.7)
-    expect(find('b').x).toBeGreaterThan(0.69)
+    expect(find('b').x).toBeLessThanOrEqual(132.3)
+    expect(find('b').x).toBeGreaterThan(132.2)
   })
 
   it('disables the position and size fields of a locked block', async () => {
@@ -147,7 +166,7 @@ describe('PropertiesPanel', () => {
     fireEvent.focus(w)
     fireEvent.blur(w)
     expect(w.value).toBe('0.788')
-    expect(find('e')).toMatchObject({ x: 0.7, w: 0.3 })
+    expect(find('e')).toMatchObject({ x: 132.3, w: 56.7 })
     expect(history()).toBe(0)
   })
 

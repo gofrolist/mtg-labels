@@ -35,7 +35,7 @@
     },
     "h": {
      "exclusiveMinimum": 0,
-     "maximum": 1,
+     "maximum": 5000.0,
      "title": "H",
      "type": "number"
     },
@@ -49,6 +49,28 @@
      "default": false,
      "title": "Locked",
      "type": "boolean"
+    },
+    "pinX": {
+     "default": "left",
+     "enum": [
+      "left",
+      "center",
+      "right",
+      "stretch"
+     ],
+     "title": "Pinx",
+     "type": "string"
+    },
+    "pinY": {
+     "default": "top",
+     "enum": [
+      "top",
+      "middle",
+      "bottom",
+      "stretch"
+     ],
+     "title": "Piny",
+     "type": "string"
     },
     "showWhen": {
      "items": {
@@ -83,18 +105,18 @@
     },
     "w": {
      "exclusiveMinimum": 0,
-     "maximum": 1,
+     "maximum": 5000.0,
      "title": "W",
      "type": "number"
     },
     "x": {
-     "exclusiveMaximum": 1,
+     "exclusiveMaximum": 5000.0,
      "minimum": 0,
      "title": "X",
      "type": "number"
     },
     "y": {
-     "exclusiveMaximum": 1,
+     "exclusiveMaximum": 5000.0,
      "minimum": 0,
      "title": "Y",
      "type": "number"
@@ -147,7 +169,7 @@
     },
     "h": {
      "exclusiveMinimum": 0,
-     "maximum": 1,
+     "maximum": 5000.0,
      "title": "H",
      "type": "number"
     },
@@ -186,6 +208,28 @@
       "hide"
      ],
      "title": "Overflow",
+     "type": "string"
+    },
+    "pinX": {
+     "default": "left",
+     "enum": [
+      "left",
+      "center",
+      "right",
+      "stretch"
+     ],
+     "title": "Pinx",
+     "type": "string"
+    },
+    "pinY": {
+     "default": "top",
+     "enum": [
+      "top",
+      "middle",
+      "bottom",
+      "stretch"
+     ],
+     "title": "Piny",
      "type": "string"
     },
     "showWhen": {
@@ -230,18 +274,18 @@
     },
     "w": {
      "exclusiveMinimum": 0,
-     "maximum": 1,
+     "maximum": 5000.0,
      "title": "W",
      "type": "number"
     },
     "x": {
-     "exclusiveMaximum": 1,
+     "exclusiveMaximum": 5000.0,
      "minimum": 0,
      "title": "X",
      "type": "number"
     },
     "y": {
-     "exclusiveMaximum": 1,
+     "exclusiveMaximum": 5000.0,
      "minimum": 0,
      "title": "Y",
      "type": "number"
@@ -294,6 +338,12 @@
    "title": "Gap",
    "type": "number"
   },
+  "height": {
+   "exclusiveMinimum": 0,
+   "maximum": 5000.0,
+   "title": "Height",
+   "type": "number"
+  },
   "id": {
    "maxLength": 64,
    "minLength": 1,
@@ -307,15 +357,23 @@
    "type": "string"
   },
   "version": {
-   "const": 1,
+   "const": 2,
    "title": "Version",
    "type": "integer"
+  },
+  "width": {
+   "exclusiveMinimum": 0,
+   "maximum": 5000.0,
+   "title": "Width",
+   "type": "number"
   }
  },
  "required": [
   "version",
   "id",
   "name",
+  "width",
+  "height",
   "blocks"
  ],
  "title": "LabelLayout",

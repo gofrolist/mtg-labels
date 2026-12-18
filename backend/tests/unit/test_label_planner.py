@@ -5,7 +5,7 @@ from reportlab.pdfbase import pdfmetrics
 
 from src.label_layouts.fonts import font_metrics, string_width
 from src.label_layouts.model import LabelLayout
-from src.label_layouts.planner import IconOp, TextOp, plan_label
+from src.label_layouts.planner import IconOp, Rect, TextOp, plan_label, resolve_box
 
 pytestmark = pytest.mark.unit
 FONT = "SourceSansProRegular"
@@ -41,11 +41,33 @@ def _icon(id="i", **overrides) -> dict:
     }
 
 
-def _plan(*blocks, values=None, icons=None, gap=5) -> list[Any]:
-    layout = LabelLayout.model_validate(
-        {"version": 1, "id": "l", "name": "n", "gap": gap, "blocks": list(blocks)}
+def _layout(*blocks: dict, gap: float = 5) -> LabelLayout:
+    """A layout drawn on the W × H label; blocks give their geometry as fractions of it."""
+    scaled = [
+        {
+            **block,
+            "x": block["x"] * W,
+            "y": block["y"] * H,
+            "w": block["w"] * W,
+            "h": block["h"] * H,
+        }
+        for block in blocks
+    ]
+    return LabelLayout.model_validate(
+        {
+            "version": 2,
+            "id": "l",
+            "name": "n",
+            "width": W,
+            "height": H,
+            "gap": gap,
+            "blocks": scaled,
+        }
     )
-    return plan_label(layout, W, H, values or {"code": "DSK"}, icons or {})
+
+
+def _plan(*blocks, values=None, icons=None, gap=5) -> list[Any]:
+    return plan_label(_layout(*blocks, gap=gap), W, H, values or {"code": "DSK"}, icons or {})
 
 
 def test_text_top_left():
@@ -194,9 +216,7 @@ def test_resolved_text_is_cut_to_200_characters():
     assert op.text.endswith("...")
     assert len(op.text) < 200
     [wide] = plan_label(
-        LabelLayout.model_validate(
-            {"version": 1, "id": "l", "name": "n", "blocks": [_text(text="{name}" * 30)]}
-        ),
+        _layout(_text(text="{name}" * 30, pinX="stretch")),
         100_000,
         100,
         {"name": "abcdefghij"},
@@ -223,19 +243,12 @@ def _worst_layout(overflow: str) -> LabelLayout:
         )
         for index in range(40)
     ]
-    return LabelLayout.model_validate({"version": 1, "id": "l", "name": "n", "blocks": blocks})
+    return _layout(*blocks)
 
 
 def test_resolved_text_is_cut_again_after_upper_casing():
     # "ß" upper-cases to "SS": 150 characters become 300, cut to 200.
-    layout = LabelLayout.model_validate(
-        {
-            "version": 1,
-            "id": "l",
-            "name": "n",
-            "blocks": [_text(text="{name}", uppercase=True)],
-        }
-    )
+    layout = _layout(_text(text="{name}", uppercase=True, pinX="stretch"))
     [op] = plan_label(layout, 100_000, 100, {"name": "ß" * 150}, {})
     assert isinstance(op, TextOp) and op.text == "S" * 200
 
@@ -265,3 +278,32 @@ def test_fitting_measures_each_character_a_bounded_number_of_times(overflow):
     resolved = 40 * 6 * 200  # every candidate, cut to 200 characters
     # Each candidate is measured about once, plus a dot and a space per block.
     assert measured <= 2 * resolved
+
+
+@pytest.mark.parametrize(
+    "pin_x, pin_y, box",
+    [
+        # Drawn at x 20-60, y 10-30 on 200 x 100; planned on 260 x 80 (60 wider, 20 shorter).
+        ("left", "top", (20, 10, 40, 20)),
+        ("right", "bottom", (80, -10, 40, 20)),
+        ("center", "middle", (50, 0, 40, 20)),
+        ("stretch", "stretch", (20, 10, 100, 0)),
+    ],
+)
+def test_pins_place_a_block_on_a_label_of_another_size(pin_x, pin_y, box):
+    layout = _layout(_icon(x=0.1, y=0.1, w=0.2, h=0.2, pinX=pin_x, pinY=pin_y))
+    x, y, w, h = box
+    expected = resolve_box(layout.blocks[0], layout, 260, 80)
+    if h <= 0:
+        assert expected is None  # stretched to nothing
+        return
+    # The box is cut to the label: bottom-pinned, it now starts 10 pt above it.
+    top, bottom = max(y, 0), min(y + h, 80)
+    assert expected == Rect(x, top, w, bottom - top)
+
+
+def test_a_block_pinned_off_the_label_does_not_print():
+    layout = _layout(_icon(x=0.8, y=0, w=0.2, h=0.25, pinX="left"))
+    assert plan_label(layout, 100, H, {}, {"mana_symbol": (10, 10)}) == []
+    [op] = plan_label(layout, W, H, {}, {"mana_symbol": (10, 10)})
+    assert isinstance(op, IconOp)

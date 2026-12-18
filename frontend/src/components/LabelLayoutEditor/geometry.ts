@@ -1,6 +1,6 @@
 import type { Block } from '../../types/labelLayout'
 
-/** A block's box in fractions of the label (0–1), origin top-left. */
+/** A block's box in points on the label, origin top-left. */
 export interface Frame {
   x: number
   y: number
@@ -13,6 +13,12 @@ export interface Point {
   y: number
 }
 
+/** The label being edited (points). */
+export interface Size {
+  width: number
+  height: number
+}
+
 export type AlignEdge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom'
 
 interface RectLike {
@@ -22,10 +28,10 @@ interface RectLike {
   height: number
 }
 
-/** The smallest side the editor gives a block, as a fraction of the label. */
-export const MIN_SIDE = 0.02
-// Fractions are stored to 4 places: a 0.01 pt step on a 4-inch label.
-const PRECISION = 10_000
+/** The smallest side the editor gives a block (points). */
+export const MIN_SIDE = 2
+// Points are stored to 2 places.
+const PRECISION = 100
 
 function clamp(n: number, low: number, high: number): number {
   if (!Number.isFinite(n)) return low
@@ -35,14 +41,14 @@ function clamp(n: number, low: number, high: number): number {
 const round = (n: number) => Math.round(n * PRECISION) / PRECISION
 
 /**
- * The frame moved and sized to fit the label: sides from MIN_SIDE to 1, inside
- * 0–1, rounded. x is clamped after rounding, so x + w stays within float error of 1.
+ * The frame moved and sized to fit the label: sides from MIN_SIDE to the label's, inside it,
+ * rounded. x is clamped after rounding, so x + w stays within float error of the width.
  */
-export function clampFrame(frame: Frame): Frame {
-  const w = clamp(round(frame.w), MIN_SIDE, 1)
-  const h = clamp(round(frame.h), MIN_SIDE, 1)
-  const x = clamp(round(frame.x), 0, 1 - w)
-  const y = clamp(round(frame.y), 0, 1 - h)
+export function clampFrame(frame: Frame, label: Size): Frame {
+  const w = clamp(round(frame.w), Math.min(MIN_SIDE, label.width), label.width)
+  const h = clamp(round(frame.h), Math.min(MIN_SIDE, label.height), label.height)
+  const x = clamp(round(frame.x), 0, label.width - w)
+  const y = clamp(round(frame.y), 0, label.height - h)
   return { x, y, w, h }
 }
 
@@ -55,25 +61,30 @@ export function sameFrame(a: Frame, b: Frame): boolean {
 }
 
 /** A w × h frame centred on `center`, kept inside the label. */
-export function frameAt(center: Point, w: number, h: number): Frame {
-  return clampFrame({ x: center.x - w / 2, y: center.y - h / 2, w, h })
+export function frameAt(center: Point, w: number, h: number, label: Size): Frame {
+  return clampFrame({ x: center.x - w / 2, y: center.y - h / 2, w, h }, label)
 }
 
-/** An element's client rect as a frame of the label whose client rect is `label`. */
-export function frameFromRect(rect: RectLike, label: RectLike): Frame {
-  return clampFrame({
-    x: (rect.left - label.left) / label.width,
-    y: (rect.top - label.top) / label.height,
-    w: rect.width / label.width,
-    h: rect.height / label.height,
-  })
+/** An element's client rect as a frame on `label`, drawn at the client rect `onScreen`. */
+export function frameFromRect(rect: RectLike, onScreen: RectLike, label: Size): Frame {
+  const sx = label.width / onScreen.width
+  const sy = label.height / onScreen.height
+  return clampFrame(
+    {
+      x: (rect.left - onScreen.left) * sx,
+      y: (rect.top - onScreen.top) * sy,
+      w: rect.width * sx,
+      h: rect.height * sy,
+    },
+    label
+  )
 }
 
-/** A client point as label fractions, clamped to the label. */
-export function pointIn(clientX: number, clientY: number, label: RectLike): Point {
+/** A client point as a point on `label`, drawn at the client rect `onScreen`, kept on it. */
+export function pointIn(clientX: number, clientY: number, onScreen: RectLike, label: Size): Point {
   return {
-    x: clamp((clientX - label.left) / label.width, 0, 1),
-    y: clamp((clientY - label.top) / label.height, 0, 1),
+    x: clamp(((clientX - onScreen.left) / onScreen.width) * label.width, 0, label.width),
+    y: clamp(((clientY - onScreen.top) / onScreen.height) * label.height, 0, label.height),
   }
 }
 
@@ -103,17 +114,17 @@ function alignedTo(f: Frame, b: Frame, edge: AlignEdge): Partial<Frame> {
 }
 
 /** Frames aligned on `edge`: one frame to the label, several to their joint bounds. */
-export function alignFrames(frames: Frame[], edge: AlignEdge): Frame[] {
+export function alignFrames(frames: Frame[], edge: AlignEdge, label: Size): Frame[] {
   if (frames.length === 0) return frames
-  const b = frames.length === 1 ? { x: 0, y: 0, w: 1, h: 1 } : bounds(frames)
-  return frames.map(f => clampFrame({ ...f, ...alignedTo(f, b, edge) }))
+  const b = frames.length === 1 ? { x: 0, y: 0, w: label.width, h: label.height } : bounds(frames)
+  return frames.map(f => clampFrame({ ...f, ...alignedTo(f, b, edge) }, label))
 }
 
 /**
  * Frames spaced evenly along `axis`: the first and last (by position) stay, the
  * others get equal gaps between them. Fewer than three frames are returned as is.
  */
-export function distributeFrames(frames: Frame[], axis: 'x' | 'y'): Frame[] {
+export function distributeFrames(frames: Frame[], axis: 'x' | 'y', label: Size): Frame[] {
   if (frames.length < 3) return frames
   const pos = axis
   const size = axis === 'x' ? 'w' : 'h'
@@ -126,7 +137,7 @@ export function distributeFrames(frames: Frame[], axis: 'x' | 'y'): Frame[] {
   const result = [...frames]
   let cursor = first[pos]
   for (const i of order) {
-    result[i] = clampFrame({ ...frames[i], [pos]: cursor })
+    result[i] = clampFrame({ ...frames[i], [pos]: cursor }, label)
     cursor += frames[i][size] + space
   }
   return result

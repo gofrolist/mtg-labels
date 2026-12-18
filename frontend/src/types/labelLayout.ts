@@ -1,7 +1,9 @@
 /**
  * Label layouts: what is printed on each label, as blocks placed on it.
  * Mirrors the backend model (backend/src/label_layouts/model.py); JSON keys are
- * camelCase on both sides. Geometry is in fractions of the label, fonts in pt.
+ * camelCase on both sides. Geometry is in points on the label the layout was drawn on
+ * (`width` × `height`); each block's pins say how it follows a label of another size
+ * (`resolveBox` in utils/layoutEngine/pins.ts). Font sizes are in points.
  */
 
 export const FONT_IDS = [
@@ -47,6 +49,11 @@ export const ALIGNS = ['left', 'center', 'right'] as const
 export type Align = (typeof ALIGNS)[number]
 export const VALIGNS = ['top', 'middle', 'bottom'] as const
 export type Valign = (typeof VALIGNS)[number]
+/** Which edges a block keeps its distance from on a label of another size ("stretch": both). */
+export const PINS_X = ['left', 'center', 'right', 'stretch'] as const
+export type PinX = (typeof PINS_X)[number]
+export const PINS_Y = ['top', 'middle', 'bottom', 'stretch'] as const
+export type PinY = (typeof PINS_Y)[number]
 export const OVERFLOWS = ['shrink', 'fit', 'truncate', 'wrap', 'hide'] as const
 export type Overflow = (typeof OVERFLOWS)[number]
 
@@ -61,6 +68,8 @@ interface BlockBase {
   y: number
   w: number
   h: number
+  pinX: PinX
+  pinY: PinY
   align: Align
   valign: Valign
   showWhen: Condition[]
@@ -88,9 +97,12 @@ export interface IconBlock extends BlockBase {
 export type Block = TextBlock | IconBlock
 
 export interface LabelLayout {
-  version: 1
+  version: 2
   id: string
   name: string
+  /** The label the blocks were drawn on (points). */
+  width: number
+  height: number
   gap: number
   blocks: Block[]
 }

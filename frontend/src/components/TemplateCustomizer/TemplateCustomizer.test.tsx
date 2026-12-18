@@ -101,24 +101,25 @@ describe('TemplateCustomizer', () => {
   })
 
   describe('with a saved layout selected', () => {
-    // Two stacked lines: the name's bottom must stay above the code's ink (cap height below its
-    // top, at 0.5 of the label height). Placed so that holds down to 36 pt (0.5 in).
+    // Drawn on Avery 5160 (189 × 72 pt): the name pinned to the top, the code to the bottom.
+    // On a shorter label the code moves up; placed so its ink meets the name's at 36 pt (0.5 in).
     const garamond = fontMetrics('EBGaramondBold')
     const line = (garamond.ascent - garamond.descent) * 11
     const inkTop = (garamond.ascent - garamond.capHeight) * 11
     const block = { font: 'EBGaramondBold' as const, size: 11, overflow: 'truncate' as const }
     const saved = layoutOf(
       [
+        textBlock({ ...block, id: 'name', text: '{short_name}', y: 7.2, h: 20 }),
         textBlock({
           ...block,
-          id: 'name',
-          text: '{short_name}',
-          y: 0.5 + (inkTop - line) / 36,
-          h: 0.2,
+          id: 'code',
+          text: '{code}',
+          y: 43.2 + line - inkTop,
+          h: 14.4,
+          pinY: 'bottom',
         }),
-        textBlock({ ...block, id: 'code', text: '{code}', y: 0.5, h: 0.2 }),
       ],
-      { id: 'mine', name: 'Mine' }
+      { id: 'mine', name: 'Mine', width: 189, height: 72 }
     )
     const inches: CustomTemplateDimensions = { ...cmTemplate, labelWidth: 2.63, unit: 'in' }
 

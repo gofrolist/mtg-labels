@@ -1,7 +1,8 @@
 /** What the editor calls each field, font and overflow mode, and how new blocks start. */
 import type { Block, FieldId, FontId, IconFieldId, Overflow } from '../../types/labelLayout'
 import { isIconField, isTextField } from '../../utils/layoutEngine/template'
-import { frameAt, type Point } from './geometry'
+import { frameAt, type Point, type Size } from './geometry'
+import { guessPins } from '../../utils/layoutEngine/pins'
 
 export const FREE_TEXT = 'free_text' as const
 export type PaletteFieldId = FieldId | typeof FREE_TEXT
@@ -75,13 +76,20 @@ export const OVERFLOW_LABELS: Record<Overflow, string> = {
 export const NEW_TEXT_SIZE = { w: 0.5, h: 0.25 }
 export const NEW_ICON_SIZE = { w: 0.2, h: 0.4 }
 
-/** A new block for `field`, centred on `at` (label fractions). */
-export function newBlock(field: PaletteFieldId, at: Point, id: string): Block {
+/**
+ * A new block for `field`, centred on `at` (points on `label`), pinned to the edges it sits
+ * near (see guessPins).
+ */
+export function newBlock(field: PaletteFieldId, at: Point, id: string, label: Size): Block {
+  const sized = (size: { w: number; h: number }) => {
+    const frame = frameAt(at, size.w * label.width, size.h * label.height, label)
+    return { ...frame, ...guessPins(frame, label.width, label.height) }
+  }
   const common = { id, showWhen: [], locked: false }
   if (isIcon(field)) {
     return {
       ...common,
-      ...frameAt(at, NEW_ICON_SIZE.w, NEW_ICON_SIZE.h),
+      ...sized(NEW_ICON_SIZE),
       type: 'icon',
       source: field,
       align: 'center',
@@ -90,7 +98,7 @@ export function newBlock(field: PaletteFieldId, at: Point, id: string): Block {
   }
   return {
     ...common,
-    ...frameAt(at, NEW_TEXT_SIZE.w, NEW_TEXT_SIZE.h),
+    ...sized(NEW_TEXT_SIZE),
     type: 'text',
     align: 'left',
     valign: 'top',

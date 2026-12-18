@@ -44,8 +44,14 @@ interface EditorCanvasProps {
 
 const pct = (n: number) => `${n * 100}%`
 
-function frameStyle(f: Frame) {
-  return { left: pct(f.x), top: pct(f.y), width: pct(f.w), height: pct(f.h) }
+/** A frame (points on a `width` × `height` label) placed in percent of the label. */
+function frameStyle(f: Frame, width: number, height: number) {
+  return {
+    left: pct(f.x / width),
+    top: pct(f.y / height),
+    width: pct(f.w / width),
+    height: pct(f.h / height),
+  }
 }
 
 function caption(block: Block): string {
@@ -141,9 +147,9 @@ export function EditorCanvas({
     for (const element of elements) {
       const id = element.dataset.blockId
       if (!id) continue
-      const frame = frameFromRect(element.getBoundingClientRect(), box)
+      const frame = frameFromRect(element.getBoundingClientRect(), box, { width, height })
       element.style.transform = ''
-      Object.assign(element.style, frameStyle(frame))
+      Object.assign(element.style, frameStyle(frame, width, height))
       moved.set(id, frame)
     }
     if (moved.size > 0) dispatch({ type: 'setFrames', frames: moved })
@@ -204,7 +210,10 @@ export function EditorCanvas({
         const surface = surfaceRef.current
         if (!surface || !isPaletteField(field)) return
         e.preventDefault()
-        onDropField(field, pointIn(e.clientX, e.clientY, surface.getBoundingClientRect()))
+        onDropField(
+          field,
+          pointIn(e.clientX, e.clientY, surface.getBoundingClientRect(), { width, height })
+        )
       }}
     >
       <div className="m-auto p-6">
@@ -249,7 +258,7 @@ export function EditorCanvas({
                 className={`layout-block absolute box-border cursor-move border border-dashed focus-visible:outline-2 focus-visible:outline-mtg-accent ${
                   selected ? 'border-transparent' : 'border-sky-500/70'
                 } ${shown ? '' : 'bg-sky-100/40 opacity-50'}`}
-                style={frameStyle(block)}
+                style={frameStyle(block, width, height)}
                 // A mouse selects (and starts dragging) on mousedown, see select(); touch and pen
                 // presses select on pointerdown.
                 onPointerDown={e => {

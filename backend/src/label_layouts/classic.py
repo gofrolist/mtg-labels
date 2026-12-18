@@ -3,9 +3,9 @@
 Built from the template's own size and inner margins, so it prints alike on
 every template (recorded by test_classic_golden.py). It started as the label
 the hard-coded renderer printed; since then its symbols span both text lines
-and its divider letter sits against the set symbol. A layout in fractions
-can't do that for all templates at once: the inner top margin and label height
-differ too much between them.
+and its divider letter sits against the set symbol. Its pins keep a copy of it
+close to Classic on other templates: the rows stay at the top and stretch
+across, the set symbol stays in the top-right corner.
 """
 
 from collections.abc import Mapping
@@ -57,9 +57,11 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
         blocks = _classic_blocks(width, height, margin_x, margin_y)
     narrow = width < NARROW_LABEL_WIDTH
     return LabelLayout(
-        version=1,
+        version=2,
         id=CLASSIC_ID,
         name="Classic",
+        width=width,
+        height=height,
         gap=3.0 if narrow else 5.0,
         blocks=blocks,
     )
@@ -86,13 +88,13 @@ def _classic_blocks(
     symbol_h = symbol_bottom - symbol_top
 
     def span_x(x0: float, x1: float) -> tuple[float, float]:
-        """(x, w) as fractions, kept on the label and at least a sliver wide."""
+        """(x, w) in points, kept on the label and at least a sliver wide."""
         x0 = min(max(x0, 0.0), width * (1 - _MIN_FRACTION))
         x1 = min(max(x1, x0 + _MIN_FRACTION * width), width)
-        return x0 / width, (x1 - x0) / width
+        return x0, x1 - x0
 
     def span_y(top: float, bottom: float, anchor: Literal["top", "bottom"]):
-        """(y, h, valign) as fractions, or None when the span is below the label.
+        """(y, h, valign) in points, or None when the span is below the label.
 
         Text is anchored at its baseline through ``anchor``: a box clipped at
         the label's top keeps its bottom edge (valign bottom) and vice versa.
@@ -106,7 +108,7 @@ def _classic_blocks(
         y0, y1 = max(top, 0.0), min(bottom, height)
         if y1 - y0 < _MIN_FRACTION * height:
             return None  # a sliver can't hold printable text or an icon
-        return y0 / height, (y1 - y0) / height, anchor
+        return y0, y1 - y0, anchor
 
     def text_line(
         block_id: str,
@@ -133,6 +135,7 @@ def _classic_blocks(
             y=y,
             w=w,
             h=h,
+            pin_x="stretch",
             valign=valign,
             text=text,
             fallbacks=list(fallbacks),
@@ -148,6 +151,7 @@ def _classic_blocks(
         source: Literal["set_symbol", "mana_symbol"],
         x0: float,
         icon_w: float,
+        pin_x: Literal["left", "right"],
         show_when: tuple[Condition, ...] = (),
     ) -> IconBlock | None:
         vertical = span_y(symbol_top, symbol_bottom, "top")
@@ -163,6 +167,7 @@ def _classic_blocks(
             y=y,
             w=w,
             h=h,
+            pin_x=pin_x,
             align="center",
             valign="middle",
             show_when=list(show_when),
@@ -202,7 +207,7 @@ def _classic_blocks(
             *row2,
         ),
         text_line("subtitle-type", "{color}", right_margin, baseline2, *row2),
-        icon("set-symbol", "set_symbol", right_margin - symbol_w, symbol_w),
+        icon("set-symbol", "set_symbol", right_margin - symbol_w, symbol_w, "right"),
     ]
 
     # The mana symbol pushes the text right by the width it reserves and the
@@ -215,10 +220,10 @@ def _classic_blocks(
     mana_room = margin_x + mana_w + gap
     mana_on_sets = mana_room < symbol_area_start
     if mana_on_sets:
-        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w))
+        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left"))
     elif mana_room < right_margin:
         types_only = (Condition(field="card_type", present=True),)
-        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, types_only))
+        blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left", types_only))
 
     # Divider letter (sets view only): right-aligned a gap before the set
     # symbol, its capitals centred on the symbol row. Its box starts a gap after
@@ -239,10 +244,12 @@ def _classic_blocks(
             TextBlock(
                 type="text",
                 id="letter",
-                x=x0 / width,
+                x=x0,
                 y=y,
-                w=(symbol_area_start - x0) / width,
+                w=symbol_area_start - x0,
                 h=h,
+                # From past the mana symbol to before the set symbol.
+                pin_x="stretch",
                 align="right",
                 valign=valign,
                 text="{letter}",

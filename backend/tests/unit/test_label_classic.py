@@ -6,7 +6,7 @@ from src.config import LABEL_TEMPLATES
 from src.label_layouts.classic import classic_layout
 from src.label_layouts.fonts import font_metrics
 from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
-from src.label_layouts.planner import TextOp, plan_label
+from src.label_layouts.planner import IconOp, TextOp, plan_label
 
 pytestmark = pytest.mark.unit
 
@@ -35,7 +35,7 @@ def test_title_baseline_matches_the_legacy_position():
     title = layout.blocks[0]
     assert isinstance(title, TextBlock)
     ascent = font_metrics("EBGaramondBold").ascent
-    baseline = title.y * template["label_height"] + ascent * title.size
+    baseline = title.y + ascent * title.size
     assert baseline == pytest.approx(template["label_margin_y"] + 11)
 
 
@@ -44,7 +44,7 @@ def test_narrow_label_uses_a_smaller_symbol_and_gap():
     layout = classic_layout(narrow)
     symbol = next(b for b in layout.blocks if b.id == "set-symbol")
     assert isinstance(symbol, IconBlock)
-    assert symbol.w * 50 == pytest.approx(20)  # 40 % of 50
+    assert symbol.w == pytest.approx(20)  # 40 % of 50
     assert layout.gap == 3
 
 
@@ -83,7 +83,7 @@ def test_subtitle_baseline_matches_the_legacy_position():
     subtitle = next(b for b in layout.blocks if b.id == "subtitle")
     assert isinstance(subtitle, TextBlock)
     ascent = font_metrics("SourceSansProRegular").ascent
-    baseline = subtitle.y * template["label_height"] + ascent * subtitle.size
+    baseline = subtitle.y + ascent * subtitle.size
     assert baseline == pytest.approx(template["label_margin_y"] + 11 + 11 + 4)
 
 
@@ -113,23 +113,19 @@ def _block(layout: LabelLayout, block_id: str):
 
 
 def test_symbols_span_both_text_lines_centred():
-    template = LABEL_TEMPLATES["avery5160"]
-    height = template["label_height"]
-    layout = classic_layout(template)
+    layout = classic_layout(LABEL_TEMPLATES["avery5160"])
     title, subtitle = _block(layout, "title"), _block(layout, "subtitle")
     for block_id in ("set-symbol", "mana-symbol"):
         symbol = _block(layout, block_id)
         assert (symbol.align, symbol.valign) == ("center", "middle")
-        assert symbol.y * height == pytest.approx(title.y * height)
-        assert (symbol.y + symbol.h) * height == pytest.approx((subtitle.y + subtitle.h) * height)
+        assert symbol.y == pytest.approx(title.y)
+        assert symbol.y + symbol.h == pytest.approx(subtitle.y + subtitle.h)
 
 
 def test_mana_symbol_box_is_a_square_as_tall_as_the_symbol_row():
     # Text starts that width + gap right of the margin whatever the symbol's shape.
-    template = LABEL_TEMPLATES["avery5160"]
-    mana = _block(classic_layout(template), "mana-symbol")
-    width, height = template["label_width"], template["label_height"]
-    assert mana.w * width == pytest.approx(mana.h * height)
+    mana = _block(classic_layout(LABEL_TEMPLATES["avery5160"]), "mana-symbol")
+    assert mana.w == pytest.approx(mana.h)
 
 
 def _letter_label(template: dict, icons: dict) -> list:
@@ -161,8 +157,37 @@ def test_one_letter_block_prints_with_or_without_a_mana_symbol(icons):
 
 
 def test_letter_is_right_aligned_a_gap_before_the_set_symbol():
-    template = LABEL_TEMPLATES["avery5160"]
-    layout = classic_layout(template)
+    layout = classic_layout(LABEL_TEMPLATES["avery5160"])
     letter, symbol = _block(layout, "letter"), _block(layout, "set-symbol")
     assert letter.align == "right"
-    assert (symbol.x - letter.x - letter.w) * template["label_width"] == pytest.approx(layout.gap)
+    assert symbol.x - letter.x - letter.w == pytest.approx(layout.gap)
+
+
+def test_is_drawn_on_the_templates_label():
+    template = LABEL_TEMPLATES["averyl7160"]
+    layout = classic_layout(template)
+    assert (layout.width, layout.height) == (template["label_width"], template["label_height"])
+
+
+def test_a_copy_prints_on_another_template_as_classic_does():
+    """Its pins keep the rows at the top and the set symbol in the top-right corner.
+
+    Drawn on Avery 5160, printed on L7160 (9 pt narrower, 36.75 pt taller): it
+    matches Classic built for L7160, whose top margin is 0.075 pt smaller.
+    """
+    template = LABEL_TEMPLATES["averyl7160"]
+    width, height = template["label_width"], template["label_height"]
+    values = {"short_name": "Duskmourn", "code": "DSK", "released": "2024-09-27"}
+    icons = {"set_symbol": (10.0, 10.0), "mana_symbol": (10.0, 10.0)}
+    copy = plan_label(classic_layout(LABEL_TEMPLATES["avery5160"]), width, height, values, icons)
+    classic = plan_label(classic_layout(template), width, height, values, icons)
+    assert len(copy) == len(classic)
+    for mine, theirs in zip(copy, classic, strict=True):
+        assert type(mine) is type(theirs) and mine.block_id == theirs.block_id
+        if isinstance(mine, TextOp) and isinstance(theirs, TextOp):
+            assert mine.text == theirs.text
+            assert (mine.x, mine.baseline) == pytest.approx((theirs.x, theirs.baseline), abs=0.1)
+        elif isinstance(mine, IconOp) and isinstance(theirs, IconOp):
+            assert (mine.x, mine.y, mine.w) == pytest.approx(
+                (theirs.x, theirs.y, theirs.w), abs=0.1
+            )

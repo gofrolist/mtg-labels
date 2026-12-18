@@ -14,17 +14,11 @@ import type {
   TextOp,
 } from '../../types/labelLayout'
 import { fontMetrics } from './fonts'
+import { resolveBox, type Rect } from './pins'
 import { isTextField, parseTemplate, resolveTemplate, type Token } from './template'
 import { fitText } from './textFit'
 
 export const MAX_RESOLVED_TEXT_LENGTH = 200
-
-interface Rect {
-  x: number
-  y: number
-  w: number
-  h: number
-}
 
 const right = (r: Rect) => r.x + r.w
 const bottom = (r: Rect) => r.y + r.h
@@ -46,12 +40,8 @@ export function planLabel(
   for (let index = layout.blocks.length - 1; index >= 0; index--) {
     const block = layout.blocks[index]
     if (!shown(block, values, iconSizes)) continue
-    const box: Rect = {
-      x: block.x * width,
-      y: block.y * height,
-      w: block.w * width,
-      h: block.h * height,
-    }
+    const box = resolveBox(block, layout, width, height)
+    if (box === null) continue
     let ops: DrawOp[]
     let rects: Rect[]
     if (block.type === 'icon') {

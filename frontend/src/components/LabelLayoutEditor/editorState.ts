@@ -15,11 +15,12 @@ import {
   sameFrame,
   type AlignEdge,
   type Frame,
+  type Size,
 } from './geometry'
 
 export const HISTORY_LIMIT = 100
-/** How far a duplicate sits from its original, as a fraction of the label. */
-export const DUPLICATE_OFFSET = 0.03
+/** How far a duplicate sits from its original (points). */
+export const DUPLICATE_OFFSET = 5
 
 export interface EditorState {
   draft: LabelLayout
@@ -113,8 +114,8 @@ function patchBlock(block: Block, patch: BlockPatch): Block {
   return next ? (next as unknown as Block) : block
 }
 
-function moveBlock(block: Block, frame: Frame): Block {
-  const clamped = clampFrame(frame)
+function moveBlock(block: Block, frame: Frame, label: Size): Block {
+  const clamped = clampFrame(frame, label)
   return sameFrame(clamped, frameOf(block)) ? block : { ...block, ...clamped }
 }
 
@@ -124,6 +125,7 @@ function union(a: string[], b: string[]): string[] {
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
   const { draft } = state
+  const label: Size = { width: draft.width, height: draft.height }
   const selected = new Set(state.selection)
   switch (action.type) {
     case 'load':
@@ -170,7 +172,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         state,
         mapBlocks(draft, b => {
           const frame = action.frames.get(b.id)
-          return frame && !b.locked ? moveBlock(b, frame) : b
+          return frame && !b.locked ? moveBlock(b, frame, label) : b
         })
       )
     case 'nudge':
@@ -178,7 +180,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         state,
         mapBlocks(draft, b =>
           selected.has(b.id) && !b.locked
-            ? moveBlock(b, { ...frameOf(b), x: b.x + action.dx, y: b.y + action.dy })
+            ? moveBlock(b, { ...frameOf(b), x: b.x + action.dx, y: b.y + action.dy }, label)
             : b
         ),
         state.selection,
@@ -195,11 +197,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const copies = originals.map(original => {
         const id = newBlockId(taken)
         taken.push(id)
-        const frame = clampFrame({
-          ...frameOf(original),
-          x: original.x + DUPLICATE_OFFSET,
-          y: original.y + DUPLICATE_OFFSET,
-        })
+        const frame = clampFrame(
+          {
+            ...frameOf(original),
+            x: original.x + DUPLICATE_OFFSET,
+            y: original.y + DUPLICATE_OFFSET,
+          },
+          label
+        )
         return { ...original, ...frame, id }
       })
       return commit(
@@ -222,14 +227,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const movable = draft.blocks.filter(b => selected.has(b.id) && !b.locked)
       const frames =
         action.type === 'align'
-          ? alignFrames(movable.map(frameOf), action.edge)
-          : distributeFrames(movable.map(frameOf), action.axis)
+          ? alignFrames(movable.map(frameOf), action.edge, label)
+          : distributeFrames(movable.map(frameOf), action.axis, label)
       const byId = new Map(movable.map((b, i) => [b.id, frames[i]]))
       return commit(
         state,
         mapBlocks(draft, b => {
           const frame = byId.get(b.id)
-          return frame ? moveBlock(b, frame) : b
+          return frame ? moveBlock(b, frame, label) : b
         })
       )
     }

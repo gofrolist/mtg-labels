@@ -3,9 +3,11 @@ import { generatePDF } from '../client'
 import type { LabelLayout } from '../../types/labelLayout'
 
 const layout: LabelLayout = {
-  version: 1,
+  version: 2,
   id: 'mine',
   name: 'Mine',
+  width: 189,
+  height: 72,
   gap: 5,
   blocks: [
     {
@@ -13,8 +15,10 @@ const layout: LabelLayout = {
       type: 'text',
       x: 0,
       y: 0,
-      w: 1,
-      h: 0.5,
+      w: 189,
+      h: 36,
+      pinX: 'stretch',
+      pinY: 'top',
       align: 'left',
       valign: 'top',
       showWhen: [],

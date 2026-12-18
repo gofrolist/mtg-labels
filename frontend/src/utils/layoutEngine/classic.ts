@@ -1,5 +1,6 @@
 /**
- * Classic: the default label, as a layout built for one template.
+ * Classic: the default label, as a layout built for one template, in points with pins
+ * that keep a copy of it close to Classic on other templates.
  * Port of backend/src/label_layouts/classic.py — keep the arithmetic order.
  */
 import {
@@ -9,6 +10,7 @@ import {
   type FontId,
   type IconBlock,
   type IconFieldId,
+  type PinX,
   type LabelGeometry,
   type LabelLayout,
   type TextBlock,
@@ -44,7 +46,15 @@ export function classicLayout(template: LabelGeometry): LabelLayout {
     blocks = classicBlocks(width, height, marginX, marginY)
   }
   const narrow = width < NARROW_LABEL_WIDTH
-  return { version: 1, id: CLASSIC_ID, name: 'Classic', gap: narrow ? 3 : 5, blocks }
+  return {
+    version: 2,
+    id: CLASSIC_ID,
+    name: 'Classic',
+    width,
+    height,
+    gap: narrow ? 3 : 5,
+    blocks,
+  }
 }
 
 function classicBlocks(width: number, height: number, marginX: number, marginY: number): Block[] {
@@ -64,14 +74,14 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   const symbolBottom = baseline2 - subtitle.descent * FONT_SIZE_ROW2
   const symbolH = symbolBottom - symbolTop
 
-  /** (x, w) as fractions, kept on the label and at least a sliver wide. */
+  /** (x, w) in points, kept on the label and at least a sliver wide. */
   const spanX = (x0In: number, x1In: number): [number, number] => {
     const x0 = Math.min(Math.max(x0In, 0), width * (1 - MIN_FRACTION))
     const x1 = Math.min(Math.max(x1In, x0 + MIN_FRACTION * width), width)
-    return [x0 / width, (x1 - x0) / width]
+    return [x0, x1 - x0]
   }
 
-  /** (y, h, valign) as fractions, or null when the span is below the label or a sliver. */
+  /** (y, h, valign) in points, or null when the span is below the label or a sliver. */
   const spanY = (
     top: number,
     bottom: number,
@@ -84,7 +94,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
     const y0 = Math.max(top, 0)
     const y1 = Math.min(bottom, height)
     if (y1 - y0 < MIN_FRACTION * height) return null
-    return [y0 / height, (y1 - y0) / height, anchor]
+    return [y0, y1 - y0, anchor]
   }
 
   const textBlock = (b: Partial<TextBlock> & Pick<TextBlock, 'id' | 'text' | 'font' | 'size'>) =>
@@ -94,6 +104,8 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       y: 0,
       w: 0,
       h: 0,
+      pinX: 'stretch',
+      pinY: 'top',
       align: 'left',
       valign: 'top',
       showWhen: [],
@@ -134,6 +146,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
     source: IconFieldId,
     x0: number,
     iconW: number,
+    pinX: PinX,
     showWhen: Condition[] = []
   ): IconBlock | null => {
     const vertical = spanY(symbolTop, symbolBottom, 'top')
@@ -148,6 +161,8 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       y,
       w,
       h,
+      pinX,
+      pinY: 'top',
       align: 'center',
       valign: 'middle',
       showWhen,
@@ -190,7 +205,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       ...row2
     ),
     textLine('subtitle-type', '{color}', rightMargin, baseline2, ...row2),
-    icon('set-symbol', 'set_symbol', rightMargin - symbolW, symbolW),
+    icon('set-symbol', 'set_symbol', rightMargin - symbolW, symbolW, 'right'),
   ]
 
   // The mana symbol pushes the text right by the width it reserves and the gap;
@@ -199,10 +214,12 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   const manaRoom = marginX + manaW + gap
   const manaOnSets = manaRoom < symbolAreaStart
   if (manaOnSets) {
-    blocks.push(icon('mana-symbol', 'mana_symbol', marginX, manaW))
+    blocks.push(icon('mana-symbol', 'mana_symbol', marginX, manaW, 'left'))
   } else if (manaRoom < rightMargin) {
     blocks.push(
-      icon('mana-symbol', 'mana_symbol', marginX, manaW, [{ field: 'card_type', present: true }])
+      icon('mana-symbol', 'mana_symbol', marginX, manaW, 'left', [
+        { field: 'card_type', present: true },
+      ])
     )
   }
 
@@ -224,10 +241,12 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
     blocks.push(
       textBlock({
         id: 'letter',
-        x: letterX / width,
+        x: letterX,
         y,
-        w: (symbolAreaStart - letterX) / width,
+        w: symbolAreaStart - letterX,
         h,
+        // From past the mana symbol to before the set symbol.
+        pinX: 'stretch',
         align: 'right',
         valign,
         text: '{letter}',

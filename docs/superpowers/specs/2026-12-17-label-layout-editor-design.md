@@ -20,7 +20,7 @@ default and a default layout that reproduces today's label.
 | Label kinds | One layout covers every label (set, rarity/letter/type divider, Types tab). Fields that don't apply are empty; blocks can be shown only when a field is present/empty. |
 | Fonts | Curated set of ~10 open-licence fonts, bundled in both frontend and backend. No uploads. |
 | Text blocks | Template text with inserted fields, e.g. `{code} - {released:MMMM yyyy}`, plus fallbacks. |
-| Label size | Block geometry is stored as fractions of the label, so a layout stretches to any template. Font sizes stay in pt; text shrinks to fit where needed. |
+| Label size | Block geometry is stored in points on the label the layout was drawn on, with pins per block (like constraints in a design tool): on a label of another size a block keeps its distance from the edges it is pinned to, or stretches with the label. Font sizes stay in pt. (Revised 2026-12-18: the first design stored fractions of the label, so a copy of Classic made on Avery 5160 spread its lines 1.5× apart on the taller L7160.) |
 | Rendering | Approach A: the browser editor draws the label with DOM; the layout is sent as JSON with the PDF request and ReportLab renders it. |
 | Block styling | No borders, backgrounds, padding or shapes. A block is an invisible box; only its content prints. Text is black. |
 | Editor engine | `react-moveable` (drag, resize, snapping) + `@scena/react-guides` (guide lines) + `react-selecto` (multi-select), inside our own Tailwind UI. pdfme and Polotno were considered and rejected (pdfme: antd UI, absolute mm, JS-side PDF generation; Polotno: paid licence). |
@@ -29,9 +29,11 @@ default and a default layout that reproduces today's label.
 
 ```ts
 interface LabelLayout {
-  version: 1
+  version: 2 // version 1 (fractions, no pins) is read by the frontend as drawn on Avery 5160
   id: string
   name: string
+  width: number // the label the blocks were drawn on (pt, 0 < width ≤ 5000)
+  height: number
   gap: number // pt kept between text and a block it flows around (0–20)
   blocks: Block[] // array order = stacking order (last is on top)
 }
@@ -40,10 +42,15 @@ type Block = TextBlock | IconBlock
 
 interface BlockBase {
   id: string
-  x: number // left edge, fraction of label width (0–1)
-  y: number // top edge, fraction of label height (0–1)
-  w: number // fraction of label width, > 0, x + w ≤ 1
-  h: number // fraction of label height, > 0, y + h ≤ 1
+  x: number // left edge, pt from the label's left (0 ≤ x, x + w ≤ width)
+  y: number // top edge, pt from the label's top (0 ≤ y, y + h ≤ height)
+  w: number // pt, > 0
+  h: number // pt, > 0
+  // On a label of another size (Δ = new size − drawn size): left/top keep x/y; right/bottom
+  // move by Δ; center/middle move by Δ/2; stretch keeps x/y and grows w/h by Δ. The box is then
+  // cut to the label; a block left with no room doesn't print. Defaults: left, top.
+  pinX?: 'left' | 'center' | 'right' | 'stretch'
+  pinY?: 'top' | 'middle' | 'bottom' | 'stretch'
   align: 'left' | 'center' | 'right'
   valign: 'top' | 'middle' | 'bottom'
   showWhen?: Condition[] // all must hold; empty/absent = always shown
@@ -209,7 +216,11 @@ Classic in fractions can't reproduce today's labels: the inner top margin is 3.8
 heights run 48–109 pt, so proportional positions would move the second line by up to ~17 pt.
 Generated per template, Classic prints what today's renderer prints on every template. When the
 user edits Classic, the editor starts from `classic_layout(current template)`; the saved copy is
-an ordinary layout (fractions, stretches to other templates).
+an ordinary layout drawn on that template's label. Classic's pins keep a copy close to Classic on
+other templates: its text rows are pinned top and stretch across, the set symbol is pinned
+top-right, the mana symbol top-left, the divider letter stretches between them. The editor always
+edits on the current template's label: a layout drawn on another size opens where its pins put it,
+and saving stores it as drawn on this one.
 
 Blocks (stacking order bottom → top), with today's constants (`FONT_SIZE_ROW1` 11 pt EB Garamond
 Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box

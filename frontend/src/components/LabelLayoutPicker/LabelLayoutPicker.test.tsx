@@ -110,7 +110,7 @@ describe('LabelLayoutPicker', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export' }))
     const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0]
     expect(JSON.parse(await blob.text())).toMatchObject({
-      version: 1,
+      version: 2,
       id: 'classic',
       name: 'Classic',
     })

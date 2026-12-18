@@ -10,7 +10,12 @@ from functools import lru_cache
 
 from src.label_layouts.fields import TEXT_FIELDS, Token, parse_template, resolve_template
 from src.label_layouts.fonts import font_metrics
-from src.label_layouts.model import MAX_RESOLVED_TEXT_LENGTH, IconBlock, LabelLayout, TextBlock
+from src.label_layouts.model import (
+    MAX_RESOLVED_TEXT_LENGTH,
+    IconBlock,
+    LabelLayout,
+    TextBlock,
+)
 from src.label_layouts.text_fit import fit_text
 
 
@@ -54,6 +59,39 @@ class IconOp:
 Op = TextOp | IconOp
 
 
+# A box cut down to this many points or less holds nothing printable.
+_MIN_BOX = 1e-6
+
+
+def _pinned(start: float, size: float, pin: str, grow: float) -> tuple[float, float]:
+    """(start, size) on an axis ``grow`` points longer than the one it was drawn on."""
+    if pin in ("right", "bottom"):
+        return start + grow, size
+    if pin in ("center", "middle"):
+        return start + grow / 2, size
+    if pin == "stretch":
+        return start, size + grow
+    return start, size
+
+
+def resolve_box(
+    block: TextBlock | IconBlock, layout: LabelLayout, width: float, height: float
+) -> Rect | None:
+    """The block's box on a ``width`` × ``height`` label, cut to it; None when nothing is left.
+
+    Each axis follows the block's pin: it keeps its distance from the left (top)
+    edge, the right (bottom) edge, both ("stretch", so its size changes with the
+    label's) or stays centred on where it was. Its size is otherwise kept.
+    """
+    x, w = _pinned(block.x, block.w, block.pin_x, width - layout.width)
+    y, h = _pinned(block.y, block.h, block.pin_y, height - layout.height)
+    left, right = max(x, 0.0), min(x + w, width)
+    top, bottom = max(y, 0.0), min(y + h, height)
+    if right - left <= _MIN_BOX or bottom - top <= _MIN_BOX:
+        return None
+    return Rect(left, top, right - left, bottom - top)
+
+
 def plan_label(
     layout: LabelLayout,
     width: float,
@@ -70,7 +108,9 @@ def plan_label(
         block = layout.blocks[index]
         if not _shown(block, values, icon_sizes):
             continue
-        box = Rect(block.x * width, block.y * height, block.w * width, block.h * height)
+        box = resolve_box(block, layout, width, height)
+        if box is None:
+            continue
         if isinstance(block, IconBlock):
             size = icon_sizes.get(block.source)
             if size is None:

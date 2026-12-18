@@ -707,17 +707,20 @@ def test_user_layout_is_drawn_instead_of_classic(tmp_path):
 
     layout = LabelLayout.model_validate(
         {
-            "version": 1,
+            "version": 2,
             "id": "mine",
             "name": "Mine",
+            "width": 189,
+            "height": 72,
             "blocks": [
                 {
                     "id": "code",
                     "type": "text",
                     "x": 0,
                     "y": 0,
-                    "w": 1,
-                    "h": 0.5,
+                    "w": 189,
+                    "h": 36,
+                    "pinX": "stretch",
                     "text": "[{code}]",
                     "font": "InterRegular",
                     "size": 12,

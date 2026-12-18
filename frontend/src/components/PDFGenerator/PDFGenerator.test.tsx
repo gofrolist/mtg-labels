@@ -70,7 +70,15 @@ describe('PDFGenerator', () => {
 
   it('prints with the chosen label layout', async () => {
     vi.mocked(generatePDF).mockResolvedValue(new Blob(['pdf']))
-    const labelLayout: LabelLayout = { version: 1, id: 'mine', name: 'Mine', gap: 5, blocks: [] }
+    const labelLayout: LabelLayout = {
+      version: 2,
+      id: 'mine',
+      name: 'Mine',
+      width: 189,
+      height: 72,
+      gap: 5,
+      blocks: [],
+    }
 
     renderPDFGenerator({ labelLayout })
     fireEvent.click(pdfButton())

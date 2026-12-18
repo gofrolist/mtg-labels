@@ -10,9 +10,9 @@ import {
 import type { TextBlock } from '../../types/labelLayout'
 import { iconBlock, layoutOf, textBlock } from './testLayouts'
 
-const a = textBlock({ id: 'a', x: 0.1, y: 0.1, w: 0.2, h: 0.2 })
-const b = textBlock({ id: 'b', x: 0.5, y: 0.4, w: 0.3, h: 0.4 })
-const c = iconBlock({ id: 'c', x: 0.7, y: 0.1, w: 0.2, h: 0.2 })
+const a = textBlock({ id: 'a', x: 10, y: 10, w: 20, h: 20 })
+const b = textBlock({ id: 'b', x: 50, y: 40, w: 30, h: 40 })
+const c = iconBlock({ id: 'c', x: 70, y: 10, w: 20, h: 20 })
 
 function run(state: EditorState, ...actions: EditorAction[]): EditorState {
   return actions.reduce(editorReducer, state)
@@ -129,9 +129,9 @@ describe('moving', () => {
   it('commits frames from a drag, clamped to the label', () => {
     const s = run(start(), {
       type: 'setFrames',
-      frames: new Map([['a', { x: 0.95, y: 0.5, w: 0.2, h: 0.2 }]]),
+      frames: new Map([['a', { x: 95, y: 50, w: 20, h: 20 }]]),
     })
-    expect(block(s, 'a')).toMatchObject({ x: 0.8, y: 0.5, w: 0.2, h: 0.2 })
+    expect(block(s, 'a')).toMatchObject({ x: 80, y: 50, w: 20, h: 20 })
   })
 
   it('does not move locked blocks', () => {
@@ -139,8 +139,8 @@ describe('moving', () => {
     const moved = run(
       locked,
       { type: 'select', ids: ['a'] },
-      { type: 'setFrames', frames: new Map([['a', { x: 0.5, y: 0.5, w: 0.2, h: 0.2 }]]) },
-      { type: 'nudge', dx: 0.01, dy: 0 },
+      { type: 'setFrames', frames: new Map([['a', { x: 50, y: 50, w: 20, h: 20 }]]) },
+      { type: 'nudge', dx: 1, dy: 0 },
       { type: 'align', edge: 'right' }
     )
     expect(block(moved, 'a')).toMatchObject({ x: a.x, y: a.y })
@@ -149,7 +149,7 @@ describe('moving', () => {
 
   it('ignores frame patches on a locked block but lets it be unlocked', () => {
     const locked = initEditorState(layoutOf([{ ...a, locked: true }]))
-    const same = run(locked, { type: 'patch', id: 'a', patch: { x: 0.5, w: 0.4 } })
+    const same = run(locked, { type: 'patch', id: 'a', patch: { x: 50, w: 40 } })
     expect(same).toBe(locked)
     const unlocked = run(locked, { type: 'patch', id: 'a', patch: { locked: false } })
     expect(block(unlocked, 'a').locked).toBe(false)
@@ -158,19 +158,19 @@ describe('moving', () => {
   it('nudges the selection, as one undo step while repeating', () => {
     const s = run(
       start(['a', 'b']),
-      { type: 'nudge', dx: 0.01, dy: 0 },
-      { type: 'nudge', dx: 0.01, dy: -0.05 }
+      { type: 'nudge', dx: 1, dy: 0 },
+      { type: 'nudge', dx: 1, dy: -5 }
     )
-    expect(block(s, 'a')).toMatchObject({ x: 0.12, y: 0.05 })
-    expect(block(s, 'b')).toMatchObject({ x: 0.52, y: 0.35 })
+    expect(block(s, 'a')).toMatchObject({ x: 12, y: 5 })
+    expect(block(s, 'b')).toMatchObject({ x: 52, y: 35 })
     expect(s.past).toHaveLength(1)
   })
 
   it('aligns and distributes the selection', () => {
     const aligned = run(start(['a', 'b']), { type: 'align', edge: 'left' })
-    expect(block(aligned, 'b').x).toBe(0.1)
+    expect(block(aligned, 'b').x).toBe(10)
     const spread = run(start(['a', 'b', 'c']), { type: 'distribute', axis: 'x' })
-    expect(block(spread, 'b').x).toBeCloseTo(0.35)
+    expect(block(spread, 'b').x).toBeCloseTo(35)
   })
 
   it('moves a block forward and backward in the stack', () => {
@@ -236,7 +236,7 @@ describe('history', () => {
 describe('rename', () => {
   it('renames the draft and its history without recording a step', () => {
     let s = start(['a'])
-    s = run(s, { type: 'nudge', dx: 0.01, dy: 0 })
+    s = run(s, { type: 'nudge', dx: 1, dy: 0 })
     s = run(s, { type: 'undo' }, { type: 'redo' })
     s = run(s, { type: 'undo' })
     const before = { past: s.past.length, future: s.future.length }

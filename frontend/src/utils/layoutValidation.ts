@@ -2,6 +2,8 @@ import {
   ALIGNS,
   FONT_IDS,
   OVERFLOWS,
+  PINS_X,
+  PINS_Y,
   VALIGNS,
   type Block,
   type Condition,
@@ -10,6 +12,7 @@ import {
   type TextBlock,
 } from '../types/labelLayout'
 import { isIconField, isTextField, parseTemplate } from './layoutEngine/template'
+import { guessPins } from './layoutEngine/pins'
 import { isRecord } from './guards'
 
 export const MAX_LAYOUT_JSON_LENGTH = 64_000
@@ -32,7 +35,15 @@ export const LAYOUT_BOUNDS = {
   gap: { min: 0, max: 20 },
   size: { min: 4, max: 72 },
   lineHeight: { min: 1, max: 3 },
+  /** A layout's label, and so every block on it, is at most this many points across. */
+  labelSize: 5000,
 } as const
+
+/**
+ * The label a version 1 layout (geometry in fractions of the label) is taken to be drawn on:
+ * Avery 5160, the default template. Its blocks get pins guessed from where they sit.
+ */
+export const V1_LABEL = { width: 189, height: 72 } as const
 
 /** What an absent optional property means, as in the backend model. */
 export const LAYOUT_DEFAULTS = {
@@ -44,6 +55,8 @@ export const LAYOUT_DEFAULTS = {
   avoid: true,
   align: 'left',
   valign: 'top',
+  pinX: 'left',
+  pinY: 'top',
   locked: false,
 } as const
 
@@ -109,6 +122,7 @@ function template(value: string, prefix = ''): void {
 }
 
 const BASE_KEYS = ['id', 'type', 'x', 'y', 'w', 'h', 'align', 'valign', 'showWhen', 'locked']
+const PIN_KEYS = ['pinX', 'pinY']
 const TEXT_KEYS = [
   ...BASE_KEYS,
   'text',
@@ -139,33 +153,61 @@ function conditions(value: unknown): Condition[] {
   })
 }
 
-function block(value: unknown): Block {
+/**
+ * One block. `label` is the layout's label in points; null for a version 1 layout, whose
+ * geometry is in fractions of the label and which has no pins.
+ */
+function block(value: unknown, label: { width: number; height: number } | null): Block {
   if (!isRecord(value)) fail('not a block')
   if (value.type !== 'text' && value.type !== 'icon') fail("type must be 'text' or 'icon'")
-  onlyKeys(value, value.type === 'text' ? TEXT_KEYS : ICON_KEYS, 'u')
+  const keys = value.type === 'text' ? TEXT_KEYS : ICON_KEYS
+  onlyKeys(value, label ? [...keys, ...PIN_KEYS] : keys, 'u')
   const id = text(
     value.id,
     1,
     LAYOUT_BOUNDS.blockIdLength,
     `id must be 1 to ${LAYOUT_BOUNDS.blockIdLength} characters`
   )
+  const most = label ? LAYOUT_BOUNDS.labelSize : 1
   const [x, y] = (['x', 'y'] as const).map(key => {
     const v = value[key]
-    if (!isNumber(v) || v < 0 || v >= 1) fail(`${key} must be at least 0 and less than 1`)
+    if (!isNumber(v) || v < 0 || v >= most) fail(`${key} must be at least 0 and less than ${most}`)
     return v
   })
   const [w, h] = (['w', 'h'] as const).map(key => {
     const v = value[key]
-    if (!isNumber(v) || v <= 0 || v > 1) fail(`${key} must be more than 0 and at most 1`)
+    if (!isNumber(v) || v <= 0 || v > most) fail(`${key} must be more than 0 and at most ${most}`)
     return v
   })
-  if (x + w > 1 + EDGE_TOLERANCE || y + h > 1 + EDGE_TOLERANCE) fail('runs off the label')
+  const { width, height } = label ?? { width: 1, height: 1 }
+  if (x + w > width * (1 + EDGE_TOLERANCE) || y + h > height * (1 + EDGE_TOLERANCE)) {
+    fail('runs off the label')
+  }
+  // A version 1 block is moved onto V1_LABEL, its pins guessed from where it sits there.
+  const scale = label ? null : V1_LABEL
+  const box = scale
+    ? { x: x * scale.width, y: y * scale.height, w: w * scale.width, h: h * scale.height }
+    : { x, y, w, h }
+  const guessed = scale ? guessPins(box, scale.width, scale.height) : null
   const base = {
     id,
-    x,
-    y,
-    w,
-    h,
+    ...box,
+    pinX:
+      guessed?.pinX ??
+      choice(
+        value.pinX,
+        PINS_X,
+        LAYOUT_DEFAULTS.pinX,
+        'pinX must be left, center, right or stretch'
+      ),
+    pinY:
+      guessed?.pinY ??
+      choice(
+        value.pinY,
+        PINS_Y,
+        LAYOUT_DEFAULTS.pinY,
+        'pinY must be top, middle, bottom or stretch'
+      ),
     align: choice(
       value.align,
       ALIGNS,
@@ -245,8 +287,24 @@ function block(value: unknown): Block {
 
 function layoutOf(value: unknown): LabelLayout {
   if (!isRecord(value)) fail('Not a label layout')
-  onlyKeys(value, ['version', 'id', 'name', 'gap', 'blocks'], 'U')
-  if (value.version !== 1) fail('Unsupported layout version')
+  if (value.version !== 1 && value.version !== 2) fail('Unsupported layout version')
+  const v1 = value.version === 1
+  onlyKeys(
+    value,
+    ['version', 'id', 'name', 'gap', 'blocks', ...(v1 ? [] : ['width', 'height'])],
+    'U'
+  )
+  let label: { width: number; height: number } | null = null
+  if (!v1) {
+    const [width, height] = (['width', 'height'] as const).map(key => {
+      const v = value[key]
+      if (!isNumber(v) || v <= 0 || v > LAYOUT_BOUNDS.labelSize) {
+        fail(`Label ${key} must be more than 0 and at most ${LAYOUT_BOUNDS.labelSize} pt`)
+      }
+      return v
+    })
+    label = { width, height }
+  }
   const { layoutIdLength, layoutNameLength, blocks: count, gap: gapBounds } = LAYOUT_BOUNDS
   const id = text(
     value.id,
@@ -272,19 +330,23 @@ function layoutOf(value: unknown): LabelLayout {
   }
   const blocks = value.blocks.map((entry: unknown, i) => {
     try {
-      return block(entry)
+      return block(entry, label)
     } catch (error) {
       if (error instanceof Invalid) fail(`Block ${i + 1}: ${error.message}`)
       throw error
     }
   })
   if (new Set(blocks.map(b => b.id)).size !== blocks.length) fail('Block ids must be unique')
-  const layout: LabelLayout = { version: 1, id, name, gap, blocks }
+  const { width, height } = label ?? V1_LABEL
+  const layout: LabelLayout = { version: 2, id, name, width, height, gap, blocks }
   if (JSON.stringify(layout).length > MAX_LAYOUT_JSON_LENGTH) fail('Layout is too large')
   return layout
 }
 
-/** The layout `value` describes, with defaults filled in, or the first problem with it. */
+/**
+ * The layout `value` describes, with defaults filled in, or the first problem with it. A
+ * version 1 layout comes back as version 2, drawn on `V1_LABEL`.
+ */
 export function validateLayout(value: unknown): LayoutResult {
   try {
     return { ok: true, layout: layoutOf(value) }
