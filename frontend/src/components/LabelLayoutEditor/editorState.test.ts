@@ -247,3 +247,18 @@ describe('rename', () => {
     expect({ past: s.past.length, future: s.future.length }).toEqual(before)
   })
 })
+
+describe('rename and merging', () => {
+  it('does not merge edits made before and after a rename', () => {
+    const edit = (value: string): EditorAction => ({
+      type: 'patch',
+      id: 'a',
+      patch: { text: value } as never,
+      mergeKey: 'x:a',
+    })
+    let s = start(['a'])
+    s = run(s, edit('one'), { type: 'rename', name: 'Saved' }, edit('two'))
+    s = run(s, { type: 'undo' })
+    expect(block(s, 'a')).toMatchObject({ text: 'one' })
+  })
+})

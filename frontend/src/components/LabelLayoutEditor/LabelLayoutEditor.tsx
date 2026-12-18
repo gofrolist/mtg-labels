@@ -364,14 +364,16 @@ export function LabelLayoutEditor({
                   Some fonts didn&apos;t load: the preview may differ from the PDF.
                 </p>
               )}
-              {/* A bad name is shown next to the name field instead. */}
-              {saveBlocker && layoutNameError(draft.name) === null && (
-                <p role="alert" className="text-xs text-red-500">
-                  {draft.blocks.length === 0
-                    ? 'Add a field to start: drag one from the left onto the label.'
-                    : saveBlocker}
-                </p>
-              )}
+              {/* A bad name is shown next to the name field instead; it is the blocker only when
+                  the layout has blocks (an empty layout is reported first). */}
+              {saveBlocker &&
+                (draft.blocks.length === 0 || layoutNameError(draft.name) === null) && (
+                  <p role="alert" className="text-xs text-red-500">
+                    {draft.blocks.length === 0
+                      ? 'Add a field to start: drag one from the left onto the label.'
+                      : saveBlocker}
+                  </p>
+                )}
               <div className="min-h-[240px] flex-1">
                 <EditorCanvas
                   layout={draft}

@@ -136,6 +136,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         draft: named(draft),
         past: state.past.map(named),
         future: state.future.map(named),
+        mergeKey: null,
       }
     }
     case 'replace':

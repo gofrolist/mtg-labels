@@ -471,4 +471,34 @@ describe('LabelLayoutEditor', () => {
     fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
     expect(frames().length).toBe(base)
   })
+
+  it('still shows a non-name blocker while the name is invalid', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }))
+    await userEvent.click(screen.getByLabelText('Show hidden blocks'))
+    fireEvent.pointerDown(frames()[0])
+    for (const frame of frames().slice(1)) fireEvent.pointerDown(frame, { shiftKey: true })
+    act(() => frames()[0].focus())
+    await userEvent.keyboard('{Delete}')
+    expect(frames()).toHaveLength(0)
+    await userEvent.clear(screen.getByLabelText('Layout name'))
+    expect(screen.getByText(/Add a field to start/)).toBeInTheDocument()
+  })
+
+  it('deletes and nudges from a focused block frame', async () => {
+    setup()
+    await userEvent.click(palette('Free text'))
+    const frame = () => frames()[frames().length - 1]
+    const left = () => frame().style.left
+    act(() => frame().focus())
+    const before = left()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(left()).not.toBe(before)
+    const base = frames().length
+    act(() => frame().focus())
+    await userEvent.keyboard('{Delete}')
+    expect(frames()).toHaveLength(base - 1)
+  })
 })

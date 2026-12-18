@@ -14,7 +14,7 @@ const layout = layoutOf([
   textBlock({ id: 'e', x: 0.7, y: 0.9, w: 0.3, h: 0.1 }),
 ])
 
-function Harness({ selection }: { selection: string[] }) {
+function Harness({ selection, unit = 'in' }: { selection: string[]; unit?: 'in' | 'mm' }) {
   const [state, dispatch] = useReducer(editorReducer, layout, l =>
     editorReducer(initEditorState(l), { type: 'select', ids: selection })
   )
@@ -24,7 +24,7 @@ function Harness({ selection }: { selection: string[] }) {
         layout={state.draft}
         selection={state.selection}
         dispatch={dispatch}
-        unit="in"
+        unit={unit}
         labelWidth={189}
         labelHeight={72}
         insertRef={{ current: null }}
@@ -52,6 +52,14 @@ describe('PropertiesPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Center' }))
     await userEvent.click(screen.getByRole('button', { name: 'Bottom' }))
     expect(find('a')).toMatchObject({ align: 'center', valign: 'bottom' })
+  })
+
+  it('steps the frame fields by a thousandth of an inch or a hundredth of a millimetre', () => {
+    const { unmount } = render(<Harness selection={['a']} />)
+    expect(screen.getByLabelText('X (in)')).toHaveAttribute('step', '0.001')
+    unmount()
+    render(<Harness selection={['a']} unit="mm" />)
+    expect(screen.getByLabelText('X (mm)')).toHaveAttribute('step', '0.01')
   })
 
   it('shows and edits the position in the template unit', () => {

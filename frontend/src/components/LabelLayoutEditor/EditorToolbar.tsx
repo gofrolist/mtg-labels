@@ -298,15 +298,21 @@ export function EditorToolbar({
             type="text"
             value={saveAsName}
             autoFocus
+            disabled={frozen}
             aria-invalid={saveAsError !== null}
             aria-describedby={saveAsError ? saveAsErrorId : undefined}
             onChange={e => setSaveAs({ sourceId, name: e.target.value })}
             className={`${inputClasses} w-56`}
           />
-          <button type="submit" className={editorButtonClass}>
+          <button type="submit" disabled={frozen} className={editorButtonClass}>
             Save copy
           </button>
-          <button type="button" className={editorButtonClass} onClick={closeSaveAs}>
+          <button
+            type="button"
+            disabled={frozen}
+            className={editorButtonClass}
+            onClick={closeSaveAs}
+          >
             Cancel
           </button>
           {saveAsError && (
@@ -330,6 +336,7 @@ export function EditorToolbar({
           </span>
           <button
             type="button"
+            disabled={frozen}
             className={`${editorButtonClass} text-red-500`}
             onClick={() => {
               closeDelete()
@@ -338,7 +345,13 @@ export function EditorToolbar({
           >
             Delete {savedLayout.name}
           </button>
-          <button type="button" ref={keepRef} className={editorButtonClass} onClick={closeDelete}>
+          <button
+            type="button"
+            ref={keepRef}
+            disabled={frozen}
+            className={editorButtonClass}
+            onClick={closeDelete}
+          >
             Keep it
           </button>
         </div>

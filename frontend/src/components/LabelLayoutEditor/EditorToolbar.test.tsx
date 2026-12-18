@@ -159,4 +159,20 @@ describe('EditorToolbar', () => {
     props.rerenderWith({ sourceId: 'classic', name: 'Classic' })
     expect(screen.queryByLabelText('New layout name')).not.toBeInTheDocument()
   })
+
+  it('freezes an open Save as form', async () => {
+    const props = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Save as…' }))
+    props.rerenderWith({ frozen: true })
+    expect(screen.getByLabelText('New layout name')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Save copy' })).toBeDisabled()
+  })
+
+  it('freezes an open Delete confirmation', async () => {
+    const props = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete layout' }))
+    props.rerenderWith({ frozen: true })
+    expect(screen.getByRole('button', { name: 'Delete Mine' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Keep it' })).toBeDisabled()
+  })
 })
