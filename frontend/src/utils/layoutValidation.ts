@@ -13,6 +13,8 @@ import {
 } from '../types/labelLayout'
 import { isIconField, isTextField, parseTemplate } from './layoutEngine/template'
 import { guessPins } from './layoutEngine/pins'
+import { LABEL_TEMPLATES } from '../constants/templates'
+import { CUSTOM_LABEL_MARGIN_PT } from '../constants/limits'
 import { isRecord } from './guards'
 
 export const MAX_LAYOUT_JSON_LENGTH = 64_000
@@ -43,7 +45,7 @@ export const LAYOUT_BOUNDS = {
  * The label a version 1 layout (geometry in fractions of the label) is taken to be drawn on:
  * Avery 5160, the default template. Its blocks get pins guessed from where they sit.
  */
-export const V1_LABEL = { width: 189, height: 72 } as const
+export const V1_LABEL = { width: 189, height: 72, marginX: 7.2, marginY: 8 } as const
 
 /** What an absent optional property means, as in the backend model. */
 export const LAYOUT_DEFAULTS = {
@@ -285,16 +287,39 @@ function block(value: unknown, label: { width: number; height: number } | null):
   } satisfies TextBlock
 }
 
+type LabelOf = Pick<LabelLayout, 'width' | 'height' | 'marginX' | 'marginY'>
+
+/**
+ * The margins of a layout saved without them (early version 2): those of the built-in template
+ * with labels of its size, else a custom template's.
+ */
+function templateMargins(width: number, height: number): Pick<LabelOf, 'marginX' | 'marginY'> {
+  const template = Object.values(LABEL_TEMPLATES).find(
+    t => Math.abs(t.label_width - width) < 0.01 && Math.abs(t.label_height - height) < 0.01
+  )
+  return {
+    marginX: template?.label_margin_x ?? CUSTOM_LABEL_MARGIN_PT,
+    marginY: template?.label_margin_y ?? CUSTOM_LABEL_MARGIN_PT,
+  }
+}
+
 function layoutOf(value: unknown): LabelLayout {
   if (!isRecord(value)) fail('Not a label layout')
   if (value.version !== 1 && value.version !== 2) fail('Unsupported layout version')
   const v1 = value.version === 1
   onlyKeys(
     value,
-    ['version', 'id', 'name', 'gap', 'blocks', ...(v1 ? [] : ['width', 'height'])],
+    [
+      'version',
+      'id',
+      'name',
+      'gap',
+      'blocks',
+      ...(v1 ? [] : ['width', 'height', 'marginX', 'marginY']),
+    ],
     'U'
   )
-  let label: { width: number; height: number } | null = null
+  let label: LabelOf | null = null
   if (!v1) {
     const [width, height] = (['width', 'height'] as const).map(key => {
       const v = value[key]
@@ -303,7 +328,15 @@ function layoutOf(value: unknown): LabelLayout {
       }
       return v
     })
-    label = { width, height }
+    const own = templateMargins(width, height)
+    const [marginX, marginY] = (['marginX', 'marginY'] as const).map(key => {
+      const v = value[key] === undefined ? own[key] : value[key]
+      if (!isNumber(v) || v < 0 || v > LAYOUT_BOUNDS.labelSize) {
+        fail(`Label ${key} must be from 0 to ${LAYOUT_BOUNDS.labelSize} pt`)
+      }
+      return v
+    })
+    label = { width, height, marginX, marginY }
   }
   const { layoutIdLength, layoutNameLength, blocks: count, gap: gapBounds } = LAYOUT_BOUNDS
   const id = text(
@@ -337,8 +370,9 @@ function layoutOf(value: unknown): LabelLayout {
     }
   })
   if (new Set(blocks.map(b => b.id)).size !== blocks.length) fail('Block ids must be unique')
-  const { width, height } = label ?? V1_LABEL
-  const layout: LabelLayout = { version: 2, id, name, width, height, gap, blocks }
+  const { width, height, marginX, marginY } = label ?? V1_LABEL
+  const drawnOn = { width, height, marginX, marginY }
+  const layout: LabelLayout = { version: 2, id, name, ...drawnOn, gap, blocks }
   if (JSON.stringify(layout).length > MAX_LAYOUT_JSON_LENGTH) fail('Layout is too large')
   return layout
 }

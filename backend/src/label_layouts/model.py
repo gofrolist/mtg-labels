@@ -135,6 +135,10 @@ class LabelLayout(_Model):
     # The label the blocks were drawn on (points).
     width: float = Field(gt=0, le=MAX_LABEL_SIZE)
     height: float = Field(gt=0, le=MAX_LABEL_SIZE)
+    # That template's inner margins (label_margin_x, label_margin_y): on another
+    # template, blocks pinned to an edge follow its margins.
+    margin_x: float = Field(ge=0, le=MAX_LABEL_SIZE)
+    margin_y: float = Field(ge=0, le=MAX_LABEL_SIZE)
     gap: float = Field(default=5, ge=0, le=20)
     blocks: list[Block] = Field(min_length=1, max_length=40)
 

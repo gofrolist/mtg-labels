@@ -76,6 +76,8 @@ describe('PDFGenerator', () => {
       name: 'Mine',
       width: 189,
       height: 72,
+      marginX: 7.2,
+      marginY: 8,
       gap: 5,
       blocks: [],
     }

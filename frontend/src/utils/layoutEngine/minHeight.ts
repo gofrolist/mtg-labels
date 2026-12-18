@@ -5,9 +5,15 @@
  * matters once its ink leaves the label, or runs into a line from a block stacked
  * above or below it.
  */
-import type { Condition, LabelLayout, TextBlock, TextFieldId } from '../../types/labelLayout'
+import type {
+  Condition,
+  LabelLayout,
+  Margins,
+  TextBlock,
+  TextFieldId,
+} from '../../types/labelLayout'
 import { fontMetrics } from './fonts'
-import { resolveBox } from './pins'
+import { layoutMargins, resolveBox } from './pins'
 import { parseTemplate } from './template'
 
 const EPS = 1e-9
@@ -46,7 +52,7 @@ interface LinePlace {
   inkBottom: number
 }
 
-function linePlace(block: TextBlock, layout: LabelLayout): LinePlace {
+function linePlace(block: TextBlock, layout: LabelLayout, [, marginY]: Margins): LinePlace {
   const metrics = fontMetrics(block.font)
   const size = block.overflow === 'fit' ? block.minSize : block.size
   const line = (metrics.ascent - metrics.descent) * size
@@ -54,9 +60,14 @@ function linePlace(block: TextBlock, layout: LabelLayout): LinePlace {
   const inkBottom = capitalsOnly(block) ? metrics.ascent * size : line
   // The box on a label h tall: its top and height, by its vertical pin.
   const grow = (start: number, k: number): Linear => ({ a: k, b: start - k * layout.height })
-  const top = { top: grow(block.y, 0), middle: grow(block.y, 0.5), bottom: grow(block.y, 1) }
-  const boxTop = block.pinY === 'stretch' ? grow(block.y, 0) : top[block.pinY]
-  const boxH = block.pinY === 'stretch' ? grow(block.h, 1) : grow(block.h, 0)
+  const lower = marginY - layout.marginY // how much further down the template's content starts
+  const top = {
+    top: grow(block.y + lower, 0),
+    middle: grow(block.y, 0.5),
+    bottom: grow(block.y, 1),
+  }
+  const boxTop = block.pinY === 'stretch' ? top.top : top[block.pinY]
+  const boxH = block.pinY === 'stretch' ? grow(block.h - lower, 1) : grow(block.h, 0)
   // The line by the vertical align: top, centred or at the bottom of the box.
   const k = { top: 0, middle: 0.5, bottom: 1 }[block.valign]
   const at = { a: boxTop.a + k * boxH.a, b: boxTop.b + k * (boxH.b - line) }
@@ -75,11 +86,18 @@ export interface HeightProblem {
   minHeight: number
 }
 
-/** Every height limit the layout's text sets on a label `width` points wide. */
-export function heightLimits(layout: LabelLayout, width: number): HeightProblem[] {
+/**
+ * Every height limit the layout's text sets on a label `width` points wide, of a template with
+ * these inner margins (the layout's own unless given).
+ */
+export function heightLimits(
+  layout: LabelLayout,
+  width: number,
+  margins: Margins = layoutMargins(layout)
+): HeightProblem[] {
   const places = layout.blocks
     .filter((block): block is TextBlock => block.type === 'text')
-    .map(block => linePlace(block, layout))
+    .map(block => linePlace(block, layout, margins))
   const limits: HeightProblem[] = []
   for (const { block, at, inkTop, inkBottom } of places) {
     // Top edge: at + inkTop >= 0. Bottom edge: at + inkBottom <= h. Where the line doesn't move
@@ -88,7 +106,7 @@ export function heightLimits(layout: LabelLayout, width: number): HeightProblem[
     const bottom = at.a < 1 - EPS ? (at.b + inkBottom) / (1 - at.a) : 0
     limits.push({ blocks: [block], minHeight: Math.max(top, bottom) })
   }
-  const span = (block: TextBlock) => resolveBox(block, layout, width, layout.height)
+  const span = (block: TextBlock) => resolveBox(block, layout, width, layout.height, margins)
   places.forEach((a, i) => {
     for (const b of places.slice(i + 1)) {
       // Only boxes stacked one wholly above the other: boxes side by side or overlapping
@@ -112,8 +130,8 @@ export function heightLimits(layout: LabelLayout, width: number): HeightProblem[
  * Shortest label (points) `width` wide on which no text runs off the label or into other
  * text; 0 when nothing limits it.
  */
-export function layoutMinHeight(layout: LabelLayout, width: number): number {
-  return heightLimits(layout, width).reduce(
+export function layoutMinHeight(layout: LabelLayout, width: number, margins?: Margins): number {
+  return heightLimits(layout, width, margins).reduce(
     (highest, limit) => Math.max(highest, limit.minHeight),
     0
   )
@@ -123,7 +141,8 @@ export function layoutMinHeight(layout: LabelLayout, width: number): number {
 export function heightProblems(
   layout: LabelLayout,
   width: number,
-  height: number
+  height: number,
+  margins?: Margins
 ): HeightProblem[] {
-  return heightLimits(layout, width).filter(limit => limit.minHeight > height + 1e-6)
+  return heightLimits(layout, width, margins).filter(limit => limit.minHeight > height + 1e-6)
 }

@@ -10,6 +10,7 @@ import type {
   IconSizes,
   LabelLayout,
   LabelValues,
+  Margins,
   TextBlock,
   TextOp,
 } from '../../types/labelLayout'
@@ -25,13 +26,17 @@ const bottom = (r: Rect) => r.y + r.h
 
 type Span = readonly [number, number]
 
-/** Draw operations for one label, bottom of the stack first. */
+/**
+ * Draw operations for one label, bottom of the stack first. `margins` are the template's
+ * (see `resolveBox`); without them, the layout's own.
+ */
 export function planLabel(
   layout: LabelLayout,
   width: number,
   height: number,
   values: LabelValues,
-  iconSizes: IconSizes
+  iconSizes: IconSizes,
+  margins?: Margins
 ): DrawOp[] {
   const planned = new Map<number, DrawOp[]>()
   const drawnAbove: Rect[] = []
@@ -40,7 +45,7 @@ export function planLabel(
   for (let index = layout.blocks.length - 1; index >= 0; index--) {
     const block = layout.blocks[index]
     if (!shown(block, values, iconSizes)) continue
-    const box = resolveBox(block, layout, width, height)
+    const box = resolveBox(block, layout, width, height, margins)
     if (box === null) continue
     let ops: DrawOp[]
     let rects: Rect[]
@@ -56,7 +61,7 @@ export function planLabel(
       ;[ops, rects] = placeText(
         block,
         box,
-        alignSpan(block, box, layout, height),
+        alignSpan(block, box, layout, height, margins),
         values,
         obstacles,
         layout.gap

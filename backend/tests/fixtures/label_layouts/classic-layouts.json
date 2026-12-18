@@ -218,6 +218,8 @@
    "gap": 5.0,
    "height": 72.0,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 8.0,
    "name": "Classic",
    "version": 2,
    "width": 189.0
@@ -440,6 +442,8 @@
    "gap": 5.0,
    "height": 85.039,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 3.845,
    "name": "Classic",
    "version": 2,
    "width": 181.417
@@ -662,6 +666,8 @@
    "gap": 5.0,
    "height": 48.0,
    "id": "classic",
+   "marginX": 5.76,
+   "marginY": 6.2,
    "name": "Classic",
    "version": 2,
    "width": 126.0
@@ -884,6 +890,8 @@
    "gap": 5.0,
    "height": 76.5,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 5.3,
    "name": "Classic",
    "version": 2,
    "width": 181.417
@@ -1106,6 +1114,8 @@
    "gap": 5.0,
    "height": 69.75,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 6.425,
    "name": "Classic",
    "version": 2,
    "width": 181.417
@@ -1328,6 +1338,8 @@
    "gap": 5.0,
    "height": 108.75,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 7.925,
    "name": "Classic",
    "version": 2,
    "width": 180.0
@@ -1555,6 +1567,8 @@
    "gap": 3.0,
    "height": 40.0,
    "id": "classic",
+   "marginX": 5.0,
+   "marginY": 5.0,
    "name": "Classic",
    "version": 2,
    "width": 50.0
@@ -1777,6 +1791,8 @@
    "gap": 5.0,
    "height": 150.0,
    "id": "classic",
+   "marginX": 7.2,
+   "marginY": 7.2,
    "name": "Classic",
    "version": 2,
    "width": 250.0

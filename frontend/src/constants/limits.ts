@@ -24,3 +24,6 @@ export const MAX_TEMPLATE_DIMENSION_PT = 5000
  * Backend CI recomputes it from the font sizes (test_frontend_contract.py).
  */
 export const MIN_LABEL_HEIGHT_PT = 42.9
+
+/** A custom label's inner margins (points): the backend's defaults in `api/form_parsing.py`. */
+export const CUSTOM_LABEL_MARGIN_PT = 7.2

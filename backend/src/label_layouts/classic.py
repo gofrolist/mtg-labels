@@ -62,6 +62,8 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
         name="Classic",
         width=width,
         height=height,
+        margin_x=template["label_margin_x"],
+        margin_y=template["label_margin_y"],
         gap=3.0 if narrow else 5.0,
         blocks=blocks,
     )

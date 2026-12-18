@@ -221,6 +221,7 @@ export function LabelLayoutPicker({
             <LabelRender
               layout={layout}
               width={label_width}
+              margins={[label_margin_x, label_margin_y]}
               height={label_height}
               values={values}
               icons={icons}

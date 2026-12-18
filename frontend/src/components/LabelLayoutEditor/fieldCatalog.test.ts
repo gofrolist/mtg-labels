@@ -101,7 +101,8 @@ describe('newBlock', () => {
     const blocks = [...TEXT_FIELD_IDS, ...ICON_FIELD_IDS, FREE_TEXT].map((f, i) =>
       newBlock(f, { x: 170, y: 65 }, `b-${i}`, label)
     )
-    const layout = { version: 2, id: 'x', name: 'X', ...label, gap: 5, blocks } as const
+    const drawnOn = { ...label, marginX: 7.2, marginY: 8 }
+    const layout = { version: 2, id: 'x', name: 'X', ...drawnOn, gap: 5, blocks } as const
     expect(validateLayout(layout)).toEqual({ ok: true, layout })
   })
 })

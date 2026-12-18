@@ -63,28 +63,51 @@ Op = TextOp | IconOp
 _MIN_BOX = 1e-6
 
 
-def _pinned(start: float, size: float, pin: str, grow: float) -> tuple[float, float]:
-    """(start, size) on an axis ``grow`` points longer than the one it was drawn on."""
+def _pinned(
+    start: float, size: float, pin: str, grow: float, near: float, far: float
+) -> tuple[float, float]:
+    """(start, size) on an axis ``grow`` points longer than the one it was drawn on.
+
+    ``near`` and ``far`` are how much wider the margins at its start and end are.
+    """
     if pin in ("right", "bottom"):
-        return start + grow, size
+        return start + grow - far, size
     if pin in ("center", "middle"):
         return start + grow / 2, size
     if pin == "stretch":
-        return start, size + grow
-    return start, size
+        return start + near, size + grow - near - far
+    return start + near, size
+
+
+def _pinned_y(
+    block: TextBlock | IconBlock, layout: LabelLayout, height: float, margin_y: float
+) -> tuple[float, float]:
+    """The block's (y, height) on a label ``height`` tall, before it is cut to it."""
+    # A template's margin_y is only the space above its content, not below it.
+    grow, near = height - layout.height, margin_y - layout.margin_y
+    return _pinned(block.y, block.h, block.pin_y, grow, near, 0.0)
 
 
 def resolve_box(
-    block: TextBlock | IconBlock, layout: LabelLayout, width: float, height: float
+    block: TextBlock | IconBlock,
+    layout: LabelLayout,
+    width: float,
+    height: float,
+    margins: tuple[float, float] | None = None,
 ) -> Rect | None:
     """The block's box on a ``width`` × ``height`` label, cut to it; None when nothing is left.
 
     Each axis follows the block's pin: it keeps its distance from the left (top)
     edge, the right (bottom) edge, both ("stretch", so its size changes with the
     label's) or stays centred on where it was. Its size is otherwise kept.
+    ``margins`` are the template's inner (x, y) margins: where they differ from
+    those the layout was drawn with, the distance changes by as much. Without
+    them, the layout's own are kept.
     """
-    x, w = _pinned(block.x, block.w, block.pin_x, width - layout.width)
-    y, h = _pinned(block.y, block.h, block.pin_y, height - layout.height)
+    margin_x, margin_y = margins or (layout.margin_x, layout.margin_y)
+    wider = margin_x - layout.margin_x
+    x, w = _pinned(block.x, block.w, block.pin_x, width - layout.width, wider, wider)
+    y, h = _pinned_y(block, layout, height, margin_y)
     left, right = max(x, 0.0), min(x + w, width)
     top, bottom = max(y, 0.0), min(y + h, height)
     if right - left <= _MIN_BOX or bottom - top <= _MIN_BOX:
@@ -93,7 +116,11 @@ def resolve_box(
 
 
 def _align_span(
-    block: TextBlock, box: Rect, layout: LabelLayout, height: float
+    block: TextBlock,
+    box: Rect,
+    layout: LabelLayout,
+    height: float,
+    margins: tuple[float, float] | None,
 ) -> tuple[float, float]:
     """The (y, height) the block's text is aligned in on a label ``height`` tall.
 
@@ -102,7 +129,7 @@ def _align_span(
     """
     if block.overflow in ("fit", "wrap"):
         return box.y, box.h
-    return _pinned(block.y, block.h, block.pin_y, height - layout.height)
+    return _pinned_y(block, layout, height, margins[1] if margins else layout.margin_y)
 
 
 def plan_label(
@@ -111,8 +138,12 @@ def plan_label(
     height: float,
     values: Mapping[str, str],
     icon_sizes: Mapping[str, tuple[float, float]],
+    margins: tuple[float, float] | None = None,
 ) -> list[Op]:
-    """Draw operations for one label, bottom of the stack first."""
+    """Draw operations for one label, bottom of the stack first.
+
+    ``margins`` are the template's inner (x, y) margins (see ``resolve_box``).
+    """
     planned: dict[int, list[Op]] = {}
     drawn_above: list[Rect] = []
     # Top of the stack first: what a block takes up (an icon's box, a text's
@@ -121,7 +152,7 @@ def plan_label(
         block = layout.blocks[index]
         if not _shown(block, values, icon_sizes):
             continue
-        box = resolve_box(block, layout, width, height)
+        box = resolve_box(block, layout, width, height, margins)
         if box is None:
             continue
         if isinstance(block, IconBlock):
@@ -135,7 +166,7 @@ def plan_label(
             rects = [box]
         else:
             obstacles = drawn_above if block.avoid else []
-            align_in = _align_span(block, box, layout, height)
+            align_in = _align_span(block, box, layout, height, margins)
             ops, rects = _place_text(block, box, align_in, values, obstacles, layout.gap)
             if not ops:
                 continue

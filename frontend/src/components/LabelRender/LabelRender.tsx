@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { LabelLayout, LabelValues } from '../../types/labelLayout'
+import type { LabelLayout, LabelValues, Margins } from '../../types/labelLayout'
 import { planLabel } from '../../utils/layoutEngine/planner'
 import { iconSizes, type LabelIcons } from '../../utils/labelIcons'
 
@@ -8,6 +8,8 @@ interface LabelRenderProps {
   /** Label size in points. */
   width: number
   height: number
+  /** The template's inner margins; the layout's own when it is drawn on this template. */
+  margins?: Margins
   values: LabelValues
   icons?: LabelIcons
   /** Pixels per point. */
@@ -24,14 +26,16 @@ export function LabelRender({
   layout,
   width,
   height,
+  margins,
   values,
   icons,
   scale,
   className,
 }: LabelRenderProps) {
+  const [marginX, marginY] = margins ?? [layout.marginX, layout.marginY]
   const ops = useMemo(
-    () => planLabel(layout, width, height, values, iconSizes(icons)),
-    [layout, width, height, values, icons]
+    () => planLabel(layout, width, height, values, iconSizes(icons), [marginX, marginY]),
+    [layout, width, height, marginX, marginY, values, icons]
   )
 
   return (

@@ -169,28 +169,28 @@ def test_is_drawn_on_the_templates_label():
     assert (layout.width, layout.height) == (template["label_width"], template["label_height"])
 
 
-def test_a_copy_prints_on_another_template_as_classic_does():
-    """Its pins keep the rows at the top and the set symbol in the top-right corner.
-
-    Drawn on Avery 5160, printed on L7160 (9 pt narrower, 36.75 pt taller): it
-    matches Classic built for L7160, whose top margin is 0.075 pt smaller.
-    """
-    template = LABEL_TEMPLATES["averyl7160"]
-    width, height = template["label_width"], template["label_height"]
+@pytest.mark.parametrize("target", LABEL_TEMPLATES)
+@pytest.mark.parametrize("source", LABEL_TEMPLATES)
+def test_a_copy_prints_on_another_template_as_classic_does(source, target):
+    """Its blocks follow the label's size by their pins, and the template's margins."""
+    template = LABEL_TEMPLATES[target]
+    size = template["label_width"], template["label_height"]
+    margins = template["label_margin_x"], template["label_margin_y"]
     values = {"short_name": "Duskmourn", "code": "DSK", "released": "2024-09-27"}
-    icons = {"set_symbol": (10.0, 10.0), "mana_symbol": (10.0, 10.0)}
-    copy = plan_label(classic_layout(LABEL_TEMPLATES["avery5160"]), width, height, values, icons)
-    classic = plan_label(classic_layout(template), width, height, values, icons)
-    assert len(copy) == len(classic)
-    for mine, theirs in zip(copy, classic, strict=True):
-        assert type(mine) is type(theirs) and mine.block_id == theirs.block_id
-        if isinstance(mine, TextOp) and isinstance(theirs, TextOp):
-            assert mine.text == theirs.text
-            assert (mine.x, mine.baseline) == pytest.approx((theirs.x, theirs.baseline), abs=0.1)
-        elif isinstance(mine, IconOp) and isinstance(theirs, IconOp):
-            assert (mine.x, mine.y, mine.w) == pytest.approx(
-                (theirs.x, theirs.y, theirs.w), abs=0.1
-            )
+    icons = {"set_symbol": (10.0, 10.0)}
+    for mana in ({}, {"mana_symbol": (10.0, 10.0)}):
+        copy = plan_label(
+            classic_layout(LABEL_TEMPLATES[source]), *size, values, icons | mana, margins
+        )
+        classic = plan_label(classic_layout(template), *size, values, icons | mana, margins)
+        assert len(copy) == len(classic)
+        for mine, theirs in zip(copy, classic, strict=True):
+            assert type(mine) is type(theirs) and mine.block_id == theirs.block_id
+            if isinstance(mine, TextOp) and isinstance(theirs, TextOp):
+                assert mine.text == theirs.text
+                assert (mine.x, mine.baseline) == pytest.approx((theirs.x, theirs.baseline))
+            elif isinstance(mine, IconOp) and isinstance(theirs, IconOp):
+                assert (mine.x, mine.y, mine.w) == pytest.approx((theirs.x, theirs.y, theirs.w))
 
 
 def test_a_copys_letter_stays_centred_on_the_symbol_on_a_short_label():

@@ -381,6 +381,7 @@ class PDFGenerator:
             template["label_height"],
             label_fields(set_data, self.view_mode),
             {source: (icon.width, icon.height) for source, icon in icons.items()},
+            (template["label_margin_x"], template["label_margin_y"]),
         )
         for op in ops:
             if isinstance(op, TextOp):

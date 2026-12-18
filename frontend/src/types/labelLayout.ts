@@ -103,9 +103,15 @@ export interface LabelLayout {
   /** The label the blocks were drawn on (points). */
   width: number
   height: number
+  /** That template's inner margins: blocks pinned to an edge follow another template's. */
+  marginX: number
+  marginY: number
   gap: number
   blocks: Block[]
 }
+
+/** A template's inner [x, y] margins (points). */
+export type Margins = readonly [number, number]
 
 /** The template measurements a layout is planned against (points). */
 export interface LabelGeometry {

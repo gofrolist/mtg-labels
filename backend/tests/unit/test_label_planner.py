@@ -60,6 +60,8 @@ def _layout(*blocks: dict, gap: float = 5) -> LabelLayout:
             "name": "n",
             "width": W,
             "height": H,
+            "marginX": 8,
+            "marginY": 6,
             "gap": gap,
             "blocks": scaled,
         }
@@ -333,3 +335,20 @@ def test_text_sized_to_its_box_is_aligned_in_the_cut_box():
     metrics = font_metrics(FONT)
     middle = op.baseline - (metrics.ascent + metrics.descent) * op.size / 2
     assert middle == pytest.approx(15)
+
+
+@pytest.mark.parametrize(
+    ("pin_x", "pin_y", "box"),
+    [
+        # Drawn at x 20-60, y 10-30 with margins 8 and 6; planned with margins 11 and 10.
+        ("left", "top", (23, 14, 40, 20)),
+        ("right", "bottom", (17, 10, 40, 20)),  # the y margin is only above the content
+        ("center", "middle", (20, 10, 40, 20)),
+        ("stretch", "stretch", (23, 14, 34, 16)),
+    ],
+)
+def test_blocks_follow_the_templates_margins(pin_x, pin_y, box):
+    layout = _layout(_icon(x=0.1, y=0.1, w=0.2, h=0.2, pinX=pin_x, pinY=pin_y))
+    resolved = resolve_box(layout.blocks[0], layout, W, H, (11, 10))
+    assert resolved is not None
+    assert (resolved.x, resolved.y, resolved.w, resolved.h) == pytest.approx(box)

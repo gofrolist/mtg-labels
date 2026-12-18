@@ -12,7 +12,7 @@ describe('planLabel matches the backend planner', () => {
   })
 
   it.each(cases.map(c => [c.name, c] as const))('%s', (_name, c) => {
-    const ops = planLabel(c.layout, c.width, c.height, c.values, c.iconSizes)
+    const ops = planLabel(c.layout, c.width, c.height, c.values, c.iconSizes, c.margins)
     expectClose(ops, c.ops, 0.001)
   })
 })

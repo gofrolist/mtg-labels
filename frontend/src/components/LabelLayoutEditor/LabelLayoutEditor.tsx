@@ -83,8 +83,7 @@ export function LabelLayoutEditor({
   const labelSize = { width: geometry.label_width, height: geometry.label_height }
   // A layout is edited on this template's label: one drawn on another size comes in where its
   // pins put it here, and is saved as drawn here.
-  const onThisLabel = (layout: LabelLayout) =>
-    fitLayout(layout, geometry.label_width, geometry.label_height)
+  const onThisLabel = (layout: LabelLayout) => fitLayout(layout, geometry)
   const [source, setSource] = useState<Source>(() =>
     api.selectedLayout
       ? { id: api.selectedLayout.id, layout: onThisLabel(api.selectedLayout) }

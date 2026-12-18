@@ -119,7 +119,7 @@ describe('TemplateCustomizer', () => {
           pinY: 'bottom',
         }),
       ],
-      { id: 'mine', name: 'Mine', width: 189, height: 72 }
+      { id: 'mine', name: 'Mine', width: 189, height: 72, marginX: 7.2, marginY: 7.2 }
     )
     const inches: CustomTemplateDimensions = { ...cmTemplate, labelWidth: 2.63, unit: 'in' }
 

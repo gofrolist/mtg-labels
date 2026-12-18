@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fitLayout } from '../fitLayout'
+import { classicLayout } from '../classic'
+import { expectClose } from './fixtures'
+import { LABEL_TEMPLATES } from '../../../constants/templates'
 import { guessPins, resolveBox } from '../pins'
 import { planLabel } from '../planner'
 import { iconBlock, layoutOf, textBlock } from '../../../components/LabelLayoutEditor/testLayouts'
@@ -50,16 +53,46 @@ describe('guessPins', () => {
   })
 })
 
+/** A template's label with the margins layoutOf's are drawn with, unless given. */
+const on = (width: number, height: number, marginX = 8, marginY = 6) => ({
+  label_width: width,
+  label_height: height,
+  label_margin_x: marginX,
+  label_margin_y: marginY,
+})
+
 describe('fitLayout', () => {
+  it('makes a copy of Classic print as Classic on every template', () => {
+    const { avery5160, ...others } = LABEL_TEMPLATES
+    const values = { short_name: 'Duskmourn', code: 'DSK', released: '2024-09-27' }
+    const icons = { set_symbol: [10, 10] as const }
+    for (const template of Object.values(others)) {
+      const copy = fitLayout(classicLayout(avery5160), template)
+      const { label_width: w, label_height: h } = template
+      expectClose(
+        planLabel(copy, w, h, values, icons),
+        planLabel(classicLayout(template), w, h, values, icons),
+        1e-6
+      )
+    }
+  })
+
+  it('follows margins on a label of the same size', () => {
+    const layout = layoutOf([iconBlock({ x: 10, y: 10, w: 80, h: 20, pinX: 'stretch' })])
+    const fitted = fitLayout(layout, on(100, 100, 11, 10))
+    expect(fitted).toMatchObject({ marginX: 11, marginY: 10 })
+    expect(fitted.blocks[0]).toMatchObject({ x: 13, y: 14, w: 74, h: 20 })
+  })
+
   it('redraws a layout on another label, dropping blocks with no room there', () => {
     const layout = layoutOf([
       iconBlock({ id: 'kept', x: 80, w: 20, pinX: 'right' }),
       iconBlock({ id: 'gone', x: 80, w: 20 }),
     ])
-    const fitted = fitLayout(layout, 60, 100)
+    const fitted = fitLayout(layout, on(60, 100))
     expect(fitted).toMatchObject({ width: 60, height: 100 })
     expect(fitted.blocks.map(b => [b.id, b.x])).toEqual([['kept', 40]])
-    expect(fitLayout(layout, 100, 100)).toBe(layout)
+    expect(fitLayout(layout, on(100, 100))).toBe(layout)
   })
 
   it.each([
@@ -71,7 +104,7 @@ describe('fitLayout', () => {
     const layout = layoutOf([
       textBlock({ text: 'A', x: 0, w: 100, size: 20, overflow: 'hide', ...overrides }),
     ])
-    const fitted = fitLayout(layout, 100, 60)
+    const fitted = fitLayout(layout, on(100, 60))
     const [block] = fitted.blocks
     expect(block.y).toBeGreaterThanOrEqual(0)
     expect(block.y + block.h).toBeLessThanOrEqual(60 + 1e-9)

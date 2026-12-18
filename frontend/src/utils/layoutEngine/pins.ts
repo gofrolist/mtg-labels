@@ -3,7 +3,7 @@
  * distance from the edges it is pinned to. Twin of `resolve_box` in the
  * backend's planner. Free of the width table, so the app's main chunk may use it.
  */
-import type { Block, LabelLayout, PinX, PinY, TextBlock } from '../../types/labelLayout'
+import type { Block, LabelLayout, Margins, PinX, PinY, TextBlock } from '../../types/labelLayout'
 
 /** A box in label-local points, origin top-left, y down. */
 export interface Rect {
@@ -16,22 +16,50 @@ export interface Rect {
 // A box cut down to this many points or less holds nothing printable.
 export const MIN_BOX = 1e-6
 
-function pinned(start: number, size: number, pin: PinX | PinY, grow: number): [number, number] {
-  if (pin === 'right' || pin === 'bottom') return [start + grow, size]
+/**
+ * [start, size] on an axis `grow` points longer than the one it was drawn on; `near` and `far`
+ * are how much wider the margins at its start and end are.
+ */
+function pinned(
+  start: number,
+  size: number,
+  pin: PinX | PinY,
+  grow: number,
+  near: number,
+  far: number
+): [number, number] {
+  if (pin === 'right' || pin === 'bottom') return [start + grow - far, size]
   if (pin === 'center' || pin === 'middle') return [start + grow / 2, size]
-  if (pin === 'stretch') return [start, size + grow]
-  return [start, size]
+  if (pin === 'stretch') return [start + near, size + grow - near - far]
+  return [start + near, size]
 }
 
-/** The block's box on a `width` × `height` label, cut to it; null when nothing is left. */
+/** The margins the layout was drawn with. */
+export function layoutMargins(layout: LabelLayout): Margins {
+  return [layout.marginX, layout.marginY]
+}
+
+/** The block's [y, height] on a label `height` tall, before it is cut to it. */
+function pinnedY(block: Block, layout: LabelLayout, height: number, [, marginY]: Margins) {
+  // A template's y margin is only the space above its content, not below it.
+  const near = marginY - layout.marginY
+  return pinned(block.y, block.h, block.pinY, height - layout.height, near, 0)
+}
+
+/**
+ * The block's box on a `width` × `height` label, cut to it; null when nothing is left. `margins`
+ * are the template's: where they differ from the layout's, blocks pinned to an edge follow.
+ */
 export function resolveBox(
   block: Block,
   layout: LabelLayout,
   width: number,
-  height: number
+  height: number,
+  margins: Margins = layoutMargins(layout)
 ): Rect | null {
-  const [x, w] = pinned(block.x, block.w, block.pinX, width - layout.width)
-  const [y, h] = pinned(block.y, block.h, block.pinY, height - layout.height)
+  const wider = margins[0] - layout.marginX
+  const [x, w] = pinned(block.x, block.w, block.pinX, width - layout.width, wider, wider)
+  const [y, h] = pinnedY(block, layout, height, margins)
   const left = Math.max(x, 0)
   const right = Math.min(x + w, width)
   const top = Math.max(y, 0)
@@ -49,10 +77,11 @@ export function alignSpan(
   block: TextBlock,
   box: Rect,
   layout: LabelLayout,
-  height: number
+  height: number,
+  margins: Margins = layoutMargins(layout)
 ): [number, number] {
   if (block.overflow === 'fit' || block.overflow === 'wrap') return [box.y, box.h]
-  return pinned(block.y, block.h, block.pinY, height - layout.height)
+  return pinnedY(block, layout, height, margins)
 }
 
 // A box this much (a fraction of the label) nearer one edge than the other is pinned to it.

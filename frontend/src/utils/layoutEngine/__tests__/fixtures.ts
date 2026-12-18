@@ -16,6 +16,7 @@ export interface PlannerCase {
   layout: LabelLayout
   width: number
   height: number
+  margins: [number, number]
   values: LabelValues
   iconSizes: IconSizes
   ops: DrawOp[]

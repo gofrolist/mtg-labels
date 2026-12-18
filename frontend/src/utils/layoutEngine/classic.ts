@@ -52,6 +52,8 @@ export function classicLayout(template: LabelGeometry): LabelLayout {
     name: 'Classic',
     width,
     height,
+    marginX: template.label_margin_x,
+    marginY: template.label_margin_y,
     gap: narrow ? 3 : 5,
     blocks,
   }

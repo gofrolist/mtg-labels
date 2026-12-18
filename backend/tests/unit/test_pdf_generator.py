@@ -712,6 +712,8 @@ def test_user_layout_is_drawn_instead_of_classic(tmp_path):
             "name": "Mine",
             "width": 189,
             "height": 72,
+            "marginX": 7.2,
+            "marginY": 8,
             "blocks": [
                 {
                     "id": "code",

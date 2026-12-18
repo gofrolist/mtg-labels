@@ -164,6 +164,8 @@ _FEATURE_LAYOUT = LabelLayout.model_validate(
         "name": "Features",
         "width": 189,
         "height": 72,
+        "marginX": 7.2,
+        "marginY": 8,
         "gap": 4,
         "blocks": [
             {
@@ -287,29 +289,36 @@ def _op_json(op: TextOp | IconOp) -> dict:
 
 def planner_cases() -> list[dict]:
     cases: list[dict] = []
+    copy = classic_layout(_templates()["avery5160"])
     labels = [
         (
             template_id,
             template["label_width"],
             template["label_height"],
-            [("classic", classic_layout(template)), ("features", _FEATURE_LAYOUT)],
+            (template["label_margin_x"], template["label_margin_y"]),
+            [
+                ("classic", classic_layout(template)),
+                ("classic-copy", copy),
+                ("features", _FEATURE_LAYOUT),
+            ],
         )
         for template_id, template in _templates().items()
     ]
     # Shorter than the label the layouts were drawn on, so boxes are cut to it.
-    copy = classic_layout(_templates()["avery5160"])
-    labels.append(("short", 180.0, 36.5, [("classic-copy", copy), ("features", _FEATURE_LAYOUT)]))
-    for template_id, width, height, layouts in labels:
+    layouts = [("classic-copy", copy), ("features", _FEATURE_LAYOUT)]
+    labels.append(("short", 180.0, 36.5, (7.2, 7.2), layouts))
+    for template_id, width, height, margins, layouts in labels:
         for layout_name, layout in layouts:
             for item_name, values in _ITEMS.items():
                 icons = _icons(item_name)
-                ops = plan_label(layout, width, height, values, icons)
+                ops = plan_label(layout, width, height, values, icons, margins)
                 cases.append(
                     {
                         "name": f"{template_id}/{layout_name}/{item_name}",
                         "layout": layout.model_dump(mode="json"),
                         "width": width,
                         "height": height,
+                        "margins": list(margins),
                         "values": values,
                         "iconSizes": {k: list(v) for k, v in icons.items()},
                         "ops": [_op_json(op) for op in ops],

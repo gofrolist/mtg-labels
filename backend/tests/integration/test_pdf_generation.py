@@ -518,7 +518,8 @@ class TestGeneratePdfCropMarks:
 
 
 _LAYOUT = (
-    '{"version":2,"id":"mine","name":"Mine","width":189,"height":72,"blocks":[{"id":"c",'
+    '{"version":2,"id":"mine","name":"Mine","width":189,"height":72,"marginX":7.2,"marginY":8,'
+    '"blocks":[{"id":"c",'
     '"type":"text","x":0,"y":0,"w":189,"h":36,"text":"{code}","font":"InterRegular","size":12}]}'
 )
 

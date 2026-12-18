@@ -350,6 +350,18 @@
    "title": "Id",
    "type": "string"
   },
+  "marginX": {
+   "maximum": 5000.0,
+   "minimum": 0,
+   "title": "Marginx",
+   "type": "number"
+  },
+  "marginY": {
+   "maximum": 5000.0,
+   "minimum": 0,
+   "title": "Marginy",
+   "type": "number"
+  },
   "name": {
    "maxLength": 80,
    "minLength": 1,
@@ -374,6 +386,8 @@
   "name",
   "width",
   "height",
+  "marginX",
+  "marginY",
   "blocks"
  ],
  "title": "LabelLayout",

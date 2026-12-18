@@ -26,6 +26,8 @@ const layout = (blocks: unknown[], extra: object = {}) => ({
   name: 'Mine',
   width: 1,
   height: 1,
+  marginX: 0,
+  marginY: 0,
   blocks,
   ...extra,
 })
@@ -49,6 +51,8 @@ describe('validateLayout', () => {
         name: 'Mine',
         width: 1,
         height: 1,
+        marginX: 0,
+        marginY: 0,
         gap: 5,
         blocks: [
           {
@@ -98,7 +102,13 @@ describe('validateLayout', () => {
     }
     const result = validateLayout(v1)
     if (!result.ok) throw new Error(result.error)
-    expect(result.layout).toMatchObject({ version: 2, width: 189, height: 72 })
+    expect(result.layout).toMatchObject({
+      version: 2,
+      width: 189,
+      height: 72,
+      marginX: 7.2,
+      marginY: 8,
+    })
     expect(result.layout.blocks[0]).toMatchObject({
       x: 0,
       w: 0.7 * 189,
@@ -112,6 +122,17 @@ describe('validateLayout', () => {
       'Block 1: unknown property pinX'
     )
     expect(errorOf({ ...v1, width: 189 })).toBe('Unknown property width')
+  })
+
+  it('gives a version 2 layout saved without margins those of the template it was drawn on', () => {
+    const marginsOn = (width: number, height: number) => {
+      const saved = layout([text], { width, height, marginX: undefined, marginY: undefined })
+      const result = validateLayout(JSON.parse(JSON.stringify(saved)))
+      if (!result.ok) throw new Error(result.error)
+      return [result.layout.marginX, result.layout.marginY]
+    }
+    expect(marginsOn(126, 48)).toEqual([5.76, 6.2]) // Avery 94208
+    expect(marginsOn(150, 40)).toEqual([7.2, 7.2]) // a custom label
   })
 
   it('accepts Classic for every template', () => {
@@ -129,6 +150,7 @@ describe('validateLayout', () => {
       'Label width must be more than 0 and at most 5000 pt',
     ],
     [layout([text], { height: 5001 }), 'Label height must be more than 0 and at most 5000 pt'],
+    [layout([text], { marginX: -1 }), 'Label marginX must be from 0 to 5000 pt'],
     [layout([{ ...text, pinX: 'top' }]), 'Block 1: pinX must be left, center, right or stretch'],
     [layout([{ ...text, pinY: 'left' }]), 'Block 1: pinY must be top, middle, bottom or stretch'],
     [layout([text], { id: '' }), 'Layout id must be 1 to 64 characters'],

@@ -34,6 +34,8 @@ interface LabelLayout {
   name: string
   width: number // the label the blocks were drawn on (pt, 0 < width ≤ 5000)
   height: number
+  marginX: number // that template's inner margins (label_margin_x/y)
+  marginY: number
   gap: number // pt kept between text and a block it flows around (0–20)
   blocks: Block[] // array order = stacking order (last is on top)
 }
@@ -50,6 +52,8 @@ interface BlockBase {
   // move by Δ; center/middle move by Δ/2; stretch keeps x/y and grows w/h by Δ. The box is then
   // cut to the label; a block left with no room doesn't print. A cut doesn't move text: it is
   // aligned vertically in the uncut box, except text sized to its box ("fit", "wrap").
+  // Template margins: where the new template's marginX/marginY differ from the layout's, edges
+  // move with them (x: both sides; y: only the top, as label_margin_y is the space above).
   // Defaults: left, top.
   pinX?: 'left' | 'center' | 'right' | 'stretch'
   pinY?: 'top' | 'middle' | 'bottom' | 'stretch'

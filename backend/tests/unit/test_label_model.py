@@ -37,6 +37,8 @@ def _layout(*blocks: dict, **overrides) -> str:
             "name": "Mine",
             "width": 1,
             "height": 1,
+            "marginX": 0,
+            "marginY": 0,
             "blocks": list(blocks) or [_text()],
             **overrides,
         }
@@ -83,6 +85,8 @@ def test_round_trips_as_camel_case_json():
         (_layout(blocks=[]), "blocks"),
         (_layout(width=0), "width"),
         (_layout(height=5001), "height"),
+        (_layout(marginX=-1), "marginX"),
+        (_layout(marginY=None), "marginY"),
         (json.dumps({"version": 2, "id": "l", "name": "n", "blocks": [_text()]}), "width"),
         (_layout(_text(pinX="top")), "pinX"),
         (_layout(_text(pinY="right")), "pinY"),

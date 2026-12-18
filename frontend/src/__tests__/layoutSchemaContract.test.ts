@@ -58,6 +58,10 @@ describe('layout bounds match the backend model', () => {
       expect(layout[key].exclusiveMinimum).toBe(0)
       expect(layout[key].maximum).toBe(LAYOUT_BOUNDS.labelSize)
     }
+    for (const key of ['marginX', 'marginY']) {
+      expect(layout[key].minimum).toBe(0)
+      expect(layout[key].maximum).toBe(LAYOUT_BOUNDS.labelSize)
+    }
   })
 
   it('bounds every block', () => {
@@ -106,6 +110,8 @@ describe('layout bounds match the backend model', () => {
       name: 'X',
       width: 1,
       height: 1,
+      marginX: 0,
+      marginY: 0,
       blocks: [
         {
           id: 'a',

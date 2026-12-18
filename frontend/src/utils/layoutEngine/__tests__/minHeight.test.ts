@@ -20,6 +20,13 @@ describe('label layout minimum height', () => {
     expect(layoutMinHeight(layout, 100)).toBeCloseTo(10 + lineOf(11), 9)
   })
 
+  it('counts the template margins the layout follows', () => {
+    const top = layoutOf([text({ id: 'name', y: 10, h: 20 })])
+    expect(layoutMinHeight(top, 100, [8, 9])).toBeCloseTo(13 + lineOf(11), 9)
+    const bottom = layoutOf([text({ id: 'code', y: 70, h: 30, pinY: 'bottom' })])
+    expect(layoutMinHeight(bottom, 100, [8, 9])).toBe(layoutMinHeight(bottom, 100))
+  })
+
   it('follows a bottom-pinned line up to the top edge', () => {
     // 80 pt from the top of a 100 pt label: 20 pt above the bottom, wherever that is.
     const layout = layoutOf([text({ id: 'code', y: 70, h: 30, pinY: 'bottom', valign: 'bottom' })])

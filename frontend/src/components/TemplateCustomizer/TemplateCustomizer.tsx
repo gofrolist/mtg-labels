@@ -157,18 +157,27 @@ export function TemplateCustomizer({
   // label while its text doesn't, so its minimum is where its text runs off the label or into
   // other text.
   const savedLayout = labelLayoutsApi?.selectedLayout ?? null
+  const margins = useMemo(
+    () => [geometry.label_margin_x, geometry.label_margin_y] as const,
+    [geometry]
+  )
   const labelWidthPt = toPoints(template.labelWidth, template.unit)
   const layoutMin = useMemo(
-    () => (savedLayout ? layoutMinHeight(savedLayout, labelWidthPt) : null),
-    [savedLayout, labelWidthPt]
+    () => (savedLayout ? layoutMinHeight(savedLayout, labelWidthPt, margins) : null),
+    [savedLayout, labelWidthPt, margins]
   )
   const minHeight = minLabelHeight(template.unit, layoutMin ?? undefined)
   const problems = useMemo(
     () =>
       savedLayout
-        ? heightProblems(savedLayout, labelWidthPt, toPoints(template.labelHeight, template.unit))
+        ? heightProblems(
+            savedLayout,
+            labelWidthPt,
+            toPoints(template.labelHeight, template.unit),
+            margins
+          )
         : [],
-    [savedLayout, labelWidthPt, template.labelHeight, template.unit]
+    [savedLayout, labelWidthPt, margins, template.labelHeight, template.unit]
   )
   const tooShort = savedLayout ? problems.length > 0 : isLabelTooShort(template)
 

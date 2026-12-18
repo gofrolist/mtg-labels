@@ -2,7 +2,7 @@
  * A layout redrawn on another label size, for the editor. Apart from pins.ts because it needs
  * the fonts' metrics, which live with the width table the main chunk must not load.
  */
-import type { Block, LabelLayout, TextBlock } from '../../types/labelLayout'
+import type { Block, LabelGeometry, LabelLayout, Margins, TextBlock } from '../../types/labelLayout'
 import { fontMetrics } from './fonts'
 import { alignSpan, MIN_BOX, resolveBox, type Rect } from './pins'
 
@@ -11,9 +11,15 @@ import { alignSpan, MIN_BOX, resolveBox, type Rect } from './pins'
  * moved the edge (or the middle) the line is aligned to, the box is centred on the line instead.
  * (A "shrink" line that has shrunk is centred on where its full size would be.)
  */
-function keepLine(block: TextBlock, box: Rect, layout: LabelLayout, height: number): TextBlock {
+function keepLine(
+  block: TextBlock,
+  box: Rect,
+  layout: LabelLayout,
+  height: number,
+  margins: Margins
+): TextBlock {
   const cut = { ...block, ...box }
-  const [y, h] = alignSpan(block, box, layout, height)
+  const [y, h] = alignSpan(block, box, layout, height, margins)
   const moved = {
     top: box.y - y,
     middle: box.y + box.h / 2 - (y + h / 2),
@@ -30,15 +36,26 @@ function keepLine(block: TextBlock, box: Rect, layout: LabelLayout, height: numb
 }
 
 /**
- * The layout redrawn on a `width` × `height` label: each block where it prints
- * there, pins kept. A block left with no room there is dropped.
+ * The layout redrawn on a template's label: each block where it prints there, pins kept. A block left with no room there is dropped.
  */
-export function fitLayout(layout: LabelLayout, width: number, height: number): LabelLayout {
-  if (layout.width === width && layout.height === height) return layout
+export function fitLayout(layout: LabelLayout, label: LabelGeometry): LabelLayout {
+  const { label_width: width, label_height: height } = label
+  const { label_margin_x: marginX, label_margin_y: marginY } = label
+  if (
+    layout.width === width &&
+    layout.height === height &&
+    layout.marginX === marginX &&
+    layout.marginY === marginY
+  ) {
+    return layout
+  }
+  const margins = [marginX, marginY] as const
   const blocks = layout.blocks.flatMap((block): Block[] => {
-    const box = resolveBox(block, layout, width, height)
+    const box = resolveBox(block, layout, width, height, margins)
     if (!box) return []
-    return block.type === 'text' ? [keepLine(block, box, layout, height)] : [{ ...block, ...box }]
+    return block.type === 'text'
+      ? [keepLine(block, box, layout, height, margins)]
+      : [{ ...block, ...box }]
   })
-  return { ...layout, width, height, blocks }
+  return { ...layout, width, height, marginX, marginY, blocks }
 }

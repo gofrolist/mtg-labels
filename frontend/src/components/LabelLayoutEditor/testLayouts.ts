@@ -50,7 +50,7 @@ export function iconBlock(overrides: Partial<IconBlock> = {}): IconBlock {
   }
 }
 
-export const TEST_LABEL = { width: 100, height: 100 } as const
+export const TEST_LABEL = { width: 100, height: 100, marginX: 8, marginY: 6 } as const
 
 export function layoutOf(blocks: Block[], overrides: Partial<LabelLayout> = {}): LabelLayout {
   return { version: 2, id: 'test', name: 'Test', ...TEST_LABEL, gap: 5, blocks, ...overrides }
