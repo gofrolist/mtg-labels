@@ -7,7 +7,7 @@
     "size": 11.0,
     "text": "Odd",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -15,14 +15,14 @@
     "size": 10.0,
     "text": "ODD - 2024",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    }
   ],
   "letter": [
@@ -32,7 +32,7 @@
     "size": 11.0,
     "text": "Duskmourn",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -40,22 +40,22 @@
     "size": 10.0,
     "text": "DSK - September 2024",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 36.0,
     "text": "A",
-    "x": 115.88,
-    "y": 36.75
+    "x": 120.88,
+    "y": 38.0885
    }
   ],
   "letter-w": [
@@ -65,7 +65,7 @@
     "size": 11.0,
     "text": "Wilds of Eldraine",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -73,22 +73,22 @@
     "size": 10.0,
     "text": "DSK - September 2024",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 36.0,
     "text": "W",
-    "x": 105.08,
-    "y": 36.75
+    "x": 110.08,
+    "y": 38.0885
    }
   ],
   "long-name": [
@@ -98,7 +98,7 @@
     "size": 11.0,
     "text": "The Extremely Long Fiction...",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -106,14 +106,14 @@
     "size": 10.0,
     "text": "XLN - September 2017",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    }
   ],
   "no-date": [
@@ -123,7 +123,7 @@
     "size": 11.0,
     "text": "Undated",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -131,14 +131,14 @@
     "size": 10.0,
     "text": "UND - ",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    }
   ],
   "plain": [
@@ -148,7 +148,7 @@
     "size": 11.0,
     "text": "Duskmourn",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -156,14 +156,14 @@
     "size": 10.0,
     "text": "DSK - September 2024",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    }
   ],
   "rarity": [
@@ -173,7 +173,7 @@
     "size": 11.0,
     "text": "Duskmourn",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -181,14 +181,14 @@
     "size": 10.0,
     "text": "DSK - Rare",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    }
   ],
   "rarity-letter": [
@@ -198,7 +198,7 @@
     "size": 11.0,
     "text": "Duskmourn",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -206,22 +206,22 @@
     "size": 10.0,
     "text": "DSK - Mythic",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 36.0,
     "text": "M",
-    "x": 108.788,
-    "y": 36.75
+    "x": 113.788,
+    "y": 38.0885
    }
   ],
   "type": [
@@ -230,30 +230,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 39.0
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 35.5
    }
   ],
   "type-letter": [
@@ -262,38 +262,38 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 39.0
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 35.5
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 36.0,
     "text": "B",
-    "x": 119.264,
-    "y": 36.75
+    "x": 124.264,
+    "y": 38.0885
    }
   ],
   "type-multicolor": [
@@ -302,30 +302,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Planeswalker",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 39.0
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 35.5
    }
   ],
   "type-multicolor-letter": [
@@ -334,38 +334,38 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Plan...",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 39.0
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 35.5
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 36.0,
     "text": "P",
-    "x": 119.948,
-    "y": 36.75
+    "x": 124.948,
+    "y": 38.0885
    }
   ],
   "type-multicolor-long": [
@@ -374,30 +374,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Long ...",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Legendary C...",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 39.0
+    "text": "Multicolor - Legendary ...",
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 35.5
    }
   ],
   "type-rarity": [
@@ -406,30 +406,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Planeswalker",
-    "x": 37.2,
-    "y": 38
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 39.0
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 156.8,
-    "y": 39.0
+    "scale": 3.810267,
+    "x": 152.5115,
+    "y": 35.5
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 35.5
    }
   ],
   "types-long": [
@@ -437,24 +437,24 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Arti...",
-    "x": 37.2,
-    "y": 53
+    "text": "Legendary Enchantment Art...",
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
-    "y": 38
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 39.0
+    "y": 35.5
    }
   ],
   "types-multicolor": [
@@ -463,23 +463,23 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
-    "y": 38
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 39.0
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 35.5
    }
   ],
   "types-multicolor-long": [
@@ -487,24 +487,24 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Arti...",
-    "x": 37.2,
-    "y": 53
+    "text": "Legendary Enchantment Art...",
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
-    "y": 38
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 39.0
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 35.5
    }
   ],
   "types-white": [
@@ -513,23 +513,23 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
-    "y": 53
+    "x": 40.777,
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
-    "y": 38
+    "x": 40.777,
+    "y": 38.0
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 39.0
+    "y": 35.5
    }
   ],
   "wide-icon": [
@@ -539,7 +539,7 @@
     "size": 11.0,
     "text": "Duskmourn",
     "x": 7.2,
-    "y": 53
+    "y": 53.0
    },
    {
     "font": "SourceSansProRegular",
@@ -547,14 +547,14 @@
     "size": 10.0,
     "text": "DSK - September 2024",
     "x": 7.2,
-    "y": 38
+    "y": 38.0
    },
    {
     "icon": "wide",
     "kind": "icon",
     "scale": 2.0,
     "x": 151.8,
-    "y": 49.0
+    "y": 42.2885
    }
   ]
  },
@@ -579,9 +579,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    }
   ],
   "letter": [
@@ -604,17 +604,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "A",
-    "x": 105.417,
-    "y": 51.344
+    "x": 110.417,
+    "y": 53.9825
    }
   ],
   "letter-w": [
@@ -622,7 +622,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eldrai...",
+    "text": "Wilds of Eldraine",
     "x": 7.2,
     "y": 70.194
    },
@@ -637,17 +637,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "W",
-    "x": 93.417,
-    "y": 51.344
+    "x": 98.417,
+    "y": 53.9825
    }
   ],
   "long-name": [
@@ -670,9 +670,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    }
   ],
   "no-date": [
@@ -695,9 +695,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    }
   ],
   "plain": [
@@ -720,9 +720,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    }
   ],
   "rarity": [
@@ -745,9 +745,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    }
   ],
   "rarity-letter": [
@@ -770,17 +770,17 @@
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "M",
-    "x": 97.537,
-    "y": 51.344
+    "x": 102.537,
+    "y": 53.9825
    }
   ],
   "type": [
@@ -789,7 +789,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -797,22 +797,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 52.694
    }
   ],
   "type-letter": [
@@ -821,7 +821,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -829,30 +829,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 52.694
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "B",
-    "x": 109.177,
-    "y": 51.344
+    "x": 114.177,
+    "y": 53.9825
    }
   ],
   "type-multicolor": [
@@ -861,30 +861,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 52.694
    }
   ],
   "type-multicolor-letter": [
@@ -893,7 +893,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -901,30 +901,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Pl...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 52.694
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "P",
-    "x": 109.937,
-    "y": 51.344
+    "x": 114.937,
+    "y": 53.9825
    }
   ],
   "type-multicolor-long": [
@@ -933,30 +933,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Lon...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Legendary...",
-    "x": 37.2,
+    "text": "Multicolor - Legendar...",
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 52.694
    }
   ],
   "type-rarity": [
@@ -965,30 +965,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 55.194
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 56.194
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 56.194
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 52.694
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 52.694
    }
   ],
   "types-long": [
@@ -996,8 +996,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -1005,15 +1005,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 56.194
+    "y": 52.694
    }
   ],
   "types-multicolor": [
@@ -1022,7 +1022,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -1030,15 +1030,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 56.194
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 52.694
    }
   ],
   "types-multicolor-long": [
@@ -1046,8 +1046,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -1055,15 +1055,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 56.194
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 52.694
    }
   ],
   "types-white": [
@@ -1072,7 +1072,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 70.194
    },
    {
@@ -1080,15 +1080,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
+    "x": 40.777,
     "y": 55.194
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 56.194
+    "y": 52.694
    }
   ],
   "wide-icon": [
@@ -1113,7 +1113,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 144.217,
-    "y": 66.194
+    "y": 59.4825
    }
   ]
  },
@@ -1138,9 +1138,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    }
   ],
   "letter": [
@@ -1148,7 +1148,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmo...",
+    "text": "Duskmourn",
     "x": 5.76,
     "y": 30.8
    },
@@ -1163,17 +1163,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 24.0,
     "text": "A",
-    "x": 62.96,
-    "y": 22.35
+    "x": 67.96,
+    "y": 19.7885
    }
   ],
   "letter-w": [
@@ -1181,7 +1181,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds o...",
+    "text": "Wilds of...",
     "x": 5.76,
     "y": 30.8
    },
@@ -1196,17 +1196,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 24.0,
     "text": "W",
-    "x": 55.76,
-    "y": 22.35
+    "x": 60.76,
+    "y": 19.7885
    }
   ],
   "long-name": [
@@ -1229,9 +1229,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    }
   ],
   "no-date": [
@@ -1254,9 +1254,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    }
   ],
   "plain": [
@@ -1279,9 +1279,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    }
   ],
   "rarity": [
@@ -1304,9 +1304,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    }
   ],
   "rarity-letter": [
@@ -1322,24 +1322,24 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "DSK - Myt...",
+    "text": "DSK - Mythic",
     "x": 5.76,
     "y": 15.8
    },
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 24.0,
     "text": "M",
-    "x": 58.232,
-    "y": 22.35
+    "x": 63.232,
+    "y": 19.7885
    }
   ],
   "type": [
@@ -1347,31 +1347,31 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmo...",
-    "x": 35.76,
+    "text": "Duskm...",
+    "x": 39.337,
     "y": 30.8
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "White - Cr...",
-    "x": 35.76,
+    "text": "White - C...",
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 5.76,
+    "y": 13.3
    }
   ],
   "type-letter": [
@@ -1380,7 +1380,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Du...",
-    "x": 35.76,
+    "x": 39.337,
     "y": 30.8
    },
    {
@@ -1388,30 +1388,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blu...",
-    "x": 35.76,
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 5.76,
+    "y": 13.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 24.0,
     "text": "B",
-    "x": 65.216,
-    "y": 22.35
+    "x": 70.216,
+    "y": 19.7885
    }
   ],
   "type-multicolor": [
@@ -1419,31 +1419,31 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmo...",
-    "x": 35.76,
+    "text": "Duskm...",
+    "x": 39.337,
     "y": 30.8
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolo...",
-    "x": 35.76,
+    "text": "Multicol...",
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 12.3327,
+    "y": 13.3
    }
   ],
   "type-multicolor-letter": [
@@ -1452,38 +1452,38 @@
     "kind": "text",
     "size": 11.0,
     "text": "Du...",
-    "x": 35.76,
+    "x": 39.337,
     "y": 30.8
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Mul...",
-    "x": 35.76,
+    "text": "Mult...",
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 12.3327,
+    "y": 13.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 24.0,
     "text": "P",
-    "x": 65.672,
-    "y": 22.35
+    "x": 70.672,
+    "y": 19.7885
    }
   ],
   "type-multicolor-long": [
@@ -1492,30 +1492,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Ext...",
-    "x": 35.76,
+    "x": 39.337,
     "y": 30.8
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolo...",
-    "x": 35.76,
+    "text": "Multicol...",
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 12.3327,
+    "y": 13.3
    }
   ],
   "type-rarity": [
@@ -1523,31 +1523,31 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Duskmo...",
-    "x": 35.76,
+    "text": "Duskm...",
+    "x": 39.337,
     "y": 30.8
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolo...",
-    "x": 35.76,
+    "text": "Multicol...",
+    "x": 39.337,
     "y": 15.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 5.76,
-    "y": 16.8
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 95.24,
-    "y": 16.8
+    "scale": 3.810267,
+    "x": 90.9515,
+    "y": 13.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 5.76,
+    "y": 13.3
    }
   ],
   "types-long": [
@@ -1555,8 +1555,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Ench...",
-    "x": 35.76,
+    "text": "Legendary Enc...",
+    "x": 39.337,
     "y": 30.8
    },
    {
@@ -1564,15 +1564,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 35.76,
+    "x": 39.337,
     "y": 15.8
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 5.76,
-    "y": 16.8
+    "y": 13.3
    }
   ],
   "types-multicolor": [
@@ -1581,7 +1581,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 35.76,
+    "x": 39.337,
     "y": 30.8
    },
    {
@@ -1589,15 +1589,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 35.76,
+    "x": 39.337,
     "y": 15.8
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.76,
-    "y": 16.8
+    "scale": 0.381027,
+    "x": 12.3327,
+    "y": 13.3
    }
   ],
   "types-multicolor-long": [
@@ -1605,8 +1605,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Ench...",
-    "x": 35.76,
+    "text": "Legendary Enc...",
+    "x": 39.337,
     "y": 30.8
    },
    {
@@ -1614,15 +1614,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 35.76,
+    "x": 39.337,
     "y": 15.8
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.76,
-    "y": 16.8
+    "scale": 0.381027,
+    "x": 12.3327,
+    "y": 13.3
    }
   ],
   "types-white": [
@@ -1631,7 +1631,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 35.76,
+    "x": 39.337,
     "y": 30.8
    },
    {
@@ -1639,15 +1639,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 35.76,
+    "x": 39.337,
     "y": 15.8
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 5.76,
-    "y": 16.8
+    "y": 13.3
    }
   ],
   "wide-icon": [
@@ -1672,7 +1672,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 90.24,
-    "y": 26.8
+    "y": 20.0885
    }
   ]
  },
@@ -1697,9 +1697,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    }
   ],
   "letter": [
@@ -1722,17 +1722,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 38.25,
     "text": "A",
-    "x": 106.677,
-    "y": 42.4875
+    "x": 111.677,
+    "y": 44.5572
    }
   ],
   "letter-w": [
@@ -1755,17 +1755,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 38.25,
     "text": "W",
-    "x": 95.202,
-    "y": 42.4875
+    "x": 100.202,
+    "y": 44.5572
    }
   ],
   "long-name": [
@@ -1788,9 +1788,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    }
   ],
   "no-date": [
@@ -1813,9 +1813,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    }
   ],
   "plain": [
@@ -1838,9 +1838,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    }
   ],
   "rarity": [
@@ -1863,9 +1863,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    }
   ],
   "rarity-letter": [
@@ -1888,17 +1888,17 @@
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 38.25,
     "text": "M",
-    "x": 99.1418,
-    "y": 42.4875
+    "x": 104.1418,
+    "y": 44.5572
    }
   ],
   "type": [
@@ -1907,7 +1907,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -1915,22 +1915,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 42.7
    }
   ],
   "type-letter": [
@@ -1939,7 +1939,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -1947,30 +1947,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 42.7
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 38.25,
     "text": "B",
-    "x": 110.2725,
-    "y": 42.4875
+    "x": 115.2725,
+    "y": 44.5572
    }
   ],
   "type-multicolor": [
@@ -1979,30 +1979,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 42.7
    }
   ],
   "type-multicolor-letter": [
@@ -2011,7 +2011,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -2019,30 +2019,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Pl...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 42.7
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 38.25,
     "text": "P",
-    "x": 110.9992,
-    "y": 42.4875
+    "x": 115.9993,
+    "y": 44.5572
    }
   ],
   "type-multicolor-long": [
@@ -2051,30 +2051,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Lon...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Legendary...",
-    "x": 37.2,
+    "text": "Multicolor - Legendar...",
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 42.7
    }
   ],
   "type-rarity": [
@@ -2083,30 +2083,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 45.2
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 46.2
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 46.2
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 42.7
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 42.7
    }
   ],
   "types-long": [
@@ -2114,8 +2114,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -2123,15 +2123,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 46.2
+    "y": 42.7
    }
   ],
   "types-multicolor": [
@@ -2140,7 +2140,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -2148,15 +2148,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 46.2
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 42.7
    }
   ],
   "types-multicolor-long": [
@@ -2164,8 +2164,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -2173,15 +2173,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 46.2
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 42.7
    }
   ],
   "types-white": [
@@ -2190,7 +2190,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 60.2
    },
    {
@@ -2198,15 +2198,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
+    "x": 40.777,
     "y": 45.2
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 46.2
+    "y": 42.7
    }
   ],
   "wide-icon": [
@@ -2231,7 +2231,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 144.217,
-    "y": 56.2
+    "y": 49.4885
    }
   ]
  },
@@ -2256,9 +2256,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    }
   ],
   "letter": [
@@ -2281,17 +2281,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 34.875,
     "text": "A",
-    "x": 109.107,
-    "y": 36.8062
+    "x": 114.107,
+    "y": 37.7791
    }
   ],
   "letter-w": [
@@ -2314,17 +2314,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 34.875,
     "text": "W",
-    "x": 98.6445,
-    "y": 36.8062
+    "x": 103.6445,
+    "y": 37.7791
    }
   ],
   "long-name": [
@@ -2347,9 +2347,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    }
   ],
   "no-date": [
@@ -2372,9 +2372,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    }
   ],
   "plain": [
@@ -2397,9 +2397,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    }
   ],
   "rarity": [
@@ -2422,9 +2422,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    }
   ],
   "rarity-letter": [
@@ -2447,17 +2447,17 @@
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 34.875,
     "text": "M",
-    "x": 102.2366,
-    "y": 36.8062
+    "x": 107.2366,
+    "y": 37.7791
    }
   ],
   "type": [
@@ -2466,7 +2466,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2474,22 +2474,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 34.825
    }
   ],
   "type-letter": [
@@ -2498,7 +2498,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2506,30 +2506,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 34.825
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 34.875,
     "text": "B",
-    "x": 112.3852,
-    "y": 36.8062
+    "x": 117.3852,
+    "y": 37.7791
    }
   ],
   "type-multicolor": [
@@ -2538,30 +2538,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 34.825
    }
   ],
   "type-multicolor-letter": [
@@ -2570,7 +2570,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2578,30 +2578,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Pla...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 34.825
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 34.875,
     "text": "P",
-    "x": 113.0479,
-    "y": 36.8062
+    "x": 118.0479,
+    "y": 37.7791
    }
   ],
   "type-multicolor-long": [
@@ -2610,30 +2610,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Lon...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Legendary...",
-    "x": 37.2,
+    "text": "Multicolor - Legendar...",
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 34.825
    }
   ],
   "type-rarity": [
@@ -2642,30 +2642,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planeswa...",
+    "x": 40.777,
     "y": 37.325
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 38.325
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 149.217,
-    "y": 38.325
+    "scale": 3.810267,
+    "x": 144.9285,
+    "y": 34.825
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 34.825
    }
   ],
   "types-long": [
@@ -2673,8 +2673,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2682,15 +2682,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 38.325
+    "y": 34.825
    }
   ],
   "types-multicolor": [
@@ -2699,7 +2699,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2707,15 +2707,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 38.325
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 34.825
    }
   ],
   "types-multicolor-long": [
@@ -2723,8 +2723,8 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Legendary Enchantment Ar...",
-    "x": 37.2,
+    "text": "Legendary Enchantment A...",
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2732,15 +2732,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 38.325
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 34.825
    }
   ],
   "types-white": [
@@ -2749,7 +2749,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 52.325
    },
    {
@@ -2757,15 +2757,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
+    "x": 40.777,
     "y": 37.325
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 38.325
+    "y": 34.825
    }
   ],
   "wide-icon": [
@@ -2790,7 +2790,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 144.217,
-    "y": 48.325
+    "y": 41.6135
    }
   ]
  },
@@ -2815,9 +2815,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    }
   ],
   "letter": [
@@ -2833,24 +2833,24 @@
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "DSK - Sep 2024",
+    "text": "DSK - September 2024",
     "x": 7.2,
     "y": 74.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "A",
-    "x": 104.0,
-    "y": 70.975
+    "x": 109.0,
+    "y": 73.6135
    }
   ],
   "letter-w": [
@@ -2858,7 +2858,7 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "Wilds of Eldrai...",
+    "text": "Wilds of Eldraine",
     "x": 7.2,
     "y": 89.825
    },
@@ -2873,17 +2873,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "W",
-    "x": 92.0,
-    "y": 70.975
+    "x": 97.0,
+    "y": 73.6135
    }
   ],
   "long-name": [
@@ -2906,9 +2906,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    }
   ],
   "no-date": [
@@ -2931,9 +2931,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    }
   ],
   "plain": [
@@ -2956,9 +2956,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    }
   ],
   "rarity": [
@@ -2981,9 +2981,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    }
   ],
   "rarity-letter": [
@@ -3006,17 +3006,17 @@
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "M",
-    "x": 96.12,
-    "y": 70.975
+    "x": 101.12,
+    "y": 73.6135
    }
   ],
   "type": [
@@ -3025,7 +3025,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3033,22 +3033,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 72.325
    }
   ],
   "type-letter": [
@@ -3057,7 +3057,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3065,30 +3065,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 72.325
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "B",
-    "x": 107.76,
-    "y": 70.975
+    "x": 112.76,
+    "y": 73.6135
    }
   ],
   "type-multicolor": [
@@ -3097,30 +3097,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planesw...",
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 72.325
    }
   ],
   "type-multicolor-letter": [
@@ -3129,7 +3129,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3137,30 +3137,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Pl...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 72.325
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "P",
-    "x": 108.52,
-    "y": 70.975
+    "x": 113.52,
+    "y": 73.6135
    }
   ],
   "type-multicolor-long": [
@@ -3169,7 +3169,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Lon...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3177,22 +3177,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Legendar...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 72.325
    }
   ],
   "type-rarity": [
@@ -3201,30 +3201,30 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Multicolor - Planeswal...",
-    "x": 37.2,
+    "text": "Multicolor - Planesw...",
+    "x": 40.777,
     "y": 74.825
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 75.825
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 147.8,
-    "y": 75.825
+    "scale": 3.810267,
+    "x": 143.5115,
+    "y": 72.325
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 72.325
    }
   ],
   "types-long": [
@@ -3233,7 +3233,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Legendary Enchantment A...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3241,15 +3241,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 75.825
+    "y": 72.325
    }
   ],
   "types-multicolor": [
@@ -3258,7 +3258,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3266,15 +3266,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 75.825
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 72.325
    }
   ],
   "types-multicolor-long": [
@@ -3283,7 +3283,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Legendary Enchantment A...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3291,15 +3291,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 75.825
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 72.325
    }
   ],
   "types-white": [
@@ -3308,7 +3308,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 89.825
    },
    {
@@ -3316,15 +3316,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
+    "x": 40.777,
     "y": 74.825
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 75.825
+    "y": 72.325
    }
   ],
   "wide-icon": [
@@ -3349,7 +3349,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 142.8,
-    "y": 85.825
+    "y": 79.1135
    }
   ]
  },
@@ -3361,7 +3361,7 @@
     "size": 11.0,
     "text": "O...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3369,14 +3369,14 @@
     "size": 10.0,
     "text": "O...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "letter": [
@@ -3386,7 +3386,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3394,14 +3394,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "letter-w": [
@@ -3411,7 +3411,7 @@
     "size": 11.0,
     "text": "...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3419,14 +3419,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "long-name": [
@@ -3436,7 +3436,7 @@
     "size": 11.0,
     "text": "T...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3444,14 +3444,14 @@
     "size": 10.0,
     "text": "X...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "no-date": [
@@ -3461,7 +3461,7 @@
     "size": 11.0,
     "text": "U...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3469,14 +3469,14 @@
     "size": 10.0,
     "text": "U...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "plain": [
@@ -3486,7 +3486,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3494,14 +3494,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "rarity": [
@@ -3511,7 +3511,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3519,14 +3519,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square#rare",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "rarity-letter": [
@@ -3536,7 +3536,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3544,14 +3544,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square#mythic",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "type": [
@@ -3561,7 +3561,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3569,14 +3569,14 @@
     "size": 10.0,
     "text": "W...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "type-letter": [
@@ -3584,24 +3584,32 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "D...",
+    "text": "...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "Bl...",
+    "text": "...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 20.0,
+    "text": "B",
+    "x": 9.48,
+    "y": 14.2885
    }
   ],
   "type-multicolor": [
@@ -3611,7 +3619,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3619,14 +3627,14 @@
     "size": 10.0,
     "text": "M...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "type-multicolor-letter": [
@@ -3634,24 +3642,32 @@
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 11.0,
-    "text": "D...",
+    "text": "...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
     "kind": "text",
     "size": 10.0,
-    "text": "M...",
+    "text": "...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
+   },
+   {
+    "font": "EBGaramondBold",
+    "kind": "text",
+    "size": 20.0,
+    "text": "P",
+    "x": 9.86,
+    "y": 14.2885
    }
   ],
   "type-multicolor-long": [
@@ -3661,7 +3677,7 @@
     "size": 11.0,
     "text": "T...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3669,14 +3685,14 @@
     "size": 10.0,
     "text": "M...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "type-rarity": [
@@ -3686,7 +3702,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3694,14 +3710,14 @@
     "size": 10.0,
     "text": "M...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
     "scale": 2.666667,
     "x": 25.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "types-long": [
@@ -3711,7 +3727,7 @@
     "size": 11.0,
     "text": "L...",
     "x": 28.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3719,14 +3735,14 @@
     "size": 10.0,
     "text": "C...",
     "x": 28.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "mana",
     "kind": "icon",
     "scale": 2.666667,
     "x": 5.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "types-multicolor": [
@@ -3736,7 +3752,7 @@
     "size": 11.0,
     "text": "P...",
     "x": 28.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3744,14 +3760,14 @@
     "size": 10.0,
     "text": "M...",
     "x": 28.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.0,
-    "y": 10.0
+    "scale": 0.381027,
+    "x": 7.2842,
+    "y": 6.5
    }
   ],
   "types-multicolor-long": [
@@ -3761,7 +3777,7 @@
     "size": 11.0,
     "text": "L...",
     "x": 28.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3769,14 +3785,14 @@
     "size": 10.0,
     "text": "M...",
     "x": 28.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 5.0,
-    "y": 10.0
+    "scale": 0.381027,
+    "x": 7.2842,
+    "y": 6.5
    }
   ],
   "types-white": [
@@ -3786,7 +3802,7 @@
     "size": 11.0,
     "text": "C...",
     "x": 28.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3794,14 +3810,14 @@
     "size": 10.0,
     "text": "W...",
     "x": 28.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "mana",
     "kind": "icon",
     "scale": 2.666667,
     "x": 5.0,
-    "y": 15.0
+    "y": 10.7885
    }
   ],
   "wide-icon": [
@@ -3811,7 +3827,7 @@
     "size": 11.0,
     "text": "D...",
     "x": 5.0,
-    "y": 24
+    "y": 24.0
    },
    {
     "font": "SourceSansProRegular",
@@ -3819,14 +3835,14 @@
     "size": 10.0,
     "text": "D...",
     "x": 5.0,
-    "y": 9
+    "y": 9.0
    },
    {
     "icon": "wide",
     "kind": "icon",
     "scale": 1.333333,
     "x": 25.0,
-    "y": 25.0
+    "y": 15.7885
    }
   ]
  },
@@ -3851,9 +3867,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    }
   ],
   "letter": [
@@ -3876,17 +3892,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "A",
-    "x": 174.0,
-    "y": 112.95
+    "x": 179.0,
+    "y": 115.5885
    }
   ],
   "letter-w": [
@@ -3909,17 +3925,17 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "W",
-    "x": 162.0,
-    "y": 112.95
+    "x": 167.0,
+    "y": 115.5885
    }
   ],
   "long-name": [
@@ -3942,9 +3958,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    }
   ],
   "no-date": [
@@ -3967,9 +3983,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    }
   ],
   "plain": [
@@ -3992,9 +4008,9 @@
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    }
   ],
   "rarity": [
@@ -4017,9 +4033,9 @@
    {
     "icon": "square#rare",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    }
   ],
   "rarity-letter": [
@@ -4042,17 +4058,17 @@
    {
     "icon": "square#mythic",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "M",
-    "x": 166.12,
-    "y": 112.95
+    "x": 171.12,
+    "y": 115.5885
    }
   ],
   "type": [
@@ -4061,7 +4077,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4069,22 +4085,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "White - Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 114.3
    }
   ],
   "type-letter": [
@@ -4093,7 +4109,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4101,30 +4117,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Blue - Instant",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 114.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "B",
-    "x": 177.76,
-    "y": 112.95
+    "x": 182.76,
+    "y": 115.5885
    }
   ],
   "type-multicolor": [
@@ -4133,7 +4149,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4141,22 +4157,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 114.3
    }
   ],
   "type-multicolor-letter": [
@@ -4165,7 +4181,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4173,30 +4189,30 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 114.3
    },
    {
     "font": "EBGaramondBold",
     "kind": "text",
     "size": 40.0,
     "text": "P",
-    "x": 178.52,
-    "y": 112.95
+    "x": 183.52,
+    "y": 115.5885
    }
   ],
   "type-multicolor-long": [
@@ -4205,7 +4221,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "The Extremely Long Fictional ...",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4213,22 +4229,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Legendary Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "tall",
-    "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "tall",
+    "kind": "icon",
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 114.3
    }
   ],
   "type-rarity": [
@@ -4237,7 +4253,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Duskmourn",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4245,22 +4261,22 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor - Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
-   },
-   {
-    "icon": "mana",
-    "kind": "icon",
-    "scale": 3.333333,
-    "x": 7.2,
-    "y": 117.8
    },
    {
     "icon": "square#uncommon",
     "kind": "icon",
-    "scale": 3.333333,
-    "x": 217.8,
-    "y": 117.8
+    "scale": 3.810267,
+    "x": 213.5115,
+    "y": 114.3
+   },
+   {
+    "icon": "mana",
+    "kind": "icon",
+    "scale": 3.810267,
+    "x": 7.2,
+    "y": 114.3
    }
   ],
   "types-long": [
@@ -4269,7 +4285,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Legendary Enchantment Artifact Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4277,15 +4293,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Colorless",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 117.8
+    "y": 114.3
    }
   ],
   "types-multicolor": [
@@ -4294,7 +4310,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Planeswalker",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4302,15 +4318,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 117.8
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 114.3
    }
   ],
   "types-multicolor-long": [
@@ -4319,7 +4335,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Legendary Enchantment Artifact Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4327,15 +4343,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "Multicolor",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
    },
    {
     "icon": "tall",
     "kind": "icon",
-    "scale": 0.333333,
-    "x": 7.2,
-    "y": 117.8
+    "scale": 0.381027,
+    "x": 13.7727,
+    "y": 114.3
    }
   ],
   "types-white": [
@@ -4344,7 +4360,7 @@
     "kind": "text",
     "size": 11.0,
     "text": "Creature",
-    "x": 37.2,
+    "x": 40.777,
     "y": 131.8
    },
    {
@@ -4352,15 +4368,15 @@
     "kind": "text",
     "size": 10.0,
     "text": "White",
-    "x": 37.2,
+    "x": 40.777,
     "y": 116.8
    },
    {
     "icon": "mana",
     "kind": "icon",
-    "scale": 3.333333,
+    "scale": 3.810267,
     "x": 7.2,
-    "y": 117.8
+    "y": 114.3
    }
   ],
   "wide-icon": [
@@ -4385,7 +4401,7 @@
     "kind": "icon",
     "scale": 2.0,
     "x": 212.8,
-    "y": 127.8
+    "y": 121.0885
    }
   ]
  }

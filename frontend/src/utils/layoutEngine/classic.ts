@@ -1,5 +1,5 @@
 /**
- * Classic: today's label, as a layout built for one template.
+ * Classic: the default label, as a layout built for one template.
  * Port of backend/src/label_layouts/classic.py — keep the arithmetic order.
  */
 import {
@@ -51,7 +51,6 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   const narrow = width < NARROW_LABEL_WIDTH
   const symbolW = narrow ? Math.min(SET_SYMBOL_MAX_WIDTH, width * 0.4) : SET_SYMBOL_MAX_WIDTH
   const gap = narrow ? 3 : 5
-  const symbolH = FONT_SIZE_ROW1 + FONT_SIZE_ROW2 + LINE_GAP
   const symbolAreaStart = width - marginX - symbolW - gap
   const rightMargin = width - marginX
 
@@ -59,6 +58,11 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   const subtitle = fontMetrics(SUBTITLE_FONT)
   const baseline1 = marginY + FONT_SIZE_ROW1
   const baseline2 = baseline1 + FONT_SIZE_ROW1 + LINE_GAP
+  // Symbols span the two text lines: from the title's box top to the
+  // subtitle's box bottom, centred in that row.
+  const symbolTop = baseline1 - title.ascent * FONT_SIZE_ROW1
+  const symbolBottom = baseline2 - subtitle.descent * FONT_SIZE_ROW2
+  const symbolH = symbolBottom - symbolTop
 
   /** (x, w) as fractions, kept on the label and at least a sliver wide. */
   const spanX = (x0In: number, x1In: number): [number, number] => {
@@ -130,10 +134,9 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
     source: IconFieldId,
     x0: number,
     iconW: number,
-    align: 'left' | 'right',
     showWhen: Condition[] = []
   ): IconBlock | null => {
-    const vertical = spanY(marginY, marginY + symbolH, 'top')
+    const vertical = spanY(symbolTop, symbolBottom, 'top')
     if (vertical === null) return null
     const [y, h] = vertical
     const [x, w] = spanX(x0, x0 + iconW)
@@ -145,8 +148,8 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       y,
       w,
       h,
-      align,
-      valign: 'top',
+      align: 'center',
+      valign: 'middle',
       showWhen,
       locked: false,
     }
@@ -187,7 +190,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       ...row2
     ),
     textLine('subtitle-type', '{color}', rightMargin, baseline2, ...row2),
-    icon('set-symbol', 'set_symbol', rightMargin - symbolW, symbolW, 'right'),
+    icon('set-symbol', 'set_symbol', rightMargin - symbolW, symbolW),
   ]
 
   // The mana symbol pushes the text right by the width it reserves and the gap;
@@ -196,53 +199,44 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   const manaRoom = marginX + manaW + gap
   const manaOnSets = manaRoom < symbolAreaStart
   if (manaOnSets) {
-    blocks.push(icon('mana-symbol', 'mana_symbol', marginX, manaW, 'left'))
+    blocks.push(icon('mana-symbol', 'mana_symbol', marginX, manaW))
   } else if (manaRoom < rightMargin) {
     blocks.push(
-      icon('mana-symbol', 'mana_symbol', marginX, manaW, 'left', [
-        { field: 'card_type', present: true },
-      ])
+      icon('mana-symbol', 'mana_symbol', marginX, manaW, [{ field: 'card_type', present: true }])
     )
   }
 
-  // Divider letter (sets view only): right-aligned before the symbol area, its
-  // cap top level with the title's cap top; "hide" drops it when there's no room.
+  // Divider letter (sets view only): right-aligned a gap before the set
+  // symbol, its capitals centred on the symbol row. Its box starts a gap after
+  // the text start, past the mana symbol wherever one can print on set labels,
+  // so one block serves labels with and without it; overflow "hide" drops the
+  // letter where that room is too narrow for it.
   const letterSize = Math.max(4, letterFontSize(height))
-  const capTop = baseline1 - title.capHeight * FONT_SIZE_ROW1
-  const letterBaseline = capTop + title.capHeight * letterSize
+  const letterBaseline = (symbolTop + symbolBottom) / 2 + (title.capHeight * letterSize) / 2
   const letterVertical = spanY(
     letterBaseline - title.ascent * letterSize,
     letterBaseline - title.descent * letterSize,
     'bottom'
   )
-
-  const letter = (id: string, textX: number, showWhen: Condition[]): TextBlock | null => {
-    const x0 = textX + gap
-    const x1 = symbolAreaStart - gap
-    if (letterVertical === null || x1 <= x0) return null
+  const letterX = (manaOnSets ? manaRoom : marginX) + gap
+  if (letterVertical !== null && letterX < symbolAreaStart) {
     const [y, h, valign] = letterVertical
-    return textBlock({
-      id,
-      x: x0 / width,
-      y,
-      w: (x1 - x0) / width,
-      h,
-      align: 'right',
-      valign,
-      text: '{letter}',
-      font: TITLE_FONT,
-      size: letterSize,
-      overflow: 'hide',
-      avoid: false,
-      showWhen,
-    })
-  }
-
-  if (manaOnSets) {
-    blocks.push(letter('letter', marginX, [{ field: 'mana_symbol', present: false }]))
-    blocks.push(letter('letter-after-mana', manaRoom, [{ field: 'mana_symbol', present: true }]))
-  } else {
-    blocks.push(letter('letter', marginX, []))
+    blocks.push(
+      textBlock({
+        id: 'letter',
+        x: letterX / width,
+        y,
+        w: (symbolAreaStart - letterX) / width,
+        h,
+        align: 'right',
+        valign,
+        text: '{letter}',
+        font: TITLE_FONT,
+        size: letterSize,
+        overflow: 'hide',
+        avoid: false,
+      })
+    )
   }
 
   return blocks.filter((block): block is Block => block !== null)

@@ -26,7 +26,6 @@ def test_every_builtin_template_gets_a_valid_layout(template_id):
         "set-symbol",
         "mana-symbol",
         "letter",
-        "letter-after-mana",
     ]
 
 
@@ -109,12 +108,28 @@ def test_any_positive_template_gets_a_valid_layout():
         assert LabelLayout.model_validate(layout.model_dump(mode="json")) == layout, template
 
 
-def test_mana_symbol_box_is_the_width_the_legacy_renderer_reserved():
-    # min(symbol width 30, text block height 25): text starts 25 + gap right of
-    # the margin whatever the symbol's shape, as it did.
+def _block(layout: LabelLayout, block_id: str):
+    return next(block for block in layout.blocks if block.id == block_id)
+
+
+def test_symbols_span_both_text_lines_centred():
     template = LABEL_TEMPLATES["avery5160"]
-    [mana] = [b for b in classic_layout(template).blocks if b.id == "mana-symbol"]
-    assert mana.w * template["label_width"] == pytest.approx(25)
+    height = template["label_height"]
+    layout = classic_layout(template)
+    title, subtitle = _block(layout, "title"), _block(layout, "subtitle")
+    for block_id in ("set-symbol", "mana-symbol"):
+        symbol = _block(layout, block_id)
+        assert (symbol.align, symbol.valign) == ("center", "middle")
+        assert symbol.y * height == pytest.approx(title.y * height)
+        assert (symbol.y + symbol.h) * height == pytest.approx((subtitle.y + subtitle.h) * height)
+
+
+def test_mana_symbol_box_is_a_square_as_tall_as_the_symbol_row():
+    # Text starts that width + gap right of the margin whatever the symbol's shape.
+    template = LABEL_TEMPLATES["avery5160"]
+    mana = _block(classic_layout(template), "mana-symbol")
+    width, height = template["label_width"], template["label_height"]
+    assert mana.w * width == pytest.approx(mana.h * height)
 
 
 def _letter_label(template: dict, icons: dict) -> list:
@@ -139,10 +154,15 @@ def test_letter_is_left_out_where_the_legacy_renderer_dropped_it():
     assert "..." not in texts
 
 
-@pytest.mark.parametrize(
-    "icons, block_id",
-    [({}, "letter"), ({"mana_symbol": (10.0, 10.0)}, "letter-after-mana")],
-)
-def test_letter_box_starts_after_the_mana_symbol_only_when_it_prints(icons, block_id):
+@pytest.mark.parametrize("icons", [{}, {"mana_symbol": (10.0, 10.0)}])
+def test_one_letter_block_prints_with_or_without_a_mana_symbol(icons):
     ops = _letter_label(LABEL_TEMPLATES["avery5160"], icons)
-    assert [op.block_id for op in ops if op.block_id.startswith("letter")] == [block_id]
+    assert [(op.block_id, op.text) for op in ops if op.block_id == "letter"] == [("letter", "W")]
+
+
+def test_letter_is_right_aligned_a_gap_before_the_set_symbol():
+    template = LABEL_TEMPLATES["avery5160"]
+    layout = classic_layout(template)
+    letter, symbol = _block(layout, "letter"), _block(layout, "set-symbol")
+    assert letter.align == "right"
+    assert (symbol.x - letter.x - letter.w) * template["label_width"] == pytest.approx(layout.gap)
