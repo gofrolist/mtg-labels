@@ -66,14 +66,18 @@ describe('TemplateCustomizer', () => {
   it('shows the minimum label height, and a warning below it', () => {
     renderCustomizer(cmTemplate)
     // Where Classic's date line reaches the edge: 35.7 pt on a custom template.
-    expect(screen.getByText('Minimum height for this layout: 1.26 cm')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Minimum height for this layout: 1.26 cm (1.53 cm if you print the divider letter J or Q)'
+      )
+    ).toBeInTheDocument()
     expect(screen.queryByText(/past the label's edge/)).not.toBeInTheDocument()
   })
 
   it('warns when the label is shorter than its content', () => {
     renderCustomizer({ ...cmTemplate, labelHeight: 1 })
     expect(
-      screen.getByText(/Minimum height for this layout: 1\.26 cm\. .*past the label's edge/)
+      screen.getByText(/Minimum height for this layout: 1\.26 cm \(.*\)\. .*past the label's edge/)
     ).toBeInTheDocument()
   })
 

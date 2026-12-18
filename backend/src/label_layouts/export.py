@@ -5,6 +5,7 @@ uv run python -m src.label_layouts.export tests/fixtures/label_layouts
 
 import json
 import os
+import struct
 import sys
 from pathlib import Path
 
@@ -49,6 +50,14 @@ def _round(value: float) -> float:
     return round(value, 4)
 
 
+def _glyph_bottom(font_face, letter: str) -> float:
+    """The lowest point of a glyph as a fraction of the font size (negative: below the baseline)."""
+    start = font_face.glyphPos[font_face.charToGlyph[ord(letter)]]
+    # A glyph starts with its contour count and bounding box: xMin, yMin, xMax, yMax.
+    _, _, y_min, _, _ = struct.unpack_from(">5h", font_face.get_table("glyf"), start)
+    return y_min / font_face.unitsPerEm
+
+
 def font_metrics_table() -> dict:
     table: dict[str, dict] = {}
     for face in FONTS.values():
@@ -68,6 +77,8 @@ def font_metrics_table() -> dict:
             "ascent": _round(font_face.ascent / 1000),
             "descent": _round(font_face.descent / 1000),
             "capHeight": _round(font_face.capHeight / 1000),
+            # The capitals that can hang below the baseline.
+            "capitalBottoms": {c: _round(_glyph_bottom(font_face, c)) for c in "JQ"},
             "defaultWidth": font_face.defaultWidth,
             "widths": widths,
         }

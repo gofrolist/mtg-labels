@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { heightProblems, layoutMinHeight } from '../minHeight'
+import { heightProblems, layoutMinHeight, tailedLetters } from '../minHeight'
 import { fontMetrics } from '../fonts'
 import { classicLayout } from '../classic'
 import { iconBlock, layoutOf, textBlock } from '../../../components/LabelLayoutEditor/testLayouts'
@@ -48,6 +48,26 @@ describe('label layout minimum height', () => {
   it('ends capitals at the baseline', () => {
     const layout = layoutOf([text({ id: 'letter', text: '{letter}', y: 10, h: 20 })])
     expect(layoutMinHeight(layout, 100)).toBeCloseTo(10 + metrics.ascent * 11, 9)
+  })
+
+  it('leaves room for the tails of J and Q where they can print', () => {
+    const block = (field: string) => layoutOf([text({ id: 'a', text: field, y: 10, h: 20 })])
+    const withTail = 10 + (metrics.ascent + 0.248) * 11 // EB Garamond Bold's Q
+    expect(layoutMinHeight(block('{code}'), 100)).toBeCloseTo(withTail, 9)
+    expect(layoutMinHeight(block('Q'), 100)).toBeCloseTo(withTail, 9)
+    expect(layoutMinHeight(block('{rarity_code}'), 100)).toBeCloseTo(10 + metrics.ascent * 11, 9)
+    // A divider letter is known when printing, so it is told apart.
+    const letters = tailedLetters(block('{letter}'), 100)
+    expect(letters?.letters).toEqual(['J', 'Q'])
+    expect(letters?.minHeight).toBeCloseTo(withTail, 9)
+    expect(tailedLetters(block('{name}'), 100)).toBeNull()
+  })
+
+  it('names only the letters that hang below the baseline in their font', () => {
+    const layout = layoutOf([
+      text({ id: 'a', text: '{letter}', y: 10, h: 20, font: 'OswaldRegular' }),
+    ])
+    expect(tailedLetters(layout, 100)?.letters).toEqual(['Q'])
   })
 
   it('keeps a top-pinned line clear of a bottom-pinned one', () => {

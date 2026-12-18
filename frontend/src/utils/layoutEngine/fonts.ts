@@ -1,10 +1,14 @@
 import metricsTable from '../../data/font-metrics.json'
 import type { FontId } from '../../types/labelLayout'
 
+/** Capitals whose tail can hang below the baseline. */
+export type TailedCapital = 'J' | 'Q'
+
 interface FontEntry {
   ascent: number
   descent: number
   capHeight: number
+  capitalBottoms: Record<TailedCapital, number>
   defaultWidth: number
   widths: Record<string, number>
 }
@@ -20,6 +24,15 @@ export interface FontMetrics {
 export function fontMetrics(font: FontId): FontMetrics {
   const { ascent, descent, capHeight } = TABLE[font]
   return { ascent, descent, capHeight }
+}
+
+// Round and pointed letters dip this far below the baseline to look level: not a tail.
+const OVERSHOOT = 0.05
+
+/** How far a capital's tail hangs below the baseline, as a fraction of the size; 0 without one. */
+export function capitalTail(font: FontId, letter: TailedCapital): number {
+  const depth = -TABLE[font].capitalBottoms[letter]
+  return depth > OVERSHOOT ? depth : 0
 }
 
 // The table covers the Latin ranges (Basic Latin, Latin-1, Latin Extended-A, general

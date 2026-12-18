@@ -12,16 +12,16 @@ import type {
   TextBlock,
   TextFieldId,
 } from '../../types/labelLayout'
-import { fontMetrics } from './fonts'
+import { capitalTail, fontMetrics, type TailedCapital } from './fonts'
 import { layoutMargins, resolveBox } from './pins'
 import { parseTemplate } from './template'
 
 const EPS = 1e-9
 
-/** Fields whose values are capitals and digits: no descenders below the baseline. */
+/** Fields whose values are capitals and digits: only a J's or Q's tail hangs below the baseline. */
 const CAPITAL_FIELDS: ReadonlySet<TextFieldId> = new Set(['letter', 'rarity_code', 'code'])
 
-/** Whether every text the block can print is capitals: its ink ends at the baseline. */
+/** Whether every text the block can print is capitals. */
 function capitalsOnly(block: TextBlock): boolean {
   return [block.text, ...block.fallbacks].every(template =>
     parseTemplate(template).every(part =>
@@ -30,6 +30,24 @@ function capitalsOnly(block: TextBlock): boolean {
         : CAPITAL_FIELDS.has(part.field) || (block.uppercase && part.field !== 'released')
     )
   )
+}
+
+const TAILED: readonly TailedCapital[] = ['J', 'Q']
+
+/**
+ * How far below the baseline the capitals a block prints reach, as a fraction of its size, on
+ * labels whose divider letter is `letter` (null: one without a tail).
+ */
+function capitalsDepth(block: TextBlock, letter: TailedCapital | null): number {
+  const prints = (capital: TailedCapital) =>
+    [block.text, ...block.fallbacks].some(template =>
+      parseTemplate(template).some(part => {
+        if (typeof part === 'string') return part.includes(capital)
+        if (part.field === 'letter') return capital === letter
+        return part.field !== 'rarity_code' // C, U, R or M
+      })
+    )
+  return Math.max(0, ...TAILED.filter(prints).map(capital => capitalTail(block.font, capital)))
 }
 
 /** `a * height + b`: a vertical position on a label `height` points tall. */
@@ -41,7 +59,7 @@ interface Linear {
 /**
  * Where the block's printed line sits as the label's height changes: its line box's top is
  * `at`, its ink runs from `inkTop` below that (cap height: the space above holds only accents)
- * to `inkBottom` (the descender line, or the baseline for capitals). "fit" sizes its text to the
+ * to `inkBottom` (the descender line, or where capitals end). "fit" sizes its text to the
  * box down to its minimum size, "wrap" keeps one line in a short box, the others keep their
  * size (shrink only shrinks for width).
  */
@@ -52,12 +70,19 @@ interface LinePlace {
   inkBottom: number
 }
 
-function linePlace(block: TextBlock, layout: LabelLayout, [, marginY]: Margins): LinePlace {
+function linePlace(
+  block: TextBlock,
+  layout: LabelLayout,
+  [, marginY]: Margins,
+  letter: TailedCapital | null
+): LinePlace {
   const metrics = fontMetrics(block.font)
   const size = block.overflow === 'fit' ? block.minSize : block.size
   const line = (metrics.ascent - metrics.descent) * size
   const inkTop = (metrics.ascent - metrics.capHeight) * size
-  const inkBottom = capitalsOnly(block) ? metrics.ascent * size : line
+  const inkBottom = capitalsOnly(block)
+    ? (metrics.ascent + capitalsDepth(block, letter)) * size
+    : line
   // The box on a label h tall: its top and height, by its vertical pin.
   const grow = (start: number, k: number): Linear => ({ a: k, b: start - k * layout.height })
   const lower = marginY - layout.marginY // how much further down the template's content starts
@@ -88,16 +113,18 @@ export interface HeightProblem {
 
 /**
  * Every height limit the layout's text sets on a label `width` points wide, of a template with
- * these inner margins (the layout's own unless given).
+ * these inner margins (the layout's own unless given). `letter` is the divider letter it prints
+ * when that one has a tail.
  */
 export function heightLimits(
   layout: LabelLayout,
   width: number,
-  margins: Margins = layoutMargins(layout)
+  margins: Margins = layoutMargins(layout),
+  letter: TailedCapital | null = null
 ): HeightProblem[] {
   const places = layout.blocks
     .filter((block): block is TextBlock => block.type === 'text')
-    .map(block => linePlace(block, layout, margins))
+    .map(block => linePlace(block, layout, margins, letter))
   const limits: HeightProblem[] = []
   for (const { block, at, inkTop, inkBottom } of places) {
     // Top edge: at + inkTop >= 0. Bottom edge: at + inkBottom <= h. Where the line doesn't move
@@ -128,13 +155,39 @@ export function heightLimits(
 
 /**
  * Shortest label (points) `width` wide on which no text runs off the label or into other
- * text; 0 when nothing limits it.
+ * text; 0 when nothing limits it. Divider letters with a tail may need more: `tailedLetters`.
  */
-export function layoutMinHeight(layout: LabelLayout, width: number, margins?: Margins): number {
-  return heightLimits(layout, width, margins).reduce(
+export function layoutMinHeight(
+  layout: LabelLayout,
+  width: number,
+  margins?: Margins,
+  letter?: TailedCapital
+): number {
+  return heightLimits(layout, width, margins, letter).reduce(
     (highest, limit) => Math.max(highest, limit.minHeight),
     0
   )
+}
+
+/**
+ * The divider letters whose tail needs a taller label than `layoutMinHeight`, and the shortest
+ * label all of them print whole on; null when none does.
+ */
+export function tailedLetters(
+  layout: LabelLayout,
+  width: number,
+  margins?: Margins
+): { letters: TailedCapital[]; minHeight: number } | null {
+  const plain = layoutMinHeight(layout, width, margins)
+  const taller = TAILED.map(letter => ({
+    letter,
+    minHeight: layoutMinHeight(layout, width, margins, letter),
+  })).filter(({ minHeight }) => minHeight > plain + EPS)
+  if (taller.length === 0) return null
+  return {
+    letters: taller.map(({ letter }) => letter),
+    minHeight: Math.max(...taller.map(({ minHeight }) => minHeight)),
+  }
 }
 
 /** What goes wrong with the layout's text on a `width` × `height` label. */

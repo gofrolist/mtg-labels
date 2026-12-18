@@ -12,6 +12,7 @@ import { classicLayout } from '../../utils/layoutEngine/classic'
 import {
   heightProblems,
   layoutMinHeight,
+  tailedLetters,
   type HeightProblem,
 } from '../../utils/layoutEngine/minHeight'
 import { customTemplateError, minLabelHeight } from '../../utils/templateValidation'
@@ -171,6 +172,10 @@ export function TemplateCustomizer({
     [layout, labelWidthPt, margins]
   )
   const minHeight = minLabelHeight(template.unit, minHeightPt)
+  const tailed = useMemo(
+    () => tailedLetters(layout, labelWidthPt, margins),
+    [layout, labelWidthPt, margins]
+  )
   const problems = useMemo(
     () =>
       heightProblems(layout, labelWidthPt, toPoints(template.labelHeight, template.unit), margins),
@@ -511,6 +516,8 @@ export function TemplateCustomizer({
                   {minHeightPt > 0 && (
                     <>
                       Minimum height for this layout: {minHeight} {template.unit}
+                      {tailed &&
+                        ` (${minLabelHeight(template.unit, tailed.minHeight)} ${template.unit} if you print the divider letter ${tailed.letters.join(' or ')})`}
                       {tooShort &&
                         (savedLayout
                           ? `. Shorter labels push ${describeProblems(problems)}.`

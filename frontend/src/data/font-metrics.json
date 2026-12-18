@@ -2,6 +2,10 @@
  "CinzelBold": {
   "ascent": 0.976,
   "capHeight": 0.7,
+  "capitalBottoms": {
+   "J": -0.205,
+   "Q": -0.284
+  },
   "defaultWidth": 500,
   "descent": -0.372,
   "file": "Cinzel-Bold.ttf",
@@ -319,6 +323,10 @@
  "EBGaramondBold": {
   "ascent": 1.007,
   "capHeight": 0.65,
+  "capitalBottoms": {
+   "J": -0.2,
+   "Q": -0.248
+  },
   "defaultWidth": 513,
   "descent": -0.298,
   "file": "EBGaramond-Bold.ttf",
@@ -669,6 +677,10 @@
  "EBGaramondItalic": {
   "ascent": 1.007,
   "capHeight": 0.65,
+  "capitalBottoms": {
+   "J": -0.2,
+   "Q": -0.27
+  },
   "defaultWidth": 500,
   "descent": -0.298,
   "file": "EBGaramond-Italic.ttf",
@@ -1016,6 +1028,10 @@
  "EBGaramondRegular": {
   "ascent": 1.007,
   "capHeight": 0.65,
+  "capitalBottoms": {
+   "J": -0.2,
+   "Q": -0.248
+  },
   "defaultWidth": 500,
   "descent": -0.298,
   "file": "EBGaramond-Regular.ttf",
@@ -1366,6 +1382,10 @@
  "InterRegular": {
   "ascent": 0.9688,
   "capHeight": 0.7275,
+  "capitalBottoms": {
+   "J": -0.0098,
+   "Q": -0.0684
+  },
   "defaultWidth": 656.25,
   "descent": -0.2412,
   "file": "Inter-Regular.ttf",
@@ -1718,6 +1738,10 @@
  "JetBrainsMonoRegular": {
   "ascent": 1.02,
   "capHeight": 0.73,
+  "capitalBottoms": {
+   "J": -0.01,
+   "Q": -0.18
+  },
   "defaultWidth": 600,
   "descent": -0.3,
   "file": "JetBrainsMono-Regular.ttf",
@@ -2060,6 +2084,10 @@
  "LibreBaskervilleRegular": {
   "ascent": 0.97,
   "capHeight": 0.77,
+  "capitalBottoms": {
+   "J": -0.26,
+   "Q": -0.26
+  },
   "defaultWidth": 836,
   "descent": -0.27,
   "file": "LibreBaskerville-Regular.ttf",
@@ -2399,6 +2427,10 @@
  "OswaldRegular": {
   "ascent": 1.193,
   "capHeight": 0.81,
+  "capitalBottoms": {
+   "J": -0.019,
+   "Q": -0.164
+  },
   "defaultWidth": 682,
   "descent": -0.289,
   "file": "Oswald-Regular.ttf",
@@ -2741,6 +2773,10 @@
  "SourceSans3Bold": {
   "ascent": 1.024,
   "capHeight": 0.66,
+  "capitalBottoms": {
+   "J": -0.012,
+   "Q": -0.182
+  },
   "defaultWidth": 690,
   "descent": -0.4,
   "file": "SourceSans3-Bold.ttf",
@@ -3091,6 +3127,10 @@
  "SourceSansProRegular": {
   "ascent": 0.75,
   "capHeight": 0.66,
+  "capitalBottoms": {
+   "J": -0.012,
+   "Q": -0.165
+  },
   "defaultWidth": 653,
   "descent": -0.25,
   "file": "SourceSansPro-Regular.ttf",
