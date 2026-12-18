@@ -1,6 +1,8 @@
 """Fonts a label layout can use: each id names one TTF face, registered once."""
 
+import struct
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import repeat
 from pathlib import Path
 
@@ -71,6 +73,31 @@ class FontMetrics:
 def font_metrics(font_id: str) -> FontMetrics:
     face = pdfmetrics.getFont(font_id).face  # type: ignore[attr-defined]
     return FontMetrics(face.ascent / 1000, face.descent / 1000, face.capHeight / 1000)
+
+
+# The capitals whose tail can hang below the baseline.
+TAILED_CAPITALS = "JQ"
+# Round and pointed letters dip this far below the baseline to look level: not a tail.
+_OVERSHOOT = 0.05
+
+
+@lru_cache
+def capital_bottom(font_id: str, letter: str) -> float:
+    """The lowest point of a capital as a fraction of the size (negative: below the baseline).
+
+    Rounded as it is exported, so that the frontend works with the same number.
+    """
+    face = pdfmetrics.getFont(font_id).face  # type: ignore[attr-defined]
+    start = face.glyphPos[face.charToGlyph[ord(letter)]]
+    # A glyph starts with its contour count and bounding box: xMin, yMin, xMax, yMax.
+    _, _, y_min, _, _ = struct.unpack_from(">5h", face.get_table("glyf"), start)
+    return round(y_min / face.unitsPerEm, 4)
+
+
+def capitals_tail(text: str, font_id: str) -> float:
+    """How far the tails of the text's J and Q hang below the baseline, per point of size."""
+    depths = [-capital_bottom(font_id, letter) for letter in TAILED_CAPITALS if letter in text]
+    return max((depth for depth in depths if depth > _OVERSHOOT), default=0.0)
 
 
 def string_width(text: str, font_id: str, size: float) -> float:

@@ -63,6 +63,14 @@ describe('label layout minimum height', () => {
     expect(tailedLetters(block('{name}'), 100)).toBeNull()
   })
 
+  it('needs no room for tails that shrink to fit', () => {
+    for (const field of ['{code}', '{letter}']) {
+      const layout = layoutOf([text({ id: 'a', text: field, y: 10, h: 20, overflow: 'shrink' })])
+      expect(layoutMinHeight(layout, 100)).toBeCloseTo(10 + metrics.ascent * 11, 9)
+      expect(tailedLetters(layout, 100)).toBeNull()
+    }
+  })
+
   it('names only the letters that hang below the baseline in their font', () => {
     const layout = layoutOf([
       text({ id: 'a', text: '{letter}', y: 10, h: 20, font: 'OswaldRegular' }),

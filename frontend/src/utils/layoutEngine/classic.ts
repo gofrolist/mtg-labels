@@ -24,6 +24,8 @@ const SET_SYMBOL_MAX_WIDTH = 30
 const LETTER_FONT_SIZE = 36
 // The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
 const LETTER_BOX_WIDTH = 44
+const LETTER_MIN_SIZE = 18
+const LETTER_MIN_ROOM = 18.5 // the widest letter, W, at that size
 const TITLE_FONT: FontId = 'EBGaramondBold'
 const SUBTITLE_FONT: FontId = 'SourceSansProRegular'
 const LINE_GAP = 4
@@ -225,13 +227,14 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   // symbol, in a box as tall as the symbol's and level with it. The box is wide
   // enough for any letter, but starts no further left than a gap after the text
   // start (past the mana symbol wherever one can print on set labels), so one
-  // block serves labels with and without it; overflow "hide" drops the letter
-  // where that room is too narrow for it.
+  // block serves labels with and without it. A letter too big for its room shrinks
+  // (the tail of a Q on a short label, a W on a narrow one); where not even
+  // its smallest size would have room, there is none.
   const rowMiddle = (symbolTop + symbolBottom) / 2
   const letterHalf = Math.min(symbolH / 2, rowMiddle, height - rowMiddle)
   const letterStart = (manaOnSets ? manaRoom : marginX) + gap
   const letterX = Math.max(letterStart, symbolAreaStart - LETTER_BOX_WIDTH)
-  if (letterHalf * 2 >= MIN_FRACTION * height && letterStart < symbolAreaStart) {
+  if (letterHalf * 2 >= MIN_FRACTION * height && symbolAreaStart - letterStart >= LETTER_MIN_ROOM) {
     blocks.push(
       textBlock({
         id: 'letter',
@@ -245,7 +248,8 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
         text: '{letter}',
         font: TITLE_FONT,
         size: LETTER_FONT_SIZE,
-        overflow: 'hide',
+        minSize: LETTER_MIN_SIZE,
+        overflow: 'shrink',
         avoid: false,
       })
     )

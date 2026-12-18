@@ -131,7 +131,9 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
    wins. If none fits, take the **last** candidate (the shortest by intent) into the overflow
    mode:
    - `shrink`: reduce size in 0.5 pt steps down to `minSize`; if still too wide, truncate with
-     `...` (today's `fit_text_to_width`).
+     `...` (today's `fit_text_to_width`). A line of capitals that fits the label but for the
+     tail of a J or Q then moves up, as far as its box's top, and shrinks by what that leaves
+     too tall (not below `minSize`). Classic's divider letter uses `shrink`.
    - `fit`: ignore `size`. Sizes are tried from the largest 0.5 pt step ≤ min(72, box height ÷
      the font's line height (ascent − descent) per pt) — but never below `minSize` — down to
      `minSize`; at each size the first candidate whose single line fits the span wins. If none
@@ -144,7 +146,7 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
    - `wrap`: greedy word wrap at `size`, lines `size × lineHeight` apart; lines that don't fit
      the box height are dropped and the last kept line ends in `...`.
    - `hide`: keep `size`; if no candidate fits the span, the block prints nothing (and takes no
-     room from the blocks below it). Classic's divider letter uses it.
+     room from the blocks below it).
 
    Truncation (`shrink`, `fit`, `truncate`, `wrap`) keeps the longest prefix `text[:k]` with
    `width(text[:k] + "...") ≤ span` and appends `...`; the whole text if it fits; `...` alone
@@ -246,10 +248,10 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    shown on the Types tab only, where there's no set symbol and so more room).
 9. Divider letter `{letter}`, EB Garamond Bold at 36 pt on every template (like the rows and the
    symbol; it was `min(0.5 × label height, 40)`, so copies didn't match), overflow
-   `hide`, right-aligned in a box that ends a gap before the set symbol, as tall as the symbol's
+   `shrink` down to 18 pt, right-aligned in a box that ends a gap before the set symbol, as tall as the symbol's
    and level with it. The box is 44 pt wide (the widest letter, W, is 36.7 pt) but starts no
    further left than a gap after the text start, which is past the mana symbol wherever one can
-   print on set labels, so one block serves both. The letter prints when it fits that room.
+   print on set labels, so one block serves both. Where that leaves less than 18.5 pt (a W at 18 pt), there is none.
 
 Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
 are all empty don't print, so the sets/Types-tab variants need no conditions.

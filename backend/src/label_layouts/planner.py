@@ -4,19 +4,20 @@ Pure: no canvas. Coordinates are label-local points, origin top-left, y down;
 a text operation's ``baseline`` is the y of its baseline.
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 
 from src.label_layouts.fields import TEXT_FIELDS, Token, parse_template, resolve_template
-from src.label_layouts.fonts import font_metrics
+from src.label_layouts.fonts import capitals_tail, font_metrics, string_width
 from src.label_layouts.model import (
     MAX_RESOLVED_TEXT_LENGTH,
     IconBlock,
     LabelLayout,
     TextBlock,
 )
-from src.label_layouts.text_fit import fit_text
+from src.label_layouts.text_fit import fit_height, fit_text
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,9 @@ Op = TextOp | IconOp
 
 # A box cut down to this many points or less holds nothing printable.
 _MIN_BOX = 1e-6
+
+# Characters other than capitals that reach below the baseline.
+_LOW = re.compile(r"[a-z,;()[\]{}|_@$]")
 
 
 def _pinned(
@@ -167,7 +171,7 @@ def plan_label(
         else:
             obstacles = drawn_above if block.avoid else []
             align_in = _align_span(block, box, layout, height, margins)
-            ops, rects = _place_text(block, box, align_in, values, obstacles, layout.gap)
+            ops, rects = _place_text(block, box, align_in, height, values, obstacles, layout.gap)
             if not ops:
                 continue
         planned[index] = ops
@@ -242,13 +246,15 @@ def _place_text(
     block: TextBlock,
     box: Rect,
     align_in: tuple[float, float],
+    height: float,
     values: Mapping[str, str],
     obstacles: list[Rect],
     gap: float,
 ) -> tuple[list[Op], list[Rect]]:
     """The text's draw operations and the rectangles its lines take up.
 
-    ``align_in`` is the (y, height) it is aligned in vertically (``_align_span``).
+    ``align_in`` is the (y, height) it is aligned in vertically (``_align_span``),
+    ``height`` the label's.
     """
     values = dict(values)
     main = resolve_template(_parsed(block.text), values, MAX_RESOLVED_TEXT_LENGTH)
@@ -277,6 +283,13 @@ def _place_text(
         right - left,
         box.h,
     )
+    if block.overflow == "shrink":
+        raised = _raise_tail(block, box, align_in, height, fitted.lines[0], fitted.size)
+        if raised is not None:
+            size, baseline = raised
+            line = fitted.lines[0]
+            line_w = string_width(line, block.font, size)
+            return _text_line(block, line, size, line_w, baseline, left, right)
     metrics = font_metrics(block.font)
     size = fitted.size
     step = size * block.line_height
@@ -289,8 +302,56 @@ def _place_text(
     for number, (line, line_w) in enumerate(zip(fitted.lines, fitted.widths, strict=True)):
         if not line:
             continue
-        x = _aligned(left, right - left, line_w, block.align)
         baseline = top + number * step + metrics.ascent * size
-        ops.append(TextOp(block.id, block.font, size, line, x, baseline))
-        rects.append(Rect(x, baseline - metrics.ascent * size, line_w, line_box))
+        line_ops, line_rects = _text_line(block, line, size, line_w, baseline, left, right)
+        ops += line_ops
+        rects += line_rects
     return ops, rects
+
+
+def _text_line(
+    block: TextBlock,
+    line: str,
+    size: float,
+    line_w: float,
+    baseline: float,
+    left: float,
+    right: float,
+) -> tuple[list[Op], list[Rect]]:
+    """One line's draw operation and the rectangle it takes up."""
+    metrics = font_metrics(block.font)
+    x = _aligned(left, right - left, line_w, block.align)
+    line_box = (metrics.ascent - metrics.descent) * size
+    op = TextOp(block.id, block.font, size, line, x, baseline)
+    return [op], [Rect(x, baseline - metrics.ascent * size, line_w, line_box)]
+
+
+def _raise_tail(
+    block: TextBlock,
+    box: Rect,
+    align_in: tuple[float, float],
+    height: float,
+    line: str,
+    size: float,
+) -> tuple[float, float] | None:
+    """(size, baseline) that keep the tail of a J or Q on the label; None to leave the line be.
+
+    Only for capitals that fit the label but for that tail. The line moves up, as
+    far as its box's top, and shrinks by what that leaves too tall.
+    """
+    tail = 0.0 if _LOW.search(line) else capitals_tail(line, block.font)
+    if tail == 0.0:
+        return None
+    metrics = font_metrics(block.font)
+
+    def baseline_at(at: float) -> float:
+        line_box = (metrics.ascent - metrics.descent) * at
+        return _aligned(*align_in, line_box, block.valign) + metrics.ascent * at
+
+    baseline = baseline_at(size)
+    if baseline > height or baseline + tail * size <= height:
+        return None
+    fitting = fit_height(size, block.min_size, metrics.cap_height + tail, height - box.y)
+    if fitting is None:
+        return None
+    return fitting, min(baseline_at(fitting), height - tail * fitting)

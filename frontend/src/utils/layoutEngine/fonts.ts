@@ -35,6 +35,14 @@ export function capitalTail(font: FontId, letter: TailedCapital): number {
   return depth > OVERSHOOT ? depth : 0
 }
 
+/** How far the tails of the text's J and Q hang below the baseline, per point of size. */
+export function capitalsTail(text: string, font: FontId): number {
+  return Math.max(
+    0,
+    ...(['J', 'Q'] as const).filter(c => text.includes(c)).map(c => capitalTail(font, c))
+  )
+}
+
 // The table covers the Latin ranges (Basic Latin, Latin-1, Latin Extended-A, general
 // punctuation, ™): any other character measures `defaultWidth` here but its real width in the PDF.
 /** Each code point's advance in 1/1000 em: the terms ReportLab's stringWidth sums. */

@@ -14,15 +14,18 @@ import type {
   TextBlock,
   TextOp,
 } from '../../types/labelLayout'
-import { fontMetrics } from './fonts'
+import { capitalsTail, fontMetrics, stringWidth } from './fonts'
 import { alignSpan, resolveBox, type Rect } from './pins'
 import { isTextField, parseTemplate, resolveTemplate, type Token } from './template'
-import { fitText } from './textFit'
+import { fitHeight, fitText } from './textFit'
 
 export const MAX_RESOLVED_TEXT_LENGTH = 200
 
 const right = (r: Rect) => r.x + r.w
 const bottom = (r: Rect) => r.y + r.h
+
+/** Characters other than capitals that reach below the baseline. */
+export const LOW_CHARACTERS = /[a-z,;()[\]{}|_@$]/
 
 type Span = readonly [number, number]
 
@@ -62,6 +65,7 @@ export function planLabel(
         block,
         box,
         alignSpan(block, box, layout, height, margins),
+        height,
         values,
         obstacles,
         layout.gap
@@ -148,7 +152,8 @@ function parsed(template: string): (string | Token)[] {
 function placeText(
   block: TextBlock,
   box: Rect,
-  [alignY, alignH]: Span,
+  alignIn: Span,
+  height: number,
   values: LabelValues,
   obstacles: Rect[],
   gap: number
@@ -180,22 +185,70 @@ function placeText(
     spanRight - left,
     box.h
   )
+  const textLine = (line: string, size: number, lineW: number, baseline: number) => {
+    const { ascent, descent } = fontMetrics(block.font)
+    const x = aligned(left, spanRight - left, lineW, block.align)
+    const op: TextOp = {
+      kind: 'text',
+      blockId: block.id,
+      font: block.font,
+      size,
+      text: line,
+      x,
+      baseline,
+    }
+    const rect = { x, y: baseline - ascent * size, w: lineW, h: (ascent - descent) * size }
+    return [op, rect] as const
+  }
+  if (block.overflow === 'shrink') {
+    const line = fitted.lines[0]
+    const raised = raiseTail(block, box, alignIn, height, line, fitted.size)
+    if (raised !== null) {
+      const [size, baseline] = raised
+      const [op, rect] = textLine(line, size, stringWidth(line, block.font, size), baseline)
+      return [[op], [rect]]
+    }
+  }
   const metrics = fontMetrics(block.font)
   const size = fitted.size
   const step = size * block.lineHeight
   const lineBox = (metrics.ascent - metrics.descent) * size
   const blockH = (fitted.lines.length - 1) * step + lineBox
-  const top = aligned(alignY, alignH, blockH, block.valign)
+  const top = aligned(...alignIn, blockH, block.valign)
 
   const ops: TextOp[] = []
   const rects: Rect[] = []
   fitted.lines.forEach((line, number) => {
     if (!line) return
-    const lineW = fitted.widths[number]
-    const x = aligned(left, spanRight - left, lineW, block.align)
     const baseline = top + number * step + metrics.ascent * size
-    ops.push({ kind: 'text', blockId: block.id, font: block.font, size, text: line, x, baseline })
-    rects.push({ x, y: baseline - metrics.ascent * size, w: lineW, h: lineBox })
+    const [op, rect] = textLine(line, size, fitted.widths[number], baseline)
+    ops.push(op)
+    rects.push(rect)
   })
   return [ops, rects]
+}
+
+/**
+ * The [size, baseline] that keep the tail of a J or Q on the label; null to leave the line be.
+ * Only for capitals that fit the label but for that tail. The line moves up, as far as its
+ * box's top, and shrinks by what that leaves too tall.
+ */
+function raiseTail(
+  block: TextBlock,
+  box: Rect,
+  alignIn: Span,
+  height: number,
+  line: string,
+  size: number
+): [number, number] | null {
+  const tail = LOW_CHARACTERS.test(line) ? 0 : capitalsTail(line, block.font)
+  if (tail === 0) return null
+  const metrics = fontMetrics(block.font)
+  const baselineAt = (at: number) =>
+    aligned(...alignIn, (metrics.ascent - metrics.descent) * at, block.valign) + metrics.ascent * at
+  const baseline = baselineAt(size)
+  if (baseline > height || baseline + tail * size <= height) return null
+  const fitting = fitHeight(size, block.minSize, metrics.capHeight + tail, height - box.y)
+  if (fitting === null) return null
+  return [fitting, Math.min(baselineAt(fitting), height - tail * fitting)]
 }

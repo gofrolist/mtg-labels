@@ -27,6 +27,8 @@ LINE_GAP = 4.0
 NARROW_LABEL_WIDTH = 60.0
 # The widest letter (W) is 36.7 pt at LETTER_FONT_SIZE.
 LETTER_BOX_WIDTH = 44.0
+LETTER_MIN_SIZE = 18.0
+LETTER_MIN_ROOM = 18.5  # the widest letter, W, at that size
 _MIN_FRACTION = 0.01
 
 
@@ -217,13 +219,14 @@ def _classic_blocks(
     # symbol, in a box as tall as the symbol's and level with it. The box is wide
     # enough for any letter, but starts no further left than a gap after the text
     # start (past the mana symbol wherever one can print on set labels), so one
-    # block serves labels with and without it; overflow "hide" drops the letter
-    # where that room is too narrow for it.
+    # block serves labels with and without it. A letter too big for its room shrinks
+    # (the tail of a Q on a short label, a W on a narrow one); where not even
+    # its smallest size would have room, there is none.
     row_middle = (symbol_top + symbol_bottom) / 2
     letter_half = min(symbol_h / 2, row_middle, height - row_middle)
     x0 = (mana_room if mana_on_sets else margin_x) + gap
     letter_x = max(x0, symbol_area_start - LETTER_BOX_WIDTH)
-    if letter_half * 2 >= _MIN_FRACTION * height and x0 < symbol_area_start:
+    if letter_half * 2 >= _MIN_FRACTION * height and symbol_area_start - x0 >= LETTER_MIN_ROOM:
         blocks.append(
             TextBlock(
                 type="text",
@@ -238,8 +241,8 @@ def _classic_blocks(
                 text="{letter}",
                 font=TITLE_FONT,
                 size=LETTER_FONT_SIZE,
-                min_size=4.0,
-                overflow="hide",
+                min_size=LETTER_MIN_SIZE,
+                overflow="shrink",
                 avoid=False,
             )
         )

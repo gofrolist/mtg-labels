@@ -5,7 +5,7 @@ import pytest
 
 from src.config import LABEL_TEMPLATES
 from src.label_layouts.classic import classic_layout
-from src.label_layouts.fonts import font_metrics, string_width
+from src.label_layouts.fonts import capitals_tail, font_metrics, string_width
 from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
 from src.label_layouts.planner import IconOp, TextOp, plan_label
 
@@ -226,3 +226,19 @@ def test_a_copys_letter_stays_level_with_the_symbol_on_a_short_label():
         return letter.baseline - symbol.y
 
     assert letter_below_symbol(36.5) == pytest.approx(letter_below_symbol(72), abs=0.01)
+
+
+def test_every_letter_stays_on_a_label_of_the_minimum_height():
+    """12.6 mm, Classic's minimum on a custom template: the tails of J and Q need more at 36 pt."""
+    height = 12.6 * 72 / 25.4
+    template = {**LABEL_TEMPLATES["avery5160"], "label_height": height, "label_margin_y": 7.2}
+    layout = classic_layout(template)
+    sizes = {}
+    for letter in ascii_uppercase:
+        ops = plan_label(layout, template["label_width"], height, {"letter": letter}, {})
+        [op] = [op for op in ops if op.block_id == "letter"]
+        assert isinstance(op, TextOp)
+        assert op.baseline + capitals_tail(letter, op.font) * op.size <= height + 1e-6
+        sizes[letter] = op.size
+    assert {letter for letter, size in sizes.items() if size < 36} == {"J", "Q"}
+    assert min(sizes.values()) >= 30

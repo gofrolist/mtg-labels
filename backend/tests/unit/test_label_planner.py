@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from reportlab.pdfbase import pdfmetrics
 
-from src.label_layouts.fonts import font_metrics, string_width
+from src.label_layouts.fonts import FONTS, capitals_tail, font_metrics, string_width
 from src.label_layouts.model import LabelLayout
 from src.label_layouts.planner import IconOp, Rect, TextOp, plan_label, resolve_box
 
@@ -352,3 +352,26 @@ def test_blocks_follow_the_templates_margins(pin_x, pin_y, box):
     resolved = resolve_box(layout.blocks[0], layout, W, H, (11, 10))
     assert resolved is not None
     assert (resolved.x, resolved.y, resolved.w, resolved.h) == pytest.approx(box)
+
+
+@pytest.mark.parametrize("font", list(FONTS))
+@pytest.mark.parametrize("letter", "JQ")
+def test_shrink_keeps_a_capitals_tail_on_the_label(font: str, letter: str):
+    metrics = font_metrics(font)
+    tail = capitals_tail(letter, font)
+    size = 36.0
+    # Its baseline is 1 pt above the bottom edge, so a tail hangs past it.
+    top = H - 1 - metrics.ascent * size
+    box = {"y": top / H, "h": (H - top) / H, "text": "{letter}", "font": font, "size": size}
+    layout = _layout(_text(overflow="shrink", minSize=4, **box))
+    [op] = plan_label(layout, W, H, {"letter": letter}, {})
+    assert isinstance(op, TextOp)
+    assert op.baseline + tail * op.size <= H + 1e-6
+    assert op.baseline - metrics.cap_height * op.size >= top - 1e-6
+    if tail == 0:
+        assert (op.size, op.baseline) == (size, pytest.approx(H - 1))
+    # Other overflow modes, and letters without a tail, keep their size and place.
+    for overflow, other in (("hide", letter), ("shrink", "A")):
+        [op] = plan_label(_layout(_text(overflow=overflow, **box)), W, H, {"letter": other}, {})
+        assert isinstance(op, TextOp)
+        assert (op.size, op.baseline) == (size, pytest.approx(H - 1))

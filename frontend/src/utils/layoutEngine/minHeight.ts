@@ -13,6 +13,7 @@ import type {
   TextFieldId,
 } from '../../types/labelLayout'
 import { capitalTail, fontMetrics, type TailedCapital } from './fonts'
+import { LOW_CHARACTERS } from './planner'
 import { layoutMargins, resolveBox } from './pins'
 import { parseTemplate } from './template'
 
@@ -26,7 +27,7 @@ function capitalsOnly(block: TextBlock): boolean {
   return [block.text, ...block.fallbacks].every(template =>
     parseTemplate(template).every(part =>
       typeof part === 'string'
-        ? !/[a-z,;()[\]{}|_@$]/.test(part)
+        ? !LOW_CHARACTERS.test(part)
         : CAPITAL_FIELDS.has(part.field) || (block.uppercase && part.field !== 'released')
     )
   )
@@ -36,9 +37,11 @@ const TAILED: readonly TailedCapital[] = ['J', 'Q']
 
 /**
  * How far below the baseline the capitals a block prints reach, as a fraction of its size, on
- * labels whose divider letter is `letter` (null: one without a tail).
+ * labels whose divider letter is `letter` (null: one without a tail). None for "shrink": the
+ * planner moves and shrinks the line until its tails fit.
  */
 function capitalsDepth(block: TextBlock, letter: TailedCapital | null): number {
+  if (block.overflow === 'shrink') return 0
   const prints = (capital: TailedCapital) =>
     [block.text, ...block.fallbacks].some(template =>
       parseTemplate(template).some(part => {
@@ -61,7 +64,7 @@ interface Linear {
  * `at`, its ink runs from `inkTop` below that (cap height: the space above holds only accents)
  * to `inkBottom` (the descender line, or where capitals end). "fit" sizes its text to the
  * box down to its minimum size, "wrap" keeps one line in a short box, the others keep their
- * size (shrink only shrinks for width).
+ * size (shrink only shrinks for width and for tails).
  */
 interface LinePlace {
   block: TextBlock

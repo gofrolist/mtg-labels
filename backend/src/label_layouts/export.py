@@ -5,7 +5,6 @@ uv run python -m src.label_layouts.export tests/fixtures/label_layouts
 
 import json
 import os
-import struct
 import sys
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from reportlab.pdfbase import pdfmetrics
 from src.config import ABBREVIATION_MAP, LABEL_TEMPLATES, MAX_SET_NAME_LENGTH
 from src.label_layouts.classic import classic_layout
 from src.label_layouts.fields import ICON_FIELDS, MAX_DATE_FORMAT_LENGTH, TEXT_FIELDS
-from src.label_layouts.fonts import FONTS
+from src.label_layouts.fonts import FONTS, TAILED_CAPITALS, capital_bottom
 from src.label_layouts.model import (
     MAX_LAYOUT_JSON_LENGTH,
     MAX_NAME_LENGTH,
@@ -50,14 +49,6 @@ def _round(value: float) -> float:
     return round(value, 4)
 
 
-def _glyph_bottom(font_face, letter: str) -> float:
-    """The lowest point of a glyph as a fraction of the font size (negative: below the baseline)."""
-    start = font_face.glyphPos[font_face.charToGlyph[ord(letter)]]
-    # A glyph starts with its contour count and bounding box: xMin, yMin, xMax, yMax.
-    _, _, y_min, _, _ = struct.unpack_from(">5h", font_face.get_table("glyf"), start)
-    return y_min / font_face.unitsPerEm
-
-
 def font_metrics_table() -> dict:
     table: dict[str, dict] = {}
     for face in FONTS.values():
@@ -77,8 +68,7 @@ def font_metrics_table() -> dict:
             "ascent": _round(font_face.ascent / 1000),
             "descent": _round(font_face.descent / 1000),
             "capHeight": _round(font_face.capHeight / 1000),
-            # The capitals that can hang below the baseline.
-            "capitalBottoms": {c: _round(_glyph_bottom(font_face, c)) for c in "JQ"},
+            "capitalBottoms": {c: capital_bottom(face.id, c) for c in TAILED_CAPITALS},
             "defaultWidth": font_face.defaultWidth,
             "widths": widths,
         }
@@ -150,6 +140,13 @@ _ITEMS: dict[str, dict[str, str]] = {
         "divider_color": "Blue",
         "divider_type": "Instant",
     },
+    # The tail of the Q hangs below the baseline: past the edge of a short label.
+    "letter-tail": {
+        "short_name": "Wilds of Eldraine",
+        "code": "WOE",
+        "released": "2023-09-08",
+        "letter": "Q",
+    },
     "types": {"card_type": "Creature", "color": "White"},
     "types-multicolor": {"card_type": "Planeswalker", "color": "Multicolor"},
 }
@@ -167,7 +164,7 @@ def _icons(item_name: str) -> dict[str, tuple[float, float]]:
 
 # A layout that exercises wrap, shrink, fit and hide, centre/right/bottom alignment, avoid
 # both on and off, and every pin: drawn on Avery 5160, planned on every template (Classic
-# covers truncate, hide, fallbacks, showWhen, left/top).
+# covers truncate, shrink, fallbacks, showWhen, left/top).
 _FEATURE_LAYOUT = LabelLayout.model_validate(
     {
         "version": 2,
