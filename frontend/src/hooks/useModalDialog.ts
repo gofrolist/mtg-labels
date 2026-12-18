@@ -43,7 +43,10 @@ export function useModalDialog<T extends HTMLElement = HTMLElement>(onClose: () 
       if (e.key === 'Tab') {
         const dialog = dialogRef.current
         if (!dialog) return
-        const focusable = dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        // Elements inside an `inert` subtree can't take focus either.
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter(el => !el.closest('[inert]'))
         if (focusable.length === 0) return
         const first = focusable[0]
         const last = focusable[focusable.length - 1]

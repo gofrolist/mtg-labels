@@ -38,9 +38,10 @@ describe('LabelRender', () => {
   })
 
   it('draws an icon it is given', () => {
+    const layout = classicLayout(template)
     const { container } = render(
       <LabelRender
-        layout={classicLayout(template)}
+        layout={layout}
         width={189}
         height={72}
         values={values}
@@ -50,9 +51,12 @@ describe('LabelRender', () => {
     )
     const image = container.querySelector('image')!
     expect(image).toHaveAttribute('href', 'data:image/svg+xml,x')
-    expect(Number(image.getAttribute('x'))).toBeCloseTo(156.8, 6)
-    expect(Number(image.getAttribute('y'))).toBeCloseTo(8, 6)
-    expect(Number(image.getAttribute('width'))).toBeCloseTo(25, 6)
-    expect(Number(image.getAttribute('height'))).toBeCloseTo(25, 6)
+    // A square icon fills its box's height (shorter than its width), centred across it.
+    const box = layout.blocks.find(block => block.id === 'set-symbol')!
+    const size = box.h
+    expect(Number(image.getAttribute('x'))).toBeCloseTo(box.x + (box.w - size) / 2, 6)
+    expect(Number(image.getAttribute('y'))).toBeCloseTo(box.y, 6)
+    expect(Number(image.getAttribute('width'))).toBeCloseTo(size, 6)
+    expect(Number(image.getAttribute('height'))).toBeCloseTo(size, 6)
   })
 })

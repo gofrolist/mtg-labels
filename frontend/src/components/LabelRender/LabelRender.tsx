@@ -1,13 +1,15 @@
 import { useMemo } from 'react'
-import type { IconSizes, LabelLayout, LabelValues } from '../../types/labelLayout'
+import type { LabelLayout, LabelValues, Margins } from '../../types/labelLayout'
 import { planLabel } from '../../utils/layoutEngine/planner'
-import type { LabelIcons } from '../../utils/labelIcons'
+import { iconSizes, type LabelIcons } from '../../utils/labelIcons'
 
 interface LabelRenderProps {
   layout: LabelLayout
   /** Label size in points. */
   width: number
   height: number
+  /** The template's inner margins; the layout's own when it is drawn on this template. */
+  margins?: Margins
   values: LabelValues
   icons?: LabelIcons
   /** Pixels per point. */
@@ -24,18 +26,17 @@ export function LabelRender({
   layout,
   width,
   height,
+  margins,
   values,
   icons,
   scale,
   className,
 }: LabelRenderProps) {
-  const ops = useMemo(() => {
-    const sizes: IconSizes = {}
-    for (const [source, icon] of Object.entries(icons ?? {})) {
-      if (icon) sizes[source as keyof IconSizes] = [icon.width, icon.height]
-    }
-    return planLabel(layout, width, height, values, sizes)
-  }, [layout, width, height, values, icons])
+  const [marginX, marginY] = margins ?? [layout.marginX, layout.marginY]
+  const ops = useMemo(
+    () => planLabel(layout, width, height, values, iconSizes(icons), [marginX, marginY]),
+    [layout, width, height, marginX, marginY, values, icons]
+  )
 
   return (
     <svg

@@ -244,11 +244,9 @@ CROP_MARK_CROSS_ARM = 6.0  # ~2 mm each way from the corner
 CROP_MARK_CROSS_LINE_WIDTH = 0.3
 
 # --- Alphabet Divider Letter ---
-# Big letter drawn on alphabet divider labels. Font size scales with the label
-# height (a fraction of label height), capped at a maximum point size so it
-# stays large on tall labels and fits short ones.
-LETTER_FONT_SCALE = float(os.getenv("LETTER_FONT_SCALE", "0.5"))
-LETTER_MAX_FONT_SIZE = float(os.getenv("LETTER_MAX_FONT_SIZE", "40"))
+# Big letter drawn on alphabet divider labels (points). The same on every label,
+# like the text rows and the symbol it stands beside.
+LETTER_FONT_SIZE = 36.0
 
 # --- Rarity Dividers ---
 # Rarities the matrix can split a set into, in the order they print, with the

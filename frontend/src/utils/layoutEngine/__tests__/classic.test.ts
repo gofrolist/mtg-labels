@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { LabelGeometry, LabelLayout } from '../../../types/labelLayout'
 import { classicLayout } from '../classic'
 import { backendFixture, expectClose } from './fixtures'
+import { validateLayout } from '../../layoutValidation'
 
 const { templates, layouts } = backendFixture<{
   templates: Record<string, LabelGeometry>
@@ -29,9 +30,7 @@ describe('classicLayout', () => {
       label_margin_y: my,
     })
     expect(layout.blocks.length).toBeGreaterThan(0)
-    for (const block of layout.blocks) {
-      expect(block.x + block.w).toBeLessThanOrEqual(1 + 1e-6)
-      expect(block.y + block.h).toBeLessThanOrEqual(1 + 1e-6)
-    }
+    expect([layout.width, layout.height]).toEqual([w, h])
+    expect(validateLayout(layout)).toEqual({ ok: true, layout })
   })
 })

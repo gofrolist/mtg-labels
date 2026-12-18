@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, renderHook, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { LabelLayoutPicker, DEFAULT_LAYOUT_SAMPLE } from './LabelLayoutPicker'
+import { LabelLayoutPicker } from './LabelLayoutPicker'
 import { useLabelLayouts } from '../../hooks/useLabelLayouts'
 import { labelGeometry } from '../../utils/templateUtils'
+
+// jsdom can't lay anything out: the editor's drag libraries are covered by the browser check.
+vi.mock('react-moveable', () => ({ default: () => null }))
+vi.mock('react-selecto', () => ({ default: () => null }))
 
 const geometry = labelGeometry('avery5160', false, null)
 const layoutJson = JSON.stringify({
@@ -28,13 +32,17 @@ const layoutJson = JSON.stringify({
 
 function setup(geo = geometry) {
   const hook = renderHook(() => useLabelLayouts())
-  const view = render(
-    <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
+  const picker = () => (
+    <LabelLayoutPicker
+      api={hook.result.current}
+      geometry={geo}
+      samples={[]}
+      pdfTemplate={{ template: 'avery5160' }}
+      unit="in"
+    />
   )
-  const rerender = () =>
-    view.rerender(
-      <LabelLayoutPicker api={hook.result.current} geometry={geo} sample={DEFAULT_LAYOUT_SAMPLE} />
-    )
+  const view = render(picker())
+  const rerender = () => view.rerender(picker())
   return { hook, view, rerender }
 }
 
@@ -51,6 +59,28 @@ describe('LabelLayoutPicker', () => {
     expect(screen.getByLabelText('Label layout')).toHaveValue('classic')
     const texts = [...view.container.querySelectorAll('text')].map(t => t.textContent)
     expect(texts[0]).toBe('Duskmourn: House of Horror')
+  })
+
+  it('previews the first sample set with its icon', () => {
+    const hook = renderHook(() => useLabelLayouts())
+    const view = render(
+      <LabelLayoutPicker
+        api={hook.result.current}
+        geometry={geometry}
+        pdfTemplate={{ template: 'avery5160' }}
+        unit="in"
+        samples={[
+          {
+            id: 's',
+            item: { name: 'Bloomburrow', code: 'blb', released_at: '2024-08-02' },
+            iconUri: 'data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2010%2010%22%3E%3C%2Fsvg%3E',
+          },
+        ]}
+      />
+    )
+    const texts = [...view.container.querySelectorAll('text')].map(t => t.textContent)
+    expect(texts[0]).toBe('Bloomburrow')
+    expect(view.container.querySelector('image')).not.toBeNull()
   })
 
   it('imports a layout from a file, selects it and previews it', async () => {
@@ -80,7 +110,7 @@ describe('LabelLayoutPicker', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export' }))
     const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0]
     expect(JSON.parse(await blob.text())).toMatchObject({
-      version: 1,
+      version: 2,
       id: 'classic',
       name: 'Classic',
     })
@@ -143,6 +173,17 @@ describe('LabelLayoutPicker', () => {
     expect(screen.getByRole('button', { name: 'Export' })).toBeDisabled()
   })
 
+  it('opens the editor', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit…' }))
+    expect(await screen.findByRole('dialog', { name: 'Label layout editor' })).toBeInTheDocument()
+  })
+
+  it('cannot edit without a valid label size', () => {
+    setup({ ...geometry, label_width: 0 })
+    expect(screen.getByRole('button', { name: 'Edit…' })).toBeDisabled()
+  })
+
   it('drops the delete confirmation when the selection changes', async () => {
     const { hook, rerender } = setup()
     await userEvent.upload(
@@ -156,5 +197,70 @@ describe('LabelLayoutPicker', () => {
     rerender()
     expect(screen.queryByRole('button', { name: 'Confirm delete' })).toBeNull()
     expect(hook.result.current.layouts).toHaveLength(1)
+  })
+})
+
+async function importAndConfirmDelete() {
+  const ctx = setup()
+  await userEvent.upload(
+    screen.getByLabelText('Import layout file'),
+    new File([layoutJson], 'big-code.json', { type: 'application/json' })
+  )
+  ctx.rerender()
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  return ctx
+}
+
+describe('LabelLayoutPicker delete confirmation', () => {
+  it('drops a confirmation when the layout is deselected elsewhere', async () => {
+    const { hook, rerender } = await importAndConfirmDelete()
+    const id = hook.result.current.selectedId
+    expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeInTheDocument()
+    act(() => {
+      hook.result.current.select('classic')
+    })
+    rerender()
+    act(() => {
+      hook.result.current.select(id)
+    })
+    rerender()
+    expect(screen.queryByRole('button', { name: 'Confirm delete' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+  })
+
+  it('returns focus to Delete after Cancel', async () => {
+    await importAndConfirmDelete()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus()
+  })
+
+  it('moves focus to the layout list after deleting', async () => {
+    const { rerender } = await importAndConfirmDelete()
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    rerender()
+    expect(screen.getByLabelText('Label layout')).toHaveFocus()
+  })
+
+  it('says so when a switch could not be stored', async () => {
+    await importAndConfirmDelete()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await userEvent.selectOptions(screen.getByLabelText('Label layout'), 'classic')
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't switch layout:")
+    vi.restoreAllMocks()
+  })
+
+  it('says so when the deletion could not be stored', async () => {
+    const { rerender } = await importAndConfirmDelete()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    rerender()
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't delete Big code:")
+    vi.restoreAllMocks()
   })
 })

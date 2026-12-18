@@ -52,8 +52,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div className="min-h-screen bg-mtg-bg text-mtg-text flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-mtg-card-bg border border-mtg-border rounded-lg p-6 text-center">
-            <h1 className="text-2xl font-bold text-red-600 mb-4">Something went wrong</h1>
+          <div className="card w-full max-w-md p-6 text-center">
+            <h1 className="text-2xl font-bold text-mtg-danger mb-4">Something went wrong</h1>
             <p className="text-mtg-text-muted mb-4">
               An unexpected error occurred. Please try refreshing the page.
             </p>
@@ -69,16 +69,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </details>
             )}
             <div className="flex gap-2 justify-center">
-              <button
-                onClick={this.handleReset}
-                className="h-9 px-4 py-0 flex items-center bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
+              <button onClick={this.handleReset} className="btn btn-primary px-4">
                 Try Again
               </button>
-              <button
-                onClick={() => window.location.reload()}
-                className="h-9 px-4 py-0 flex items-center bg-mtg-card-bg border border-mtg-border text-mtg-text rounded-lg hover:bg-opacity-80 transition-colors"
-              >
+              <button onClick={() => window.location.reload()} className="btn px-4">
                 Reload Page
               </button>
             </div>

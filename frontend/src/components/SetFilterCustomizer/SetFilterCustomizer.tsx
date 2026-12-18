@@ -3,6 +3,8 @@ import type { MTGSet, SetFilterPreferences } from '../../types'
 import { KNOWN_SET_TYPES, getSetTypeMeta } from '../../constants/setTypes'
 import { DEFAULT_IGNORED_SET_CODES, SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
 import { NumberInput } from '../NumberInput/NumberInput'
+import { CheckRow } from '../GroupedChecklist/CheckRow'
+import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
 
 interface SetFilterCustomizerProps {
   isOpen: boolean
@@ -88,8 +90,7 @@ export function SetFilterCustomizer({
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col gap-4">
             {/* Set Types */}
-            <section className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-              <h3 className="font-semibold text-mtg-text mb-3 text-sm">Set Types</h3>
+            <SettingsCard title="Set Types">
               <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
                 {setTypeKeys.map(key => {
                   const meta = getSetTypeMeta(key)
@@ -97,34 +98,22 @@ export function SetFilterCustomizer({
                   const inputId = `set-type-${key}`
                   return (
                     <li key={key}>
-                      <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
-                        <input
-                          type="checkbox"
-                          id={inputId}
-                          checked={checked}
-                          onChange={() => toggleSetType(key)}
-                          className="w-4 h-4 mr-2 accent-mtg-accent rounded focus:ring-2 focus:ring-mtg-accent cursor-pointer flex-shrink-0"
-                        />
-                        <label
-                          htmlFor={inputId}
-                          className="flex items-center cursor-pointer flex-1 min-w-0"
-                          title={meta.description || meta.label}
-                        >
-                          <span className="truncate text-base">{meta.label}</span>
-                        </label>
-                      </div>
+                      <CheckRow
+                        inputId={inputId}
+                        name={meta.label}
+                        title={meta.description || meta.label}
+                        checked={checked}
+                        onChange={() => toggleSetType(key)}
+                      />
                     </li>
                   )
                 })}
               </ul>
-            </section>
+            </SettingsCard>
 
             {/* Ignored Sets */}
-            <section className="rounded-lg border border-mtg-border bg-mtg-section-bg p-4">
-              <h3 className="font-semibold text-mtg-text mb-3 text-sm">Ignored Sets</h3>
-              <p className="text-xs text-mtg-text-muted mb-3">
-                Uncheck a row to include that set in the list.
-              </p>
+            <SettingsCard title="Ignored Sets">
+              <p className="hint mb-3">Uncheck a row to include that set in the list.</p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
                 {ignoredCodeRows.map(code => {
                   const checked = ignoredCodeSet.has(code.toLowerCase())
@@ -133,37 +122,26 @@ export function SetFilterCustomizer({
                   const inputId = `ignored-set-${code}`
                   return (
                     <li key={code}>
-                      <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
-                        <input
-                          type="checkbox"
-                          id={inputId}
-                          checked={checked}
-                          onChange={() => toggleIgnoredCode(code)}
-                          className="w-4 h-4 mr-2 accent-mtg-accent rounded focus:ring-2 focus:ring-mtg-accent cursor-pointer flex-shrink-0"
-                        />
-                        <label
-                          htmlFor={inputId}
-                          className="flex items-center cursor-pointer flex-1 min-w-0"
-                          title={`${name} (${code})`}
-                        >
-                          <span className="truncate text-base">{name}</span>
-                        </label>
-                      </div>
+                      <CheckRow
+                        inputId={inputId}
+                        name={name}
+                        title={`${name} (${code})`}
+                        checked={checked}
+                        onChange={() => toggleIgnoredCode(code)}
+                      />
                     </li>
                   )
                 })}
               </ul>
-            </section>
+            </SettingsCard>
           </div>
 
           {/* Minimum Set Size */}
-          <div className="mt-4 rounded-lg border border-mtg-border bg-mtg-section-bg p-4 max-w-md">
-            <label htmlFor={minSizeId} className="block font-semibold text-mtg-text mb-2 text-sm">
+          <div className="card mt-4 max-w-md">
+            <label htmlFor={minSizeId} className="card-title mb-2">
               Minimum set size
             </label>
-            <p className="text-xs text-mtg-text-muted mb-2">
-              Hide sets with fewer cards than this.
-            </p>
+            <p className="hint mb-2">Hide sets with fewer cards than this.</p>
             <NumberInput
               id={minSizeId}
               integer
@@ -172,16 +150,12 @@ export function SetFilterCustomizer({
               value={preferences.minimumSetSize}
               onValueChange={onMinimumSetSizeChange}
               aria-label="Minimum set size"
-              className="h-9 w-32 px-3 border border-mtg-border rounded-lg bg-mtg-input-bg text-mtg-text text-sm"
+              className="field w-32"
             />
           </div>
 
           <div className="mt-4">
-            <button
-              type="button"
-              onClick={onReset}
-              className="h-9 px-3 py-0 flex items-center text-sm border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors"
-            >
+            <button type="button" onClick={onReset} className="btn">
               Reset to defaults
             </button>
           </div>

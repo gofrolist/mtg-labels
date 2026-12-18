@@ -213,7 +213,7 @@ export function PDFGenerator({
           templateError !== null ||
           selectedIds.length === 0
         }
-        className="h-9 px-4 py-0 flex items-center gap-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+        className="btn btn-action px-4"
       >
         {loading ? (
           <>

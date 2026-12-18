@@ -41,10 +41,7 @@ export function EmptyState({ icon, title, message, action, onAction }: EmptyStat
       </svg>
       <p className="text-lg font-medium text-mtg-text mb-1">{title}</p>
       <p className="text-sm text-mtg-text-muted mb-4">{message}</p>
-      <button
-        onClick={onAction}
-        className="h-9 px-4 py-0 flex items-center gap-2 text-sm border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors"
-      >
+      <button onClick={onAction} className="btn px-4">
         {action}
       </button>
     </div>

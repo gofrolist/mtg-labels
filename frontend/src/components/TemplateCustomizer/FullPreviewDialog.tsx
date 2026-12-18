@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { CustomTemplateDimensions } from '../../types'
 import { useModalDialog } from '../../hooks/useModalDialog'
-import { ModalFrame } from '../Modal/ModalFrame'
+import { CloseIconButton, ModalFrame } from '../Modal/ModalFrame'
 import { PagePreview } from './PagePreview'
 
 interface FullPreviewDialogProps {
@@ -34,14 +34,7 @@ export function FullPreviewDialog({
           Page preview: {totalLabels} labels ({template.columns}&times;{template.rows}) &middot;{' '}
           {template.pageWidth}&times;{template.pageHeight} {template.unit}
         </h2>
-        <button
-          ref={initialFocusRef}
-          type="button"
-          onClick={onClose}
-          className="text-mtg-text-muted hover:text-mtg-text transition-colors"
-        >
-          Close
-        </button>
+        <CloseIconButton onClick={onClose} buttonRef={initialFocusRef} />
       </div>
       <PagePreview template={template} fullscreen placeholders={placeholders} />
     </ModalFrame>

@@ -1,4 +1,5 @@
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
+import { CUSTOM_LABEL_MARGIN_PT } from '../constants/limits'
 
 const POINTS_PER_INCH = 72
 const POINTS_PER_MM = 2.834645669
@@ -44,8 +45,8 @@ export function customTemplateToBackendFormat(
     label_rows: template.rows,
     label_width: toPoints(template.labelWidth, u),
     label_height: toPoints(template.labelHeight, u),
-    label_margin_x: 7.2, // 0.1 inch default
-    label_margin_y: 7.2,
+    label_margin_x: CUSTOM_LABEL_MARGIN_PT,
+    label_margin_y: CUSTOM_LABEL_MARGIN_PT,
     left_margin: toPoints(template.marginLeft, u),
     top_margin: toPoints(template.marginTop, u),
     horizontal_gap: toPoints(template.horizontalGap, u),

@@ -1,6 +1,7 @@
 import { labelsPerPage } from '../../utils/templateUtils'
 import type { CustomTemplateDimensions } from '../../types'
 import { NumberInput } from '../NumberInput/NumberInput'
+import { HelpTip } from '../HelpTip'
 
 interface PlaceholdersInputProps {
   templateId: string | null
@@ -30,12 +31,7 @@ export function PlaceholdersInput({
         className="text-sm text-mtg-text whitespace-nowrap flex items-center gap-1"
       >
         Skip labels:
-        <span
-          className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
-          title="Skip labels already used from a previous print. Useful when continuing on a partially used sheet."
-        >
-          ?
-        </span>
+        <HelpTip text="Skip labels already used from a previous print. Useful when continuing on a partially used sheet." />
       </label>
       <NumberInput
         id="placeholders-input"
@@ -44,7 +40,7 @@ export function PlaceholdersInput({
         max={maxPlaceholders}
         value={placeholders}
         onValueChange={onPlaceholdersChange}
-        className="w-16 px-2 py-1 border border-mtg-border rounded bg-mtg-card-bg text-mtg-text focus:outline-none focus:ring-2 focus:ring-mtg-accent text-sm"
+        className="field w-14"
         aria-label={`Number of labels to skip (0 to ${maxPlaceholders})`}
       />
     </div>

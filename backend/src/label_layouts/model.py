@@ -1,7 +1,9 @@
 """The label layout document: blocks placed on a label, as the frontend sends it.
 
-Geometry is in fractions of the label (0–1) so one layout fits any template;
-font sizes are in points. JSON keys are camelCase; attributes are snake_case.
+Geometry is in points on the label the layout was drawn on (``width`` ×
+``height``); each block's pins say how it follows a label of another size (see
+``resolve_box``). Font sizes are in points. JSON keys are camelCase; attributes
+are snake_case.
 """
 
 from typing import Annotated, Literal
@@ -29,6 +31,9 @@ MAX_NAME_LENGTH = 64  # font ids and condition fields, so an unknown one is shor
 # An error message is cut to this many characters: it is sent back and logged.
 MAX_ERROR_MESSAGE_LENGTH = 300
 _EDGE_TOLERANCE = 1e-6
+# A layout's label, and so every block on it, is at most this many points
+# across: the largest custom template dimension (``MAX_TEMPLATE_DIMENSION``).
+MAX_LABEL_SIZE = 5000.0
 
 
 class _Model(BaseModel):
@@ -54,22 +59,24 @@ class Condition(_Model):
         return value
 
 
+PinX = Literal["left", "center", "right", "stretch"]
+PinY = Literal["top", "middle", "bottom", "stretch"]
+
+
 class _BlockBase(_Model):
     id: str = Field(min_length=1, max_length=40)
-    x: float = Field(ge=0, lt=1)
-    y: float = Field(ge=0, lt=1)
-    w: float = Field(gt=0, le=1)
-    h: float = Field(gt=0, le=1)
+    x: float = Field(ge=0, lt=MAX_LABEL_SIZE)
+    y: float = Field(ge=0, lt=MAX_LABEL_SIZE)
+    w: float = Field(gt=0, le=MAX_LABEL_SIZE)
+    h: float = Field(gt=0, le=MAX_LABEL_SIZE)
+    # On a label of another size: which edges the block keeps its distance
+    # from ("stretch": both, so it grows or shrinks with the label).
+    pin_x: PinX = "left"
+    pin_y: PinY = "top"
     align: Literal["left", "center", "right"] = "left"
     valign: Literal["top", "middle", "bottom"] = "top"
     show_when: list[Condition] = Field(default_factory=list, max_length=4)
     locked: bool = False
-
-    @model_validator(mode="after")
-    def _inside_label(self):
-        if self.x + self.w > 1 + _EDGE_TOLERANCE or self.y + self.h > 1 + _EDGE_TOLERANCE:
-            raise ValueError("Block runs off the label")
-        return self
 
 
 class TextBlock(_BlockBase):
@@ -122,9 +129,16 @@ Block = Annotated[TextBlock | IconBlock, Field(discriminator="type")]
 
 
 class LabelLayout(_Model):
-    version: Literal[1]
+    version: Literal[2]
     id: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=80)
+    # The label the blocks were drawn on (points).
+    width: float = Field(gt=0, le=MAX_LABEL_SIZE)
+    height: float = Field(gt=0, le=MAX_LABEL_SIZE)
+    # That template's inner margins (label_margin_x, label_margin_y): on another
+    # template, blocks pinned to an edge follow its margins.
+    margin_x: float = Field(ge=0, le=MAX_LABEL_SIZE)
+    margin_y: float = Field(ge=0, le=MAX_LABEL_SIZE)
     gap: float = Field(default=5, ge=0, le=20)
     blocks: list[Block] = Field(min_length=1, max_length=40)
 
@@ -133,6 +147,15 @@ class LabelLayout(_Model):
         ids = [block.id for block in self.blocks]
         if len(set(ids)) != len(ids):
             raise ValueError("Block ids must be unique")
+        return self
+
+    @model_validator(mode="after")
+    def _inside_label(self):
+        for block in self.blocks:
+            if block.x + block.w > self.width * (
+                1 + _EDGE_TOLERANCE
+            ) or block.y + block.h > self.height * (1 + _EDGE_TOLERANCE):
+                raise ValueError(f"Block {block.id} runs off the label")
         return self
 
 

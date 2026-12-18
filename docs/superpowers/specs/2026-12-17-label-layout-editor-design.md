@@ -20,7 +20,7 @@ default and a default layout that reproduces today's label.
 | Label kinds | One layout covers every label (set, rarity/letter/type divider, Types tab). Fields that don't apply are empty; blocks can be shown only when a field is present/empty. |
 | Fonts | Curated set of ~10 open-licence fonts, bundled in both frontend and backend. No uploads. |
 | Text blocks | Template text with inserted fields, e.g. `{code} - {released:MMMM yyyy}`, plus fallbacks. |
-| Label size | Block geometry is stored as fractions of the label, so a layout stretches to any template. Font sizes stay in pt; text shrinks to fit where needed. |
+| Label size | Block geometry is stored in points on the label the layout was drawn on, with pins per block (like constraints in a design tool): on a label of another size a block keeps its distance from the edges it is pinned to, or stretches with the label. Font sizes stay in pt. (Revised 2026-12-18: the first design stored fractions of the label, so a copy of Classic made on Avery 5160 spread its lines 1.5× apart on the taller L7160.) |
 | Rendering | Approach A: the browser editor draws the label with DOM; the layout is sent as JSON with the PDF request and ReportLab renders it. |
 | Block styling | No borders, backgrounds, padding or shapes. A block is an invisible box; only its content prints. Text is black. |
 | Editor engine | `react-moveable` (drag, resize, snapping) + `@scena/react-guides` (guide lines) + `react-selecto` (multi-select), inside our own Tailwind UI. pdfme and Polotno were considered and rejected (pdfme: antd UI, absolute mm, JS-side PDF generation; Polotno: paid licence). |
@@ -29,9 +29,13 @@ default and a default layout that reproduces today's label.
 
 ```ts
 interface LabelLayout {
-  version: 1
+  version: 2 // version 1 (fractions, no pins) is read by the frontend as drawn on Avery 5160
   id: string
   name: string
+  width: number // the label the blocks were drawn on (pt, 0 < width ≤ 5000)
+  height: number
+  marginX: number // that template's inner margins (label_margin_x/y)
+  marginY: number
   gap: number // pt kept between text and a block it flows around (0–20)
   blocks: Block[] // array order = stacking order (last is on top)
 }
@@ -40,10 +44,19 @@ type Block = TextBlock | IconBlock
 
 interface BlockBase {
   id: string
-  x: number // left edge, fraction of label width (0–1)
-  y: number // top edge, fraction of label height (0–1)
-  w: number // fraction of label width, > 0, x + w ≤ 1
-  h: number // fraction of label height, > 0, y + h ≤ 1
+  x: number // left edge, pt from the label's left (0 ≤ x, x + w ≤ width)
+  y: number // top edge, pt from the label's top (0 ≤ y, y + h ≤ height)
+  w: number // pt, > 0
+  h: number // pt, > 0
+  // On a label of another size (Δ = new size − drawn size): left/top keep x/y; right/bottom
+  // move by Δ; center/middle move by Δ/2; stretch keeps x/y and grows w/h by Δ. The box is then
+  // cut to the label; a block left with no room doesn't print. A cut doesn't move text: it is
+  // aligned vertically in the uncut box, except text sized to its box ("fit", "wrap").
+  // Template margins: where the new template's marginX/marginY differ from the layout's, edges
+  // move with them (x: both sides; y: only the top, as label_margin_y is the space above).
+  // Defaults: left, top.
+  pinX?: 'left' | 'center' | 'right' | 'stretch'
+  pinY?: 'top' | 'middle' | 'bottom' | 'stretch'
   align: 'left' | 'center' | 'right'
   valign: 'top' | 'middle' | 'bottom'
   showWhen?: Condition[] // all must hold; empty/absent = always shown
@@ -118,7 +131,9 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
    wins. If none fits, take the **last** candidate (the shortest by intent) into the overflow
    mode:
    - `shrink`: reduce size in 0.5 pt steps down to `minSize`; if still too wide, truncate with
-     `...` (today's `fit_text_to_width`).
+     `...` (today's `fit_text_to_width`). A line of capitals that fits the label but for the
+     tail of a J or Q then moves up, as far as its box's top, and shrinks by what that leaves
+     too tall (not below `minSize`). Classic's divider letter uses `shrink`.
    - `fit`: ignore `size`. Sizes are tried from the largest 0.5 pt step ≤ min(72, box height ÷
      the font's line height (ascent − descent) per pt) — but never below `minSize` — down to
      `minSize`; at each size the first candidate whose single line fits the span wins. If none
@@ -131,7 +146,7 @@ Date format tokens: `yyyy` (2024), `yy` (24), `MMMM` (September), `MMM` (Sep), `
    - `wrap`: greedy word wrap at `size`, lines `size × lineHeight` apart; lines that don't fit
      the box height are dropped and the last kept line ends in `...`.
    - `hide`: keep `size`; if no candidate fits the span, the block prints nothing (and takes no
-     room from the blocks below it). Classic's divider letter uses it.
+     room from the blocks below it).
 
    Truncation (`shrink`, `fit`, `truncate`, `wrap`) keeps the longest prefix `text[:k]` with
    `width(text[:k] + "...") ≤ span` and appends `...`; the whole text if it fits; `...` alone
@@ -209,7 +224,11 @@ Classic in fractions can't reproduce today's labels: the inner top margin is 3.8
 heights run 48–109 pt, so proportional positions would move the second line by up to ~17 pt.
 Generated per template, Classic prints what today's renderer prints on every template. When the
 user edits Classic, the editor starts from `classic_layout(current template)`; the saved copy is
-an ordinary layout (fractions, stretches to other templates).
+an ordinary layout drawn on that template's label. Classic's pins keep a copy close to Classic on
+other templates: its text rows are pinned top and stretch across, the set symbol and the
+divider letter are pinned top-right, the mana symbol top-left. The editor always
+edits on the current template's label: a layout drawn on another size opens where its pins put it,
+and saving stores it as drawn on this one.
 
 Blocks (stacking order bottom → top), with today's constants (`FONT_SIZE_ROW1` 11 pt EB Garamond
 Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
@@ -227,13 +246,12 @@ Bold, `FONT_SIZE_ROW2` 10 pt Source Sans Pro, 4 pt between lines, symbol box
    wide — the width today's renderer reserves for it whatever its shape — so text starts that
    width plus the gap right of the margin. Omitted on templates too narrow for it, as today (or
    shown on the Types tab only, where there's no set symbol and so more room).
-9. Divider letter `{letter}`, EB Garamond Bold at `min(0.5 × label height, 40)` pt, overflow
-   `hide`, right-aligned in a box from (text start + gap) to (symbol area − gap),
-   bottom-aligned so its cap top lines up with line 1's. Text start is the left margin; where
-   the mana symbol prints on set labels it is after the symbol, so there are two letter blocks,
-   `showWhen` `mana_symbol` empty / present. The letter prints exactly when today's renderer
-   prints it: when it fits with a gap on both sides (today: strictly narrower than that room;
-   Classic also prints it at exactly that width — a tie nobody will see).
+9. Divider letter `{letter}`, EB Garamond Bold at 36 pt on every template (like the rows and the
+   symbol; it was `min(0.5 × label height, 40)`, so copies didn't match), overflow
+   `shrink` down to 18 pt, centred (so letters line up down a sheet) in a box that ends a gap before the set symbol, as tall as the symbol's
+   and level with it. The box is 36.8 pt wide (the widest letter, W, is 36.7 pt) but starts no
+   further left than a gap after the text start, which is past the mana symbol wherever one can
+   print on set labels, so one block serves both. Where that leaves less than 18.5 pt (a W at 18 pt), there is none.
 
 Lines 1–6 flow around blocks 8–9 (`avoid`), which reproduces today's shifts. Blocks whose tokens
 are all empty don't print, so the sets/Types-tab variants need no conditions.

@@ -35,7 +35,7 @@ export function ListToolbar({
       {selectAll && (
         <button
           onClick={selectAll.onClick}
-          className={`h-9 px-3 py-0 flex items-center border border-mtg-border rounded hover:bg-mtg-hover-bg transition-colors text-sm focus-visible:ring-2 focus-visible:ring-mtg-accent ${selectAll.hidden ? 'invisible' : ''}`}
+          className={`btn ${selectAll.hidden ? 'invisible' : ''}`}
         >
           {selectAll.allSelected ? 'Deselect All' : 'Select All'}
         </button>

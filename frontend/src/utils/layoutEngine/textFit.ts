@@ -170,6 +170,14 @@ function sizesDown(start: number, stop: number): number[] {
   return sizes
 }
 
+/**
+ * The largest size from `size` down whose ink (`ink` per point) is no taller than `room`;
+ * null when even `minSize` is too tall.
+ */
+export function fitHeight(size: number, minSize: number, ink: number, room: number): number | null {
+  return sizesDown(size, minSize).find(current => current * ink <= room + EPS) ?? null
+}
+
 function lineHeightOf(font: FontId, size: number): number {
   const metrics = fontMetrics(font)
   return (metrics.ascent - metrics.descent) * size

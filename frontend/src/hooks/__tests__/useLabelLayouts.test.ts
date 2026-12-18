@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { useLabelLayouts } from '../useLabelLayouts'
+import { STORAGE_ERROR, useLabelLayouts } from '../useLabelLayouts'
 
 const KEY = 'mtg-label-label-layouts'
 const json = (id = 'mine', name = 'Mine') =>
@@ -60,7 +60,9 @@ describe('useLabelLayouts', () => {
       result.current.importLayout(json())
     })
     const id = result.current.selectedId
-    act(() => result.current.deleteLayout(id))
+    act(() => {
+      result.current.deleteLayout(id)
+    })
     expect(result.current.selectedId).toBe('classic')
     expect(result.current.layouts).toEqual([])
   })
@@ -93,8 +95,12 @@ describe('useLabelLayouts', () => {
   it('saves a new layout and replaces one with the same id', () => {
     const { result } = renderHook(() => useLabelLayouts())
     const layout = JSON.parse(json('x', 'First'))
-    act(() => result.current.saveLayout({ ...layout, gap: 5, blocks: layout.blocks }))
-    act(() => result.current.saveLayout({ ...result.current.layouts[0], name: 'Renamed' }))
+    act(() => {
+      result.current.saveLayout({ ...layout, gap: 5, blocks: layout.blocks })
+    })
+    act(() => {
+      result.current.saveLayout({ ...result.current.layouts[0], name: 'Renamed' })
+    })
     expect(result.current.layouts.map(l => l.name)).toEqual(['Renamed'])
   })
 
@@ -112,8 +118,70 @@ describe('useLabelLayouts', () => {
 
   it('refuses to save a layout under the id classic', () => {
     const { result } = renderHook(() => useLabelLayouts())
-    act(() => result.current.saveLayout(JSON.parse(json('classic', 'Fake'))))
+    let saved = true
+    act(() => {
+      saved = result.current.saveLayout(JSON.parse(json('classic', 'Fake')))
+    })
+    expect(saved).toBe(false)
     expect(result.current.layouts).toEqual([])
     expect(result.current.selectedId).toBe('classic')
+  })
+})
+
+describe('when storage refuses writes', () => {
+  const refuse = () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+  }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('reports a failed import and keeps the state', () => {
+    const { result } = renderHook(() => useLabelLayouts())
+    refuse()
+    let outcome!: ReturnType<typeof result.current.importLayout>
+    act(() => {
+      outcome = result.current.importLayout(json())
+    })
+    expect(outcome).toEqual({ ok: false, error: STORAGE_ERROR })
+    expect(result.current.layouts).toEqual([])
+  })
+
+  it('reports a failed save, delete and select', () => {
+    const { result } = renderHook(() => useLabelLayouts())
+    act(() => {
+      result.current.importLayout(json())
+    })
+    const saved = result.current.layouts[0]
+    refuse()
+    let outcomes: boolean[] = []
+    act(() => {
+      outcomes = [
+        result.current.saveLayout({ ...saved, name: 'Renamed' }),
+        result.current.deleteLayout(saved.id),
+        result.current.select('classic'),
+      ]
+    })
+    expect(outcomes).toEqual([false, false, false])
+    expect(result.current.layouts).toEqual([saved])
+    expect(result.current.selectedId).toBe(saved.id)
+  })
+
+  it('reports successful changes', () => {
+    const { result } = renderHook(() => useLabelLayouts())
+    act(() => {
+      result.current.importLayout(json())
+    })
+    const saved = result.current.layouts[0]
+    let outcomes: boolean[] = []
+    act(() => {
+      outcomes = [result.current.saveLayout({ ...saved, name: 'Renamed' })]
+    })
+    act(() => {
+      outcomes.push(result.current.select('classic'), result.current.deleteLayout(saved.id))
+    })
+    expect(outcomes).toEqual([true, true, true])
   })
 })

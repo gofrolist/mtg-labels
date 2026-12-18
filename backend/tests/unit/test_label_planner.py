@@ -3,9 +3,9 @@ from typing import Any
 import pytest
 from reportlab.pdfbase import pdfmetrics
 
-from src.label_layouts.fonts import font_metrics, string_width
+from src.label_layouts.fonts import FONTS, capitals_tail, font_metrics, string_width
 from src.label_layouts.model import LabelLayout
-from src.label_layouts.planner import IconOp, TextOp, plan_label
+from src.label_layouts.planner import IconOp, Rect, TextOp, plan_label, resolve_box
 
 pytestmark = pytest.mark.unit
 FONT = "SourceSansProRegular"
@@ -41,11 +41,35 @@ def _icon(id="i", **overrides) -> dict:
     }
 
 
-def _plan(*blocks, values=None, icons=None, gap=5) -> list[Any]:
-    layout = LabelLayout.model_validate(
-        {"version": 1, "id": "l", "name": "n", "gap": gap, "blocks": list(blocks)}
+def _layout(*blocks: dict, gap: float = 5) -> LabelLayout:
+    """A layout drawn on the W × H label; blocks give their geometry as fractions of it."""
+    scaled = [
+        {
+            **block,
+            "x": block["x"] * W,
+            "y": block["y"] * H,
+            "w": block["w"] * W,
+            "h": block["h"] * H,
+        }
+        for block in blocks
+    ]
+    return LabelLayout.model_validate(
+        {
+            "version": 2,
+            "id": "l",
+            "name": "n",
+            "width": W,
+            "height": H,
+            "marginX": 8,
+            "marginY": 6,
+            "gap": gap,
+            "blocks": scaled,
+        }
     )
-    return plan_label(layout, W, H, values or {"code": "DSK"}, icons or {})
+
+
+def _plan(*blocks, values=None, icons=None, gap=5) -> list[Any]:
+    return plan_label(_layout(*blocks, gap=gap), W, H, values or {"code": "DSK"}, icons or {})
 
 
 def test_text_top_left():
@@ -194,9 +218,7 @@ def test_resolved_text_is_cut_to_200_characters():
     assert op.text.endswith("...")
     assert len(op.text) < 200
     [wide] = plan_label(
-        LabelLayout.model_validate(
-            {"version": 1, "id": "l", "name": "n", "blocks": [_text(text="{name}" * 30)]}
-        ),
+        _layout(_text(text="{name}" * 30, pinX="stretch")),
         100_000,
         100,
         {"name": "abcdefghij"},
@@ -223,19 +245,12 @@ def _worst_layout(overflow: str) -> LabelLayout:
         )
         for index in range(40)
     ]
-    return LabelLayout.model_validate({"version": 1, "id": "l", "name": "n", "blocks": blocks})
+    return _layout(*blocks)
 
 
 def test_resolved_text_is_cut_again_after_upper_casing():
     # "ß" upper-cases to "SS": 150 characters become 300, cut to 200.
-    layout = LabelLayout.model_validate(
-        {
-            "version": 1,
-            "id": "l",
-            "name": "n",
-            "blocks": [_text(text="{name}", uppercase=True)],
-        }
-    )
+    layout = _layout(_text(text="{name}", uppercase=True, pinX="stretch"))
     [op] = plan_label(layout, 100_000, 100, {"name": "ß" * 150}, {})
     assert isinstance(op, TextOp) and op.text == "S" * 200
 
@@ -265,3 +280,98 @@ def test_fitting_measures_each_character_a_bounded_number_of_times(overflow):
     resolved = 40 * 6 * 200  # every candidate, cut to 200 characters
     # Each candidate is measured about once, plus a dot and a space per block.
     assert measured <= 2 * resolved
+
+
+@pytest.mark.parametrize(
+    "pin_x, pin_y, box",
+    [
+        # Drawn at x 20-60, y 10-30 on 200 x 100; planned on 260 x 80 (60 wider, 20 shorter).
+        ("left", "top", (20, 10, 40, 20)),
+        ("right", "bottom", (80, -10, 40, 20)),
+        ("center", "middle", (50, 0, 40, 20)),
+        ("stretch", "stretch", (20, 10, 100, 0)),
+    ],
+)
+def test_pins_place_a_block_on_a_label_of_another_size(pin_x, pin_y, box):
+    layout = _layout(_icon(x=0.1, y=0.1, w=0.2, h=0.2, pinX=pin_x, pinY=pin_y))
+    x, y, w, h = box
+    expected = resolve_box(layout.blocks[0], layout, 260, 80)
+    if h <= 0:
+        assert expected is None  # stretched to nothing
+        return
+    # The box is cut to the label: bottom-pinned, it now starts 10 pt above it.
+    top, bottom = max(y, 0), min(y + h, 80)
+    assert expected == Rect(x, top, w, bottom - top)
+
+
+def test_a_block_pinned_off_the_label_does_not_print():
+    layout = _layout(_icon(x=0.8, y=0, w=0.2, h=0.25, pinX="left"))
+    assert plan_label(layout, 100, H, {}, {"mana_symbol": (10, 10)}) == []
+    [op] = plan_label(layout, W, H, {}, {"mana_symbol": (10, 10)})
+    assert isinstance(op, IconOp)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"y": 0, "h": 0.6, "valign": "bottom"},
+        {"y": 0, "h": 0.6, "valign": "middle"},
+        {"y": 0.4, "h": 0.6, "valign": "top", "pinY": "bottom"},
+    ],
+)
+def test_cutting_a_box_to_the_label_does_not_move_its_text(overrides):
+    layout = _layout(_text(**overrides))
+    [full] = plan_label(layout, W, H, {"code": "DSK"}, {})
+    [cut] = plan_label(layout, W, 50, {"code": "DSK"}, {})
+    assert isinstance(full, TextOp) and isinstance(cut, TextOp)
+    moved = 50 - H if overrides.get("pinY") == "bottom" else 0
+    assert cut.baseline == pytest.approx(full.baseline + moved)
+
+
+def test_text_sized_to_its_box_is_aligned_in_the_cut_box():
+    layout = _layout(_text(y=0, h=1, valign="middle", overflow="fit", size=72, minSize=4))
+    [op] = plan_label(layout, W, 30, {"code": "DSK"}, {})
+    assert isinstance(op, TextOp)
+    metrics = font_metrics(FONT)
+    middle = op.baseline - (metrics.ascent + metrics.descent) * op.size / 2
+    assert middle == pytest.approx(15)
+
+
+@pytest.mark.parametrize(
+    ("pin_x", "pin_y", "box"),
+    [
+        # Drawn at x 20-60, y 10-30 with margins 8 and 6; planned with margins 11 and 10.
+        ("left", "top", (23, 14, 40, 20)),
+        ("right", "bottom", (17, 10, 40, 20)),  # the y margin is only above the content
+        ("center", "middle", (20, 10, 40, 20)),
+        ("stretch", "stretch", (23, 14, 34, 16)),
+    ],
+)
+def test_blocks_follow_the_templates_margins(pin_x, pin_y, box):
+    layout = _layout(_icon(x=0.1, y=0.1, w=0.2, h=0.2, pinX=pin_x, pinY=pin_y))
+    resolved = resolve_box(layout.blocks[0], layout, W, H, (11, 10))
+    assert resolved is not None
+    assert (resolved.x, resolved.y, resolved.w, resolved.h) == pytest.approx(box)
+
+
+@pytest.mark.parametrize("font", list(FONTS))
+@pytest.mark.parametrize("letter", "JQ")
+def test_shrink_keeps_a_capitals_tail_on_the_label(font: str, letter: str):
+    metrics = font_metrics(font)
+    tail = capitals_tail(letter, font)
+    size = 36.0
+    # Its baseline is 1 pt above the bottom edge, so a tail hangs past it.
+    top = H - 1 - metrics.ascent * size
+    box = {"y": top / H, "h": (H - top) / H, "text": "{letter}", "font": font, "size": size}
+    layout = _layout(_text(overflow="shrink", minSize=4, **box))
+    [op] = plan_label(layout, W, H, {"letter": letter}, {})
+    assert isinstance(op, TextOp)
+    assert op.baseline + tail * op.size <= H + 1e-6
+    assert op.baseline - metrics.cap_height * op.size >= top - 1e-6
+    if tail == 0:
+        assert (op.size, op.baseline) == (size, pytest.approx(H - 1))
+    # Other overflow modes, and letters without a tail, keep their size and place.
+    for overflow, other in (("hide", letter), ("shrink", "A")):
+        [op] = plan_label(_layout(_text(overflow=overflow, **box)), W, H, {"letter": other}, {})
+        assert isinstance(op, TextOp)
+        assert (op.size, op.baseline) == (size, pytest.approx(H - 1))

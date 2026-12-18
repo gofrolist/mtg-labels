@@ -1,50 +1,66 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CLASSIC_ID, type LabelGeometry, type LabelItem } from '../../types/labelLayout'
-import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
+import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
-import { labelFields } from '../../utils/layoutEngine/fields'
-import { MAX_LAYOUT_JSON_LENGTH } from '../../utils/layoutValidation'
-import { iconFromUri, type LabelIcons } from '../../utils/labelIcons'
+import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
+import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
-import { inputClasses } from '../TemplateCustomizer/NumField'
+import type { TemplateMeasurementUnit } from '../../types'
+import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 
-/** The label previewed when no set is selected: a long name shows the fitting rules. */
+// The editor (and its drag libraries) loads only when it is opened.
+const LabelLayoutEditor = lazy(() =>
+  import('../LabelLayoutEditor/LabelLayoutEditor').then(m => ({ default: m.LabelLayoutEditor }))
+)
+
+/** The label previewed when the app has no sets yet: a long name shows the fitting rules. */
 // eslint-disable-next-line react-refresh/only-export-components -- a constant tied to this picker
-export const DEFAULT_LAYOUT_SAMPLE: LabelItem = {
-  name: 'Duskmourn: House of Horror',
-  code: 'dsk',
-  released_at: '2024-09-27',
-  set_type: 'expansion',
+export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
+  item: {
+    name: 'Duskmourn: House of Horror',
+    code: 'dsk',
+    released_at: '2024-09-27',
+    set_type: 'expansion',
+  },
 }
 
-const PREVIEW_WIDTH_PX = 280
-// The largest file read: a valid layout is at most 64,000 characters, up to 4 bytes each in UTF-8.
-const MAX_IMPORT_BYTES = 4 * MAX_LAYOUT_JSON_LENGTH
-const buttonClasses =
-  'h-9 px-3 py-0 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
+/** What every label is scaled to fit: as tall as the two rows of controls beside it. A wide
+ * label also shrinks to its column. */
+const PREVIEW_WIDTH_PX = 320
+const PREVIEW_HEIGHT_PX = 84
 
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
   geometry: LabelGeometry
-  sample: LabelItem
-  sampleIconUri?: string
+  /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
+  samples: LayoutSample[]
+  /** The template the editor's PDF preview prints on. */
+  pdfTemplate: PdfTemplate
+  /** The unit the editor shows positions in. */
+  unit: TemplateMeasurementUnit
 }
 
 /**
- * Pick the layout labels print with (Classic or a saved one), import and export
- * layouts as JSON, and preview a sample label with the current template.
+ * Pick the layout labels print with (Classic or a saved one), open it in the editor,
+ * import and export layouts as JSON, and preview a sample label with the current template.
  */
 export function LabelLayoutPicker({
   api,
   geometry,
-  sample,
-  sampleIconUri,
+  samples,
+  pdfTemplate,
+  unit,
 }: LabelLayoutPickerProps) {
   const selectId = useId()
-  const [importError, setImportError] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const confirmRef = useRef<HTMLButtonElement>(null)
+  const deleteRef = useRef<HTMLButtonElement>(null)
+  const selectRef = useRef<HTMLSelectElement>(null)
+  // Where focus goes after the confirmation closes (its buttons disappear).
+  const [focusAfter, setFocusAfter] = useState<'delete' | 'select' | null>(null)
 
   const { label_width, label_height, label_margin_x, label_margin_y } = geometry
   const validGeometry =
@@ -60,43 +76,38 @@ export function LabelLayoutPicker({
     [validGeometry, label_width, label_height, label_margin_x, label_margin_y]
   )
   const layout = api.selectedLayout ?? classic
-  // Only the layout the confirmation was asked for; a changed selection cancels it.
+  // A selection changed elsewhere (another tab, the editor) cancels the confirmation:
+  // it must not come back when that layout is selected again.
+  if (confirmingDeleteId !== null && confirmingDeleteId !== api.selectedId) {
+    setConfirmingDeleteId(null)
+  }
   const confirmId = confirmingDeleteId === api.selectedId ? confirmingDeleteId : null
   useEffect(() => {
     if (confirmId) confirmRef.current?.focus()
   }, [confirmId])
-  const values = useMemo(() => labelFields(sample, 'sets'), [sample])
-  const icons = useMemo<LabelIcons>(
-    () => (sampleIconUri ? { set_symbol: iconFromUri(sampleIconUri) } : {}),
-    [sampleIconUri]
-  )
+  useEffect(() => {
+    if (focusAfter === 'delete') deleteRef.current?.focus()
+    if (focusAfter === 'select') selectRef.current?.focus()
+  }, [focusAfter])
+  const sample = samples[0] ?? DEFAULT_LAYOUT_SAMPLE
+  const { values, icons } = useMemo(() => sampleLabel(sample, 'set'), [sample])
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return
-    const refuse = (reason: string) => setImportError(`Can't import ${file.name}: ${reason}`)
-    if (file.size > MAX_IMPORT_BYTES) return refuse('Layout is too large')
-    let raw: string
-    try {
-      raw = await file.text()
-    } catch {
-      return refuse('the file could not be read')
-    }
-    const result = api.importLayout(raw)
-    if (result.ok) setImportError(null)
-    else refuse(result.error)
+    const read = await readLayoutFile(file)
+    const result = read.ok ? api.importLayout(read.text) : read
+    setError(result.ok ? null : `Can't import ${file.name}: ${result.error}`)
   }
 
-  const handleExport = () => {
-    if (!layout) return
-    const blob = new Blob([JSON.stringify(layout, null, 2) + '\n'], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${layout.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'layout'}.json`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  const handleDelete = (id: string, name: string) => {
+    setConfirmingDeleteId(null)
+    if (api.deleteLayout(id)) {
+      setError(null)
+      setFocusAfter('select')
+    } else {
+      setError(`Can't delete ${name}: ${STORAGE_ERROR}`)
+      setFocusAfter('delete')
+    }
   }
 
   return (
@@ -109,97 +120,144 @@ export function LabelLayoutPicker({
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          id={selectId}
-          aria-label="Label layout"
-          value={api.selectedId}
-          onChange={e => {
-            setConfirmingDeleteId(null)
-            api.select(e.target.value)
-          }}
-          className={inputClasses + ' flex-1 min-w-[160px]'}
-        >
-          <option value={CLASSIC_ID}>Classic</option>
-          {api.layouts.map(l => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-        <label className={buttonClasses + ' flex items-center cursor-pointer'}>
-          Import…
-          <input
-            type="file"
-            accept=".json,application/json"
-            aria-label="Import layout file"
-            className="sr-only"
-            onChange={e => {
-              void handleImport(e.target.files?.[0])
-              e.target.value = ''
-            }}
-          />
-        </label>
-        <button type="button" onClick={handleExport} disabled={!layout} className={buttonClasses}>
-          Export
-        </button>
-        {api.selectedLayout &&
-          (confirmId ? (
-            <>
-              <button
-                ref={confirmRef}
-                type="button"
-                onClick={() => {
-                  api.deleteLayout(confirmId)
+      <div className="@container">
+        <div className="grid gap-3 @min-[416px]:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex gap-2">
+              <select
+                id={selectId}
+                ref={selectRef}
+                aria-label="Label layout"
+                value={api.selectedId}
+                onChange={e => {
                   setConfirmingDeleteId(null)
+                  setFocusAfter(null)
+                  setError(
+                    api.select(e.target.value) ? null : `Can't switch layout: ${STORAGE_ERROR}`
+                  )
                 }}
-                className={buttonClasses + ' text-red-500'}
+                className="field min-w-0 flex-1"
               >
-                Confirm delete
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingDeleteId(null)}
-                className={buttonClasses}
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmingDeleteId(api.selectedId)}
-              className={buttonClasses}
-            >
-              Delete
-            </button>
-          ))}
+                <option value={CLASSIC_ID}>Classic</option>
+                {api.layouts.map(l => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+              {api.selectedLayout && !confirmId && (
+                <button
+                  ref={deleteRef}
+                  type="button"
+                  onClick={() => {
+                    setFocusAfter(null)
+                    setConfirmingDeleteId(api.selectedId)
+                  }}
+                  className="btn btn-danger shrink-0"
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+            <div className="flex gap-1.5">
+              {confirmId ? (
+                <>
+                  <button
+                    ref={confirmRef}
+                    type="button"
+                    onClick={() =>
+                      api.selectedLayout && handleDelete(confirmId, api.selectedLayout.name)
+                    }
+                    className="btn btn-danger-solid flex-auto px-2"
+                  >
+                    Confirm delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmingDeleteId(null)
+                      setFocusAfter('delete')
+                    }}
+                    className="btn flex-auto px-2"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label className="btn flex-auto px-2">
+                    Import…
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      aria-label="Import layout file"
+                      className="sr-only"
+                      onChange={e => {
+                        void handleImport(e.target.files?.[0])
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => layout && downloadLayout(layout)}
+                    disabled={!layout}
+                    className="btn flex-auto px-2"
+                  >
+                    Export
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmingDeleteId(null)
+                      setEditing(true)
+                    }}
+                    disabled={!validGeometry}
+                    className="btn flex-auto px-2"
+                  >
+                    Edit…
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="min-w-0" style={{ height: PREVIEW_HEIGHT_PX }}>
+            {layout && validGeometry ? (
+              <div title="A sample label with this template. The PDF can differ slightly in letter spacing.">
+                <LabelRender
+                  layout={layout}
+                  width={label_width}
+                  margins={[label_margin_x, label_margin_y]}
+                  height={label_height}
+                  values={values}
+                  icons={icons}
+                  scale={Math.min(PREVIEW_WIDTH_PX / label_width, PREVIEW_HEIGHT_PX / label_height)}
+                  className="h-auto max-w-full bg-white border border-dashed border-gray-300"
+                />
+              </div>
+            ) : (
+              <p className="hint">Fix the label size to see a preview.</p>
+            )}
+          </div>
+        </div>
       </div>
-      {importError && (
-        <p role="alert" className="mt-2 text-xs text-red-500">
-          {importError}
+      {error && (
+        <p role="alert" className="hint hint-danger mt-2">
+          {error}
         </p>
       )}
-      {layout && validGeometry ? (
-        <>
-          <div className="mt-3 flex justify-center">
-            <LabelRender
-              layout={layout}
-              width={label_width}
-              height={label_height}
-              values={values}
-              icons={icons}
-              scale={PREVIEW_WIDTH_PX / label_width}
-              className="bg-white border border-dashed border-gray-300"
-            />
-          </div>
-          <p className="mt-2 text-xs text-mtg-text-muted">
-            A sample label with this template. The PDF can differ slightly in letter spacing.
-          </p>
-        </>
-      ) : (
-        <p className="mt-3 text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
-      )}
+      <Suspense fallback={null}>
+        {editing && (
+          <LabelLayoutEditor
+            api={api}
+            geometry={geometry}
+            samples={samples.length > 0 ? samples : [DEFAULT_LAYOUT_SAMPLE]}
+            pdfTemplate={pdfTemplate}
+            unit={unit}
+            onClose={() => setEditing(false)}
+          />
+        )}
+      </Suspense>
     </SettingsCard>
   )
 }

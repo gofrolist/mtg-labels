@@ -1,8 +1,11 @@
-"""Classic layout prints what the hard-coded renderer printed.
+"""Classic layout prints what was recorded: every template, every label kind.
 
-``legacy-golden.json`` was recorded from the renderer before label layouts
-existed (regenerate only on purpose: ``GOLDEN_REGENERATE=1 uv run pytest
-tests/unit/test_classic_golden.py``). Every template, every label kind.
+``legacy-golden.json`` was first recorded from the hard-coded renderer before
+label layouts existed, and re-recorded when Classic's look changed on purpose
+(symbols spanning both text lines, the divider letter against the set symbol
+and 36 pt on every label).
+Regenerate only on purpose, for a change to how Classic should print:
+``GOLDEN_REGENERATE=1 uv run pytest tests/unit/test_classic_golden.py``.
 """
 
 import json

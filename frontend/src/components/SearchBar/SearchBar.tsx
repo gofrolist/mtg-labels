@@ -1,4 +1,4 @@
-import { XIcon } from '../icons'
+import { StrokeIcon, XIcon } from '../icons'
 
 interface SearchBarProps {
   value: string
@@ -27,11 +27,7 @@ export function SearchBar({
         spellCheck={false}
         value={value}
         onChange={e => onChange(e.target.value)}
-        className={`w-full h-9 pl-3 pr-9 rounded text-sm focus:outline-none focus:ring-2 ${
-          isNav
-            ? 'border border-white/20 bg-white/10 text-white placeholder-gray-400 focus:ring-white/50'
-            : 'border border-mtg-border bg-mtg-input-bg text-mtg-text placeholder-mtg-text-muted focus:ring-mtg-accent'
-        }`}
+        className={`field w-full pr-9 ${isNav ? 'field-nav' : ''}`}
         aria-label="Search sets"
       />
 
@@ -41,7 +37,7 @@ export function SearchBar({
           onClick={onClear}
           className={`absolute right-1.5 flex items-center justify-center w-6 h-6 rounded transition-colors ${
             isNav
-              ? 'text-gray-400 hover:text-white'
+              ? 'text-white/60 hover:text-white'
               : 'text-mtg-text-muted hover:text-mtg-text hover:bg-mtg-hover-bg'
           }`}
           aria-label="Clear search"
@@ -50,23 +46,13 @@ export function SearchBar({
         </button>
       ) : (
         <span
-          className={`absolute right-2.5 pointer-events-none ${isNav ? 'text-gray-400' : 'text-mtg-text-muted'}`}
+          className={`absolute right-2.5 pointer-events-none ${isNav ? 'text-white/60' : 'text-mtg-text-muted'}`}
           aria-hidden="true"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <StrokeIcon>
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
-          </svg>
+          </StrokeIcon>
         </span>
       )}
     </div>

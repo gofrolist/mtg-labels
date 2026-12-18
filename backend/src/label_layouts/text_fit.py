@@ -160,6 +160,17 @@ def _sizes_down(start: float, stop: float) -> list[float]:
     return sizes
 
 
+def fit_height(size: float, min_size: float, ink: float, room: float) -> float | None:
+    """The largest size from ``size`` down whose ink (``ink`` per point) is no taller than ``room``.
+
+    None when even ``min_size`` is too tall.
+    """
+    for current in _sizes_down(size, min_size):
+        if current * ink <= room + _EPS:
+            return current
+    return None
+
+
 def _line_height(font: str, size: float) -> float:
     metrics = font_metrics(font)
     return (metrics.ascent - metrics.descent) * size
