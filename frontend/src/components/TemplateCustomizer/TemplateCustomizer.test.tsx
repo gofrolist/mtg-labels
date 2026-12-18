@@ -101,7 +101,8 @@ describe('TemplateCustomizer', () => {
   })
 
   describe('with a saved layout selected', () => {
-    // A one-line layout: the name's 11 pt line fills its box on a 0.6 in label.
+    // A one-line layout: the name's 11 pt line fills its box on a 0.6 in label, and still fits
+    // (within 2%) down to 0.59 in.
     const garamond = fontMetrics('EBGaramondBold')
     const line = (garamond.ascent - garamond.descent) * 11
     const saved = layoutOf(
@@ -150,14 +151,14 @@ describe('TemplateCustomizer', () => {
 
     it('shows the height at which its text stops fitting its boxes', () => {
       renderWithLayout(0.6)
-      expect(screen.getByText('Minimum height for this layout: 0.6 in')).toBeInTheDocument()
+      expect(screen.getByText('Minimum height for this layout: 0.59 in')).toBeInTheDocument()
     })
 
     it('names the blocks whose text is taller than their box below it', () => {
       renderWithLayout(0.5)
       expect(
         screen.getByText(
-          /Minimum height for this layout: 0\.6 in\. Text is taller than its box in \{short_name\}/
+          /Minimum height for this layout: 0\.59 in\. Text is taller than its box in \{short_name\}/
         )
       ).toBeInTheDocument()
     })
