@@ -23,7 +23,7 @@ import {
 import type { BlockPatch, EditorAction } from './editorState'
 import { FIELD_LABELS } from './fieldCatalog'
 import type { InsertTarget } from './FieldPalette'
-import { clampFrame, frameOf, type Frame } from './geometry'
+import { MIN_SIDE, clampFrame, frameOf, type Frame } from './geometry'
 import { TextProperties } from './TextProperties'
 
 const ALIGN_LABELS = { left: 'Left', center: 'Center', right: 'Right' } as const
@@ -51,6 +51,28 @@ interface BlockPropertiesProps {
   insertRef: RefObject<InsertTarget>
 }
 
+/** Duplicate and delete the selection. */
+export function BlockActions({ dispatch }: { dispatch: Dispatch<EditorAction> }) {
+  return (
+    <div className="flex gap-1">
+      <button
+        type="button"
+        className={editorButtonClass}
+        onClick={() => dispatch({ type: 'duplicate' })}
+      >
+        Duplicate
+      </button>
+      <button
+        type="button"
+        className={editorButtonClass}
+        onClick={() => dispatch({ type: 'remove' })}
+      >
+        Delete
+      </button>
+    </div>
+  )
+}
+
 export function BlockProperties({
   block,
   index,
@@ -74,6 +96,27 @@ export function BlockProperties({
   const side = (key: keyof Frame) => (key === 'x' || key === 'w' ? labelWidth : labelHeight)
   const shown = (key: keyof Frame) =>
     Math.round(fromPoints(block[key] * side(key), unit) * places) / places
+  // What a field accepts, rounded inward at the display precision so a value at a bound
+  // survives clampFrame unchanged (and never overwrites what the user is typing).
+  const inUnit = (fraction: number, key: keyof Frame) =>
+    fromPoints(fraction * side(key), unit) * places
+  const roundUp = (fraction: number, key: keyof Frame) =>
+    Math.ceil(inUnit(fraction, key) - 1e-9) / places
+  const roundDown = (fraction: number, key: keyof Frame) =>
+    Math.floor(inUnit(fraction, key) + 1e-9) / places
+  const bounds = (key: keyof Frame) => {
+    const f = frameOf(block)
+    switch (key) {
+      case 'x':
+        return { min: 0, max: roundDown(1 - f.w, key) }
+      case 'y':
+        return { min: 0, max: roundDown(1 - f.h, key) }
+      case 'w':
+        return { min: roundUp(MIN_SIDE, key), max: roundDown(1 - f.x, key) }
+      case 'h':
+        return { min: roundUp(MIN_SIDE, key), max: roundDown(1 - f.y, key) }
+    }
+  }
   const setFrame = (key: keyof Frame, value: number) =>
     patch(clampFrame({ ...frameOf(block), [key]: toPoints(value, unit) / side(key) }), key)
 
@@ -85,22 +128,7 @@ export function BlockProperties({
         <h3 className="text-sm font-medium text-mtg-text">
           {block.type === 'text' ? 'Text block' : 'Icon block'}
         </h3>
-        <div className="flex gap-1">
-          <button
-            type="button"
-            className={editorButtonClass}
-            onClick={() => dispatch({ type: 'duplicate' })}
-          >
-            Duplicate
-          </button>
-          <button
-            type="button"
-            className={editorButtonClass}
-            onClick={() => dispatch({ type: 'remove' })}
-          >
-            Delete
-          </button>
-        </div>
+        <BlockActions dispatch={dispatch} />
       </div>
 
       {block.type === 'text' ? (
@@ -133,7 +161,8 @@ export function BlockProperties({
             key={key}
             label={`${key.toUpperCase()} (${unit})`}
             value={shown(key)}
-            min={0}
+            {...bounds(key)}
+            disabled={block.locked}
             step={unit === 'in' ? 0.01 : 0.5}
             onChange={value => setFrame(key, value)}
           />

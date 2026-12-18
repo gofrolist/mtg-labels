@@ -2,7 +2,7 @@ import type { Dispatch, RefObject } from 'react'
 import type { TemplateMeasurementUnit } from '../../types'
 import type { LabelLayout } from '../../types/labelLayout'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
-import { BlockProperties } from './BlockProperties'
+import { BlockActions, BlockProperties } from './BlockProperties'
 import { NumberField, editorButtonClass } from './controls'
 import type { EditorAction } from './editorState'
 import type { InsertTarget } from './FieldPalette'
@@ -91,22 +91,7 @@ export function PropertiesPanel({
             Distribute vertically
           </button>
         </div>
-        <div className="flex gap-1">
-          <button
-            type="button"
-            className={editorButtonClass}
-            onClick={() => dispatch({ type: 'duplicate' })}
-          >
-            Duplicate
-          </button>
-          <button
-            type="button"
-            className={editorButtonClass}
-            onClick={() => dispatch({ type: 'remove' })}
-          >
-            Delete
-          </button>
-        </div>
+        <BlockActions dispatch={dispatch} />
       </div>
     )
   }

@@ -99,9 +99,12 @@ const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringi
 /** The block with the patch's properties it has; the same block when none changes. */
 function patchBlock(block: Block, patch: BlockPatch): Block {
   const current = block as unknown as Record<string, unknown>
+  // A locked block keeps its frame unless the same patch unlocks it.
+  const frozen = block.locked && (patch as { locked?: boolean }).locked !== false
   let next: Record<string, unknown> | null = null
   for (const [key, value] of Object.entries(patch)) {
     if (key === 'id' || key === 'type' || value === undefined) continue
+    if (frozen && (key === 'x' || key === 'y' || key === 'w' || key === 'h')) continue
     if (!Object.prototype.hasOwnProperty.call(current, key)) continue
     if (sameValue(current[key], value)) continue
     next = { ...(next ?? current), [key]: value }

@@ -93,9 +93,18 @@ interface NumberFieldProps {
   min?: number
   max?: number
   step?: number
+  disabled?: boolean
 }
 
-export function NumberField({ label, value, onChange, min, max, step = 0.5 }: NumberFieldProps) {
+export function NumberField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 0.5,
+  disabled,
+}: NumberFieldProps) {
   const id = useId()
   return (
     <div className="flex flex-col gap-1">
@@ -108,6 +117,7 @@ export function NumberField({ label, value, onChange, min, max, step = 0.5 }: Nu
         min={min}
         max={max}
         step={step}
+        disabled={disabled}
         onValueChange={onChange}
         className={inputClasses}
       />

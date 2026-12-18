@@ -95,4 +95,37 @@ describe('PropertiesPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Align left edges' }))
     expect(find('b').x).toBe(0.1)
   })
+
+  it('keeps what is typed into a size field instead of clamping each keystroke', () => {
+    render(<Harness selection={['a']} />)
+    const w = screen.getByLabelText('W (in)')
+    for (const typed of ['0', '0.0', '0.5']) {
+      fireEvent.change(w, { target: { value: typed } })
+      expect((w as HTMLInputElement).value).toBe(typed)
+    }
+    expect(find('a').w).toBeCloseTo(36 / 189, 4)
+  })
+
+  it('refuses an out-of-range position while typing and clamps on blur', () => {
+    render(<Harness selection={['b']} />)
+    const x = screen.getByLabelText('X (in)') as HTMLInputElement
+    const before = find('b').x
+    fireEvent.change(x, { target: { value: '2' } })
+    expect(x.value).toBe('2')
+    expect(find('b').x).toBe(before)
+    fireEvent.blur(x)
+    // (1 - 0.3) × 189 pt = 132.3 pt = 1.8375 in, rounded down to 1.837
+    expect(x.value).toBe('1.837')
+    expect(find('b').x).toBeLessThanOrEqual(0.7)
+    expect(find('b').x).toBeGreaterThan(0.69)
+  })
+
+  it('disables the position and size fields of a locked block', async () => {
+    render(<Harness selection={['a']} />)
+    for (const label of ['X (in)', 'Y (in)', 'W (in)', 'H (in)'])
+      expect(screen.getByLabelText(label)).toBeEnabled()
+    await userEvent.click(screen.getByLabelText('Lock position'))
+    for (const label of ['X (in)', 'Y (in)', 'W (in)', 'H (in)'])
+      expect(screen.getByLabelText(label)).toBeDisabled()
+  })
 })

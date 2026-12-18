@@ -147,6 +147,14 @@ describe('moving', () => {
     expect(moved.past).toEqual([])
   })
 
+  it('ignores frame patches on a locked block but lets it be unlocked', () => {
+    const locked = initEditorState(layoutOf([{ ...a, locked: true }]))
+    const same = run(locked, { type: 'patch', id: 'a', patch: { x: 0.5, w: 0.4 } })
+    expect(same).toBe(locked)
+    const unlocked = run(locked, { type: 'patch', id: 'a', patch: { locked: false } })
+    expect(block(unlocked, 'a').locked).toBe(false)
+  })
+
   it('nudges the selection, as one undo step while repeating', () => {
     const s = run(
       start(['a', 'b']),
