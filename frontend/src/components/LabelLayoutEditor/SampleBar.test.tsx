@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SampleBar } from './SampleBar'
-import { DEFAULT_LAYOUT_SAMPLE } from '../LabelLayoutPicker/LabelLayoutPicker'
+import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 
 function setup(overrides: Partial<ComponentProps<typeof SampleBar>> = {}) {
   const props: ComponentProps<typeof SampleBar> = {

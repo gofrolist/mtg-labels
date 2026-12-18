@@ -137,6 +137,21 @@ describe('PDFGenerator with an invalid custom template', () => {
     expect(generatePDF).not.toHaveBeenCalled()
   })
 
+  it('says why even after a failed request on the preset', async () => {
+    vi.mocked(generatePDF).mockRejectedValueOnce(new Error('Scryfall is down'))
+    const { rerender } = renderPDFGenerator()
+    fireEvent.click(pdfButton())
+    expect(await screen.findByText('Scryfall is down')).toBeInTheDocument()
+
+    rerender({
+      templateId: null,
+      useCustomTemplate: true,
+      customTemplate: { ...presetToCustom('avery5160', 'in'), columns: 0 },
+    })
+    expect(screen.getByText(/Custom template: Columns must be a whole number/)).toBeInTheDocument()
+    expect(screen.queryByText('Scryfall is down')).not.toBeInTheDocument()
+  })
+
   it('ignores an invalid custom template that is switched off', () => {
     renderPDFGenerator({
       useCustomTemplate: false,

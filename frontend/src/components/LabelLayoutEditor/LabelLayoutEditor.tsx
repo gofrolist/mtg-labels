@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import type { GeneratePDFOptions } from '../../api/client'
+import type { PrintJob } from '../../utils/printJob'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { useModalDialog } from '../../hooks/useModalDialog'
 import type { TemplateMeasurementUnit } from '../../types'
@@ -25,14 +26,14 @@ import { EditorToolbar } from './EditorToolbar'
 import { newBlock, type PaletteFieldId } from './fieldCatalog'
 import { FieldPalette, type InsertTarget } from './FieldPalette'
 import { newBlockId, type Point } from './geometry'
-import { PdfPreviewPanel } from './PdfPreviewPanel'
+import { PdfPreviewPanel, type PreviewScope, type PreviewViews } from './PdfPreviewPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 import { SampleBar } from './SampleBar'
 import { sampleLabel, sampleRequest, type SampleKind } from './samples'
 import { useEditorShortcuts } from './useEditorShortcuts'
 import { useFontsFailed } from './useFontsFailed'
 
-/** The template the PDF preview prints on: what PDFGenerator sends. */
+/** The template the PDF preview prints a sample label on: what the PDF button sends. */
 export type PdfTemplate = Pick<GeneratePDFOptions, 'template' | 'customTemplate'>
 
 export interface LabelLayoutEditorProps {
@@ -41,6 +42,8 @@ export interface LabelLayoutEditorProps {
   /** At least one. */
   samples: LayoutSample[]
   pdfTemplate: PdfTemplate
+  /** What the PDF button prints; with nothing selected, only the sample label is previewed. */
+  printJob?: PrintJob
   unit: TemplateMeasurementUnit
   onClose: () => void
 }
@@ -76,6 +79,7 @@ export function LabelLayoutEditor({
   geometry,
   samples,
   pdfTemplate,
+  printJob,
   unit,
   onClose,
 }: LabelLayoutEditorProps) {
@@ -102,7 +106,10 @@ export function LabelLayoutEditor({
   // The success/error notice, and the draft it was shown for (null until the render
   // after it was raised): it goes away once the draft differs.
   const [notice, setNotice] = useState<{ text: string; draft: LabelLayout | null } | null>(null)
-  const [previewRequest, setPreviewRequest] = useState<GeneratePDFOptions | null>(null)
+  // Built when the preview opens, so it doesn't change while it shows.
+  const [previewViews, setPreviewViews] = useState<PreviewViews | null>(null)
+  // Kept between previews: whoever is working on one label sees that label again.
+  const [previewScope, setPreviewScope] = useState<PreviewScope>('selection')
   const insertRef = useRef<InsertTarget>(null)
   const layoutSelectRef = useRef<HTMLSelectElement>(null)
   // The control that raised the pending question: focus goes back to it when it closes.
@@ -130,9 +137,11 @@ export function LabelLayoutEditor({
       : validation.ok
         ? null
         : validation.error
-  const previewBlocker = !request
-    ? 'Pick one of your sets as the sample to preview the PDF'
-    : saveBlocker
+  const selectionJob = printJob && printJob.labelCount > 0 ? printJob : null
+  const previewBlocker =
+    !request && !selectionJob
+      ? 'Pick one of your sets as the sample to preview the PDF'
+      : saveBlocker
 
   /** Run `action` now, or after the user agrees to drop unsaved changes. */
   const guard = (message: string, action: () => void) => {
@@ -159,7 +168,7 @@ export function LabelLayoutEditor({
   // Escape steps back one thing at a time.
   const requestClose = () => {
     if (pending) return closePending()
-    if (previewRequest) return setPreviewRequest(null)
+    if (previewViews) return setPreviewViews(null)
     if (selection.length > 0) return dispatch({ type: 'select', ids: [] })
     guard('Close the editor and discard unsaved changes?', onClose)
   }
@@ -171,7 +180,7 @@ export function LabelLayoutEditor({
     guard('Close the editor and discard unsaved changes?', onClose)
   }
   const { dialogRef, initialFocusRef } = useModalDialog<HTMLButtonElement>(requestClose)
-  const frozen = previewRequest !== null || pending !== null
+  const frozen = previewViews !== null || pending !== null
 
   // Duplicating at the block limit does nothing in the reducer: say why.
   const selectedCount = draft.blocks.filter(b => selection.includes(b.id)).length
@@ -207,7 +216,7 @@ export function LabelLayoutEditor({
     const next = sourceOf(id, saved)
     setSource(next)
     dispatch({ type: 'load', layout: next.layout })
-    setPreviewRequest(null)
+    setPreviewViews(null)
   }
 
   /** Select `id` for printing; the notice to show when that couldn't be stored. */
@@ -275,12 +284,15 @@ export function LabelLayoutEditor({
   }
 
   const preview = () => {
-    if (!request || !validation.ok) return
-    setPreviewRequest({
-      ...request,
-      ...pdfTemplate,
-      placeholders: 0,
-      labelLayout: validation.layout,
+    if (!validation.ok) return
+    const labelLayout = validation.layout
+    setPreviewViews({
+      selection: selectionJob && {
+        labelCount: selectionJob.labelCount,
+        request: { ...selectionJob.request, labelLayout },
+        problem: selectionJob.problem?.message ?? null,
+      },
+      sample: request && { ...request, ...pdfTemplate, placeholders: 0, labelLayout },
     })
   }
 
@@ -352,12 +364,17 @@ export function LabelLayoutEditor({
       </p>
 
       <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-auto p-3 lg:auto-rows-auto lg:grid-cols-[200px_minmax(0,1fr)_300px] xl:grid-cols-[240px_minmax(0,1fr)_320px]">
-        <div className="order-2 min-h-0 overflow-auto lg:order-1" inert={previewRequest !== null}>
+        <div className="order-2 min-h-0 overflow-auto lg:order-1" inert={previewViews !== null}>
           <FieldPalette onAdd={field => addField(field)} insertRef={insertRef} />
         </div>
         <div className="order-1 flex min-h-[320px] flex-col gap-2 lg:order-2">
-          {previewRequest ? (
-            <PdfPreviewPanel request={previewRequest} onClose={() => setPreviewRequest(null)} />
+          {previewViews ? (
+            <PdfPreviewPanel
+              views={previewViews}
+              scope={previewScope}
+              onScopeChange={setPreviewScope}
+              onClose={() => setPreviewViews(null)}
+            />
           ) : (
             <>
               <SampleBar
@@ -415,7 +432,7 @@ export function LabelLayoutEditor({
             </>
           )}
         </div>
-        <div className="order-3 min-h-0 overflow-auto" inert={previewRequest !== null}>
+        <div className="order-3 min-h-0 overflow-auto" inert={previewViews !== null}>
           <PropertiesPanel
             layout={draft}
             selection={selection}

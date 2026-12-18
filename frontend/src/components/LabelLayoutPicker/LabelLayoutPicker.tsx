@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
+import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
@@ -7,23 +8,13 @@ import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
 import type { TemplateMeasurementUnit } from '../../types'
+import type { PrintJob } from '../../utils/printJob'
 import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 
 // The editor (and its drag libraries) loads only when it is opened.
 const LabelLayoutEditor = lazy(() =>
   import('../LabelLayoutEditor/LabelLayoutEditor').then(m => ({ default: m.LabelLayoutEditor }))
 )
-
-/** The label previewed when the app has no sets yet: a long name shows the fitting rules. */
-// eslint-disable-next-line react-refresh/only-export-components -- a constant tied to this picker
-export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
-  item: {
-    name: 'Duskmourn: House of Horror',
-    code: 'dsk',
-    released_at: '2024-09-27',
-    set_type: 'expansion',
-  },
-}
 
 /** What every label is scaled to fit: as tall as the two rows of controls beside it. A wide
  * label also shrinks to its column. */
@@ -35,8 +26,10 @@ interface LabelLayoutPickerProps {
   geometry: LabelGeometry
   /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
   samples: LayoutSample[]
-  /** The template the editor's PDF preview prints on. */
+  /** The template the editor's PDF preview prints a sample label on. */
   pdfTemplate: PdfTemplate
+  /** What the PDF button prints, for the editor's PDF preview. */
+  printJob?: PrintJob
   /** The unit the editor shows positions in. */
   unit: TemplateMeasurementUnit
 }
@@ -50,6 +43,7 @@ export function LabelLayoutPicker({
   geometry,
   samples,
   pdfTemplate,
+  printJob,
   unit,
 }: LabelLayoutPickerProps) {
   const selectId = useId()
@@ -253,6 +247,7 @@ export function LabelLayoutPicker({
             geometry={geometry}
             samples={samples.length > 0 ? samples : [DEFAULT_LAYOUT_SAMPLE]}
             pdfTemplate={pdfTemplate}
+            printJob={printJob}
             unit={unit}
             onClose={() => setEditing(false)}
           />
