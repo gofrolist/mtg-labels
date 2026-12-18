@@ -13,6 +13,11 @@ import { isIconField, isTextField, parseTemplate } from './layoutEngine/template
 import { isRecord } from './guards'
 
 export const MAX_LAYOUT_JSON_LENGTH = 64_000
+
+// The largest layout text read: a valid layout is at most 64,000 compact characters, up to 4 bytes
+// each in UTF-8. Pretty-printed files are longer than that, so the cap on the text is generous;
+// the compact size is checked once it is parsed.
+export const MAX_IMPORT_BYTES = 4 * MAX_LAYOUT_JSON_LENGTH
 export const MAX_TEMPLATE_LENGTH = 200
 export const MAX_NAME_LENGTH = 64
 
@@ -291,7 +296,7 @@ export function validateLayout(value: unknown): LayoutResult {
 
 /** Parse and validate layout JSON (an imported file, say). */
 export function parseLayoutJson(raw: string): LayoutResult {
-  if (raw.length > MAX_LAYOUT_JSON_LENGTH) return { ok: false, error: 'Layout is too large' }
+  if (raw.length > MAX_IMPORT_BYTES) return { ok: false, error: 'Layout is too large' }
   let value: unknown
   try {
     value = JSON.parse(raw)

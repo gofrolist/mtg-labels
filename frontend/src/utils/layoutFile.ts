@@ -1,8 +1,7 @@
 import type { LabelLayout } from '../types/labelLayout'
-import { MAX_LAYOUT_JSON_LENGTH } from './layoutValidation'
+import { MAX_IMPORT_BYTES } from './layoutValidation'
 
-// The largest file read: a valid layout is at most 64,000 characters, up to 4 bytes each in UTF-8.
-export const MAX_IMPORT_BYTES = 4 * MAX_LAYOUT_JSON_LENGTH
+export { MAX_IMPORT_BYTES }
 
 /** Save `layout` as a pretty-printed .json download named after it. */
 export function downloadLayout(layout: LabelLayout): void {

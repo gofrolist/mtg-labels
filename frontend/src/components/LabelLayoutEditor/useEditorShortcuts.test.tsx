@@ -46,10 +46,14 @@ function Harness({ dispatch }: { dispatch: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   useEditorShortcuts(root, dispatch, true)
   return (
-    <div ref={root}>
-      <button type="button">Block</button>
-      <input aria-label="Name" />
-    </div>
+    <>
+      <div ref={root}>
+        <div tabIndex={-1}>Canvas</div>
+        <button type="button">Block</button>
+        <input aria-label="Name" />
+      </div>
+      <p>Elsewhere</p>
+    </>
   )
 }
 
@@ -57,8 +61,38 @@ describe('useEditorShortcuts', () => {
   it('acts on keys pressed inside the editor', () => {
     const dispatch = vi.fn()
     render(<Harness dispatch={dispatch} />)
-    fireEvent.keyDown(screen.getByRole('button'), { key: 'Delete' })
+    fireEvent.keyDown(screen.getByText('Canvas'), { key: 'Delete' })
     expect(dispatch).toHaveBeenCalledWith({ type: 'remove' })
+  })
+
+  it('acts when focus has fallen to the body', () => {
+    const dispatch = vi.fn()
+    render(<Harness dispatch={dispatch} />)
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
+    fireEvent.keyDown(document.body, { key: 'Delete' })
+    expect(dispatch.mock.calls.map(c => (c[0] as { type: string }).type)).toEqual([
+      'undo',
+      'nudge',
+      'remove',
+    ])
+  })
+
+  it('ignores keys pressed in an unrelated element outside the editor', () => {
+    const dispatch = vi.fn()
+    render(<Harness dispatch={dispatch} />)
+    fireEvent.keyDown(screen.getByText('Elsewhere'), { key: 'Delete' })
+    expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  it('leaves Delete and the arrows to a focused button', () => {
+    const dispatch = vi.fn()
+    render(<Harness dispatch={dispatch} />)
+    fireEvent.keyDown(screen.getByRole('button'), { key: 'Delete' })
+    fireEvent.keyDown(screen.getByRole('button'), { key: 'ArrowRight' })
+    expect(dispatch).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole('button'), { key: 'z', ctrlKey: true })
+    expect(dispatch).toHaveBeenCalledWith({ type: 'undo' })
   })
 
   it('ignores keys typed in an input', () => {

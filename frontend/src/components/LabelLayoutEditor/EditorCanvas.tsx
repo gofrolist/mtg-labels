@@ -179,7 +179,9 @@ export function EditorCanvas({
     <div
       ref={setArea}
       data-testid="canvas-area"
-      className="relative flex h-full min-h-[240px] overflow-auto rounded border border-mtg-border bg-mtg-bg"
+      // Focusable (but not tabbable) so a click on empty canvas keeps focus in the dialog.
+      tabIndex={-1}
+      className="relative flex outline-none h-full min-h-[240px] overflow-auto rounded border border-mtg-border bg-mtg-bg"
       onDragOver={e => {
         if (e.dataTransfer.types.includes(FIELD_MIME)) {
           e.preventDefault()

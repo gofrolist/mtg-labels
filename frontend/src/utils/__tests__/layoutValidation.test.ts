@@ -194,6 +194,21 @@ describe('validateLayout', () => {
 })
 
 describe('parseLayoutJson', () => {
+  it('measures the compact JSON, so an exported (pretty) layout near the cap re-imports', () => {
+    const blocks = Array.from({ length: 40 }, (_, i) => ({
+      ...text,
+      id: `b${i}`,
+      text: 'a'.repeat(200),
+      fallbacks: Array(5).fill('b'.repeat(200)),
+    }))
+    const valid = validateLayout(layout(blocks))
+    if (!valid.ok) throw new Error(valid.error)
+    expect(JSON.stringify(valid.layout).length).toBeLessThanOrEqual(64_000)
+    const pretty = JSON.stringify(valid.layout, null, 2)
+    expect(pretty.length).toBeGreaterThan(64_000)
+    expect(parseLayoutJson(pretty).ok).toBe(true)
+  })
+
   it('parses and validates', () => {
     expect(parseLayoutJson(JSON.stringify(layout([text]))).ok).toBe(true)
   })
@@ -203,7 +218,10 @@ describe('parseLayoutJson', () => {
   })
 
   it('refuses oversized input before parsing', () => {
-    expect(parseLayoutJson(' '.repeat(64_001))).toEqual({ ok: false, error: 'Layout is too large' })
+    expect(parseLayoutJson(' '.repeat(256_001))).toEqual({
+      ok: false,
+      error: 'Layout is too large',
+    })
   })
 })
 
