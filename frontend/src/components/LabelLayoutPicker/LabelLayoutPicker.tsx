@@ -6,7 +6,6 @@ import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
-import { inputClasses } from '../TemplateCustomizer/NumField'
 import type { TemplateMeasurementUnit } from '../../types'
 import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 
@@ -30,8 +29,6 @@ export const DEFAULT_LAYOUT_SAMPLE: LayoutSample = {
  * label also shrinks to its column. */
 const PREVIEW_WIDTH_PX = 320
 const PREVIEW_HEIGHT_PX = 84
-const buttonClasses =
-  'h-9 py-0 text-sm border border-mtg-border rounded text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent'
 
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
@@ -139,7 +136,7 @@ export function LabelLayoutPicker({
                     api.select(e.target.value) ? null : `Can't switch layout: ${STORAGE_ERROR}`
                   )
                 }}
-                className={inputClasses + ' flex-1 min-w-0'}
+                className="field min-w-0 flex-1"
               >
                 <option value={CLASSIC_ID}>Classic</option>
                 {api.layouts.map(l => (
@@ -156,7 +153,7 @@ export function LabelLayoutPicker({
                     setFocusAfter(null)
                     setConfirmingDeleteId(api.selectedId)
                   }}
-                  className={buttonClasses + ' shrink-0 px-3'}
+                  className="btn btn-danger shrink-0"
                 >
                   Delete
                 </button>
@@ -171,7 +168,7 @@ export function LabelLayoutPicker({
                     onClick={() =>
                       api.selectedLayout && handleDelete(confirmId, api.selectedLayout.name)
                     }
-                    className={buttonClasses + ' flex-auto px-2 text-red-500'}
+                    className="btn btn-danger-solid flex-auto px-2"
                   >
                     Confirm delete
                   </button>
@@ -181,19 +178,14 @@ export function LabelLayoutPicker({
                       setConfirmingDeleteId(null)
                       setFocusAfter('delete')
                     }}
-                    className={buttonClasses + ' flex-auto px-2'}
+                    className="btn flex-auto px-2"
                   >
                     Cancel
                   </button>
                 </>
               ) : (
                 <>
-                  <label
-                    className={
-                      buttonClasses +
-                      ' flex flex-auto px-2 items-center justify-center cursor-pointer'
-                    }
-                  >
+                  <label className="btn flex-auto px-2">
                     Import…
                     <input
                       type="file"
@@ -210,7 +202,7 @@ export function LabelLayoutPicker({
                     type="button"
                     onClick={() => layout && downloadLayout(layout)}
                     disabled={!layout}
-                    className={buttonClasses + ' flex-auto px-2'}
+                    className="btn flex-auto px-2"
                   >
                     Export
                   </button>
@@ -221,7 +213,7 @@ export function LabelLayoutPicker({
                       setEditing(true)
                     }}
                     disabled={!validGeometry}
-                    className={buttonClasses + ' flex-auto px-2'}
+                    className="btn flex-auto px-2"
                   >
                     Edit…
                   </button>
@@ -244,13 +236,13 @@ export function LabelLayoutPicker({
                 />
               </div>
             ) : (
-              <p className="text-xs text-mtg-text-muted">Fix the label size to see a preview.</p>
+              <p className="hint">Fix the label size to see a preview.</p>
             )}
           </div>
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-red-500">
+        <p role="alert" className="hint hint-danger mt-2">
           {error}
         </p>
       )}

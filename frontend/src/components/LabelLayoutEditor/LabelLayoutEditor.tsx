@@ -19,7 +19,6 @@ import {
   validateLayout,
 } from '../../utils/layoutValidation'
 import { ModalFrame } from '../Modal/ModalFrame'
-import { editorButtonClass } from './controls'
 import { EditorCanvas, type Zoom } from './EditorCanvas'
 import { editorReducer, initEditorState, type EditorAction } from './editorState'
 import { EditorToolbar } from './EditorToolbar'
@@ -329,7 +328,7 @@ export function LabelLayoutEditor({
           <span className="text-sm text-mtg-text">{pending.message}</span>
           <button
             type="button"
-            className={`${editorButtonClass} text-red-500`}
+            className="btn btn-danger-solid"
             onClick={() => {
               const { run } = pending
               closePending()
@@ -339,7 +338,7 @@ export function LabelLayoutEditor({
             Discard changes
           </button>
           {/* The safe answer has focus, as in the toolbar's delete confirmation. */}
-          <button type="button" autoFocus className={editorButtonClass} onClick={closePending}>
+          <button type="button" autoFocus className="btn" onClick={closePending}>
             Keep editing
           </button>
         </div>
@@ -373,12 +372,12 @@ export function LabelLayoutEditor({
                 onZoomChange={setZoom}
               />
               {fontsFailed && (
-                <p className="text-xs text-amber-500">
+                <p className="hint hint-warning">
                   Some fonts didn&apos;t load: the preview may differ from the PDF.
                 </p>
               )}
               {source.dropped > 0 && (
-                <p className="text-xs text-amber-500">
+                <p className="hint hint-warning">
                   {source.dropped === 1 ? '1 block has' : `${source.dropped} blocks have`} no room
                   on this label size and {source.dropped === 1 ? 'is' : 'are'} left out. Save would
                   remove {source.dropped === 1 ? 'it' : 'them'} from the layout; Save as… keeps the
@@ -389,7 +388,7 @@ export function LabelLayoutEditor({
                   the layout has blocks (an empty layout is reported first). */}
               {saveBlocker &&
                 (draft.blocks.length === 0 || layoutNameError(draft.name) === null) && (
-                  <p role="alert" className="text-xs text-red-500">
+                  <p role="alert" className="hint hint-danger">
                     {draft.blocks.length === 0
                       ? 'Add a field to start: drag one from the left onto the label.'
                       : saveBlocker}
@@ -408,7 +407,7 @@ export function LabelLayoutEditor({
                   onDropField={addField}
                 />
               </div>
-              <p className="text-xs text-mtg-text-muted">
+              <p className="hint">
                 Drag to move, drag the handles to resize; hold Alt to stop snapping. Shift-click or
                 drag a box to select several. Arrows nudge (Shift: more), Delete removes, Ctrl/Cmd+D
                 duplicates, Ctrl/Cmd+Z undoes.

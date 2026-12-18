@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react'
 import { NumberInput } from '../NumberInput/NumberInput'
 import { MAX_QUANTITY, MIN_QUANTITY } from '../../utils/selection'
+import { CheckRow } from './CheckRow'
 
 interface ChecklistItemProps {
   id: string
@@ -31,22 +32,13 @@ export const ChecklistItem = memo(function ChecklistItem({
   onQuantityChange,
 }: ChecklistItemProps) {
   return (
-    <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
-      <input
-        type="checkbox"
-        id={inputId}
-        checked={isSelected}
-        onChange={() => onToggle(id)}
-        className="w-4 h-4 mr-2 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer flex-shrink-0"
-      />
-      <label
-        className="flex items-center cursor-pointer flex-1 min-w-0"
-        htmlFor={inputId}
-        title={name}
-      >
-        {icon}
-        <span className="truncate text-base">{name}</span>
-      </label>
+    <CheckRow
+      inputId={inputId}
+      name={name}
+      icon={icon}
+      checked={isSelected}
+      onChange={() => onToggle(id)}
+    >
       {isSelected && showQuantityInput && (
         <NumberInput
           integer
@@ -54,10 +46,10 @@ export const ChecklistItem = memo(function ChecklistItem({
           max={MAX_QUANTITY}
           value={quantity}
           onValueChange={value => onQuantityChange(id, value)}
-          className="w-12 ml-auto px-1 py-0.5 text-xs border border-mtg-border rounded bg-mtg-card-bg text-mtg-text flex-shrink-0"
+          className="field ml-auto h-auto w-12 shrink-0 rounded px-1 py-0.5 text-xs"
           aria-label={`Quantity for ${name}`}
         />
       )}
-    </div>
+    </CheckRow>
   )
 })

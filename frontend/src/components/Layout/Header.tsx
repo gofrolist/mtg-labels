@@ -123,7 +123,7 @@ export function Header({
                 if (navMenuOpen && setFilterOpen) onSetFilterToggle()
                 setNavMenuOpen(o => !o)
               }}
-              className="min-[880px]:hidden h-9 w-9 flex items-center justify-center rounded border border-white/30 hover:bg-white/10 transition-colors"
+              className="btn btn-nav w-9 px-0 min-[880px]:hidden"
               aria-label="Toggle menu"
               aria-expanded={navMenuOpen}
             >

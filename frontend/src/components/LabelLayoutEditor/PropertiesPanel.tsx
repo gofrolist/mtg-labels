@@ -3,7 +3,7 @@ import type { TemplateMeasurementUnit } from '../../types'
 import type { LabelLayout } from '../../types/labelLayout'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
 import { BlockActions, BlockProperties } from './BlockProperties'
-import { NumberField, editorButtonClass } from './controls'
+import { NumberField } from './controls'
 import type { EditorAction } from './editorState'
 import type { InsertTarget } from './FieldPalette'
 import type { AlignEdge } from './geometry'
@@ -60,13 +60,13 @@ export function PropertiesPanel({
   if (selection.length > 1) {
     return (
       <div className="flex flex-col gap-3">
-        <h3 className="text-sm font-medium text-mtg-text">{selection.length} blocks selected</h3>
+        <h3 className="card-title">{selection.length} blocks selected</h3>
         <div className="grid grid-cols-2 gap-1">
           {EDGES.map(({ edge, label }) => (
             <button
               key={edge}
               type="button"
-              className={editorButtonClass}
+              className="btn"
               onClick={() => dispatch({ type: 'align', edge })}
             >
               {label}
@@ -76,7 +76,7 @@ export function PropertiesPanel({
         <div className="grid gap-1">
           <button
             type="button"
-            className={editorButtonClass}
+            className="btn"
             disabled={selection.length < 3}
             onClick={() => dispatch({ type: 'distribute', axis: 'x' })}
           >
@@ -84,7 +84,7 @@ export function PropertiesPanel({
           </button>
           <button
             type="button"
-            className={editorButtonClass}
+            className="btn"
             disabled={selection.length < 3}
             onClick={() => dispatch({ type: 'distribute', axis: 'y' })}
           >
@@ -108,9 +108,7 @@ export function PropertiesPanel({
         max={LAYOUT_BOUNDS.gap.max}
         onChange={gap => dispatch({ type: 'layout', patch: { gap }, mergeKey: 'gap' })}
       />
-      <p className="text-xs text-mtg-text-muted">
-        Text that flows around a block above it keeps this far from it.
-      </p>
+      <p className="hint">Text that flows around a block above it keeps this far from it.</p>
     </div>
   )
 }

@@ -77,7 +77,7 @@ export function PagePreview({
               <div
                 key={i}
                 className={`border border-dashed flex items-center justify-center overflow-hidden ${
-                  isEmpty ? 'border-gray-400 bg-gray-200' : 'border-gray-300 bg-[#d4af37]/10'
+                  isEmpty ? 'border-gray-400 bg-gray-200' : 'border-gray-300 bg-mtg-accent/10'
                 }`}
               >
                 {showNumbers && (

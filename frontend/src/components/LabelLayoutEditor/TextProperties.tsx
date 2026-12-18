@@ -1,14 +1,7 @@
 import { useRef, type Dispatch, type RefObject } from 'react'
 import { FONT_IDS, OVERFLOWS, type TextBlock } from '../../types/labelLayout'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
-import {
-  CheckboxField,
-  IconButton,
-  NumberField,
-  SelectField,
-  TemplateInput,
-  editorButtonClass,
-} from './controls'
+import { CheckboxField, IconButton, NumberField, SelectField, TemplateInput } from './controls'
 import type { BlockPatch, EditorAction } from './editorState'
 import { FONT_LABELS, OVERFLOW_LABELS } from './fieldCatalog'
 import type { InsertTarget } from './FieldPalette'
@@ -52,13 +45,13 @@ export function TextProperties({ block, dispatch, insertRef }: TextPropertiesPro
         insertRef={insertRef}
         onChange={text => patch({ text }, 'text')}
       />
-      <p className="text-xs text-mtg-text-muted">
+      <p className="hint">
         Click a field on the left to insert it. Dates take a format, like{' '}
         <code>{'{released:MMM yyyy}'}</code> (yyyy, yy, MMMM, MMM, MM, dd).
       </p>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs text-mtg-text-muted">
+        <legend className="field-label mb-1">
           Shorter versions (tried in order when the text doesn&apos;t fit)
         </legend>
         {block.fallbacks.map((fallback, i) => (
@@ -100,7 +93,7 @@ export function TextProperties({ block, dispatch, insertRef }: TextPropertiesPro
         ))}
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={block.fallbacks.length >= LAYOUT_BOUNDS.fallbacks}
           onClick={() => setFallbacks([...block.fallbacks, block.text])}
         >

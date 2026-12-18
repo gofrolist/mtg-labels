@@ -11,15 +11,11 @@ interface NavButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, '
 /** A button in the top bar (Template, Filters, Feedback). */
 export function NavButton({ icon, label, badge, ...buttonProps }: NavButtonProps) {
   return (
-    <button
-      type="button"
-      className="h-9 px-3 py-0 flex items-center gap-2 rounded-lg bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-sm text-white font-medium cursor-pointer select-none"
-      {...buttonProps}
-    >
+    <button type="button" className="btn btn-nav select-none" {...buttonProps}>
       {icon}
       <span className="pointer-events-none">{label}</span>
       {badge && (
-        <span className="bg-mtg-accent text-gray-900 text-xs px-2 py-0.5 rounded font-bold shrink-0 pointer-events-none">
+        <span className="bg-mtg-accent text-mtg-on-accent text-xs px-2 py-0.5 rounded font-bold shrink-0 pointer-events-none">
           {badge}
         </span>
       )}

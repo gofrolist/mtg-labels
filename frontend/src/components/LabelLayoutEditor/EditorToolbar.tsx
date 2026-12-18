@@ -9,9 +9,7 @@ import {
 } from 'react'
 import { CLASSIC_ID, type LabelLayout } from '../../types/labelLayout'
 import { layoutNameError } from '../../utils/layoutValidation'
-import { fieldClasses } from '../TemplateCustomizer/NumField'
 import { CloseIconButton } from '../Modal/ModalFrame'
-import { editorButtonClass } from './controls'
 
 interface EditorToolbarProps {
   titleId: string
@@ -130,7 +128,7 @@ export function EditorToolbar({
   return (
     <header className="flex flex-col gap-2 border-b border-mtg-border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={titleId} className="mr-2 text-base font-medium text-mtg-text">
+        <h2 id={titleId} className="modal-title mr-2">
           Label layout editor
         </h2>
         <select
@@ -139,7 +137,7 @@ export function EditorToolbar({
           disabled={frozen}
           value={sourceId}
           onChange={e => onPick(e.target.value)}
-          className={`${fieldClasses} min-w-[160px] max-w-[220px]`}
+          className="field min-w-[160px] max-w-[220px]"
         >
           <option value={CLASSIC_ID}>Classic</option>
           {layouts.map(layout => (
@@ -161,10 +159,10 @@ export function EditorToolbar({
               aria-invalid={nameError !== null}
               aria-describedby={nameError ? nameErrorId : undefined}
               onChange={e => onNameChange(e.target.value)}
-              className={`${fieldClasses} w-48`}
+              className="field w-48"
             />
             {nameError && (
-              <span id={nameErrorId} className="text-xs text-red-500">
+              <span id={nameErrorId} className="hint hint-danger">
                 {nameError}
               </span>
             )}
@@ -176,26 +174,16 @@ export function EditorToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          className={editorButtonClass}
-          disabled={frozen || !canUndo}
-          onClick={onUndo}
-        >
+        <button type="button" className="btn" disabled={frozen || !canUndo} onClick={onUndo}>
           Undo
         </button>
-        <button
-          type="button"
-          className={editorButtonClass}
-          disabled={frozen || !canRedo}
-          onClick={onRedo}
-        >
+        <button type="button" className="btn" disabled={frozen || !canRedo} onClick={onRedo}>
           Redo
         </button>
         {!isClassic && (
           <button
             type="button"
-            className={editorButtonClass}
+            className="btn"
             disabled={!dirty || saveBlocker !== null || nameError !== null}
             title={saveBlocker ?? undefined}
             onClick={onSave}
@@ -206,7 +194,7 @@ export function EditorToolbar({
         <button
           type="button"
           ref={saveAsButtonRef}
-          className={editorButtonClass}
+          className="btn"
           disabled={frozen || saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={() => {
@@ -216,19 +204,14 @@ export function EditorToolbar({
         >
           Save as…
         </button>
-        <button
-          type="button"
-          className={editorButtonClass}
-          disabled={frozen || !dirty}
-          onClick={onReset}
-        >
+        <button type="button" className="btn" disabled={frozen || !dirty} onClick={onReset}>
           Reset
         </button>
         {!isClassic && (
           <button
             type="button"
             ref={deleteButtonRef}
-            className={editorButtonClass}
+            className="btn btn-danger"
             disabled={frozen}
             onClick={() => setDeleteFor(sourceId)}
           >
@@ -236,11 +219,7 @@ export function EditorToolbar({
           </button>
         )}
         <span className="mx-1 h-6 w-px bg-mtg-border" aria-hidden="true" />
-        <label
-          className={`${editorButtonClass} flex items-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent ${
-            frozen ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-          }`}
-        >
+        <label className={`btn ${frozen ? 'cursor-not-allowed opacity-50' : ''}`}>
           Import…
           <input
             type="file"
@@ -257,7 +236,7 @@ export function EditorToolbar({
         </label>
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={onExport}
@@ -266,7 +245,7 @@ export function EditorToolbar({
         </button>
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={previewBlocker !== null}
           title={previewBlocker ?? undefined}
           onClick={onPreview}
@@ -275,11 +254,7 @@ export function EditorToolbar({
         </button>
       </div>
 
-      {isClassic && (
-        <p className="text-xs text-mtg-text-muted">
-          Classic is built in: save your changes as a new layout.
-        </p>
-      )}
+      {isClassic && <p className="hint">Classic is built in: save your changes as a new layout.</p>}
 
       {saveAsName !== null && (
         <form
@@ -302,21 +277,16 @@ export function EditorToolbar({
             aria-invalid={saveAsError !== null}
             aria-describedby={saveAsError ? saveAsErrorId : undefined}
             onChange={e => setSaveAs({ sourceId, name: e.target.value })}
-            className={`${fieldClasses} w-56`}
+            className="field w-56"
           />
-          <button type="submit" disabled={frozen} className={editorButtonClass}>
+          <button type="submit" disabled={frozen} className="btn">
             Save copy
           </button>
-          <button
-            type="button"
-            disabled={frozen}
-            className={editorButtonClass}
-            onClick={closeSaveAs}
-          >
+          <button type="button" disabled={frozen} className="btn" onClick={closeSaveAs}>
             Cancel
           </button>
           {saveAsError && (
-            <span id={saveAsErrorId} role="alert" className="text-xs text-red-500">
+            <span id={saveAsErrorId} role="alert" className="hint hint-danger">
               {saveAsError}
             </span>
           )}
@@ -337,7 +307,7 @@ export function EditorToolbar({
           <button
             type="button"
             disabled={frozen}
-            className={`${editorButtonClass} text-red-500`}
+            className="btn btn-danger-solid"
             onClick={() => {
               closeDelete()
               onDelete()
@@ -349,7 +319,7 @@ export function EditorToolbar({
             type="button"
             ref={keepRef}
             disabled={frozen}
-            className={editorButtonClass}
+            className="btn"
             onClick={closeDelete}
           >
             Keep it

@@ -3,6 +3,7 @@ import { RARITIES } from '../../constants/rarities'
 import type { AlphabetSelection, Rarity } from '../../types'
 import { formatDividerTypeLabel, sortDividerTypeIds } from '../../utils/dividerTypes'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
+import { HelpTip } from '../HelpTip'
 
 /** The first selected set, previewed as it will print. */
 interface MatrixSampleSet {
@@ -97,13 +98,10 @@ export function MatrixBuilder({
   const toggleRarity = (id: Rarity) =>
     onRaritiesChange(rarities.includes(id) ? rarities.filter(r => r !== id) : [...rarities, id])
 
-  const axisButtonClasses =
-    'flex items-center justify-between gap-2 bg-mtg-card-bg border border-mtg-border rounded-md px-3 py-2 text-sm text-mtg-text hover:bg-mtg-hover-bg focus-visible:ring-2 focus-visible:ring-mtg-accent'
-
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
-      <div className="rounded-lg border border-mtg-border bg-mtg-card-bg p-4">
-        <h2 className="text-base font-medium text-mtg-text mb-1">Matrix</h2>
+      <div className="card">
+        <h2 className="card-title mb-1">Matrix</h2>
         <p className="text-sm text-mtg-text-muted mb-4">
           Every selected set is printed once per rarity, type and letter. Leave an axis empty to
           drop it from the matrix.
@@ -117,7 +115,7 @@ export function MatrixBuilder({
               type="button"
               onClick={onGoToSets}
               aria-label="Edit the set selection in the Sets tab"
-              className={axisButtonClasses}
+              className="btn justify-between"
             >
               <span className="truncate">
                 {selectedSetCount === 0
@@ -126,7 +124,7 @@ export function MatrixBuilder({
                     ? sampleSet.name
                     : `${selectedSetCount} selected`}
               </span>
-              <span className="text-xs text-mtg-text-muted shrink-0">Edit in Sets</span>
+              <span className="hint shrink-0">Edit in Sets</span>
             </button>
           </div>
 
@@ -134,18 +132,13 @@ export function MatrixBuilder({
           <div className="flex flex-col gap-2">
             <span className="text-sm text-mtg-text flex items-center gap-1">
               Types
-              <span
-                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
-                title="Print one label per color and card type for each selected set, e.g. White - Creature. Pick the types in the Types tab."
-              >
-                ?
-              </span>
+              <HelpTip text="Print one label per color and card type for each selected set, e.g. White - Creature. Pick the types in the Types tab." />
             </span>
             <button
               type="button"
               onClick={onGoToTypes}
               aria-label="Edit the type selection in the Types tab"
-              className={axisButtonClasses}
+              className="btn justify-between"
             >
               <span className="truncate">
                 {orderedTypeIds.length === 0
@@ -154,7 +147,7 @@ export function MatrixBuilder({
                     ? formatDividerTypeLabel(orderedTypeIds[0])
                     : `${orderedTypeIds.length} selected`}
               </span>
-              <span className="text-xs text-mtg-text-muted shrink-0">Edit in Types</span>
+              <span className="hint shrink-0">Edit in Types</span>
             </button>
           </div>
 
@@ -162,24 +155,19 @@ export function MatrixBuilder({
           <fieldset className="flex flex-col gap-2 min-w-0">
             <legend className="text-sm text-mtg-text flex items-center gap-1 mb-2">
               Rarities
-              <span
-                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
-                title="Print one label per rarity for each selected set, e.g. STX - Rare. The set symbol prints in the rarity's color."
-              >
-                ?
-              </span>
+              <HelpTip text="Print one label per rarity for each selected set, e.g. STX - Rare. The set symbol prints in the rarity's color." />
             </legend>
             <div className="flex flex-wrap gap-2">
               {RARITIES.map(rarity => (
                 <label
                   key={rarity.id}
-                  className="flex items-center gap-1.5 bg-mtg-card-bg border border-mtg-border rounded-md px-2 py-1.5 text-sm text-mtg-text cursor-pointer hover:bg-mtg-hover-bg has-[:checked]:border-mtg-accent"
+                  className="btn gap-1.5 px-2 has-[:checked]:border-mtg-accent"
                 >
                   <input
                     type="checkbox"
                     checked={rarities.includes(rarity.id)}
                     onChange={() => toggleRarity(rarity.id)}
-                    className="w-4 h-4 accent-mtg-accent rounded focus-visible:ring-2 focus-visible:ring-mtg-accent cursor-pointer"
+                    className="checkbox focus-visible:ring-0"
                   />
                   {/* On white, as it prints: the common tint is near black. */}
                   <span
@@ -202,16 +190,11 @@ export function MatrixBuilder({
               className="text-sm text-mtg-text flex items-center gap-1"
             >
               Alphabet divider letters
-              <span
-                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-mtg-text-muted/20 text-mtg-text-muted text-xs cursor-help"
-                title="Print one label per letter for each selected set. Use Custom to choose letters and ranges, e.g. A-F, H, L-Z."
-              >
-                ?
-              </span>
+              <HelpTip text="Print one label per letter for each selected set. Use Custom to choose letters and ranges, e.g. A-F, H, L-Z." />
             </label>
             <select
               id={alphabetModeId}
-              className="bg-mtg-card-bg border border-mtg-border rounded-md px-3 py-2 text-sm text-mtg-text focus-visible:ring-2 focus-visible:ring-mtg-accent"
+              className="field"
               value={alphabet.mode}
               onChange={e =>
                 onAlphabetChange({
@@ -234,19 +217,17 @@ export function MatrixBuilder({
                   placeholder="e.g. A-F, H, L-Z"
                   value={alphabet.customInput}
                   onChange={e => onAlphabetChange({ ...alphabet, customInput: e.target.value })}
-                  className="bg-mtg-card-bg border border-mtg-border rounded-md px-3 py-2 text-sm text-mtg-text focus-visible:ring-2 focus-visible:ring-mtg-accent"
+                  className="field"
                 />
                 {alphabet.customInput.trim() === '' ? (
-                  <span className="text-xs text-mtg-text-muted">
-                    Enter letters and ranges, e.g. A-F, H, L-Z
-                  </span>
+                  <span className="hint">Enter letters and ranges, e.g. A-F, H, L-Z</span>
                 ) : customSpec?.ok ? (
-                  <span className="text-xs text-mtg-text-muted">
+                  <span className="hint">
                     {customSpec.letters.length} letter
                     {customSpec.letters.length === 1 ? '' : 's'}
                   </span>
                 ) : (
-                  <span className="text-xs text-red-400">{customSpec?.message}</span>
+                  <span className="hint hint-danger">{customSpec?.message}</span>
                 )}
               </div>
             )}
@@ -271,8 +252,8 @@ export function MatrixBuilder({
       </div>
 
       {/* Label preview */}
-      <div className="rounded-lg border border-mtg-border bg-mtg-card-bg p-4">
-        <h3 className="text-sm font-medium text-mtg-text mb-3">Label preview</h3>
+      <div className="card">
+        <h3 className="card-title mb-3">Label preview</h3>
         <div className="rounded border border-mtg-border bg-white text-black px-3 py-2 flex items-start gap-2">
           {sampleTypeLine && <span className="text-lg leading-none shrink-0">◉</span>}
           <div className="min-w-0 flex-1">
@@ -292,7 +273,7 @@ export function MatrixBuilder({
             </span>
           </div>
         </div>
-        <p className="text-xs text-mtg-text-muted mt-2">
+        <p className="hint mt-2">
           {sampleTypeLine
             ? 'The type replaces the set code and release date, and puts the color’s mana symbol on the left.'
             : 'Pick types in the Types tab to replace the set code and release date with a color and card type.'}

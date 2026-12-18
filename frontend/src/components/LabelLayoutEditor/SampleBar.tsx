@@ -1,5 +1,4 @@
 import type { LayoutSample } from '../../types/labelLayout'
-import { fieldClasses } from '../TemplateCustomizer/NumField'
 import { ButtonGroup, CheckboxField } from './controls'
 import { ZOOMS, type Zoom } from './EditorCanvas'
 import { SAMPLE_KINDS, type SampleKind } from './samples'
@@ -35,7 +34,7 @@ export function SampleBar({
         value={sampleIndex}
         disabled={kind === 'types'}
         onChange={e => onSampleChange(Number(e.target.value))}
-        className={`${fieldClasses} max-w-[260px]`}
+        className="field max-w-[260px]"
       >
         {samples.map((sample, i) => (
           <option key={sample.id ?? `sample-${i}`} value={i}>
@@ -53,7 +52,7 @@ export function SampleBar({
           aria-label="Zoom"
           value={String(zoom)}
           onChange={e => onZoomChange(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}
-          className={fieldClasses}
+          className="field"
         >
           {ZOOMS.map(z => (
             <option key={String(z)} value={String(z)}>

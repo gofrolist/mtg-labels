@@ -14,14 +14,7 @@ import {
 } from '../../types/labelLayout'
 import { fromPoints, toPoints } from '../../utils/unitConversion'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
-import {
-  ButtonGroup,
-  CheckboxField,
-  IconButton,
-  NumberField,
-  SelectField,
-  editorButtonClass,
-} from './controls'
+import { ButtonGroup, CheckboxField, IconButton, NumberField, SelectField } from './controls'
 import type { BlockPatch, EditorAction } from './editorState'
 import { FIELD_LABELS } from './fieldCatalog'
 import type { InsertTarget } from './FieldPalette'
@@ -61,18 +54,10 @@ interface BlockPropertiesProps {
 export function BlockActions({ dispatch }: { dispatch: Dispatch<EditorAction> }) {
   return (
     <div className="flex gap-1">
-      <button
-        type="button"
-        className={editorButtonClass}
-        onClick={() => dispatch({ type: 'duplicate' })}
-      >
+      <button type="button" className="btn" onClick={() => dispatch({ type: 'duplicate' })}>
         Duplicate
       </button>
-      <button
-        type="button"
-        className={editorButtonClass}
-        onClick={() => dispatch({ type: 'remove' })}
-      >
+      <button type="button" className="btn btn-danger" onClick={() => dispatch({ type: 'remove' })}>
         Delete
       </button>
     </div>
@@ -132,9 +117,7 @@ export function BlockProperties({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-mtg-text">
-          {block.type === 'text' ? 'Text block' : 'Icon block'}
-        </h3>
+        <h3 className="card-title">{block.type === 'text' ? 'Text block' : 'Icon block'}</h3>
         <BlockActions dispatch={dispatch} />
       </div>
 
@@ -177,7 +160,7 @@ export function BlockProperties({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs text-mtg-text-muted">On a label of another size</legend>
+        <legend className="field-label mb-1">On a label of another size</legend>
         <ButtonGroup
           label="Pin horizontally"
           value={block.pinX}
@@ -190,14 +173,14 @@ export function BlockProperties({
           options={PIN_Y_OPTIONS}
           onChange={pinY => patch({ pinY })}
         />
-        <p className="text-xs text-mtg-text-muted">
+        <p className="hint">
           The block keeps its distance from the edge it is pinned to; Stretch keeps both, so it
           grows and shrinks with the label. Text keeps its size.
         </p>
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs text-mtg-text-muted">Show only when (all must hold)</legend>
+        <legend className="field-label mb-1">Show only when (all must hold)</legend>
         {block.showWhen.map((condition, i) => (
           <div key={i} className="flex items-end gap-1">
             <div className="min-w-0 flex-1">
@@ -234,7 +217,7 @@ export function BlockProperties({
         ))}
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={block.showWhen.length >= LAYOUT_BOUNDS.conditions}
           onClick={() => setConditions([...block.showWhen, { field: 'rarity', present: true }])}
         >
@@ -250,7 +233,7 @@ export function BlockProperties({
       <div className="flex gap-1">
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={index === count - 1}
           onClick={() => dispatch({ type: 'reorder', direction: 'forward' })}
         >
@@ -258,7 +241,7 @@ export function BlockProperties({
         </button>
         <button
           type="button"
-          className={editorButtonClass}
+          className="btn"
           disabled={index === 0}
           onClick={() => dispatch({ type: 'reorder', direction: 'backward' })}
         >

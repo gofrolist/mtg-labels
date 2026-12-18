@@ -52,7 +52,7 @@ export function FieldPalette({ onAdd, insertRef }: FieldPaletteProps) {
                     if (token && insert) insert(token)
                     else onAdd(field)
                   }}
-                  className="rounded border border-mtg-border h-9 bg-mtg-input-bg px-2.5 text-sm text-mtg-text hover:bg-mtg-hover-bg cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent"
+                  className="btn cursor-grab px-2.5 active:cursor-grabbing"
                 >
                   {paletteLabel(field)}
                 </button>

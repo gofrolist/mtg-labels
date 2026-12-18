@@ -17,9 +17,6 @@ interface FeedbackModalProps {
   onClose: () => void
 }
 
-const inputClass =
-  'w-full rounded border border-mtg-border bg-mtg-input-bg text-mtg-text placeholder-mtg-text-muted text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-mtg-accent'
-
 export function FeedbackModal({ onClose }: FeedbackModalProps) {
   const { dialogRef, initialFocusRef } = useModalDialog<HTMLTextAreaElement>(onClose)
   // Mounted fresh on open and unmounted on close (see Header), so mount time IS
@@ -87,7 +84,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
       panelClassName={MODAL_PANEL_CLASS}
     >
       <div className="flex justify-between items-center mb-3">
-        <h3 id="feedback-modal-title" className="font-bold text-lg text-mtg-text">
+        <h3 id="feedback-modal-title" className="modal-title">
           Send feedback
         </h3>
         <CloseIconButton onClick={onClose} />
@@ -102,7 +99,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
             ref={sentCloseRef}
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded bg-mtg-accent hover:bg-mtg-accent-hover text-gray-900 text-sm font-semibold"
+            className="btn btn-primary px-4"
           >
             Done
           </button>
@@ -120,11 +117,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
                 type="button"
                 onClick={() => setType(option.value)}
                 aria-pressed={type === option.value}
-                className={`h-9 px-3 rounded border text-sm transition-colors ${
-                  type === option.value
-                    ? 'border-mtg-accent bg-mtg-accent text-gray-900 font-semibold'
-                    : 'border-mtg-border bg-mtg-input-bg text-mtg-text hover:bg-mtg-hover-bg'
-                }`}
+                className={`btn ${type === option.value ? 'btn-primary' : ''}`}
               >
                 {option.label}
               </button>
@@ -141,10 +134,10 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
               aria-invalid={errors.message ? true : undefined}
               aria-describedby={errors.message ? 'feedback-message-error' : undefined}
               placeholder="What happened, or what would you like to see?"
-              className={inputClass}
+              className="field block h-auto w-full"
             />
             {errors.message && (
-              <p id="feedback-message-error" className="mt-1 text-xs text-red-500">
+              <p id="feedback-message-error" className="hint hint-danger mt-1">
                 {errors.message}
               </p>
             )}
@@ -159,27 +152,23 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
               aria-invalid={errors.email ? true : undefined}
               aria-describedby={errors.email ? 'feedback-email-error' : undefined}
               placeholder="Email (optional — if you'd like a reply)"
-              className={inputClass}
+              className="field w-full"
             />
             {errors.email && (
-              <p id="feedback-email-error" className="mt-1 text-xs text-red-500">
+              <p id="feedback-email-error" className="hint hint-danger mt-1">
                 {errors.email}
               </p>
             )}
           </div>
 
           {submitError && (
-            <p role="alert" className="text-xs text-red-500">
+            <p role="alert" className="hint hint-danger">
               Your feedback could not be sent. Please try again.
             </p>
           )}
 
           <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-9 px-4 rounded bg-mtg-accent hover:bg-mtg-accent-hover text-gray-900 text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
-            >
+            <button type="submit" disabled={submitting} className="btn btn-primary px-4">
               {submitting ? 'Sending…' : 'Send'}
             </button>
           </div>

@@ -1,13 +1,7 @@
 import { useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { templateError } from '../../utils/layoutValidation'
 import { NumberInput } from '../NumberInput/NumberInput'
-import { inputClasses } from '../TemplateCustomizer/NumField'
 import type { InsertTarget } from './FieldPalette'
-
-export const editorButtonClass =
-  'h-9 px-3 border border-mtg-border rounded text-sm text-mtg-text hover:bg-mtg-hover-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent'
-
-const labelClass = 'text-xs text-mtg-text-muted'
 
 interface TemplateInputProps {
   label: string
@@ -59,7 +53,7 @@ export function TemplateInput({ label, value, onChange, insertRef }: TemplateInp
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <input
@@ -77,10 +71,10 @@ export function TemplateInput({ label, value, onChange, insertRef }: TemplateInp
         onBlur={() => {
           insertRef.current = null
         }}
-        className={`${inputClasses} font-mono`}
+        className="field w-full font-mono"
       />
       {error && (
-        <p id={errorId} className="text-xs text-red-500">
+        <p id={errorId} className="hint hint-danger">
           {error}
         </p>
       )}
@@ -110,7 +104,7 @@ export function NumberField({
   const id = useId()
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <NumberInput
@@ -121,7 +115,7 @@ export function NumberField({
         step={step}
         disabled={disabled}
         onValueChange={onChange}
-        className={inputClasses}
+        className="field w-full"
       />
     </div>
   )
@@ -145,7 +139,7 @@ export function SelectField<T extends string>({
   const id = useId()
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <select
@@ -153,7 +147,7 @@ export function SelectField<T extends string>({
         value={value}
         disabled={disabled}
         onChange={e => onChange(e.target.value as T)}
-        className={inputClasses}
+        className="field w-full"
       >
         {options.map(option => (
           <option key={option.value} value={option.value}>
@@ -178,7 +172,7 @@ export function CheckboxField({ label, checked, onChange }: CheckboxFieldProps) 
         type="checkbox"
         checked={checked}
         onChange={e => onChange(e.target.checked)}
-        className="h-4 w-4 accent-mtg-accent"
+        className="checkbox"
       />
       {label}
     </label>
@@ -203,7 +197,7 @@ export function ButtonGroup<T extends string>({
 }: ButtonGroupProps<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1">
-      {!hideLabel && <span className={labelClass}>{label}</span>}
+      {!hideLabel && <span className="field-label">{label}</span>}
       <div className="flex">
         {options.map((option, i) => (
           <button
@@ -211,12 +205,10 @@ export function ButtonGroup<T extends string>({
             type="button"
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`h-9 flex-auto border border-mtg-border px-2 text-sm leading-4 xl:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent ${
+            className={`btn flex-auto rounded-none px-2 leading-4 focus-visible:z-10 xl:whitespace-nowrap ${
               i === 0 ? 'rounded-l' : '-ml-px'
             } ${i === options.length - 1 ? 'rounded-r' : ''} ${
-              option.value === value
-                ? 'bg-mtg-accent text-black'
-                : 'text-mtg-text hover:bg-mtg-hover-bg'
+              option.value === value ? 'btn-primary' : ''
             }`}
           >
             {option.label}
@@ -243,7 +235,7 @@ export function IconButton({ label, onClick, disabled, children }: IconButtonPro
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="h-9 w-9 shrink-0 rounded border border-mtg-border text-sm text-mtg-text hover:bg-mtg-hover-bg disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent"
+      className="btn w-9 shrink-0 px-0"
     >
       {children}
     </button>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { generatePDF, type GeneratePDFOptions } from '../../api/client'
 import { ErrorDisplay } from '../ErrorDisplay'
-import { editorButtonClass } from './controls'
 
 type Preview =
   { status: 'loading' } | { status: 'ready'; url: string } | { status: 'error'; message: string }
@@ -56,15 +55,11 @@ export function PdfPreviewPanel({ request, onClose }: PdfPreviewPanelProps) {
         </h3>
         <div className="flex gap-2">
           {preview.status === 'ready' && (
-            <a
-              href={preview.url}
-              download="label-preview.pdf"
-              className={`${editorButtonClass} inline-flex items-center`}
-            >
+            <a href={preview.url} download="label-preview.pdf" className="btn">
               Download
             </a>
           )}
-          <button type="button" onClick={onClose} className={editorButtonClass}>
+          <button type="button" onClick={onClose} className="btn">
             Back to editor
           </button>
         </div>

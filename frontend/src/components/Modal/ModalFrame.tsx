@@ -62,7 +62,7 @@ export function CloseIconButton({
       ref={buttonRef}
       type="button"
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center text-mtg-text-muted hover:text-mtg-text"
+      className="btn btn-ghost w-9 px-0"
       aria-label="Close"
     >
       <XIcon />

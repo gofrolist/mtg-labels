@@ -8,7 +8,7 @@ export function Footer() {
             href="https://company.wizards.com/en/legal/fancontentpolicy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mtg-accent underline"
+            className="link"
           >
             Fan Content Policy
           </a>
@@ -18,7 +18,7 @@ export function Footer() {
             href="https://scryfall.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mtg-accent underline"
+            className="link"
           >
             Scryfall
           </a>{' '}
@@ -27,7 +27,7 @@ export function Footer() {
             href="https://scryfall.com/docs/api#use-of-scryfall-data"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mtg-accent underline"
+            className="link"
           >
             usage guidelines
           </a>

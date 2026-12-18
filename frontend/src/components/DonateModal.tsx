@@ -16,7 +16,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
       panelClassName={MODAL_PANEL_CLASS}
     >
       <div className="flex justify-between items-center mb-3">
-        <h3 id="donate-modal-title" className="font-bold text-lg text-mtg-text">
+        <h3 id="donate-modal-title" className="modal-title">
           Thank You!
         </h3>
         <CloseIconButton onClick={onClose} buttonRef={initialFocusRef} />
@@ -42,7 +42,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
               className="w-56 rounded"
             />
           </a>
-          <span className="text-xs text-mtg-text-muted">@evasilenko</span>
+          <span className="hint">@evasilenko</span>
         </div>
         <div className="flex flex-col items-center gap-2">
           <h4 className="text-sm font-semibold text-mtg-text">PayPal</h4>

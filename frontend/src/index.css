@@ -16,6 +16,14 @@
   --color-mtg-section-header-bg: var(--mtg-section-header-bg);
   --color-mtg-input-bg: var(--mtg-input-bg);
   --color-mtg-hover-bg: var(--mtg-hover-bg);
+  --color-mtg-on-accent: var(--mtg-on-accent);
+  --color-mtg-switch-off: var(--mtg-switch-off);
+  --color-mtg-action: var(--mtg-action);
+  --color-mtg-action-hover: var(--mtg-action-hover);
+  --color-mtg-danger: var(--mtg-danger);
+  --color-mtg-danger-solid: var(--mtg-danger-solid);
+  --color-mtg-danger-solid-hover: var(--mtg-danger-solid-hover);
+  --color-mtg-warning: var(--mtg-warning);
 }
 
 :root {
@@ -34,6 +42,15 @@
   --mtg-section-header-bg: #f3f4f6;
   --mtg-input-bg: #ffffff;
   --mtg-hover-bg: rgba(0, 0, 0, 0.04);
+  /* Text on the accent colour, the same in both themes (as are the solid buttons). */
+  --mtg-on-accent: #111827;
+  --mtg-switch-off: #4b5563;
+  --mtg-action: #2563eb;
+  --mtg-action-hover: #1d4ed8;
+  --mtg-danger-solid: #dc2626;
+  --mtg-danger-solid-hover: #b91c1c;
+  --mtg-danger: #b91c1c;
+  --mtg-warning: #b45309;
   --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
 }
 
@@ -52,7 +69,89 @@
   --mtg-section-header-bg: #333333;
   --mtg-input-bg: #1e1e1e;
   --mtg-hover-bg: rgba(255, 255, 255, 0.06);
+  --mtg-danger: #f87171;
+  --mtg-warning: #fbbf24;
   --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+}
+
+/* The app's building blocks. Utilities still win over them, so a call site can add layout
+   (width, padding, margin), not colours. */
+@layer components {
+  /* Every button, and a label or link that looks like one, plus a variant for its role. */
+  .btn {
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded border border-mtg-border px-3 py-0 text-sm text-mtg-text transition-colors;
+    @apply hover:bg-mtg-hover-bg disabled:cursor-not-allowed disabled:opacity-50;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
+    @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent;
+  }
+  /* The main action of a form or card. */
+  .btn-primary {
+    @apply border-transparent bg-mtg-accent font-medium text-mtg-on-accent hover:bg-mtg-accent-hover;
+  }
+  /* The app's one main action: making the PDF. */
+  .btn-action {
+    @apply border-transparent bg-mtg-action font-medium text-white hover:bg-mtg-action-hover;
+  }
+  /* Starts something destructive (Delete). */
+  .btn-danger {
+    @apply border-mtg-danger/50 text-mtg-danger hover:bg-mtg-danger/10;
+  }
+  /* Confirms something destructive. */
+  .btn-danger-solid {
+    @apply border-transparent bg-mtg-danger-solid text-white hover:bg-mtg-danger-solid-hover;
+  }
+  /* An icon on its own, like a dialog's ×. */
+  .btn-ghost {
+    @apply border-transparent text-mtg-text-muted hover:text-mtg-text;
+  }
+  /* In the top bar, which is dark in both themes. */
+  .btn-nav {
+    @apply border-white/20 bg-white/10 font-medium text-white hover:bg-white/20;
+  }
+
+  /* Text fields, number fields and selects. */
+  .field {
+    @apply h-9 rounded-lg border border-mtg-border bg-mtg-input-bg px-2.5 py-1.5 text-sm text-mtg-text placeholder-mtg-text-muted;
+    @apply focus:outline-none focus:ring-2 focus:ring-mtg-accent;
+  }
+  .field-nav {
+    @apply border-white/20 bg-white/10 text-white placeholder-white/60 focus:ring-white/50;
+  }
+  .field-label {
+    @apply text-xs text-mtg-text-muted;
+  }
+  .checkbox {
+    @apply size-4 shrink-0 cursor-pointer rounded accent-mtg-accent;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
+  }
+
+  /* Small print under or beside a control. */
+  .hint {
+    @apply text-xs text-mtg-text-muted;
+  }
+  .hint-warning {
+    @apply text-mtg-warning;
+  }
+  .hint-danger {
+    @apply text-mtg-danger;
+  }
+
+  /* A titled box. */
+  .card {
+    @apply rounded-lg border border-mtg-border bg-mtg-section-bg p-4;
+  }
+  .card-title {
+    @apply flex items-center gap-2 text-sm font-semibold text-mtg-text;
+  }
+  .modal-title {
+    @apply text-lg font-bold text-mtg-text;
+  }
+  .link {
+    @apply text-mtg-accent underline;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-mtg-border;
+  }
 }
 
 body {
@@ -134,31 +233,6 @@ select {
 
 .navbar-brand.fw-bold {
   font-weight: 700;
-}
-
-/* Theme toggle button */
-.theme-toggle {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 0.375rem;
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #fff;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
 }
 
 /* Set icon: black in light mode, white in dark mode for visibility */
