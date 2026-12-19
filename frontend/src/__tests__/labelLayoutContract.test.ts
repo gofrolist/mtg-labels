@@ -1,11 +1,12 @@
 // @vitest-environment node
 /**
- * The frontend's copies of backend label-layout data must be byte-for-byte the
- * backend's: fonts (the PDF draws with them), mana symbols, the font width table
- * and the field data. Refresh them with `bun run layout:sync`.
+ * The frontend's copies of backend label-layout data must match the backend's: fonts
+ * (the PDF draws with them; here as WOFF2), and byte for byte their licenses, the mana
+ * symbols, the font width table and the field data. Refresh them with `bun run layout:sync`.
  */
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { FONT_IDS, ICON_FIELD_IDS, TEXT_FIELD_IDS } from '../types/labelLayout'
@@ -21,11 +22,30 @@ const frontend = (path: string) => fileURLToPath(new URL(`../../${path}`, import
 const backend = (path: string) =>
   fileURLToPath(new URL(`../../../backend/${path}`, import.meta.url))
 
-const fontFiles = readdirSync(backend('fonts')).filter(f => /\.(ttf|txt)$/.test(f))
+const fontFiles = readdirSync(backend('fonts')).filter(f => f.endsWith('.ttf'))
+const licenseFiles = readdirSync(backend('fonts')).filter(f => f.endsWith('.txt'))
+const webFont = (ttf: string) => ttf.replace(/\.ttf$/, '.woff2')
 const manaFiles = readdirSync(backend('static/images')).filter(f => /^mana_.*\.svg$/.test(f))
 
 describe('label layout assets match the backend', () => {
-  it.each(fontFiles)('public/fonts/%s', file => {
+  it('converts exactly the backend fonts', () => {
+    const converted = readdirSync(frontend('src/assets/fonts')).filter(f => f.endsWith('.woff2'))
+    expect(converted.sort()).toEqual(fontFiles.map(webFont).sort())
+  })
+
+  it.each(fontFiles)('src/assets/fonts has %s as WOFF2, made from the current file', file => {
+    const sources = JSON.parse(
+      readFileSync(frontend('src/assets/fonts/sources.json'), 'utf8')
+    ) as Record<string, string>
+    const hash = createHash('sha256')
+      .update(readFileSync(backend(`fonts/${file}`)))
+      .digest('hex')
+    expect(sources[file]).toBe(hash)
+    const woff2 = readFileSync(frontend(`src/assets/fonts/${webFont(file)}`))
+    expect(woff2.subarray(0, 4).toString('latin1')).toBe('wOF2')
+  })
+
+  it.each(licenseFiles)('public/fonts/%s', file => {
     expect(readFileSync(frontend(`public/fonts/${file}`))).toEqual(
       readFileSync(backend(`fonts/${file}`))
     )
@@ -50,7 +70,7 @@ describe('label layout assets match the backend', () => {
     ) as Record<string, { file: string }>
     for (const [id, { file }] of Object.entries(metrics)) {
       expect(css).toContain(`font-family: '${id}';`)
-      expect(css).toContain(`url('/fonts/${file}')`)
+      expect(css).toContain(`url('./assets/fonts/${webFont(file)}')`)
     }
   })
 })

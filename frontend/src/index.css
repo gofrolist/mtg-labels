@@ -255,55 +255,55 @@ select {
   }
 }
 
-/* Label layout fonts: the same files the backend prints with (bun run layout:sync).
+/* Label layout fonts: the backend's fonts, which the PDF prints with, as WOFF2 (bun run layout:sync).
    Only loaded when a label preview uses them. */
 @font-face {
   font-family: 'CinzelBold';
-  src: url('/fonts/Cinzel-Bold.ttf') format('truetype');
+  src: url('./assets/fonts/Cinzel-Bold.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'EBGaramondBold';
-  src: url('/fonts/EBGaramond-Bold.ttf') format('truetype');
+  src: url('./assets/fonts/EBGaramond-Bold.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'EBGaramondItalic';
-  src: url('/fonts/EBGaramond-Italic.ttf') format('truetype');
+  src: url('./assets/fonts/EBGaramond-Italic.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'EBGaramondRegular';
-  src: url('/fonts/EBGaramond-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/EBGaramond-Regular.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'InterRegular';
-  src: url('/fonts/Inter-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/Inter-Regular.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'JetBrainsMonoRegular';
-  src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'LibreBaskervilleRegular';
-  src: url('/fonts/LibreBaskerville-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/LibreBaskerville-Regular.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'OswaldRegular';
-  src: url('/fonts/Oswald-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/Oswald-Regular.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'SourceSans3Bold';
-  src: url('/fonts/SourceSans3-Bold.ttf') format('truetype');
+  src: url('./assets/fonts/SourceSans3-Bold.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'SourceSansProRegular';
-  src: url('/fonts/SourceSansPro-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/SourceSansPro-Regular.woff2') format('woff2');
   font-display: swap;
 }
