@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.4.0...backend-v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **backend:** report errors to Sentry ([#535](https://github.com/gofrolist/mtg-labels/issues/535)) ([ab0ab4f](https://github.com/gofrolist/mtg-labels/commit/ab0ab4f386f6696b5eeb51f4f3c13f5d4ae21d44))
+
+
+### Performance Improvements
+
+* **frontend:** serve the label fonts as cached WOFF2 ([#536](https://github.com/gofrolist/mtg-labels/issues/536)) ([c760404](https://github.com/gofrolist/mtg-labels/commit/c7604045a053150bc375f37687ce8804d0fc9ffd))
+
 ## [0.4.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.3.0...backend-v0.4.0) (2026-12-18)
 
 
