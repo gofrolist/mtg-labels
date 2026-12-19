@@ -19,7 +19,6 @@ import { sortDividerTypeIds } from './utils/dividerTypes'
 import { templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
 import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
-import { Footer } from './components/Layout/Footer'
 import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
 import { ListToolbar } from './components/ListToolbar/ListToolbar'
@@ -343,7 +342,6 @@ function App() {
         {tabContent()}
       </main>
 
-      {!isLoading && <Footer />}
       <Analytics />
       <SpeedInsights />
     </div>
