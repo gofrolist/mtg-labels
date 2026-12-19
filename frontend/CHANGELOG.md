@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.5.1...frontend-v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **frontend:** add a link preview, a real sitemap and a 404 page ([#537](https://github.com/gofrolist/mtg-labels/issues/537)) ([7164a12](https://github.com/gofrolist/mtg-labels/commit/7164a1210e4446985332a97bfb7974d6686272fa))
+* **frontend:** add an About section readable without JavaScript ([#539](https://github.com/gofrolist/mtg-labels/issues/539)) ([1b29f2f](https://github.com/gofrolist/mtg-labels/commit/1b29f2fd253390ee75498dc7996b0358aa67542a))
+
+
+### Performance Improvements
+
+* **frontend:** serve the label fonts as cached WOFF2 ([#536](https://github.com/gofrolist/mtg-labels/issues/536)) ([c760404](https://github.com/gofrolist/mtg-labels/commit/c7604045a053150bc375f37687ce8804d0fc9ffd))
+
 ## [0.5.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.5.0...frontend-v0.5.1) (2026-12-19)
 
 
