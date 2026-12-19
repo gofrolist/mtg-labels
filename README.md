@@ -93,6 +93,10 @@ Per-side commands (single tests, API client generation, …) are in
 Secrets: `FLY_API_TOKEN`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
 (Actions), and `DEPENDABOT_AUTOMERGE_TOKEN` (Dependabot).
 
+Errors are reported to Sentry when a DSN is set: `VITE_SENTRY_DSN` in Vercel for
+the frontend, and for the backend a Fly secret
+(`fly secrets set SENTRY_DSN=<dsn> -a mtg-labels`).
+
 ### Rolling back
 
 The backend deploy checks `https://mtg-labels.fly.dev/healthz` afterwards and

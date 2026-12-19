@@ -31,6 +31,14 @@ CORS_ORIGINS = [origin.strip() for origin in CORS_ORIGINS_STR.split(",") if orig
 # Set this to your Vercel deployment URL in production
 VERCEL_FRONTEND_URL = os.getenv("VERCEL_FRONTEND_URL", "https://mtg-labels.vercel.app")
 
+# --- Error Reporting ---
+# Sentry project DSN (a Fly secret in production). Unset: errors are only logged.
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")
+# Fly sets FLY_APP_NAME on its machines.
+SENTRY_ENVIRONMENT = os.getenv(
+    "SENTRY_ENVIRONMENT", "production" if os.getenv("FLY_APP_NAME") else "development"
+)
+
 # --- Abbreviation Mapping ---
 ABBREVIATION_MAP = {
     "Adventures in the Forgotten Realms Minigames": "Forgotten Realms Minigames",
