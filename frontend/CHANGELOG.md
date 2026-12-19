@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.5.0...frontend-v0.5.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **frontend:** align the header with the page content ([#532](https://github.com/gofrolist/mtg-labels/issues/532)) ([de0af94](https://github.com/gofrolist/mtg-labels/commit/de0af94cf9cbb7f805cb7a5ef5385be32aba4b47))
+
 ## [0.5.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.4.0...frontend-v0.5.0) (2026-12-18)
 
 
