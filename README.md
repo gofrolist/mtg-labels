@@ -109,4 +109,7 @@ Avoid a plain `fly deploy`: it builds locally and skips CI and GHCR.
 
 ## License
 
-MIT
+The code is under the [MIT License](LICENSE). It doesn't cover the bundled
+third-party material: the fonts in `backend/fonts/` are under the SIL Open Font
+License (texts beside them), and the set and mana symbols are property of
+Wizards of the Coast.
