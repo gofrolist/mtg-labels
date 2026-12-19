@@ -93,8 +93,9 @@ export function Header({
   return (
     <>
       <nav className="sticky top-0 z-50 bg-gradient-to-r from-mtg-nav-from to-mtg-nav-to text-white shadow-lg">
-        {/* From lg the bar stays on one line: the search box gives way when a button grows. */}
-        <div className="container mx-auto px-4 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-2 min-h-[40px]">
+        {/* From lg the bar stays on one line: the search box gives way when a button grows.
+            Only the download button's error message may wrap it. */}
+        <div className="container mx-auto px-4 py-2 flex flex-wrap lg:not-has-[[role=alert]]:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-2 min-h-[40px]">
           <div className="flex items-center gap-2 min-w-0 min-h-[40px]">
             <a href="#" className="navbar-brand fw-bold text-xl text-mtg-accent shrink-0">
               MTG Labels
@@ -110,7 +111,8 @@ export function Header({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-h-[40px]">
+          {/* Shrinks only for the download button's error message, so that its text wraps. */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 has-[[role=alert]]:shrink min-h-[40px]">
             {navButtons.map(button => (
               <div key={button.key} className="hidden lg:block">
                 {button}
