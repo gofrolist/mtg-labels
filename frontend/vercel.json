@@ -7,12 +7,6 @@
   "devCommand": "bun run dev",
   "installCommand": "bun install --frozen-lockfile",
   "framework": "vite",
-  "rewrites": [
-    {
-      "source": "/((?!assets/).*)",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/assets/(.*)",
