@@ -31,6 +31,23 @@
       content="A printed sheet of Magic: The Gathering set labels with names, dates and set symbols"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- What the app is, for search engines (schema.org). Data, not code: the CSP doesn't apply. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "MTG Label Generator",
+        "alternateName": "MTG Labels",
+        "url": "https://mtg-labels.vercel.app/",
+        "image": "https://mtg-labels.vercel.app/og-image.png",
+        "description": "Free web app that makes printable label sheets for Magic: The Gathering collections, as PDFs for Avery and custom label templates.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
     <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
     <link rel="dns-prefetch" href="%VITE_API_BASE_URL%" />
     <title>MTG Label Generator</title>
@@ -91,6 +108,69 @@
         </nav>
       </div>
     </div>
+    <!--
+      Plain HTML rather than a React component: most AI crawlers don't run JavaScript,
+      so this is what they read about the app. It is below the first screen (#root
+      is at least a screen tall), so it doesn't move while the app loads.
+    -->
+    <footer class="border-t border-mtg-border bg-mtg-section-bg text-sm text-mtg-text-muted">
+      <div class="container mx-auto px-4 py-6 leading-relaxed">
+        <section aria-labelledby="about-title">
+          <h2 id="about-title" class="text-lg font-bold text-mtg-text">About MTG Labels</h2>
+          <p class="mt-2">
+            MTG Labels is a free web app that makes printable label sheets for your Magic: The
+            Gathering collection. Pick sets or card types, choose a label template and download a
+            PDF that is ready to print. No account needed.
+          </p>
+          <div class="mt-4 grid gap-4 md:grid-cols-3 md:gap-8">
+            <div>
+              <h3 class="font-semibold text-mtg-text">What you can label</h3>
+              <p class="mt-1">
+                Magic sets, with their name, code, release date and set symbol, or card types by
+                color. Combine sets with rarities, card types or the letters A–Z to make dividers
+                for your boxes.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-mtg-text">Label sheets</h3>
+              <p class="mt-1">
+                Avery 5160/8460, L7160, 64x30-R, J8158, L7157 and 94208, or a custom template with
+                your own sizes. Crop marks help you cut plain sticker paper by hand.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-mtg-text">Your own design</h3>
+              <p class="mt-1">
+                The layout editor lets you move, resize and restyle everything on the label. Your
+                selections, templates and layouts are saved in your browser.
+              </p>
+            </div>
+          </div>
+        </section>
+        <p class="mt-6 border-t border-mtg-border pt-4 text-center">
+          MTG Printable Label Generator is unofficial Fan Content permitted under the
+          <a
+            href="https://company.wizards.com/en/legal/fancontentpolicy"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link"
+            >Fan Content Policy</a
+          >. Not approved/endorsed by Wizards. Portions of the materials used are property of
+          Wizards of the Coast. &copy;Wizards of the Coast LLC. Set information provided by
+          <a href="https://scryfall.com/" target="_blank" rel="noopener noreferrer" class="link"
+            >Scryfall</a
+          >
+          per their
+          <a
+            href="https://scryfall.com/docs/api#use-of-scryfall-data"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link"
+            >usage guidelines</a
+          >.
+        </p>
+      </div>
+    </footer>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

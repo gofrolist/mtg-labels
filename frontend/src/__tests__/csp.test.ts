@@ -24,8 +24,12 @@ function cspDirectives(): Map<string, string[]> {
   )
 }
 
+/** The inline scripts that run. JSON-LD is data: browsers don't check it against script-src. */
 function inlineScripts(html: string): string[] {
-  return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1])
+  const inline = html.matchAll(
+    /<script(?![^>]*\bsrc=)(?![^>]*\bapplication\/ld\+json\b)[^>]*>([\s\S]*?)<\/script>/g
+  )
+  return [...inline].map(m => m[1])
 }
 
 async function sha256(text: string): Promise<string> {
