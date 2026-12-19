@@ -15,7 +15,7 @@ export function NavButton({ icon, label, badge, ...buttonProps }: NavButtonProps
       {icon}
       <span className="pointer-events-none">{label}</span>
       {badge && (
-        <span className="bg-mtg-accent text-mtg-on-accent text-xs px-2 py-0.5 rounded font-bold shrink-0 pointer-events-none">
+        <span className="bg-mtg-accent text-mtg-on-accent text-xs px-2 py-0.5 rounded font-bold shrink-0 max-w-32 truncate pointer-events-none">
           {badge}
         </span>
       )}

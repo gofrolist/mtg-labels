@@ -93,13 +93,15 @@ export function Header({
   return (
     <>
       <nav className="sticky top-0 z-50 bg-gradient-to-r from-mtg-nav-from to-mtg-nav-to text-white shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 min-h-[40px]">
-          <div className="flex items-center gap-2 min-h-[40px]">
-            <a href="#" className="navbar-brand fw-bold text-xl text-mtg-accent">
+        {/* From lg the bar stays on one line: the search box gives way when a button grows.
+            Only the download button's error message may wrap it. */}
+        <div className="container mx-auto px-4 py-2 flex flex-wrap lg:not-has-[[role=alert]]:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-2 min-h-[40px]">
+          <div className="flex items-center gap-2 min-w-0 min-h-[40px]">
+            <a href="#" className="navbar-brand fw-bold text-xl text-mtg-accent shrink-0">
               MTG Labels
             </a>
             <ThemeToggle />
-            <div className="hidden min-[640px]:block">
+            <div className="hidden min-[640px]:block min-w-0">
               <SearchBar
                 value={searchQuery}
                 onChange={onSearchChange}
@@ -109,9 +111,10 @@ export function Header({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 min-h-[40px]">
+          {/* Shrinks only for the download button's error message, so that its text wraps. */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 has-[[role=alert]]:shrink min-h-[40px]">
             {navButtons.map(button => (
-              <div key={button.key} className="hidden min-[880px]:block">
+              <div key={button.key} className="hidden lg:block">
                 {button}
               </div>
             ))}
@@ -123,7 +126,7 @@ export function Header({
                 if (navMenuOpen && setFilterOpen) onSetFilterToggle()
                 setNavMenuOpen(o => !o)
               }}
-              className="btn btn-nav w-9 px-0 min-[880px]:hidden"
+              className="btn btn-nav w-9 px-0 lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={navMenuOpen}
             >
@@ -143,7 +146,7 @@ export function Header({
 
           {/* Hamburger menu panel */}
           <div
-            className="w-full min-[880px]:hidden grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
+            className="w-full lg:hidden grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
             style={{ gridTemplateRows: navMenuOpen ? '1fr' : '0fr' }}
             // Collapsed to zero height but still in the DOM: inert keeps its
             // search box and buttons out of the tab order and accessibility tree.
