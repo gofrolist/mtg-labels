@@ -63,6 +63,39 @@ beforeAll(() => {
 })
 
 describe('TemplateCustomizer', () => {
+  it('lists the panels in the order they stack on a phone', () => {
+    const { result: templates } = renderHook(() => useCustomTemplates())
+    const { result: layouts } = renderHook(() => useLabelLayouts())
+    render(
+      <TemplateCustomizer
+        isOpen
+        customTemplate={null}
+        useCustomTemplate={false}
+        useCustomQuantity={false}
+        cropMarks={false}
+        templateId="avery5160"
+        placeholders={0}
+        customTemplatesApi={templates.current}
+        labelLayoutsApi={layouts.current}
+        onCustomTemplateChange={vi.fn()}
+        onUseCustomTemplateChange={vi.fn()}
+        onUseCustomQuantityChange={vi.fn()}
+        onCropMarksChange={vi.fn()}
+        onPlaceholdersChange={vi.fn()}
+        onTemplateChange={vi.fn()}
+      />
+    )
+    expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent?.trim())).toEqual([
+      'Template',
+      'Page Size',
+      'Page Margins',
+      'Label Layout',
+      'Grid Layout',
+      'Label Size',
+      'Page Preview',
+    ])
+  })
+
   it('shows the minimum label height, and a warning below it', () => {
     renderCustomizer(cmTemplate)
     // Where Classic's date line reaches the edge: 35.7 pt on a custom template.

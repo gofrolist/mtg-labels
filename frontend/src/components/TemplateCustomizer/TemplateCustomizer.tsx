@@ -214,8 +214,9 @@ export function TemplateCustomizer({
 
           {/* Grid: controls + preview */}
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-            {/* Controls - two columns on desktop, stacked on mobile */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Controls: stacked on mobile; on desktop the same order fills two columns of
+                three, top to bottom */}
+            <div className="grid grid-cols-1 md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(3,auto)] gap-4">
               <SettingsCard
                 title="Template"
                 icon={
@@ -321,17 +322,6 @@ export function TemplateCustomizer({
                 )}
               </SettingsCard>
 
-              {labelLayoutsApi && (
-                <LabelLayoutPicker
-                  api={labelLayoutsApi}
-                  geometry={geometry}
-                  samples={layoutSamples ?? []}
-                  pdfTemplate={pdfTemplate}
-                  printJob={printJob}
-                  unit={template.unit}
-                />
-              )}
-
               <SettingsCard
                 title="Page Size"
                 icon={
@@ -408,6 +398,41 @@ export function TemplateCustomizer({
               </SettingsCard>
 
               <SettingsCard
+                title="Page Margins"
+                icon={
+                  <>
+                    <path d="M3 3v18h18" />
+                    <path d="M7 12h10" />
+                    <path d="M12 7v10" />
+                  </>
+                }
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <NumField
+                    label="Top"
+                    value={template.marginTop}
+                    onChange={v => update({ marginTop: v })}
+                  />
+                  <NumField
+                    label="Left"
+                    value={template.marginLeft}
+                    onChange={v => update({ marginLeft: v })}
+                  />
+                </div>
+              </SettingsCard>
+
+              {labelLayoutsApi && (
+                <LabelLayoutPicker
+                  api={labelLayoutsApi}
+                  geometry={geometry}
+                  samples={layoutSamples ?? []}
+                  pdfTemplate={pdfTemplate}
+                  printJob={printJob}
+                  unit={template.unit}
+                />
+              )}
+
+              <SettingsCard
                 title="Grid Layout"
                 icon={
                   <>
@@ -445,30 +470,6 @@ export function TemplateCustomizer({
                     label="V Gap"
                     value={template.verticalGap}
                     onChange={v => update({ verticalGap: v })}
-                  />
-                </div>
-              </SettingsCard>
-
-              <SettingsCard
-                title="Page Margins"
-                icon={
-                  <>
-                    <path d="M3 3v18h18" />
-                    <path d="M7 12h10" />
-                    <path d="M12 7v10" />
-                  </>
-                }
-              >
-                <div className="grid grid-cols-2 gap-3">
-                  <NumField
-                    label="Top"
-                    value={template.marginTop}
-                    onChange={v => update({ marginTop: v })}
-                  />
-                  <NumField
-                    label="Left"
-                    value={template.marginLeft}
-                    onChange={v => update({ marginLeft: v })}
                   />
                 </div>
               </SettingsCard>
