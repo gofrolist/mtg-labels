@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { generatePDF } from '../../api/client'
+import * as donateModal from '../DonateModal'
 import { pdfButton, renderPDFGenerator } from './__tests__/renderPDFGenerator'
 
 vi.mock('../../api/client')
@@ -8,6 +9,9 @@ vi.mock('../../api/client')
 // The donate modal's chunk, settled by each test.
 const chunk = vi.hoisted(() => ({ load: (): Promise<unknown> => Promise.resolve() }))
 vi.mock('../../utils/chunkReload', () => ({ loadOptionalChunk: () => chunk.load() }))
+
+// Already imported: `import()` takes real time, which the fake clock doesn't wait for.
+const loaded = () => Promise.resolve(donateModal)
 
 describe('PDFGenerator and the donate modal chunk', () => {
   const download = vi.fn()
@@ -48,7 +52,7 @@ describe('PDFGenerator and the donate modal chunk', () => {
   })
 
   it('has the modal on the page before the PDF opens over it', async () => {
-    chunk.load = () => import('../DonateModal')
+    chunk.load = loaded
     let shownFirst = false
     download.mockImplementation(() => {
       shownFirst = screen.queryByRole('dialog') !== null
@@ -59,7 +63,7 @@ describe('PDFGenerator and the donate modal chunk', () => {
   })
 
   it('shows the modal again if the page was reloaded on the way back, until it is closed', async () => {
-    chunk.load = () => import('../DonateModal')
+    chunk.load = loaded
     await generate(1500)
     await reload()
     fireEvent.click(screen.getByRole('button', { name: /close/i }))
@@ -69,7 +73,7 @@ describe('PDFGenerator and the donate modal chunk', () => {
   })
 
   it('does not bring the modal back long after the PDF', async () => {
-    chunk.load = () => import('../DonateModal')
+    chunk.load = loaded
     await generate(1500)
     vi.setSystemTime(Date.now() + 31 * 60_000)
     await reload()
@@ -80,7 +84,7 @@ describe('PDFGenerator and the donate modal chunk', () => {
     ['PayPal', () => fireEvent.submit(screen.getByAltText(/paypal/i).closest('form')!)],
     ['Venmo', () => fireEvent.click(screen.getByAltText(/venmo/i))],
   ])('does not ask again after a visit to %s', async (_name, donate) => {
-    chunk.load = () => import('../DonateModal')
+    chunk.load = loaded
     await generate(1500)
     donate()
     // Still open: removing the form while it submits could cancel it.
