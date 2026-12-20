@@ -1,0 +1,66 @@
+import { useCallback, useEffect, useState, type ComponentType } from 'react'
+import { loadOptionalChunk } from '../utils/chunkReload'
+import { STORAGE_PREFIX } from '../utils/localStorage'
+
+type DonateModalComponent = ComponentType<{ onClose: () => void }>
+
+const loadDonateModal = () =>
+  loadOptionalChunk(() => import('../components/DonateModal')).then(
+    m => m.DonateModal,
+    () => null // gone or offline: do without the modal
+  )
+
+// Set while the modal is owed to the user. sessionStorage, so it ends with the tab.
+const PENDING_KEY = `${STORAGE_PREFIX}donate-pending`
+
+function isPending(): boolean {
+  try {
+    return sessionStorage.getItem(PENDING_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
+function setPending(pending: boolean): void {
+  try {
+    if (pending) sessionStorage.setItem(PENDING_KEY, '1')
+    else sessionStorage.removeItem(PENDING_KEY)
+  } catch {
+    // Storage is off: the modal just won't survive a reload.
+  }
+}
+
+/**
+ * The donate modal shown after a PDF is made. Phones may open the PDF in place of
+ * this page, so the modal has to be drawn before that, and if the browser reloads the
+ * page on the way back, it is shown again until it is closed.
+ *
+ * Not `React.lazy`: React holds back content that replaces a Suspense fallback for
+ * 300 ms, even when the chunk is already loaded, so the PDF would open first.
+ */
+export function useDonatePrompt() {
+  const [DonateModal, setDonateModal] = useState<DonateModalComponent | null>(null)
+
+  useEffect(() => {
+    if (!isPending()) return
+    // A component is a function: wrap it, or React would call it as an updater.
+    void loadDonateModal().then(component => setDonateModal(() => component))
+  }, [])
+
+  /** Start loading the modal; the returned function shows it. */
+  const prepare = useCallback(() => {
+    const loaded = loadDonateModal()
+    return async () => {
+      setPending(true)
+      const component = await loaded
+      setDonateModal(() => component)
+    }
+  }, [])
+
+  const close = useCallback(() => {
+    setPending(false)
+    setDonateModal(null)
+  }, [])
+
+  return { DonateModal, prepare, close }
+}

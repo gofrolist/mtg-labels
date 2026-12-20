@@ -1,13 +1,10 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { generatePDF } from '../../api/client'
-import { loadOptionalChunk } from '../../utils/chunkReload'
+import { useDonatePrompt } from '../../hooks/useDonatePrompt'
 import { printJob, type PrintInputs } from '../../utils/printJob'
 import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
-
-const importDonateModal = () => import('../DonateModal')
-const DonateModal = lazy(() => importDonateModal().then(m => ({ default: m.DonateModal })))
 
 /** How long a finished PDF waits for the donate modal before downloading anyway. */
 const DONATE_MODAL_WAIT_MS = 1000
@@ -20,7 +17,7 @@ interface PDFGeneratorProps extends PrintInputs {
 export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
-  const [showDonateModal, setShowDonateModal] = useState(false)
+  const { DonateModal, prepare: prepareDonateModal, close: closeDonateModal } = useDonatePrompt()
   // An error belongs to the inputs it was raised for (see `inputsKey` below):
   // once the selection, template or placeholders change, it no longer applies.
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
@@ -43,17 +40,14 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
 
     // Load the donate modal while the PDF is generated: once the download starts, a
     // mobile browser may leave the page and cancel it. Without it, just skip the modal.
-    const donateModalReady = loadOptionalChunk(importDonateModal).then(
-      () => true,
-      () => false
-    )
+    const showDonateModal = prepareDonateModal()
 
     try {
       const blob = await generatePDF({ ...request, labelLayout })
 
       // A slow modal must not hold up the PDF; it then shows once it has loaded.
       await Promise.race([
-        donateModalReady.then(setShowDonateModal),
+        showDonateModal(),
         new Promise(resolve => setTimeout(resolve, DONATE_MODAL_WAIT_MS)),
       ])
 
@@ -133,13 +127,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
 
       {/* Portaled out of the header: it would otherwise inherit the nav's
           text color and sit inside its stacking context. */}
-      {showDonateModal &&
-        createPortal(
-          <Suspense fallback={null}>
-            <DonateModal onClose={() => setShowDonateModal(false)} />
-          </Suspense>,
-          document.body
-        )}
+      {DonateModal && createPortal(<DonateModal onClose={closeDonateModal} />, document.body)}
     </>
   )
 }
