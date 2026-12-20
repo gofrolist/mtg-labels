@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.2...frontend-v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **frontend:** put page size and margins before the label layout on phones ([#548](https://github.com/gofrolist/mtg-labels/issues/548)) ([6b751f7](https://github.com/gofrolist/mtg-labels/commit/6b751f7cf2b53496f66fb223b9e4837df637a4c1))
+
 ## [0.6.2](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.1...frontend-v0.6.2) (2026-12-20)
 
 

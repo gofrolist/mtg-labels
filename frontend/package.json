@@ -1,7 +1,7 @@
 {
   "name": "mtg-labels-frontend",
   "private": true,
-  "version": "0.6.2",
+  "version": "0.7.0",
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
