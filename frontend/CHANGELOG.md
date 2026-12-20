@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.1...frontend-v0.6.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **frontend:** show the donate modal before the PDF opens on phones ([#545](https://github.com/gofrolist/mtg-labels/issues/545)) ([46419de](https://github.com/gofrolist/mtg-labels/commit/46419de97d7882c66f4eddd44cfe0278e7aa25f2))
+
 ## [0.6.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.0...frontend-v0.6.1) (2026-12-20)
 
 
