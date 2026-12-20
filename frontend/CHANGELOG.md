@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.0...frontend-v0.6.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **frontend:** keep the donate modal's images when iOS opens the PDF ([#543](https://github.com/gofrolist/mtg-labels/issues/543)) ([7c2a4d4](https://github.com/gofrolist/mtg-labels/commit/7c2a4d413d9e5df0906768c794191b0d5a636b17))
+
 ## [0.6.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.5.1...frontend-v0.6.0) (2026-12-19)
 
 
