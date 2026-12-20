@@ -7,9 +7,11 @@ import { CloseIconButton, MODAL_PANEL_CLASS, ModalFrame } from './Modal/ModalFra
 
 interface DonateModalProps {
   onClose: () => void
+  /** The user left for Venmo or PayPal. */
+  onDonate: () => void
 }
 
-export function DonateModal({ onClose }: DonateModalProps) {
+export function DonateModal({ onClose, onDonate }: DonateModalProps) {
   const { dialogRef, initialFocusRef } = useModalDialog<HTMLButtonElement>(onClose)
 
   return (
@@ -37,6 +39,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
             target="_blank"
             rel="noopener noreferrer"
             className="block"
+            onClick={onDonate}
           >
             <img
               src={venmoQr}
@@ -50,7 +53,12 @@ export function DonateModal({ onClose }: DonateModalProps) {
         </div>
         <div className="flex flex-col items-center gap-2">
           <h4 className="text-sm font-semibold text-mtg-text">PayPal</h4>
-          <form action="https://www.paypal.com/donate" method="post" target="_top">
+          <form
+            action="https://www.paypal.com/donate"
+            method="post"
+            target="_top"
+            onSubmit={onDonate}
+          >
             <input type="hidden" name="business" value="3ABRQKUCLUGXN" />
             <input type="hidden" name="no_recurring" value="0" />
             <input type="hidden" name="item_name" value="for buying more MTG cards :)" />

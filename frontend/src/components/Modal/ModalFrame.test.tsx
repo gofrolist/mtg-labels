@@ -44,7 +44,7 @@ describe('ModalFrame', () => {
   it('applies to the donate modal too', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
-    render(<DonateModal onClose={onClose} />)
+    render(<DonateModal onClose={onClose} onDonate={vi.fn()} />)
 
     await user.pointer([
       { target: screen.getByText(/consider supporting/), keys: '[MouseLeft>]' },
@@ -59,7 +59,7 @@ describe('ModalFrame', () => {
 
 describe('DonateModal', () => {
   it('carries its images inline, so opening the PDF on iOS cannot cancel them', () => {
-    render(<DonateModal onClose={vi.fn()} />)
+    render(<DonateModal onClose={vi.fn()} onDonate={vi.fn()} />)
 
     expect(screen.getByAltText(/venmo/i)).toHaveAttribute(
       'src',
