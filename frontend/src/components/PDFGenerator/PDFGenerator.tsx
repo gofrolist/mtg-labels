@@ -5,7 +5,8 @@ import { printJob, type PrintInputs } from '../../utils/printJob'
 import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
 
-const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
+const importDonateModal = () => import('../DonateModal')
+const DonateModal = lazy(() => importDonateModal().then(m => ({ default: m.DonateModal })))
 
 interface PDFGeneratorProps extends PrintInputs {
   /** The layout labels print with; null or absent prints Classic. */
@@ -36,10 +37,17 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
     setError(null)
     setLoading(true)
 
+    // Load the donate modal while the PDF is generated: once the download starts, a
+    // mobile browser may leave the page and cancel it. Without it, just skip the modal.
+    const donateModalReady = importDonateModal().then(
+      () => true,
+      () => false
+    )
+
     try {
       const blob = await generatePDF({ ...request, labelLayout })
 
-      setShowDonateModal(true)
+      setShowDonateModal(await donateModalReady)
 
       // Delay download so the donate modal renders before mobile navigates away
       const url = URL.createObjectURL(blob)

@@ -56,3 +56,18 @@ describe('ModalFrame', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('DonateModal', () => {
+  it('carries its images inline, so opening the PDF on iOS cannot cancel them', () => {
+    render(<DonateModal onClose={vi.fn()} />)
+
+    expect(screen.getByAltText(/venmo/i)).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^data:image\/webp/)
+    )
+    expect(screen.getByAltText(/paypal/i)).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^data:image\/gif/)
+    )
+  })
+})
