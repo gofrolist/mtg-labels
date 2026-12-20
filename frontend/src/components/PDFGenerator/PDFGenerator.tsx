@@ -1,11 +1,16 @@
 import { useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { generatePDF } from '../../api/client'
+import { loadOptionalChunk } from '../../utils/chunkReload'
 import { printJob, type PrintInputs } from '../../utils/printJob'
 import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
 
-const DonateModal = lazy(() => import('../DonateModal').then(m => ({ default: m.DonateModal })))
+const importDonateModal = () => import('../DonateModal')
+const DonateModal = lazy(() => importDonateModal().then(m => ({ default: m.DonateModal })))
+
+/** How long a finished PDF waits for the donate modal before downloading anyway. */
+const DONATE_MODAL_WAIT_MS = 1000
 
 interface PDFGeneratorProps extends PrintInputs {
   /** The layout labels print with; null or absent prints Classic. */
@@ -36,10 +41,21 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
     setError(null)
     setLoading(true)
 
+    // Load the donate modal while the PDF is generated: once the download starts, a
+    // mobile browser may leave the page and cancel it. Without it, just skip the modal.
+    const donateModalReady = loadOptionalChunk(importDonateModal).then(
+      () => true,
+      () => false
+    )
+
     try {
       const blob = await generatePDF({ ...request, labelLayout })
 
-      setShowDonateModal(true)
+      // A slow modal must not hold up the PDF; it then shows once it has loaded.
+      await Promise.race([
+        donateModalReady.then(setShowDonateModal),
+        new Promise(resolve => setTimeout(resolve, DONATE_MODAL_WAIT_MS)),
+      ])
 
       // Delay download so the donate modal renders before mobile navigates away
       const url = URL.createObjectURL(blob)

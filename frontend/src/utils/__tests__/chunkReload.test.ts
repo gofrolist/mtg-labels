@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { installChunkReloadHandler } from '../chunkReload'
+import { installChunkReloadHandler, loadOptionalChunk } from '../chunkReload'
 
 function setup(startAt = 100_000) {
   const target = new EventTarget() as unknown as Window
@@ -32,6 +32,19 @@ describe('installChunkReloadHandler', () => {
     fire()
     advance(2_000)
     expect(fire()).toBe(false)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not reload for an optional chunk, only for failures after it', async () => {
+    const { reload, fire } = setup()
+    const load = loadOptionalChunk(async () => {
+      expect(fire()).toBe(false)
+      throw new Error('gone')
+    })
+    await expect(load).rejects.toThrow('gone')
+    expect(reload).not.toHaveBeenCalled()
+
+    expect(fire()).toBe(true)
     expect(reload).toHaveBeenCalledTimes(1)
   })
 

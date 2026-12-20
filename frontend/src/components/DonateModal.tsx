@@ -1,3 +1,7 @@
+// Inlined, not fetched: on iOS the PDF opens in place of this page as soon as the
+// modal shows, which cancels image requests and leaves them broken on the way back.
+import paypalDonate from '../assets/donate/paypal-donate.gif?inline'
+import venmoQr from '../assets/donate/venmo-qr.webp?inline'
 import { useModalDialog } from '../hooks/useModalDialog'
 import { CloseIconButton, MODAL_PANEL_CLASS, ModalFrame } from './Modal/ModalFrame'
 
@@ -35,7 +39,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
             className="block"
           >
             <img
-              src="/venmo-qr.webp"
+              src={venmoQr}
               alt="Donate with Venmo @evasilenko"
               width={224}
               height={224}
@@ -53,7 +57,7 @@ export function DonateModal({ onClose }: DonateModalProps) {
             <input type="hidden" name="currency_code" value="USD" />
             <button type="submit" className="border-0 bg-transparent p-0 cursor-pointer">
               <img
-                src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"
+                src={paypalDonate}
                 alt="Donate with PayPal"
                 width={92}
                 height={26}
