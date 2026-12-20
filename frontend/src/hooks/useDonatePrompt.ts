@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ComponentType } from 'react'
 import { loadOptionalChunk } from '../utils/chunkReload'
 import { STORAGE_PREFIX } from '../utils/localStorage'
 
-type DonateModalComponent = ComponentType<{ onClose: () => void }>
+type DonateModalComponent = ComponentType<{ onClose: () => void; onDonate: () => void }>
 
 const loadDonateModal = () =>
   loadOptionalChunk(() => import('../components/DonateModal')).then(
@@ -10,12 +10,14 @@ const loadDonateModal = () =>
     () => null // gone or offline: do without the modal
   )
 
-// Set while the modal is owed to the user. sessionStorage, so it ends with the tab.
+// When the PDF was made, while the modal is owed to the user.
 const PENDING_KEY = `${STORAGE_PREFIX}donate-pending`
+/** Coming back later than this is a new visit, not the way back from the PDF. */
+const PENDING_FOR_MS = 30 * 60_000
 
 function isPending(): boolean {
   try {
-    return sessionStorage.getItem(PENDING_KEY) !== null
+    return Date.now() - Number(sessionStorage.getItem(PENDING_KEY) ?? 0) < PENDING_FOR_MS
   } catch {
     return false
   }
@@ -23,7 +25,7 @@ function isPending(): boolean {
 
 function setPending(pending: boolean): void {
   try {
-    if (pending) sessionStorage.setItem(PENDING_KEY, '1')
+    if (pending) sessionStorage.setItem(PENDING_KEY, String(Date.now()))
     else sessionStorage.removeItem(PENDING_KEY)
   } catch {
     // Storage is off: the modal just won't survive a reload.
@@ -33,7 +35,7 @@ function setPending(pending: boolean): void {
 /**
  * The donate modal shown after a PDF is made. Phones may open the PDF in place of
  * this page, so the modal has to be drawn before that, and if the browser reloads the
- * page on the way back, it is shown again until it is closed.
+ * page on the way back, it is shown again until it is closed or used to donate.
  *
  * Not `React.lazy`: React holds back content that replaces a Suspense fallback for
  * 300 ms, even when the chunk is already loaded, so the PDF would open first.
@@ -62,5 +64,8 @@ export function useDonatePrompt() {
     setDonateModal(null)
   }, [])
 
-  return { DonateModal, prepare, close }
+  /** Don't ask again, but leave the modal open: closing it could cancel the form's submit. */
+  const donated = useCallback(() => setPending(false), [])
+
+  return { DonateModal, prepare, close, donated }
 }

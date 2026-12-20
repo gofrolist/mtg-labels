@@ -17,7 +17,7 @@ interface PDFGeneratorProps extends PrintInputs {
 export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
-  const { DonateModal, prepare: prepareDonateModal, close: closeDonateModal } = useDonatePrompt()
+  const { DonateModal, ...donatePrompt } = useDonatePrompt()
   // An error belongs to the inputs it was raised for (see `inputsKey` below):
   // once the selection, template or placeholders change, it no longer applies.
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
@@ -40,7 +40,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
 
     // Load the donate modal while the PDF is generated: once the download starts, a
     // mobile browser may leave the page and cancel it. Without it, just skip the modal.
-    const showDonateModal = prepareDonateModal()
+    const showDonateModal = donatePrompt.prepare()
 
     try {
       const blob = await generatePDF({ ...request, labelLayout })
@@ -127,7 +127,11 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
 
       {/* Portaled out of the header: it would otherwise inherit the nav's
           text color and sit inside its stacking context. */}
-      {DonateModal && createPortal(<DonateModal onClose={closeDonateModal} />, document.body)}
+      {DonateModal &&
+        createPortal(
+          <DonateModal onClose={donatePrompt.close} onDonate={donatePrompt.donated} />,
+          document.body
+        )}
     </>
   )
 }

@@ -33,6 +33,13 @@ describe('PDFGenerator and the donate modal chunk', () => {
     for (let t = 0; t < ms; t += 100) await act(() => vi.advanceTimersByTimeAsync(100))
   }
 
+  /** Load the page again in the same tab. */
+  const reload = async () => {
+    cleanup()
+    renderPDFGenerator()
+    await act(() => vi.advanceTimersByTimeAsync(100))
+  }
+
   it('downloads the PDF even while the chunk is still loading', async () => {
     chunk.load = () => new Promise(() => {})
     await generate(1500)
@@ -54,16 +61,31 @@ describe('PDFGenerator and the donate modal chunk', () => {
   it('shows the modal again if the page was reloaded on the way back, until it is closed', async () => {
     chunk.load = () => import('../DonateModal')
     await generate(1500)
-    cleanup()
-
-    renderPDFGenerator()
-    await act(() => vi.advanceTimersByTimeAsync(100))
+    await reload()
     fireEvent.click(screen.getByRole('button', { name: /close/i }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    cleanup()
+    await reload()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
 
-    renderPDFGenerator()
-    await act(() => vi.advanceTimersByTimeAsync(100))
+  it('does not bring the modal back long after the PDF', async () => {
+    chunk.load = () => import('../DonateModal')
+    await generate(1500)
+    vi.setSystemTime(Date.now() + 31 * 60_000)
+    await reload()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['PayPal', () => fireEvent.submit(screen.getByAltText(/paypal/i).closest('form')!)],
+    ['Venmo', () => fireEvent.click(screen.getByAltText(/venmo/i))],
+  ])('does not ask again after a visit to %s', async (_name, donate) => {
+    chunk.load = () => import('../DonateModal')
+    await generate(1500)
+    donate()
+    // Still open: removing the form while it submits could cancel it.
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await reload()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
