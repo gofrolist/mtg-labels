@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.7.0...frontend-v0.8.0) (2026-12-21)
+
+
+### Features
+
+* **frontend:** add press feedback to buttons and an entrance to dialogs ([#550](https://github.com/gofrolist/mtg-labels/issues/550)) ([4edea4f](https://github.com/gofrolist/mtg-labels/commit/4edea4fab692edb017ce1ca4008012841983a530))
+
+
+### Bug Fixes
+
+* **frontend:** animate the Template and Filters panels the first time they open ([#553](https://github.com/gofrolist/mtg-labels/issues/553)) ([849a47f](https://github.com/gofrolist/mtg-labels/commit/849a47f1a074654a49c2591c7bd2663a73fc5517))
+* **frontend:** open matching groups once typing in search pauses ([#551](https://github.com/gofrolist/mtg-labels/issues/551)) ([b59999c](https://github.com/gofrolist/mtg-labels/commit/b59999ca7b8471ea0255266ca6343ec5cb5a5d76))
+* **frontend:** switch all colours at once when the theme changes ([#552](https://github.com/gofrolist/mtg-labels/issues/552)) ([43adb35](https://github.com/gofrolist/mtg-labels/commit/43adb35b2d45b8a1b3f5e5457a0eab47e4351a7c))
+* **frontend:** wait longer before a search opens its groups ([#556](https://github.com/gofrolist/mtg-labels/issues/556)) ([a08f869](https://github.com/gofrolist/mtg-labels/commit/a08f86990dda56ef731956458deaed4736691b15))
+
 ## [0.7.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.6.2...frontend-v0.7.0) (2026-12-20)
 
 
