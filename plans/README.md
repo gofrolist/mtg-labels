@@ -21,6 +21,7 @@ same way. Not checked: a real phone, Safari and Firefox.
 **Decisions**
 
 - Search, Select All and Deselect All animate the groups (owner's choice, 2026-12-21).
-- Search opens groups after a 250 ms pause, not after a minimum number of letters.
+- Search opens groups after a 500 ms pause, not after a minimum number of letters. It was 250 ms at
+  first, which is shorter than the gap between letters at an average typing speed.
 - Under `prefers-reduced-motion`, `index.css` turns all motion off. That is deliberate; no plan
   changes it.
