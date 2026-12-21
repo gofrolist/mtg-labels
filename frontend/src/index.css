@@ -96,6 +96,18 @@
     .btn:active:not(:disabled, :has(:disabled)) {
       scale: 0.97;
     }
+    /* Keeps the button's full size clickable while it shrinks: a press near the edge would
+       otherwise be released outside it, and no click would follow. */
+    .btn:active:not(:disabled, :has(:disabled))::after {
+      content: '';
+      position: absolute;
+      /* 1.5% a side undoes the shrink; the 1px is the border, which `inset` starts inside. */
+      inset: calc(-1.5% / 0.97 - 1px);
+      transition: inset 160ms var(--ease-out);
+      @starting-style {
+        inset: 0;
+      }
+    }
   }
   /* The main action of a form or card. */
   .btn-primary {
