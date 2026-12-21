@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import type { MTGSet } from '../types'
+import { useSearchSettled } from './useSearchSettled'
 
 export function useOpenGroups(
   searchQuery: string,
@@ -7,9 +8,10 @@ export function useOpenGroups(
   selectedSetIds: string[]
 ) {
   const [manualOpenGroups, setManualOpenGroups] = useState<Set<string> | null>(null)
+  const searchSettled = useSearchSettled(searchQuery)
 
   const openGroups = useMemo(() => {
-    if (searchQuery.trim()) {
+    if (searchSettled) {
       return new Set(Object.keys(groupedSets))
     }
     if (manualOpenGroups !== null) return manualOpenGroups
@@ -24,7 +26,7 @@ export function useOpenGroups(
       return groupsToOpen
     }
     return new Set<string>()
-  }, [searchQuery, manualOpenGroups, groupedSets, selectedSetIds])
+  }, [searchSettled, manualOpenGroups, groupedSets, selectedSetIds])
 
   const toggleGroup = useCallback(
     (groupName: string) => {

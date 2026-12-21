@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { SEARCH_EXPAND_DELAY_MS } from '../useSearchSettled'
 import { useTypeBrowser } from '../useTypeBrowser'
 
 const cardTypes = {
@@ -19,12 +20,17 @@ function actions(selectedTypeIds: string[] = []) {
 }
 
 describe('useTypeBrowser', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('opens the colors holding a restored selection', () => {
     const { result } = renderHook(() => useTypeBrowser(cardTypes, '', actions(['Blue:Sorcery'])))
     expect([...result.current.openGroups]).toEqual(['Blue'])
   })
 
-  it('shows every matching color open during a search, then restores the groups', () => {
+  it('opens every matching color once typing pauses, then restores the groups', () => {
+    vi.useFakeTimers()
     const { result, rerender } = renderHook(
       ({ query }) => useTypeBrowser(cardTypes, query, actions()),
       { initialProps: { query: '' } }
@@ -32,6 +38,10 @@ describe('useTypeBrowser', () => {
     expect(result.current.openGroups.size).toBe(0)
 
     rerender({ query: 'creature' })
+    expect(result.current.openGroups.size).toBe(0)
+    act(() => {
+      vi.advanceTimersByTime(SEARCH_EXPAND_DELAY_MS)
+    })
     expect([...result.current.openGroups].sort()).toEqual(['Blue', 'White'])
 
     rerender({ query: '' })
