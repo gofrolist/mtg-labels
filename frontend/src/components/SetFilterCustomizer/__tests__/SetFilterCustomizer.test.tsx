@@ -108,10 +108,11 @@ describe('SetFilterCustomizer', () => {
     expect(onMinimumSetSizeChange).toHaveBeenLastCalledWith(1000)
   })
 
-  it('collapses to zero rows when isOpen is false', () => {
+  it('folds away when isOpen is false', () => {
     const { container } = render(<SetFilterCustomizer {...makeProps({ isOpen: false })} />)
     const collapsibleRoot = container.firstElementChild as HTMLElement
-    expect(collapsibleRoot.style.gridTemplateRows).toBe('0fr')
+    expect(collapsibleRoot).toHaveClass('disclosure')
+    expect(collapsibleRoot).toHaveAttribute('inert')
   })
 
   it('makes the collapsed panel inert so its controls leave the tab order', () => {

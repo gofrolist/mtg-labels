@@ -45,7 +45,7 @@ export function ChevronIcon({ open, className = '', ...props }: IconProps & { op
   return (
     <StrokeIcon
       {...props}
-      className={`${className} transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
+      className={`${className} transition-transform duration-200 ease-out ${open ? 'rotate-90' : ''}`}
     >
       <path d="m9 18 6-6-6-6" />
     </StrokeIcon>

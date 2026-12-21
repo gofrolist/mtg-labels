@@ -24,6 +24,9 @@
   --color-mtg-danger-solid: var(--mtg-danger-solid);
   --color-mtg-danger-solid-hover: var(--mtg-danger-solid-hover);
   --color-mtg-warning: var(--mtg-warning);
+
+  /* Stronger than Tailwind's: what opens or appears starts fast. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
@@ -151,6 +154,22 @@
   }
   .skeleton {
     @apply animate-pulse rounded bg-mtg-border;
+  }
+
+  /* A section that folds away while it is `inert`. Holds one `min-h-0 overflow-hidden` child. */
+  .disclosure {
+    @apply grid overflow-hidden;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms var(--ease-out);
+  }
+  .disclosure[inert] {
+    grid-template-rows: 0fr;
+  }
+  /* For one that is first rendered already open: it unfolds then too. */
+  .disclosure-enter {
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
   }
 }
 

@@ -65,7 +65,7 @@ export function Header({
       icon={
         <StrokeIcon
           size={14}
-          className={`shrink-0 pointer-events-none transition-transform duration-200 ${setFilterOpen ? 'rotate-90' : ''}`}
+          className={`shrink-0 pointer-events-none transition-transform duration-200 ease-out ${setFilterOpen ? 'rotate-90' : ''}`}
         >
           <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
         </StrokeIcon>
@@ -146,8 +146,7 @@ export function Header({
 
           {/* Hamburger menu panel */}
           <div
-            className="w-full lg:hidden grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
-            style={{ gridTemplateRows: navMenuOpen ? '1fr' : '0fr' }}
+            className="disclosure w-full lg:hidden"
             // Collapsed to zero height but still in the DOM: inert keeps its
             // search box and buttons out of the tab order and accessibility tree.
             inert={!navMenuOpen}

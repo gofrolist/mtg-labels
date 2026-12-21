@@ -46,11 +46,10 @@ export function AccordionGroup({
         )}
       </div>
 
-      {/* Collapsible content — same grid animation as TemplateCustomizer */}
+      {/* Collapsible content */}
       <div
         id={collapseId}
-        className="grid transition-[grid-template-rows] duration-200 ease-out overflow-hidden"
-        style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+        className="disclosure"
         // Content stays mounted once opened, so a collapsed group needs inert
         // (not just aria-hidden) to keep its checkboxes out of the tab order.
         inert={!isOpen}
