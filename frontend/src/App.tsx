@@ -264,7 +264,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-mtg-bg text-mtg-text transition-colors">
+    <div className="min-h-screen flex flex-col bg-mtg-bg text-mtg-text">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
