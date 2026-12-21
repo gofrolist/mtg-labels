@@ -36,7 +36,7 @@ export function ModalFrame({
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
-      className={`fixed inset-0 z-[100] flex items-center justify-center overscroll-contain ${backdropClassName}`}
+      className={`modal fixed inset-0 z-[100] flex items-center justify-center overscroll-contain ${backdropClassName}`}
       onMouseDown={e => {
         pressStartedOnBackdrop.current = e.target === e.currentTarget
       }}
@@ -72,4 +72,4 @@ export function CloseIconButton({
 
 /** Panel of the app's small dialogs (feedback, donate). */
 export const MODAL_PANEL_CLASS =
-  'mx-4 w-full max-w-[500px] rounded-lg bg-mtg-card-bg border border-mtg-border shadow-xl p-4'
+  'modal-panel mx-4 w-full max-w-[500px] rounded-lg bg-mtg-card-bg border border-mtg-border shadow-xl p-4'

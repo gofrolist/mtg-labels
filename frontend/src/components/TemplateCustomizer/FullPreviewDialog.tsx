@@ -27,7 +27,7 @@ export function FullPreviewDialog({
       onClose={onClose}
       labelledBy={titleId}
       backdropClassName="bg-black/70"
-      panelClassName="bg-mtg-bg p-6 rounded-lg shadow-xl"
+      panelClassName="modal-panel bg-mtg-bg p-6 rounded-lg shadow-xl"
     >
       <div className="flex justify-between items-center mb-4">
         <h2 id={titleId} className="text-sm font-normal text-mtg-text">
