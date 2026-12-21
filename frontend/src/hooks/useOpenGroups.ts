@@ -2,9 +2,15 @@ import { useState, useMemo, useCallback } from 'react'
 import type { MTGSet } from '../types'
 import { useSearchSettled } from './useSearchSettled'
 
+/**
+ * Which groups are open: those the user toggled or, until then, the ones holding a selected
+ * set. Those are looked up in `allGroupedSets`, not the search matches in `groupedSets`, so
+ * that a group doesn't fold while typing just because the search hides its selected set.
+ */
 export function useOpenGroups(
   searchQuery: string,
   groupedSets: Record<string, MTGSet[]>,
+  allGroupedSets: Record<string, MTGSet[]>,
   selectedSetIds: string[]
 ) {
   const [manualOpenGroups, setManualOpenGroups] = useState<Set<string> | null>(null)
@@ -18,7 +24,7 @@ export function useOpenGroups(
     if (selectedSetIds.length > 0) {
       const selected = new Set(selectedSetIds)
       const groupsToOpen = new Set<string>()
-      for (const [groupName, groupSets] of Object.entries(groupedSets)) {
+      for (const [groupName, groupSets] of Object.entries(allGroupedSets)) {
         if (groupSets.some(set => selected.has(set.id))) {
           groupsToOpen.add(groupName)
         }
@@ -26,7 +32,7 @@ export function useOpenGroups(
       return groupsToOpen
     }
     return new Set<string>()
-  }, [searchSettled, manualOpenGroups, groupedSets, selectedSetIds])
+  }, [searchSettled, manualOpenGroups, groupedSets, allGroupedSets, selectedSetIds])
 
   const toggleGroup = useCallback(
     (groupName: string) => {
