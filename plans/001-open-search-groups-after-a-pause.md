@@ -11,6 +11,9 @@
 > search hid that set. `useOpenGroups` now looks selected sets up in the unfiltered groups, which
 > `useSetBrowser` passes in.
 
+> **Changed after merging**: the pause is 500 ms, not the 250 ms below. Average typing leaves about
+> 300 ms between letters, so 250 ms still opened the groups on the first one.
+
 ## Problem
 
 The list of sets (and of card types) is a stack of collapsed groups. During a search every
