@@ -205,7 +205,7 @@ export function ButtonGroup<T extends string>({
             type="button"
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`btn flex-auto rounded-none px-2 leading-4 focus-visible:z-10 xl:whitespace-nowrap ${
+            className={`btn flex-auto rounded-none active:scale-100 px-2 leading-4 focus-visible:z-10 xl:whitespace-nowrap ${
               i === 0 ? 'rounded-l' : '-ml-px'
             } ${i === options.length - 1 ? 'rounded-r' : ''} ${
               option.value === value ? 'btn-primary' : ''

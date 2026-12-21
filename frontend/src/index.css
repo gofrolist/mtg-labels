@@ -82,10 +82,32 @@
 @layer components {
   /* Every button, and a label or link that looks like one, plus a variant for its role. */
   .btn {
-    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded border border-mtg-border px-3 py-0 text-sm text-mtg-text transition-colors;
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded border border-mtg-border px-3 py-0 text-sm text-mtg-text;
     @apply hover:bg-mtg-hover-bg disabled:cursor-not-allowed disabled:opacity-50;
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
     @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      scale 160ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:active:not(:disabled, :has(:disabled)) {
+      scale: 0.97;
+    }
+    /* Keeps the button's full size clickable while it shrinks: a press near the edge would
+       otherwise be released outside it, and no click would follow. */
+    .btn:active:not(:disabled, :has(:disabled))::after {
+      content: '';
+      position: absolute;
+      /* 1.5% a side undoes the shrink; the 1px is the border, which `inset` starts inside. */
+      inset: calc(-1.5% / 0.97 - 1px);
+      transition: inset 160ms var(--ease-out);
+      @starting-style {
+        inset: 0;
+      }
+    }
   }
   /* The main action of a form or card. */
   .btn-primary {
@@ -145,6 +167,21 @@
   }
   .card-title {
     @apply flex items-center gap-2 text-sm font-semibold text-mtg-text;
+  }
+  /* A dialog's backdrop (which holds its panel) fades in. */
+  .modal {
+    transition: opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* A dialog's panel that also grows a little. Not the layout editor's: its canvas measures the
+     DOM, which must not be mid-scale. */
+  .modal-panel {
+    transition: scale 200ms var(--ease-out);
+    @starting-style {
+      scale: 0.97;
+    }
   }
   .modal-title {
     @apply text-lg font-bold text-mtg-text;
