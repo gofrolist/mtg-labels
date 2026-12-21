@@ -24,7 +24,12 @@ export function useTheme() {
 
   // Apply theme to document
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
+    const root = document.documentElement
+    root.classList.add('theme-switching')
+    root.classList.toggle('dark', theme === 'dark')
+    // Reading a size makes the browser apply the new colours now, while transitions are off.
+    void root.offsetHeight
+    root.classList.remove('theme-switching')
   }, [theme])
 
   // Track OS theme changes while there is no saved choice.
