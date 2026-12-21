@@ -27,9 +27,11 @@ export function useSetBrowser(sets: MTGSet[], query: string, actions: SetSelecti
   } = actions
   const filteredSets = useMemo(() => filterSetsByQuery(sets, query), [sets, query])
   const groupedSets = useMemo(() => groupSetsByType(filteredSets), [filteredSets])
+  const allGroupedSets = useMemo(() => groupSetsByType(sets), [sets])
   const { openGroups, toggleGroup, resetManualGroups } = useOpenGroups(
     query,
     groupedSets,
+    allGroupedSets,
     selectedSetIds
   )
 

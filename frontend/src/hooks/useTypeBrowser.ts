@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { allDividerTypeIds, splitDividerTypeId } from '../utils/dividerTypes'
 import { filterTypesByQuery } from '../utils/grouping'
+import { useSearchSettled } from './useSearchSettled'
 
 interface TypeSelectionActions {
   selectedTypeIds: string[]
@@ -13,7 +14,7 @@ interface TypeSelectionActions {
 /**
  * The Types tab: the card types matching the search, which color groups are
  * open, and the group / select-all toggles (which also open or close groups).
- * During a search every matching group is shown open, as on the Sets tab.
+ * Once typing in the search pauses, every matching group is shown open, as on the Sets tab.
  */
 export function useTypeBrowser(
   cardTypes: Record<string, string[]>,
@@ -34,13 +35,14 @@ export function useTypeBrowser(
 
   const filteredTypes = useMemo(() => filterTypesByQuery(cardTypes, query), [cardTypes, query])
   const searching = query.trim() !== ''
+  const searchSettled = useSearchSettled(query)
   // Select All acts on what is listed: every type, or the search matches.
   const listedTypeIds = useMemo(() => allDividerTypeIds(filteredTypes), [filteredTypes])
   const allSelected =
     listedTypeIds.length > 0 && listedTypeIds.every(id => selectedTypeIds.includes(id))
   const openGroups = useMemo(
-    () => (searching ? new Set(Object.keys(filteredTypes)) : manualOpenGroups),
-    [searching, filteredTypes, manualOpenGroups]
+    () => (searchSettled ? new Set(Object.keys(filteredTypes)) : manualOpenGroups),
+    [searchSettled, filteredTypes, manualOpenGroups]
   )
 
   const toggleGroup = (groupName: string) => {
