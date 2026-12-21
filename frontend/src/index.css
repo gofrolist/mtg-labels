@@ -163,10 +163,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--mtg-bg);
   color: var(--mtg-text);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
   font-size: 16px; /* Prevent zoom on iOS */
+}
+
+/* Set by useTheme while it swaps the theme, so every colour changes at once instead of each
+   element fading at its own pace. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Touch-friendly interactions */
