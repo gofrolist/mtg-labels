@@ -46,11 +46,12 @@ export function setIds(sets: MTGSet[]): string[] {
 }
 
 /**
- * The selected ids that are in `sets`: a stored selection can outlive a set Scryfall
+ * The selected ids that are in `sets`, in the order of `sets`: a stored selection can outlive a set Scryfall
  * dropped. All of them while `sets` is empty, as it hasn't loaded then.
  */
 export function knownSetIds(selectedIds: string[], sets: MTGSet[]): string[] {
   if (sets.length === 0) return selectedIds
-  const known = new Set(setIds(sets))
-  return selectedIds.filter(id => known.has(id))
+  const selected = new Set(selectedIds)
+  // A Set, as `sets` may list one twice: its first place counts.
+  return [...new Set(setIds(sets))].filter(id => selected.has(id))
 }

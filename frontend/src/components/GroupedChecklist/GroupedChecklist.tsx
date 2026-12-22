@@ -4,6 +4,8 @@ import { AccordionGroup } from '../AccordionGroup/AccordionGroup'
 interface GroupedChecklistProps<T> {
   /** Group name → the items listed under it, in display order. */
   groups: Record<string, T[]>
+  /** A group's heading; its name by default. */
+  groupTitle?: (groupName: string) => string
   getId: (item: T) => string
   selectedIds: string[]
   openGroups?: Set<string>
@@ -15,6 +17,7 @@ interface GroupedChecklistProps<T> {
 /** Collapsible groups of checkable items, each group with a Select Group button. */
 export function GroupedChecklist<T>({
   groups,
+  groupTitle = name => name,
   getId,
   selectedIds,
   openGroups = new Set(),
@@ -31,7 +34,8 @@ export function GroupedChecklist<T>({
         return (
           <div key={groupName} id={`accordion-${groupName}`} className="mb-2">
             <AccordionGroup
-              title={groupName}
+              id={groupName}
+              title={groupTitle(groupName)}
               isOpen={openGroups.has(groupName)}
               onToggle={() => onToggleGroup(groupName)}
               onSelectGroup={onSelectGroup ? () => onSelectGroup(groupName, ids) : undefined}

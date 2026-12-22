@@ -78,7 +78,7 @@ describe('Set Selection Integration', () => {
     )
 
     // Open the group first
-    const groupButton = screen.getByText('expansion')
+    const groupButton = screen.getByText('Expansion')
     fireEvent.click(groupButton)
 
     await waitFor(() => {

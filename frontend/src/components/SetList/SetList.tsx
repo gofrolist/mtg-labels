@@ -1,5 +1,6 @@
 import type { MTGSet } from '../../types'
 import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
+import { getSetTypeMeta } from '../../constants/setTypes'
 import { SetItem } from '../SetItem/SetItem'
 
 interface SetListProps {
@@ -17,6 +18,7 @@ interface SetListProps {
 }
 
 const setId = (set: MTGSet) => set.id
+const setTypeLabel = (setType: string) => getSetTypeMeta(setType).label
 
 export function SetList({
   groupedSets,
@@ -33,6 +35,7 @@ export function SetList({
   return (
     <GroupedChecklist
       groups={groupedSets}
+      groupTitle={setTypeLabel}
       getId={setId}
       selectedIds={selectedSetIds}
       openGroups={openGroups}
