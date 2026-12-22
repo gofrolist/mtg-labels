@@ -8,6 +8,10 @@ interface CheckRowProps {
   title?: string
   /** Drawn before the name, inside the label. */
   icon?: ReactNode
+  /** Drawn after the name, inside the label. */
+  mark?: ReactNode
+  /** Drawn in place of the label, while its text is being edited. */
+  editor?: ReactNode
   checked: boolean
   onChange: () => void
   /** Drawn after the label. */
@@ -20,6 +24,8 @@ export function CheckRow({
   name,
   title = name,
   icon,
+  mark,
+  editor,
   checked,
   onChange,
   children,
@@ -31,16 +37,21 @@ export function CheckRow({
         id={inputId}
         checked={checked}
         onChange={onChange}
+        // The label names it otherwise.
+        aria-label={editor ? name : undefined}
         className="checkbox mr-2"
       />
-      <label
-        className="flex items-center cursor-pointer flex-1 min-w-0"
-        htmlFor={inputId}
-        title={title}
-      >
-        {icon}
-        <span className="truncate text-base">{name}</span>
-      </label>
+      {editor ?? (
+        <label
+          className="flex items-center cursor-pointer flex-1 min-w-0"
+          htmlFor={inputId}
+          title={title}
+        >
+          {icon}
+          <span className="truncate text-base">{name}</span>
+          {mark}
+        </label>
+      )}
       {children}
     </div>
   )

@@ -29,6 +29,11 @@ describe('field catalog', () => {
     for (const id of FONT_IDS) expect(FONT_LABELS[id]).toBeTruthy()
   })
 
+  it('calls the name the list shows the set name, and Scryfall’s the official one', () => {
+    expect(FIELD_LABELS.short_name).toBe('Set name')
+    expect(FIELD_LABELS.name).toBe('Official set name')
+  })
+
   it('recognises palette field ids', () => {
     expect(isPaletteField('code')).toBe(true)
     expect(isPaletteField('mana_symbol')).toBe(true)

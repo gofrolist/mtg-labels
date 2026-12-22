@@ -9,6 +9,7 @@ import { useCustomTemplates } from './hooks/useCustomTemplates'
 import { useLabelLayouts } from './hooks/useLabelLayouts'
 import type { LayoutSample } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
+import { useSetNames } from './hooks/useSetNames'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
 import { useTypeBrowser } from './hooks/useTypeBrowser'
@@ -18,6 +19,7 @@ import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { groupSetsByType } from './utils/grouping'
 import { knownSetIds, removeIds, setIds } from './utils/selection'
 import { sortDividerTypeIds } from './utils/dividerTypes'
+import { displaySetName, printedSetNames } from './utils/setNames'
 import { templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
 import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
@@ -79,6 +81,8 @@ function App() {
     setMinimumSetSize,
     reset: resetSetFilter,
   } = useSetFilterPreferences()
+  const setNamesApi = useSetNames()
+  const { setNames } = setNamesApi
   const customTemplatesApi = useCustomTemplates()
   const labelLayoutsApi = useLabelLayouts()
 
@@ -113,10 +117,12 @@ function App() {
   const setFilterPanel = useLazyPanel()
   const [viewMode, setViewMode] = useState<ViewMode>('sets')
 
-  const setBrowser = useSetBrowser(sets, deferredSearchQuery, {
-    ...selectionApi,
-    selectedSetIds: selection.selectedSetIds,
-  })
+  const setBrowser = useSetBrowser(
+    sets,
+    deferredSearchQuery,
+    { ...selectionApi, selectedSetIds: selection.selectedSetIds },
+    setNames
+  )
   const typeBrowser = useTypeBrowser(cardTypes, deferredSearchQuery, {
     ...typeSelectionApi,
     selectedTypeIds,
@@ -129,6 +135,15 @@ function App() {
     () => sortDividerTypeIds(selectedTypeIds, cardTypes),
     [selectedTypeIds, cardTypes]
   )
+
+  // Only the edited names and those that differ from Scryfall's, which the backend has.
+  const selectedSetNames = useMemo(() => {
+    const selected = new Set(selection.selectedSetIds)
+    return printedSetNames(
+      rawSets.filter(s => selected.has(s.id)),
+      setNames
+    )
+  }, [rawSets, selection.selectedSetIds, setNames])
 
   // The PDF button prints this, and the layout editor previews it.
   const printInputs: PrintInputs = {
@@ -144,6 +159,8 @@ function App() {
     alphabet: selection.alphabet,
     rarities: selection.rarities,
     cropMarks: selection.cropMarks,
+    setNames: selectedSetNames,
+    setsLoaded: setsResponse !== undefined,
   }
 
   const setFilterModified = useMemo(
@@ -166,17 +183,19 @@ function App() {
   // set hidden by the current filter is still printed and still previewable.
   const sampleSet = useMemo(() => {
     const first = rawSets.find(s => s.id === selection.selectedSetIds[0])
-    return first ? { name: first.name, code: first.code, releasedAt: first.released_at } : null
-  }, [rawSets, selection.selectedSetIds])
+    if (!first) return null
+    const name = displaySetName(first, setNames)
+    return { name, code: first.code, releasedAt: first.released_at }
+  }, [rawSets, selection.selectedSetIds, setNames])
 
   // The Label Layout card and editor preview the selected sets (resolved against
-  // the unfiltered list, like the Matrix sample), then the set with the longest
-  // name, which shows how a layout shortens text.
+  // the unfiltered list, like the Matrix sample), then the set whose shown name is
+  // longest, which shows how a layout shortens text.
   const layoutSamples = useMemo((): LayoutSample[] => {
     const byId = new Map(rawSets.map(s => [s.id, s]))
     const toSample = (s: MTGSet): LayoutSample => ({
       id: s.id,
-      item: s,
+      item: { ...s, short_name: printedSetNames([s], setNames)[s.id] },
       iconUri: setIconsMap?.[s.id] ?? s.icon_svg_uri ?? undefined,
     })
     const samples = selection.selectedSetIds.slice(0, MAX_LAYOUT_SAMPLES).flatMap(id => {
@@ -184,12 +203,15 @@ function App() {
       return set ? [toSample(set)] : []
     })
     const longest = rawSets.reduce<MTGSet | undefined>(
-      (best, s) => (best && best.name.length >= s.name.length ? best : s),
+      (best, s) =>
+        best && displaySetName(best, setNames).length >= displaySetName(s, setNames).length
+          ? best
+          : s,
       undefined
     )
     if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))
     return samples
-  }, [rawSets, selection.selectedSetIds, setIconsMap])
+  }, [rawSets, selection.selectedSetIds, setIconsMap, setNames])
 
   // An outage usually fails all three requests, so load again whatever is missing.
   const retryFailed = () => {
@@ -288,6 +310,9 @@ function App() {
         onToggleGroup={setBrowser.toggleGroup}
         onSelectGroup={setBrowser.selectGroup}
         setIconsMap={setIconsMap}
+        setNames={setNames}
+        onRenameSet={setNamesApi.renameSet}
+        onResetSetName={setNamesApi.resetSetName}
       />
     )
   }
@@ -346,11 +371,15 @@ function App() {
             onIgnoredSetCodesChange={setIgnoredSetCodes}
             onMinimumSetSizeChange={setMinimumSetSize}
             onReset={resetSetFilter}
+            setNames={setNames}
+            onResetSetName={setNamesApi.resetSetName}
+            onResetAllSetNames={setNamesApi.resetAllSetNames}
           />
         )}
       </Suspense>
 
-      <main className="container mx-auto px-4 py-4 flex-1 min-h-[50vh]">
+      {/* Focusable so a row that a rename or reset hides can hand its focus here. */}
+      <main tabIndex={-1} className="container mx-auto px-4 py-4 flex-1 min-h-[50vh] outline-none">
         <ListToolbar
           viewMode={viewMode}
           onViewModeChange={setViewMode}

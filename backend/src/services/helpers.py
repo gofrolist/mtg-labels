@@ -15,7 +15,7 @@ from src.config import (
     SCRYFALL_API_RATE_LIMIT_DELAY,
     logger,
 )
-from src.label_layouts.fields import abbreviate_set_name as abbreviate_set_name
+from src.label_layouts.fields import truncate_set_name as truncate_set_name
 
 # One keep-alive session for icon fetches. A fresh requests.get per icon pays a
 # new TLS handshake each time (~200 ms vs ~77 ms per icon against

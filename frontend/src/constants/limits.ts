@@ -18,3 +18,8 @@ export const MAX_TEMPLATE_DIMENSION_PT = 5000
 
 /** A custom label's inner margins (points): the backend's defaults in `api/form_parsing.py`. */
 export const CUSTOM_LABEL_MARGIN_PT = 7.2
+
+/**
+ * The longest name a set can be given (code points); the backend's limit, checked by the same test.
+ */
+export const MAX_SET_NAME_INPUT_LENGTH = 64

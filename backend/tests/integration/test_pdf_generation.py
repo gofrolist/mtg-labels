@@ -1,11 +1,13 @@
 """Integration tests for PDF generation endpoint."""
 
+import json
 import logging
 from io import BytesIO
 from unittest.mock import Mock, patch
 
 import pytest
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 
 from src.api.rate_limit import RateLimiter
 from src.api.routes import create_app
@@ -216,8 +218,6 @@ class TestGeneratePdfEndpoint:
     @patch("src.api.routes.PDFGenerator")
     def test_generate_pdf_with_custom_template(self, mock_pdf_gen, client):
         """Test PDF generation with custom_template JSON field."""
-        import json
-
         mock_generator_instance = Mock()
         mock_buffer = BytesIO(b"%PDF-1.4 fake pdf content")
         mock_generator_instance.generate.return_value = mock_buffer
@@ -271,8 +271,6 @@ class TestGeneratePdfEndpoint:
 
     def test_generate_pdf_with_missing_custom_template_fields(self, client):
         """Test PDF generation with missing required fields in custom_template."""
-        import json
-
         response = client.post(
             "/generate-pdf",
             data={
@@ -605,3 +603,38 @@ class TestGeneratePdfLabelLayout:
         assert mock_pdf_gen.call_args.kwargs["label_layout"].id == "x\nFAKE LOG LINE"
         assert "FAKE LOG LINE" not in caplog.text
         assert "label layout: custom" in caplog.text
+
+
+class TestGeneratePdfSetNames:
+    """The set_names form field reaches the printed labels."""
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_prints_the_sent_name(self, mock_fetch, client, sample_set_data):
+        mock_fetch.return_value = sample_set_data
+        response = client.post(
+            "/generate-pdf",
+            data={"set_ids": ["test-set-1"], "set_names": '{"test-set-1": "My Name"}'},
+        )
+        assert response.status_code == 200
+        assert "My Name" in PdfReader(BytesIO(response.content)).pages[0].extract_text()
+
+    def test_rejects_invalid_names(self, client):
+        response = client.post("/generate-pdf", data={"set_ids": ["a"], "set_names": "[]"})
+        assert response.status_code == 400
+        assert "set_names" in response.json()["error"]["detail"]
+
+    @patch("src.api.routes.PDFGenerator")
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_accepts_the_largest_request(self, mock_fetch, mock_pdf_gen, client):
+        """Every label a renamed set, with the longest names and a large layout."""
+        ids = [f"{i:036d}" for i in range(500)]
+        mock_fetch.return_value = [{"id": i, "name": "Set", "code": "s"} for i in ids]
+        mock_pdf_gen.return_value.generate.return_value = BytesIO(b"%PDF-1.4 fake")
+        # Multipart, as the browser sends it.
+        fields = [("set_ids", (None, i)) for i in ids]
+        fields.append(("set_names", (None, json.dumps({i: "n" * 64 for i in ids}))))
+        # Whitespace pads the layout to its limit without changing it.
+        layout = _LAYOUT.ljust(MAX_LAYOUT_JSON_LENGTH)
+        fields.append(("label_layout", (None, layout)))
+        response = client.post("/generate-pdf", files=fields)
+        assert response.status_code == 200, response.text

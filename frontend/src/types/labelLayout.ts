@@ -157,6 +157,8 @@ export type LabelViewMode = 'sets' | 'types'
 /** One label's data, as the backend's PDF generator receives it. */
 export interface LabelItem {
   name?: string | null
+  /** The name to print instead of `name`: the set's default or edited name. */
+  short_name?: string | null
   code?: string | null
   released_at?: string | null
   set_type?: string | null

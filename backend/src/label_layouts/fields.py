@@ -10,25 +10,13 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from src.config import ABBREVIATION_MAP, MAX_SET_NAME_LENGTH, RARITIES
+from src.config import MAX_SET_NAME_LENGTH, RARITIES
 
 
-def abbreviate_set_name(set_name: str) -> str:
-    """
-    Abbreviate set name if it's in the abbreviation map or too long.
-
-    Args:
-        set_name: Full set name to abbreviate
-
-    Returns:
-        Abbreviated or truncated set name
-    """
-    if set_name in ABBREVIATION_MAP:
-        return ABBREVIATION_MAP[set_name]
-
+def truncate_set_name(set_name: str) -> str:
+    """The set's official name, cut with an ellipsis if it is too long for a label."""
     if len(set_name) > MAX_SET_NAME_LENGTH:
         return set_name[: MAX_SET_NAME_LENGTH - 3] + "..."
-
     return set_name
 
 
@@ -176,7 +164,8 @@ def label_fields(item: dict, view_mode: str) -> dict[str, str]:
 
     name = item.get("name") or ""
     values["name"] = name
-    values["short_name"] = abbreviate_set_name(name) if name else ""
+    # The name the request gave the set, whole: the layout fits it to the label.
+    values["short_name"] = item.get("short_name") or truncate_set_name(name)
     values["code"] = (item.get("code") or "").upper()
     values["released"] = item.get("released_at") or ""
     set_type = item.get("set_type") or ""

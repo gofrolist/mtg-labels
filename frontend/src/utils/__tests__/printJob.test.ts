@@ -34,6 +34,29 @@ describe('printJob', () => {
     })
   })
 
+  it.each(['sets', 'matrix'] as const)(
+    'waits for the set list before printing on the %s view',
+    viewMode => {
+      expect(printJob({ ...base, viewMode, setsLoaded: false }).problem).toEqual({
+        kind: 'loading',
+        message: "The set list hasn't loaded yet. Please try again in a moment.",
+      })
+    }
+  )
+
+  it('needs no set list for types, and an empty selection stays empty', () => {
+    expect(printJob({ ...base, viewMode: 'types', setsLoaded: false }).problem).toBeNull()
+    const empty = printJob({ ...base, selectedSetIds: [], setsLoaded: false })
+    expect(empty.problem?.kind).toBe('empty')
+  })
+
+  it('sends the set names with sets and the matrix, not with types', () => {
+    const inputs = { ...base, setNames: { a: 'Mine' } }
+    expect(printJob({ ...inputs, viewMode: 'sets' }).request.setNames).toEqual({ a: 'Mine' })
+    expect(printJob({ ...inputs, viewMode: 'matrix' }).request.setNames).toEqual({ a: 'Mine' })
+    expect(printJob({ ...inputs, viewMode: 'types' }).request.setNames).toBeUndefined()
+  })
+
   it('prints the types, not the sets, on the Types tab', () => {
     const { labelCount, request } = printJob({ ...base, viewMode: 'types' })
     expect(labelCount).toBe(1)

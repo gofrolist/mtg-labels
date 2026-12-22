@@ -8,6 +8,7 @@ import { presetTemplate } from '../constants/templates'
 import type { AlphabetSelection, CustomTemplateDimensions, Rarity, ViewMode } from '../types'
 import { countDividersPerSet, countLabelItems, expandByQuantity } from './labelCount'
 import { parseLetterSpec, resolveLetters } from './letters'
+import type { SetNames } from './setNames'
 import { customTemplateError } from './templateValidation'
 import { labelsPerPage } from './templateUtils'
 import { customTemplateToBackendFormat } from './unitConversion'
@@ -25,11 +26,15 @@ export interface PrintInputs {
   alphabet?: AlphabetSelection
   rarities?: Rarity[]
   cropMarks?: boolean
+  /** The names to send for the selected sets (see printedSetNames). */
+  setNames?: SetNames
+  /** False until the set list, which the names come from, has loaded. */
+  setsLoaded?: boolean
 }
 
 /** Why a job can't be printed. */
 export interface PrintProblem {
-  kind: 'tooMany' | 'template' | 'letters' | 'empty' | 'placeholders'
+  kind: 'tooMany' | 'template' | 'letters' | 'empty' | 'loading' | 'placeholders'
   message: string
 }
 
@@ -54,6 +59,8 @@ export function printJob({
   alphabet = { mode: 'off', customInput: '' },
   rarities = [],
   cropMarks = false,
+  setNames,
+  setsLoaded = true,
 }: PrintInputs): PrintJob {
   // The matrix view prints set labels, so it posts the sets view mode with the
   // divider axes attached — the rarities and letters chosen there and the
@@ -96,6 +103,12 @@ export function printJob({
         message: `Please select at least one ${viewMode === 'types' ? 'type' : 'set'} before generating the PDF.`,
       }
     }
+    if (viewMode !== 'types' && !setsLoaded) {
+      return {
+        kind: 'loading',
+        message: "The set list hasn't loaded yet. Please try again in a moment.",
+      }
+    }
     const perPage = labelsPerPage(templateId, useCustomTemplate, customTemplate)
     if (placeholders < 0 || placeholders >= perPage) {
       return {
@@ -126,6 +139,7 @@ export function printJob({
           ...common,
           viewMode: 'sets',
           setIds: ids,
+          setNames,
           letters: letters.length > 0 ? letters : undefined,
           dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
           rarities: dividerRarities.length > 0 ? dividerRarities : undefined,

@@ -8,12 +8,10 @@ import {
   type TextFieldId,
 } from '../../types/labelLayout'
 
-const ABBREVIATIONS: Record<string, string> = labelFieldData.abbreviations
 const MAX_SET_NAME_LENGTH: number = labelFieldData.maxSetNameLength
 
-/** The backend's `abbreviate_set_name`: the map's short name, else cut to the maximum. */
-export function abbreviateSetName(name: string): string {
-  if (Object.prototype.hasOwnProperty.call(ABBREVIATIONS, name)) return ABBREVIATIONS[name]
+/** The backend's `truncate_set_name`: an official name, cut if it is too long for a label. */
+export function truncateSetName(name: string): string {
   const chars = Array.from(name)
   if (chars.length > MAX_SET_NAME_LENGTH) {
     return chars.slice(0, MAX_SET_NAME_LENGTH - 3).join('') + '...'
@@ -49,7 +47,7 @@ export function labelFields(item: LabelItem, viewMode: LabelViewMode): Record<Te
   }
   const name = item.name || ''
   values.name = name
-  values.short_name = name ? abbreviateSetName(name) : ''
+  values.short_name = item.short_name || truncateSetName(name)
   values.code = (item.code || '').toUpperCase()
   values.released = item.released_at || ''
   values.set_type = title((item.set_type || '').replace(/_/g, ' '))

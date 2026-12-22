@@ -6,6 +6,7 @@ input, and bounds sizes so a small request can't turn into a huge PDF.
 
 import json
 import math
+import unicodedata
 
 from fastapi import HTTPException
 
@@ -13,6 +14,7 @@ from src.config import (
     MAX_INPUT_ITEMS,
     MAX_ITEM_LENGTH,
     MAX_LABELS_PER_AXIS,
+    MAX_SET_NAME_INPUT_LENGTH,
     MAX_TEMPLATE_DIMENSION,
     RARITIES,
     logger,
@@ -40,6 +42,41 @@ def validate_id_list(ids: list[str] | None, singular: str, plural: str) -> None:
                 status_code=400,
                 detail=f"{singular} too long. Maximum is {MAX_ITEM_LENGTH} characters.",
             )
+
+
+def parse_set_names(raw: str | None) -> dict[str, str]:
+    """Parse the ``set_names`` form value: a JSON object of set ID to printed name.
+
+    Control characters and lone surrogates, which a PDF can't print, are removed.
+
+    Raises:
+        HTTPException: 400 if it isn't such an object, or has too many entries,
+            an over-length ID, or a blank or over-length name.
+    """
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+    except ValueError, RecursionError:
+        raise HTTPException(status_code=400, detail="Invalid JSON in set_names field.") from None
+    if not isinstance(parsed, dict):
+        raise HTTPException(status_code=400, detail="set_names must be a JSON object.")
+    validate_id_list(list(parsed), "Set ID", "set names")
+
+    names: dict[str, str] = {}
+    for set_id, value in parsed.items():
+        if not isinstance(value, str):
+            raise HTTPException(status_code=400, detail="Every name in set_names must be text.")
+        name = "".join(c for c in value if unicodedata.category(c) not in ("Cc", "Cs")).strip()
+        if not name:
+            raise HTTPException(status_code=400, detail="A name in set_names is blank.")
+        if len(name) > MAX_SET_NAME_INPUT_LENGTH:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Set name too long. Maximum is {MAX_SET_NAME_INPUT_LENGTH} characters.",
+            )
+        names[set_id] = name
+    return names
 
 
 def parse_letters(raw: str | None) -> list[str]:

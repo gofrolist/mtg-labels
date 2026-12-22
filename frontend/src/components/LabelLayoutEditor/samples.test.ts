@@ -83,6 +83,17 @@ describe('sampleRequest', () => {
     })
   })
 
+  it('asks for the name the sample shows', () => {
+    const renamed = { ...set, item: { ...set.item, short_name: 'Mine' } }
+    expect(sampleLabel(renamed, 'set').values.short_name).toBe('Mine')
+    expect(sampleRequest(renamed, 'letter')).toEqual({
+      viewMode: 'sets',
+      setIds: ['set-uuid'],
+      setNames: { 'set-uuid': 'Mine' },
+      letters: ['A'],
+    })
+  })
+
   it('cannot ask for a set without its id', () => {
     expect(sampleRequest({ item: set.item }, 'set')).toBeNull()
     expect(sampleRequest({ item: set.item }, 'types')).not.toBeNull()

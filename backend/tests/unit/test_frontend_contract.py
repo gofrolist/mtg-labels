@@ -12,14 +12,17 @@ import re
 from pathlib import Path
 
 import pytest
+from reportlab.pdfbase import pdfmetrics
 
 from src.config import (
     LABEL_TEMPLATES,
     MAX_INPUT_ITEMS,
     MAX_LABELS_PER_AXIS,
+    MAX_SET_NAME_INPUT_LENGTH,
     MAX_TEMPLATE_DIMENSION,
     RARITIES,
 )
+from src.label_layouts.classic import TITLE_FONT
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend"
 
@@ -54,6 +57,7 @@ def test_frontend_limits_match_the_backend_caps():
     assert _ts_number(limits, "MAX_LABEL_ITEMS") == MAX_INPUT_ITEMS
     assert _ts_number(limits, "MAX_LABELS_PER_AXIS") == MAX_LABELS_PER_AXIS
     assert _ts_number(limits, "MAX_TEMPLATE_DIMENSION_PT") == MAX_TEMPLATE_DIMENSION
+    assert _ts_number(limits, "MAX_SET_NAME_INPUT_LENGTH") == MAX_SET_NAME_INPUT_LENGTH
 
 
 def _ts_templates(source: str) -> dict[str, dict[str, float]]:
@@ -87,3 +91,25 @@ def test_frontend_rarities_match_the_backend():
     assert [(key, label, color.upper()) for key, label, color in entries] == [
         (key, label, color.upper()) for key, (label, color) in RARITIES.items()
     ]
+
+
+def _code_point_ranges(code_points: list[int]) -> str:
+    """Sorted code points as inclusive hex ranges: "20-7e a0"."""
+    ranges: list[list[int]] = []
+    for code_point in code_points:
+        if ranges and ranges[-1][1] == code_point - 1:
+            ranges[-1][1] = code_point
+        else:
+            ranges.append([code_point, code_point])
+    return " ".join(f"{a:x}-{b:x}" if a != b else f"{a:x}" for a, b in ranges)
+
+
+@pytest.mark.unit
+def test_frontend_knows_the_characters_the_title_font_has():
+    """The set name field warns about the others, which are missing from the label."""
+    source = _read("src/constants/labelCharacters.ts")
+    match = re.search(r"LABEL_CHARACTER_RANGES = `([^`]*)`", source)
+    assert match, "LABEL_CHARACTER_RANGES not found in frontend/src/constants/labelCharacters.ts"
+    face = pdfmetrics.getFont(TITLE_FONT).face  # type: ignore[attr-defined]
+    expected = _code_point_ranges(sorted(c for c in face.charToGlyph if c >= 0x20))
+    assert " ".join(match.group(1).split()) == expected, f"LABEL_CHARACTER_RANGES: {expected}"

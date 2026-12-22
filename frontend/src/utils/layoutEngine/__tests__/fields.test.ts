@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { abbreviateSetName, labelFields, manaColor, rarityKey } from '../fields'
+import { labelFields, manaColor, rarityKey, truncateSetName } from '../fields'
 
 const set = {
   name: 'Duskmourn: House of Horror',
@@ -47,10 +47,16 @@ describe('set type titles', () => {
   })
 })
 
-describe('abbreviateSetName', () => {
-  it('uses the abbreviation map, then cuts long names', () => {
-    expect(abbreviateSetName('Adventures in the Forgotten Realms')).toBe('Forgotten Realms')
-    expect(abbreviateSetName('The Extremely Long Fictional Set Name Of Testing')).toBe(
+describe('short_name', () => {
+  it('is the name given to the set, uncut', () => {
+    const short_name = 'My very own and rather long name for this set'
+    const values = labelFields({ ...set, short_name }, 'sets')
+    expect(values.short_name).toBe(short_name)
+    expect(values.name).toBe('Duskmourn: House of Horror')
+  })
+
+  it('is the official name cut to fit otherwise', () => {
+    expect(truncateSetName('The Extremely Long Fictional Set Name Of Testing')).toBe(
       'The Extremely Long Fictional ...'
     )
   })

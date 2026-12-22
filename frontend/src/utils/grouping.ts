@@ -1,4 +1,5 @@
 import type { MTGSet } from '../types'
+import { displaySetName, type SetNames } from './setNames'
 
 /**
  * Group sets by their set_type.
@@ -20,17 +21,18 @@ export function groupSetsByType(sets: MTGSet[]): Record<string, MTGSet[]> {
 /**
  * Filter sets by search query (case-insensitive, surrounding whitespace
  * ignored: mobile autocomplete often leaves a trailing space).
- * Matches against set name and code.
+ * Matches the name shown (`edits` are the user's own), Scryfall's name and the set code.
  */
-export function filterSetsByQuery(sets: MTGSet[], query: string): MTGSet[] {
+export function filterSetsByQuery(sets: MTGSet[], query: string, edits: SetNames = {}): MTGSet[] {
   const lowerQuery = query.trim().toLowerCase()
   if (!lowerQuery) {
     return sets
   }
 
-  return sets.filter(
-    set =>
-      set.name.toLowerCase().includes(lowerQuery) || set.code.toLowerCase().includes(lowerQuery)
+  return sets.filter(set =>
+    [displaySetName(set, edits), set.name, set.code].some(text =>
+      text.toLowerCase().includes(lowerQuery)
+    )
   )
 }
 

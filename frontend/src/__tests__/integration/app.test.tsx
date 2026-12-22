@@ -200,6 +200,106 @@ describe('App', () => {
     expect((call?.[1]?.body as FormData).getAll('set_ids')).toEqual(['a', 'b', 'c'])
   })
 
+  it('sends the edited and default set names with the PDF request', async () => {
+    const commander = { ...SETS[0], id: 'd', name: 'Delta Commander', code: 'dlc' }
+    stubApi([...SETS, { ...commander, set_type: 'commander' }])
+    storeSelection(['a', 'b', 'd'])
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    await user.click(screen.getAllByRole('button', { name: 'PDF' })[0])
+
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/generate-pdf'))
+    const body = call?.[1]?.body as FormData
+    expect(body.getAll('set_ids')).toEqual(expect.arrayContaining(['a', 'b', 'd']))
+    expect(JSON.parse(body.get('set_names') as string)).toEqual({ a: 'First', d: 'CMDR Delta' })
+  })
+
+  const pdfButton = () => screen.getAllByRole('button', { name: 'PDF' })[0]
+  const pdfRequests = () =>
+    vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('/generate-pdf'))
+  const notLoaded = "The set list hasn't loaded yet. Please try again in a moment."
+
+  it('prints no sets until the set list, with their names, has loaded', async () => {
+    stubApi()
+    const loaded = vi.mocked(fetch).getMockImplementation()!
+    let arrive = () => {}
+    const arrived = new Promise<void>(resolve => (arrive = resolve))
+    vi.mocked(fetch).mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/sets')) await arrived
+      return loaded(url, init)
+    })
+    storeSelection(['a'])
+    const user = renderApp()
+
+    await user.click(pdfButton())
+    expect(screen.getAllByText(notLoaded).length).toBeGreaterThan(0)
+    expect(pdfRequests()).toHaveLength(0)
+
+    // The message goes once the list is there, though no name differs.
+    arrive()
+    await screen.findByRole('checkbox', { name: /Alpha Set/ })
+    expect(screen.queryByText(notLoaded)).not.toBeInTheDocument()
+  })
+
+  it('prints types while the set list is still loading', async () => {
+    stubApi()
+    const loaded = vi.mocked(fetch).getMockImplementation()!
+    vi.mocked(fetch).mockImplementation((url, init) =>
+      String(url).includes('/api/sets') ? new Promise<Response>(() => {}) : loaded(url, init)
+    )
+    storeSelection(['a'])
+    const user = renderApp()
+    await user.click(screen.getByRole('button', { name: /Types/ }))
+    await screen.findByText('White')
+    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    await user.click(pdfButton())
+
+    expect(pdfRequests()).toHaveLength(1)
+    expect(screen.queryByText(notLoaded)).not.toBeInTheDocument()
+  })
+
+  const openTemplatePanel = (user: ReturnType<typeof userEvent.setup>) => {
+    // jsdom has no ResizeObserver; the panel's sheet preview only needs one to exist.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    )
+    return user.click(screen.getAllByRole('button', { name: /Avery 5160/ })[0])
+  }
+  const cardPreview = () => screen.findByRole('img', { name: 'Label preview' })
+
+  it('shows a new name in the Matrix sample and the Label Layout preview', async () => {
+    stubApi()
+    storeSelection(['a'])
+    const user = renderApp()
+    await openTemplatePanel(user)
+    expect(await cardPreview()).toHaveTextContent('Alpha Set')
+
+    await user.click(await screen.findByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    expect(await cardPreview()).toHaveTextContent('First')
+    expect(await cardPreview()).not.toHaveTextContent('Alpha Set')
+
+    await user.click(screen.getByRole('button', { name: /Matrix/ }))
+    const sample = (await screen.findByRole('heading', { name: 'Label preview' })).parentElement!
+    expect(within(sample).getByText('First')).toBeInTheDocument()
+  })
+
+  it('previews the set with the longest name as shown when none is selected', async () => {
+    const commander = { ...SETS[0], id: 'd', name: 'Abcdefghijklmnop Commander', code: 'abc' }
+    const longest = { ...SETS[0], id: 'e', name: 'Abcdefghijklmnopqrstuvw', code: 'efg' }
+    stubApi([{ ...commander, set_type: 'commander' }, longest])
+    const user = renderApp()
+    await screen.findByRole('button', { name: 'Expansion' })
+    await openTemplatePanel(user)
+    expect(await cardPreview()).toHaveTextContent('Abcdefghijklmnopqrstuvw')
+  })
+
   it('keeps the collapsed mobile menu out of the tab order until it is opened', async () => {
     stubApi()
     const user = renderApp()
@@ -238,5 +338,78 @@ describe('App', () => {
     renderApp()
     await screen.findByText('expansion', { exact: false })
     expect(screen.getAllByText('Avery 5160/8460').length).toBeGreaterThan(0)
+  })
+
+  it('renames a set, finds it by either name and resets it', async () => {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+
+    const search = searchBox()
+    for (const query of ['first', 'alpha']) {
+      await user.clear(search)
+      await user.type(search, query)
+      expect(await screen.findByText('(1 set found)')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Reset First' }))
+    expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
+  })
+
+  it('resets all names from the Filters panel, but not with Reset to defaults', async () => {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+
+    await user.click(screen.getAllByRole('button', { name: /^Filters/ })[0])
+    await user.click(await screen.findByRole('button', { name: 'Reset to defaults' }))
+    expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reset all names' }))
+    expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /First/ })).not.toBeInTheDocument()
+  })
+
+  // A search that matches only the name the user gave, so changing it hides the row.
+  async function searchRenamedSet() {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    await user.type(searchBox(), 'first')
+    await screen.findByText('(1 set found)')
+    return user
+  }
+  const row = () => screen.queryByRole('checkbox', { name: /First|Second/ })
+
+  it('moves focus to the page when a rename hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Rename First' }))
+    await user.keyboard('Second{Enter}')
+    expect(row()).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('moves focus to the page when a reset hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Reset First' }))
+    expect(row()).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('leaves focus where it went when saving by blur hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Rename First' }))
+    await user.keyboard('Second')
+    await user.click(searchBox())
+    expect(row()).not.toBeInTheDocument()
+    expect(searchBox()).toHaveFocus()
   })
 })

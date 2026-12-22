@@ -24,7 +24,8 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
 
   const { request, problem } = printJob(inputs)
 
-  const inputsKey = JSON.stringify([request, labelLayout])
+  // The kind too: a set list that arrives may change nothing else.
+  const inputsKey = JSON.stringify([request, labelLayout, problem?.kind])
   const error = failure?.inputsKey === inputsKey ? failure.message : null
 
   const handleGenerate = async () => {
@@ -70,14 +71,14 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
     }
   }
 
-  // Over the label cap or with an invalid custom template, say up front why the button is
-  // disabled. An empty selection and bad letters are plain from the page; a bad number of
-  // skipped labels is explained on click. This goes before `error`: an invalid template isn't
-  // in the request, so an earlier failure can still match `inputsKey`.
+  // Over the label cap or with an invalid custom template, say up front why the button is disabled.
+  // An empty selection and bad letters are plain from the page; a bad number of skipped labels, or
+  // a set list still loading, is explained on click. This goes before `error`: an invalid template
+  // isn't in the request, so an earlier failure can still match `inputsKey`.
   const upFront =
     problem?.kind === 'tooMany' || problem?.kind === 'template' ? problem.message : null
   const displayMessage = upFront ?? error
-  const blocked = problem !== null && problem.kind !== 'placeholders'
+  const blocked = problem !== null && problem.kind !== 'placeholders' && problem.kind !== 'loading'
 
   return (
     <>

@@ -7,41 +7,35 @@ import requests
 from reportlab.pdfgen import canvas
 
 from src.cache.cache_manager import CacheManager
-from src.config import ABBREVIATION_MAP, MAX_SET_NAME_LENGTH
+from src.config import MAX_SET_NAME_LENGTH
 from src.services.helpers import (
-    abbreviate_set_name,
     fit_text_to_width,
     get_svg_intrinsic_dimensions,
     get_symbol_file,
+    truncate_set_name,
 )
 
 
-class TestAbbreviateSetName:
-    """Tests for abbreviate_set_name() function."""
+class TestTruncateSetName:
+    """Tests for truncate_set_name() function."""
 
-    def test_abbreviate_set_name_in_map(self):
-        """Test that names in abbreviation map are abbreviated."""
-        test_name = "Adventures in the Forgotten Realms"
-        result = abbreviate_set_name(test_name)
-        assert result == ABBREVIATION_MAP[test_name]
-
-    def test_abbreviate_set_name_too_long(self):
+    def test_truncate_set_name_too_long(self):
         """Test that names longer than max length are truncated."""
         long_name = "A" * (MAX_SET_NAME_LENGTH + 10)
-        result = abbreviate_set_name(long_name)
+        result = truncate_set_name(long_name)
         assert len(result) <= MAX_SET_NAME_LENGTH
         assert result.endswith("...")
 
-    def test_abbreviate_set_name_normal(self):
+    def test_truncate_set_name_normal(self):
         """Test that normal length names are returned unchanged."""
         normal_name = "Test Set Name"
-        result = abbreviate_set_name(normal_name)
+        result = truncate_set_name(normal_name)
         assert result == normal_name
 
-    def test_abbreviate_set_name_exact_max_length(self):
+    def test_truncate_set_name_exact_max_length(self):
         """Test that names exactly at max length are returned unchanged."""
         exact_name = "A" * MAX_SET_NAME_LENGTH
-        result = abbreviate_set_name(exact_name)
+        result = truncate_set_name(exact_name)
         assert result == exact_name
 
 
