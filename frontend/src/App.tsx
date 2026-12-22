@@ -44,9 +44,12 @@ import type { MTGSet, ViewMode } from './types'
 const MAX_LAYOUT_SAMPLES = 20
 
 function App() {
-  const { data: setsResponse, isLoading: setsLoading, error: setsError } = useGetSets()
-  const { data: typesResponse, isLoading: typesLoading, error: typesError } = useGetCardTypes()
-  const { data: setIconsMap } = useSetIcons()
+  const setsQuery = useGetSets()
+  const typesQuery = useGetCardTypes()
+  const iconsQuery = useSetIcons()
+  const { data: setsResponse, isLoading: setsLoading, error: setsError } = setsQuery
+  const { data: typesResponse, isLoading: typesLoading, error: typesError } = typesQuery
+  const { data: setIconsMap } = iconsQuery
   const selectionApi = useSelection()
   const {
     selection,
@@ -172,6 +175,13 @@ function App() {
     return samples
   }, [rawSets, selection.selectedSetIds, setIconsMap])
 
+  // An outage usually fails all three requests, so load again whatever is missing.
+  const retryFailed = () => {
+    for (const query of [setsQuery, typesQuery, iconsQuery]) {
+      if (query.isError) void query.refetch()
+    }
+  }
+
   const clearSearch = () => setSearchQuery('')
   const setCount = setBrowser.filteredSets.length
   const typeCount = typeBrowser.listedTypeIds.length
@@ -190,6 +200,9 @@ function App() {
       return (
         <div className="text-center py-12">
           <ErrorDisplay message={error instanceof Error ? error.message : String(error)} />
+          <button type="button" onClick={retryFailed} className="btn mt-4">
+            Try again
+          </button>
         </div>
       )
     }

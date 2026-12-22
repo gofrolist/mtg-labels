@@ -45,6 +45,24 @@ describe('API error messages', () => {
     await expect(customFetch('/api/sets')).rejects.toThrow('Too many requests.')
   })
 
+  it('explains a failed connection in plain words', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(generatePDF(pdfOptions)).rejects.toThrow(/^Can't reach the server/)
+    await expect(customFetch('/api/sets')).rejects.toThrow(/^Can't reach the server/)
+  })
+
+  it('explains a connection lost while the PDF downloads', async () => {
+    const blob = vi.fn().mockRejectedValue(new TypeError('network error'))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, blob }))
+    await expect(generatePDF(pdfOptions)).rejects.toThrow(/^Can't reach the server/)
+  })
+
+  it('passes an aborted request on unchanged', async () => {
+    const aborted = new DOMException('Aborted', 'AbortError')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(aborted))
+    await expect(customFetch('/api/sets')).rejects.toBe(aborted)
+  })
+
   it('accepts a top-level detail', async () => {
     mockFetchError(400, { detail: 'Plain detail.' })
     await expect(generatePDF(pdfOptions)).rejects.toThrow('Plain detail.')
