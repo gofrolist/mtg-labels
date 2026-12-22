@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.8.0...frontend-v0.9.0) (2026-12-22)
+
+
+### Features
+
+* **frontend:** print sets in list order and name set groups properly ([#560](https://github.com/gofrolist/mtg-labels/issues/560)) ([19813ab](https://github.com/gofrolist/mtg-labels/commit/19813abbb2bd5ef5f879606efc3a3f012d7e5933))
+
+
+### Bug Fixes
+
+* **frontend:** explain connection errors and offer to try again ([#559](https://github.com/gofrolist/mtg-labels/issues/559)) ([9972ad6](https://github.com/gofrolist/mtg-labels/commit/9972ad6c42c522ec9898ad720c3a14fcc0c4dc0d))
+* **frontend:** show selected sets the filters hide, drop ones that are gone ([#558](https://github.com/gofrolist/mtg-labels/issues/558)) ([f97cc65](https://github.com/gofrolist/mtg-labels/commit/f97cc65a4fde4e3ee11c3bc2169842a3049f377a))
+
 ## [0.8.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.7.0...frontend-v0.8.0) (2026-12-21)
 
 
