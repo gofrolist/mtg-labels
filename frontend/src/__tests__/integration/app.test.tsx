@@ -34,6 +34,10 @@ function stubApi(sets: unknown[] = SETS) {
   )
 }
 
+function storeSelection(selectedSetIds: string[]) {
+  localStorage.setItem('mtg-label-selection-state', JSON.stringify({ selectedSetIds }))
+}
+
 function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
@@ -162,6 +166,27 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /Matrix/ }))
     expect(counter()).toHaveTextContent('3 labels / 1 page')
     expect(screen.queryByRole('button', { name: 'Select All' })).not.toBeInTheDocument()
+  })
+
+  it('shows selected sets the filters hide and deselects them', async () => {
+    stubApi([...SETS, { ...SETS[0], id: 'p', name: 'Promo Set', code: 'pro', set_type: 'promo' }])
+    storeSelection(['a', 'p'])
+    const user = renderApp()
+    const notice = await screen.findByText(/1 selected set is hidden by your filters/)
+    expect(counter()).toHaveTextContent('2 labels / 1 page')
+
+    await user.click(screen.getByRole('button', { name: 'Deselect it' }))
+    expect(notice).not.toBeInTheDocument()
+    expect(counter()).toHaveTextContent('1 label / 1 page')
+  })
+
+  it('leaves out a stored set that no longer exists', async () => {
+    stubApi()
+    storeSelection(['gone', 'a'])
+    renderApp()
+    expect(await screen.findByRole('checkbox', { name: /Alpha Set/ })).toBeChecked()
+    expect(counter()).toHaveTextContent('1 label / 1 page')
+    expect(screen.queryByText(/hidden by your filters/)).not.toBeInTheDocument()
   })
 
   it('keeps the collapsed mobile menu out of the tab order until it is opened', async () => {
