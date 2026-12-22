@@ -46,6 +46,23 @@ describe('useSetNames', () => {
     expect(stored()).toBeNull()
   })
 
+  it('makes no edit when a long default is saved unchanged', () => {
+    const long = { id: 'long', name: 'x'.repeat(80), set_type: 'expansion' } as MTGSet
+    const { result } = setup()
+    // What the field saves: the default as it holds it, cut to the length limit.
+    act(() => void result.current.renameSet(long, 'x'.repeat(64)))
+    expect(result.current.setNames).toEqual({})
+    expect(stored()).toBeNull()
+  })
+
+  it('keeps a name another tab stored without an event reaching this one', () => {
+    const { result, rename } = setup()
+    localStorage.setItem(KEY, JSON.stringify({ other: 'Other tab' }))
+    rename('Mine')
+    expect(stored()).toEqual({ other: 'Other tab', trc: 'Mine' })
+    expect(result.current.setNames).toEqual({ other: 'Other tab', trc: 'Mine' })
+  })
+
   it('resets one name, then all', () => {
     localStorage.setItem(KEY, JSON.stringify({ a: 'A', b: 'B', gone: 'C' }))
     const { result } = setup()

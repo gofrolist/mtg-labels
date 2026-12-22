@@ -77,6 +77,22 @@ describe('SetNamesCard', () => {
     ).toBeInTheDocument()
   })
 
+  it('waits for the set list before saying which sets are gone', () => {
+    render(
+      <SetNamesCard
+        allSets={[]}
+        setNames={{ a: 'Zed' }}
+        onReset={vi.fn(() => true)}
+        onResetAll={vi.fn(() => true)}
+      />
+    )
+    expect(
+      screen.getByText('Your renamed sets appear here once the set list has loaded.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/aren't in the current set list/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset all names' })).toBeInTheDocument()
+  })
+
   it('says how to rename a set when none is', () => {
     renderCard({})
     expect(screen.getByText(/pencil/)).toBeInTheDocument()

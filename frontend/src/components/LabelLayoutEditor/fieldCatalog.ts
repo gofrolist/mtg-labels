@@ -8,8 +8,8 @@ export const FREE_TEXT = 'free_text' as const
 export type PaletteFieldId = FieldId | typeof FREE_TEXT
 
 export const FIELD_LABELS: Record<FieldId, string> = {
-  name: 'Set name',
-  short_name: 'Short set name',
+  name: 'Official set name',
+  short_name: 'Set name',
   code: 'Set code',
   released: 'Release date',
   set_type: 'Set type',

@@ -70,7 +70,8 @@ export const SetItem = memo(function SetItem({
       id={set.id}
       inputId={`set-${set.id}`}
       name={name}
-      title={set.name}
+      // The list cuts long names off, so the tooltip has to hold the whole of the shown one.
+      title={name === set.name ? name : `${name} (${set.name})`}
       icon={
         iconSrc && (
           <img

@@ -153,6 +153,11 @@ describe('SetItem renaming', () => {
     renderItem({ name: 'CMDR Test' })
     expect(screen.queryByRole('img', { name: 'Edited name' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Reset/ })).not.toBeInTheDocument()
-    expect(screen.getByTitle('Test Set')).toHaveTextContent('CMDR Test')
+    expect(screen.getByTitle('CMDR Test (Test Set)')).toHaveTextContent('CMDR Test')
+  })
+
+  it('shows the name alone in the tooltip when it is the official one', () => {
+    renderItem()
+    expect(screen.getByTitle('Test Set')).toHaveTextContent('Test Set')
   })
 })

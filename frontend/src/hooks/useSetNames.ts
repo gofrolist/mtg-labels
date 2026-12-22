@@ -61,7 +61,9 @@ export function useSetNames() {
   const renameSet = useCallback(
     (set: MTGSet, text: string): boolean => {
       const name = cleanSetName(text)
-      return change(set.id, name && name !== defaultSetName(set) ? name : undefined)
+      // Cleaned like the text: an untouched default longer than the limit is no edit.
+      const unchanged = name === cleanSetName(defaultSetName(set))
+      return change(set.id, name && !unchanged ? name : undefined)
     },
     [change]
   )

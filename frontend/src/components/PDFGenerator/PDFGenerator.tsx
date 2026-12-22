@@ -71,10 +71,10 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
     }
   }
 
-  // Over the label cap or with an invalid custom template, say up front why the button is
-  // disabled. An empty selection and bad letters are plain from the page; a bad number of
-  // skipped labels, or a set list still loading, is explained on click. This goes before `error`: an invalid template isn't
-  // in the request, so an earlier failure can still match `inputsKey`.
+  // Over the label cap or with an invalid custom template, say up front why the button is disabled.
+  // An empty selection and bad letters are plain from the page; a bad number of skipped labels, or
+  // a set list still loading, is explained on click. This goes before `error`: an invalid template
+  // isn't in the request, so an earlier failure can still match `inputsKey`.
   const upFront =
     problem?.kind === 'tooMany' || problem?.kind === 'template' ? problem.message : null
   const displayMessage = upFront ?? error

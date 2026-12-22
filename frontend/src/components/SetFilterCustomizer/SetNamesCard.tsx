@@ -64,7 +64,10 @@ export function SetNamesCard({ allSets, setNames, onReset, onResetAll }: SetName
           </p>
         ) : (
           <>
-            {renamed.length === 0 ? (
+            {allSets.length === 0 ? (
+              // Loading or failed: nothing to tell yet about which sets are gone.
+              <p className="hint">Your renamed sets appear here once the set list has loaded.</p>
+            ) : renamed.length === 0 ? (
               <p className="hint">The sets you renamed aren&apos;t in the current set list.</p>
             ) : (
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">

@@ -8,7 +8,7 @@ export type SetNames = Record<string, string>
 
 const COMMANDER_SUFFIX = ' Commander'
 
-/** The set's name until the user edits it, within the length limit. */
+/** The set's name until the user edits it. Only a "CMDR X" result is cut to the length limit. */
 export function defaultSetName(set: MTGSet): string {
   const builtIn = BUILT_IN_SET_NAMES.get(set.name)
   if (builtIn !== undefined) return builtIn
@@ -30,8 +30,8 @@ export function limitSetName(text: string): string {
 
 /**
  * A typed name as it is stored: single spaces, no control characters or lone surrogates,
- * not too long. Control characters go before whitespace is collapsed, so 'a\u0007b' does not
- * become 'a b' while a tab between words still does.
+ * not too long. Control characters go before whitespace is collapsed, so 'a \u0007 b' does
+ * not keep two spaces; those that are whitespace, like a tab, become a space.
  */
 export function cleanSetName(text: string): string {
   const tidy = text
