@@ -44,10 +44,10 @@ describe('SetList', () => {
     expect(screen.getByText('Test Set 2')).toBeInTheDocument()
   })
 
-  it('renders group title', () => {
+  it('titles a group with the readable name of its set type', () => {
     render(
       <SetList
-        groupedSets={{ expansion: mockSets }}
+        groupedSets={{ draft_innovation: mockSets }}
         selectedSetIds={[]}
         quantities={{}}
         useCustomQuantity={false}
@@ -55,6 +55,6 @@ describe('SetList', () => {
         onQuantityChange={vi.fn()}
       />
     )
-    expect(screen.getByText('expansion')).toBeInTheDocument()
+    expect(screen.getByText('Draft Innovation')).toBeInTheDocument()
   })
 })

@@ -15,6 +15,7 @@ import { useTypeBrowser } from './hooks/useTypeBrowser'
 import { useLabelCounts } from './hooks/useLabelCounts'
 import { printJob, type PrintInputs } from './utils/printJob'
 import { applyFilters, isSetFilterModified } from './utils/filtering'
+import { groupSetsByType } from './utils/grouping'
 import { knownSetIds, removeIds, setIds } from './utils/selection'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { templateBadgeLabel } from './utils/templateUtils'
@@ -87,11 +88,13 @@ function App() {
     [rawSets, setFilterPreferences]
   )
   // Everything below counts and prints this one: a stored set Scryfall no longer
-  // lists would be counted but never printed.
+  // lists would be counted but never printed. In the list's order rather than the
+  // order the boxes were ticked in, with the sets the filters hide at the end.
   const selection = useMemo(() => {
-    const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, rawSets)
+    const listed = Object.values(groupSetsByType(sets)).flat()
+    const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, [...listed, ...rawSets])
     return { ...storedSelection, selectedSetIds }
-  }, [storedSelection, rawSets])
+  }, [storedSelection, sets, rawSets])
   const hiddenSetIds = useMemo(
     () => removeIds(selection.selectedSetIds, setIds(sets)),
     [selection.selectedSetIds, sets]

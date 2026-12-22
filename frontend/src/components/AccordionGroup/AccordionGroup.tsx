@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { ChevronIcon } from '../icons'
 
 interface AccordionGroupProps {
+  /** Ends the DOM ids of the heading and content; the title by default. */
+  id?: string
   title: string
   isOpen: boolean
   onToggle: () => void
@@ -13,6 +15,7 @@ interface AccordionGroupProps {
 // Not memoized: every caller passes a fresh onToggle and children each render.
 export function AccordionGroup({
   title,
+  id = title,
   isOpen,
   onToggle,
   onSelectGroup,
@@ -21,8 +24,8 @@ export function AccordionGroup({
 }: AccordionGroupProps) {
   const [hasBeenOpened, setHasBeenOpened] = useState(isOpen)
   if (isOpen && !hasBeenOpened) setHasBeenOpened(true)
-  const headingId = `heading-${title}`
-  const collapseId = `collapse-${title}`
+  const headingId = `heading-${id}`
+  const collapseId = `collapse-${id}`
 
   return (
     <div className="border border-mtg-border rounded-lg overflow-hidden">

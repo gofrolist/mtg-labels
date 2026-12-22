@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../selection'
+import type { MTGSet } from '../../types'
+import {
+  addIds,
+  clampQuantity,
+  knownSetIds,
+  parseQuantities,
+  removeIds,
+  toggleId,
+} from '../selection'
 
 describe('clampQuantity', () => {
   it('keeps a whole number from 1 to 100', () => {
@@ -38,5 +46,17 @@ describe('id list helpers', () => {
 
   it('removeIds drops every listed id', () => {
     expect(removeIds(['a', 'b', 'c'], ['a', 'c', 'z'])).toEqual(['b'])
+  })
+})
+
+describe('knownSetIds', () => {
+  const sets = ['a', 'b', 'c', 'a'].map(id => ({ id }) as MTGSet)
+
+  it('keeps the selected ids that exist, once each, in the order of the sets', () => {
+    expect(knownSetIds(['c', 'gone', 'a'], sets)).toEqual(['a', 'c'])
+  })
+
+  it('keeps every id while the sets have not loaded', () => {
+    expect(knownSetIds(['c', 'gone'], [])).toEqual(['c', 'gone'])
   })
 })

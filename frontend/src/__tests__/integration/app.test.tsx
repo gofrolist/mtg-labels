@@ -189,6 +189,17 @@ describe('App', () => {
     expect(screen.queryByText(/hidden by your filters/)).not.toBeInTheDocument()
   })
 
+  it('prints sets in the order of the list, not the order they were ticked in', async () => {
+    stubApi()
+    storeSelection(['c', 'b', 'a'])
+    const user = renderApp()
+    await screen.findByRole('checkbox', { name: /Alpha Set/ })
+    await user.click(screen.getAllByRole('button', { name: 'PDF' })[0])
+
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/generate-pdf'))
+    expect((call?.[1]?.body as FormData).getAll('set_ids')).toEqual(['a', 'b', 'c'])
+  })
+
   it('keeps the collapsed mobile menu out of the tab order until it is opened', async () => {
     stubApi()
     const user = renderApp()
