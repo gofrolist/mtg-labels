@@ -63,7 +63,7 @@ Per-side commands (single tests, API client generation, …) are in
 ## CI/CD
 
 - **Backend CI** / **Frontend CI** run on every PR and on `main`: lint, format,
-  typecheck, tests, `pip-audit` + `bandit`, the generated API client staying in
+  typecheck, tests, browser tests (Playwright), `pip-audit` + `bandit`, the generated API client staying in
   sync, and a Docker build + smoke test that renders a real PDF. Required
   checks: `tests & lint`, `docker build & smoke`, `Frontend CI`.
 - **Releases** come from [release-please](https://github.com/googleapis/release-please):

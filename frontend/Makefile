@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev test lint check format clean
+.PHONY: help install dev test e2e lint check format clean
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -13,6 +13,9 @@ dev: ## Start Vite dev server
 
 test: ## Run tests with coverage (thresholds as in CI)
 	bun run test:coverage
+
+e2e: ## Run the browser tests (first: bunx playwright install chromium)
+	bun run test:e2e
 
 lint: ## Run ESLint
 	bun run lint

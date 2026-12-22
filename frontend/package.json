@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "api:gen": "orval",
     "api:gen:watch": "orval --watch",
     "layout:sync": "mkdir -p public/fonts public/mana src/data && uv run --no-project --with 'fonttools[woff]==4.69.1' python ../backend/scripts/web_fonts.py && cp ../backend/fonts/*.txt public/fonts/ && cp ../backend/static/images/mana_*.svg public/mana/ && cp ../backend/tests/fixtures/label_layouts/font-metrics.json ../backend/tests/fixtures/label_layouts/label-fields.json src/data/"
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

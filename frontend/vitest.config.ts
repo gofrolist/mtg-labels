@@ -9,6 +9,8 @@ export default defineConfig(configEnv =>
     defineConfig({
       test: {
         environment: 'jsdom',
+        // Not e2e/, whose specs run in Playwright.
+        include: ['src/**/*.test.{ts,tsx}'],
         // One jsdom environment per worker, with a fresh window per test file.
         // The default pool rebuilt jsdom for each file, about 2/3 of the run.
         pool: 'vmThreads',
