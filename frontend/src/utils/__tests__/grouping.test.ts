@@ -44,6 +44,19 @@ describe('groupSetsByType', () => {
 })
 
 describe('filterSetsByQuery', () => {
+  it('matches the edited, default and official names', () => {
+    const trek = {
+      ...mockSets[0],
+      id: 'trek',
+      name: 'Star Trek Commander',
+      set_type: 'commander',
+    }
+    expect(filterSetsByQuery([trek], 'cmdr star')).toHaveLength(1)
+    expect(filterSetsByQuery([trek], 'trek commander')).toHaveLength(1)
+    expect(filterSetsByQuery([trek], 'enterprise', { trek: 'Enterprise' })).toHaveLength(1)
+    expect(filterSetsByQuery([trek], 'enterprise')).toHaveLength(0)
+  })
+
   it('filters sets by name', () => {
     const filtered = filterSetsByQuery(mockSets, 'Test')
     expect(filtered).toHaveLength(2)
