@@ -8,6 +8,7 @@ import { presetTemplate } from '../constants/templates'
 import type { AlphabetSelection, CustomTemplateDimensions, Rarity, ViewMode } from '../types'
 import { countDividersPerSet, countLabelItems, expandByQuantity } from './labelCount'
 import { parseLetterSpec, resolveLetters } from './letters'
+import type { SetNames } from './setNames'
 import { customTemplateError } from './templateValidation'
 import { labelsPerPage } from './templateUtils'
 import { customTemplateToBackendFormat } from './unitConversion'
@@ -25,6 +26,8 @@ export interface PrintInputs {
   alphabet?: AlphabetSelection
   rarities?: Rarity[]
   cropMarks?: boolean
+  /** The selected sets' names that differ from Scryfall's (see printedSetNames). */
+  setNames?: SetNames
 }
 
 /** Why a job can't be printed. */
@@ -54,6 +57,7 @@ export function printJob({
   alphabet = { mode: 'off', customInput: '' },
   rarities = [],
   cropMarks = false,
+  setNames,
 }: PrintInputs): PrintJob {
   // The matrix view prints set labels, so it posts the sets view mode with the
   // divider axes attached — the rarities and letters chosen there and the
@@ -126,6 +130,7 @@ export function printJob({
           ...common,
           viewMode: 'sets',
           setIds: ids,
+          setNames,
           letters: letters.length > 0 ? letters : undefined,
           dividerTypes: dividerTypes.length > 0 ? dividerTypes : undefined,
           rarities: dividerRarities.length > 0 ? dividerRarities : undefined,

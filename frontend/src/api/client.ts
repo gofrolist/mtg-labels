@@ -74,6 +74,8 @@ export interface GeneratePDFOptions {
   dividerTypes?: string[]
   // Rarity dividers (common, uncommon, rare, mythic); sets view only, like letters.
   rarities?: string[]
+  // Set id → the name to print instead of Scryfall's; sets view only.
+  setNames?: Record<string, string>
   // Cut guides in the page margins, for plain sticker paper cut by hand.
   cropMarks?: boolean
   // The label layout to print with; absent or null prints Classic.
@@ -90,6 +92,7 @@ export async function generatePDF({
   letters,
   dividerTypes,
   rarities,
+  setNames,
   cropMarks,
   labelLayout,
 }: GeneratePDFOptions): Promise<Blob> {
@@ -119,6 +122,10 @@ export async function generatePDF({
 
   if (viewMode === 'sets' && rarities && rarities.length > 0) {
     formData.append('rarities', rarities.join(','))
+  }
+
+  if (viewMode === 'sets' && setNames && Object.keys(setNames).length > 0) {
+    formData.append('set_names', JSON.stringify(setNames))
   }
 
   if (cropMarks) {

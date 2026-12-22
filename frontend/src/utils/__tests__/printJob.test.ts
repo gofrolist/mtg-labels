@@ -34,6 +34,13 @@ describe('printJob', () => {
     })
   })
 
+  it('sends the set names with sets and the matrix, not with types', () => {
+    const inputs = { ...base, setNames: { a: 'Mine' } }
+    expect(printJob({ ...inputs, viewMode: 'sets' }).request.setNames).toEqual({ a: 'Mine' })
+    expect(printJob({ ...inputs, viewMode: 'matrix' }).request.setNames).toEqual({ a: 'Mine' })
+    expect(printJob({ ...inputs, viewMode: 'types' }).request.setNames).toBeUndefined()
+  })
+
   it('prints the types, not the sets, on the Types tab', () => {
     const { labelCount, request } = printJob({ ...base, viewMode: 'types' })
     expect(labelCount).toBe(1)

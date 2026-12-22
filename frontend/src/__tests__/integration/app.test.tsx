@@ -200,6 +200,22 @@ describe('App', () => {
     expect((call?.[1]?.body as FormData).getAll('set_ids')).toEqual(['a', 'b', 'c'])
   })
 
+  it('sends the edited and default set names with the PDF request', async () => {
+    const commander = { ...SETS[0], id: 'd', name: 'Delta Commander', code: 'dlc' }
+    stubApi([...SETS, { ...commander, set_type: 'commander' }])
+    storeSelection(['a', 'b', 'd'])
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    await user.click(screen.getAllByRole('button', { name: 'PDF' })[0])
+
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/generate-pdf'))
+    const body = call?.[1]?.body as FormData
+    expect(body.getAll('set_ids')).toEqual(expect.arrayContaining(['a', 'b', 'd']))
+    expect(JSON.parse(body.get('set_names') as string)).toEqual({ a: 'First', d: 'CMDR Delta' })
+  })
+
   it('keeps the collapsed mobile menu out of the tab order until it is opened', async () => {
     stubApi()
     const user = renderApp()

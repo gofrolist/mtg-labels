@@ -60,7 +60,7 @@ export function sampleLabel(sample: LayoutSample, kind: SampleKind): SampleLabel
 
 export type SampleRequest = Pick<
   GeneratePDFOptions,
-  'viewMode' | 'setIds' | 'cardTypeIds' | 'letters' | 'dividerTypes' | 'rarities'
+  'viewMode' | 'setIds' | 'cardTypeIds' | 'letters' | 'dividerTypes' | 'rarities' | 'setNames'
 >
 
 /** The /generate-pdf options that print the same label, or null without a set id. */
@@ -69,7 +69,12 @@ export function sampleRequest(sample: LayoutSample, kind: SampleKind): SampleReq
     return { viewMode: 'types', cardTypeIds: [`${CARD_TYPE.color}:${CARD_TYPE.type}`] }
   }
   if (!sample.id) return null
-  const base: SampleRequest = { viewMode: 'sets', setIds: [sample.id] }
+  const { short_name } = sample.item
+  const base: SampleRequest = {
+    viewMode: 'sets',
+    setIds: [sample.id],
+    ...(short_name && { setNames: { [sample.id]: short_name } }),
+  }
   switch (kind) {
     case 'set':
       return base

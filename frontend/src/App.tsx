@@ -19,6 +19,7 @@ import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { groupSetsByType } from './utils/grouping'
 import { knownSetIds, removeIds, setIds } from './utils/selection'
 import { sortDividerTypeIds } from './utils/dividerTypes'
+import { displaySetName, printedSetNames } from './utils/setNames'
 import { templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
 import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
@@ -135,6 +136,15 @@ function App() {
     [selectedTypeIds, cardTypes]
   )
 
+  // Only the names that differ from Scryfall's, which the backend already has.
+  const selectedSetNames = useMemo(() => {
+    const selected = new Set(selection.selectedSetIds)
+    return printedSetNames(
+      rawSets.filter(s => selected.has(s.id)),
+      setNames
+    )
+  }, [rawSets, selection.selectedSetIds, setNames])
+
   // The PDF button prints this, and the layout editor previews it.
   const printInputs: PrintInputs = {
     selectedSetIds: selection.selectedSetIds,
@@ -149,6 +159,7 @@ function App() {
     alphabet: selection.alphabet,
     rarities: selection.rarities,
     cropMarks: selection.cropMarks,
+    setNames: selectedSetNames,
   }
 
   const setFilterModified = useMemo(
@@ -171,8 +182,10 @@ function App() {
   // set hidden by the current filter is still printed and still previewable.
   const sampleSet = useMemo(() => {
     const first = rawSets.find(s => s.id === selection.selectedSetIds[0])
-    return first ? { name: first.name, code: first.code, releasedAt: first.released_at } : null
-  }, [rawSets, selection.selectedSetIds])
+    if (!first) return null
+    const name = displaySetName(first, setNames)
+    return { name, code: first.code, releasedAt: first.released_at }
+  }, [rawSets, selection.selectedSetIds, setNames])
 
   // The Label Layout card and editor preview the selected sets (resolved against
   // the unfiltered list, like the Matrix sample), then the set with the longest
@@ -181,7 +194,7 @@ function App() {
     const byId = new Map(rawSets.map(s => [s.id, s]))
     const toSample = (s: MTGSet): LayoutSample => ({
       id: s.id,
-      item: s,
+      item: { ...s, short_name: printedSetNames([s], setNames)[s.id] },
       iconUri: setIconsMap?.[s.id] ?? s.icon_svg_uri ?? undefined,
     })
     const samples = selection.selectedSetIds.slice(0, MAX_LAYOUT_SAMPLES).flatMap(id => {
@@ -194,7 +207,7 @@ function App() {
     )
     if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))
     return samples
-  }, [rawSets, selection.selectedSetIds, setIconsMap])
+  }, [rawSets, selection.selectedSetIds, setIconsMap, setNames])
 
   // An outage usually fails all three requests, so load again whatever is missing.
   const retryFailed = () => {
