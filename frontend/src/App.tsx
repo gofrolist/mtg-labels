@@ -371,6 +371,9 @@ function App() {
             onIgnoredSetCodesChange={setIgnoredSetCodes}
             onMinimumSetSizeChange={setMinimumSetSize}
             onReset={resetSetFilter}
+            setNames={setNames}
+            onResetSetName={setNamesApi.resetSetName}
+            onResetAllSetNames={setNamesApi.resetAllSetNames}
           />
         )}
       </Suspense>

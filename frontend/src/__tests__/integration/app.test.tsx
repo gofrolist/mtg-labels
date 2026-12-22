@@ -360,6 +360,22 @@ describe('App', () => {
     expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
   })
 
+  it('resets all names from the Filters panel, but not with Reset to defaults', async () => {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+
+    await user.click(screen.getAllByRole('button', { name: /^Filters/ })[0])
+    await user.click(await screen.findByRole('button', { name: 'Reset to defaults' }))
+    expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reset all names' }))
+    expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /First/ })).not.toBeInTheDocument()
+  })
+
   // A search that matches only the name the user gave, so changing it hides the row.
   async function searchRenamedSet() {
     stubApi()

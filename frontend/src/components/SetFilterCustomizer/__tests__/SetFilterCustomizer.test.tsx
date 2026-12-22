@@ -40,6 +40,9 @@ function makeProps(overrides: Partial<React.ComponentProps<typeof SetFilterCusto
     onIgnoredSetCodesChange: vi.fn(),
     onMinimumSetSizeChange: vi.fn(),
     onReset: vi.fn(),
+    setNames: {},
+    onResetSetName: vi.fn(),
+    onResetAllSetNames: vi.fn(),
     ...overrides,
   }
 }
@@ -85,9 +88,11 @@ describe('SetFilterCustomizer', () => {
 
   it('clicking Reset to defaults calls onReset', () => {
     const onReset = vi.fn()
-    render(<SetFilterCustomizer {...makeProps({ onReset })} />)
+    const onResetAllSetNames = vi.fn()
+    render(<SetFilterCustomizer {...makeProps({ onReset, onResetAllSetNames })} />)
     fireEvent.click(screen.getByRole('button', { name: /reset to defaults/i }))
     expect(onReset).toHaveBeenCalled()
+    expect(onResetAllSetNames).not.toHaveBeenCalled()
   })
 
   it('resolves ignored set names from allSets', () => {

@@ -1,10 +1,12 @@
 import { useId, useMemo } from 'react'
 import type { MTGSet, SetFilterPreferences } from '../../types'
+import type { SetNames } from '../../utils/setNames'
 import { KNOWN_SET_TYPES, getSetTypeMeta } from '../../constants/setTypes'
 import { DEFAULT_IGNORED_SET_CODES, SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
 import { NumberInput } from '../NumberInput/NumberInput'
 import { CheckRow } from '../GroupedChecklist/CheckRow'
 import { SettingsCard } from '../TemplateCustomizer/SettingsCard'
+import { SetNamesCard } from './SetNamesCard'
 
 interface SetFilterCustomizerProps {
   isOpen: boolean
@@ -14,6 +16,9 @@ interface SetFilterCustomizerProps {
   onIgnoredSetCodesChange: (codes: string[]) => void
   onMinimumSetSizeChange: (size: number) => void
   onReset: () => void
+  setNames: SetNames
+  onResetSetName: (setId: string) => void
+  onResetAllSetNames: () => void
 }
 
 const SIZE_INPUT_MIN = 0
@@ -27,6 +32,9 @@ export function SetFilterCustomizer({
   onIgnoredSetCodesChange,
   onMinimumSetSizeChange,
   onReset,
+  setNames,
+  onResetSetName,
+  onResetAllSetNames,
 }: SetFilterCustomizerProps) {
   const minSizeId = useId()
 
@@ -157,6 +165,16 @@ export function SetFilterCustomizer({
             <button type="button" onClick={onReset} className="btn">
               Reset to defaults
             </button>
+          </div>
+
+          {/* Not a filter, so below their reset button, which leaves names alone. */}
+          <div className="mt-4 border-t border-mtg-border pt-4">
+            <SetNamesCard
+              allSets={allSets}
+              setNames={setNames}
+              onReset={onResetSetName}
+              onResetAll={onResetAllSetNames}
+            />
           </div>
         </div>
       </div>
