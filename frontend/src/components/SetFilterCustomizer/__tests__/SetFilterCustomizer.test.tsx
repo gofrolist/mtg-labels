@@ -41,8 +41,8 @@ function makeProps(overrides: Partial<React.ComponentProps<typeof SetFilterCusto
     onMinimumSetSizeChange: vi.fn(),
     onReset: vi.fn(),
     setNames: {},
-    onResetSetName: vi.fn(),
-    onResetAllSetNames: vi.fn(),
+    onResetSetName: vi.fn(() => true),
+    onResetAllSetNames: vi.fn(() => true),
     ...overrides,
   }
 }
@@ -88,7 +88,7 @@ describe('SetFilterCustomizer', () => {
 
   it('clicking Reset to defaults calls onReset', () => {
     const onReset = vi.fn()
-    const onResetAllSetNames = vi.fn()
+    const onResetAllSetNames = vi.fn(() => true)
     render(<SetFilterCustomizer {...makeProps({ onReset, onResetAllSetNames })} />)
     fireEvent.click(screen.getByRole('button', { name: /reset to defaults/i }))
     expect(onReset).toHaveBeenCalled()

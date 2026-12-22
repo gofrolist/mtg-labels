@@ -17,8 +17,8 @@ interface SetFilterCustomizerProps {
   onMinimumSetSizeChange: (size: number) => void
   onReset: () => void
   setNames: SetNames
-  onResetSetName: (setId: string) => void
-  onResetAllSetNames: () => void
+  onResetSetName: (setId: string) => boolean
+  onResetAllSetNames: () => boolean
 }
 
 const SIZE_INPUT_MIN = 0
