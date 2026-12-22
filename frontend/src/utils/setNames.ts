@@ -41,12 +41,15 @@ export function cleanSetName(text: string): string {
   return limitSetName(tidy).trim()
 }
 
-/** The names a PDF must be told: those that differ from Scryfall's. */
+/**
+ * The names a PDF must be told: those the user edited and those that differ from Scryfall's.
+ * An edit equal to Scryfall's counts, as the backend cuts an unsent long name.
+ */
 export function printedSetNames(sets: MTGSet[], edits: SetNames): SetNames {
   const names: SetNames = {}
   for (const set of sets) {
     const name = displaySetName(set, edits)
-    if (name !== set.name) names[set.id] = name
+    if (edits[set.id] !== undefined || name !== set.name) names[set.id] = name
   }
   return names
 }

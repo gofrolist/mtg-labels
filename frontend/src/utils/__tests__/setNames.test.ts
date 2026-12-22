@@ -68,7 +68,7 @@ describe('cleanSetName', () => {
 })
 
 describe('printedSetNames', () => {
-  it('lists the names that differ from the official ones', () => {
+  it('lists the edited names and those that differ from the official ones', () => {
     const sets = [
       set('Star Trek Commander', 'commander', 'trc'),
       set('Bloomburrow', 'expansion', 'blb'),
@@ -77,6 +77,14 @@ describe('printedSetNames', () => {
     expect(printedSetNames(sets, { blb: 'Bunnies', fic: 'Final Fantasy Commander' })).toEqual({
       trc: 'CMDR Star Trek',
       blb: 'Bunnies',
+      fic: 'Final Fantasy Commander',
     })
+  })
+
+  // The backend would cut an official name over 32 characters; the list shows it whole.
+  it('keeps a long official name the user gave back to a set', () => {
+    const name = 'Tales of Middle-earth Extras Commander'
+    const sets = [set(name, 'commander', 'ltx')]
+    expect(printedSetNames(sets, { ltx: name })).toEqual({ ltx: name })
   })
 })

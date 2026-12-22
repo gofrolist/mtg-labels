@@ -136,7 +136,7 @@ function App() {
     [selectedTypeIds, cardTypes]
   )
 
-  // Only the names that differ from Scryfall's, which the backend already has.
+  // Only the edited names and those that differ from Scryfall's, which the backend has.
   const selectedSetNames = useMemo(() => {
     const selected = new Set(selection.selectedSetIds)
     return printedSetNames(
@@ -160,6 +160,7 @@ function App() {
     rarities: selection.rarities,
     cropMarks: selection.cropMarks,
     setNames: selectedSetNames,
+    setsLoaded: setsResponse !== undefined,
   }
 
   const setFilterModified = useMemo(
@@ -188,8 +189,8 @@ function App() {
   }, [rawSets, selection.selectedSetIds, setNames])
 
   // The Label Layout card and editor preview the selected sets (resolved against
-  // the unfiltered list, like the Matrix sample), then the set with the longest
-  // name, which shows how a layout shortens text.
+  // the unfiltered list, like the Matrix sample), then the set whose shown name is
+  // longest, which shows how a layout shortens text.
   const layoutSamples = useMemo((): LayoutSample[] => {
     const byId = new Map(rawSets.map(s => [s.id, s]))
     const toSample = (s: MTGSet): LayoutSample => ({
@@ -202,7 +203,10 @@ function App() {
       return set ? [toSample(set)] : []
     })
     const longest = rawSets.reduce<MTGSet | undefined>(
-      (best, s) => (best && best.name.length >= s.name.length ? best : s),
+      (best, s) =>
+        best && displaySetName(best, setNames).length >= displaySetName(s, setNames).length
+          ? best
+          : s,
       undefined
     )
     if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))

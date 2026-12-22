@@ -26,13 +26,15 @@ export interface PrintInputs {
   alphabet?: AlphabetSelection
   rarities?: Rarity[]
   cropMarks?: boolean
-  /** The selected sets' names that differ from Scryfall's (see printedSetNames). */
+  /** The names to send for the selected sets (see printedSetNames). */
   setNames?: SetNames
+  /** False until the set list, which the names come from, has loaded. */
+  setsLoaded?: boolean
 }
 
 /** Why a job can't be printed. */
 export interface PrintProblem {
-  kind: 'tooMany' | 'template' | 'letters' | 'empty' | 'placeholders'
+  kind: 'tooMany' | 'template' | 'letters' | 'empty' | 'loading' | 'placeholders'
   message: string
 }
 
@@ -58,6 +60,7 @@ export function printJob({
   rarities = [],
   cropMarks = false,
   setNames,
+  setsLoaded = true,
 }: PrintInputs): PrintJob {
   // The matrix view prints set labels, so it posts the sets view mode with the
   // divider axes attached — the rarities and letters chosen there and the
@@ -98,6 +101,12 @@ export function printJob({
       return {
         kind: 'empty',
         message: `Please select at least one ${viewMode === 'types' ? 'type' : 'set'} before generating the PDF.`,
+      }
+    }
+    if (viewMode !== 'types' && !setsLoaded) {
+      return {
+        kind: 'loading',
+        message: "The set list hasn't loaded yet. Please try again in a moment.",
       }
     }
     const perPage = labelsPerPage(templateId, useCustomTemplate, customTemplate)
