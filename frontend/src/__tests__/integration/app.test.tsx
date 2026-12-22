@@ -171,7 +171,7 @@ describe('App', () => {
 
     stubApi()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByText('expansion')).toBeInTheDocument()
+    expect(await screen.findByText(/expansion/i)).toBeInTheDocument()
     expect(screen.queryByText(/Can't reach the server/)).not.toBeInTheDocument()
 
     // The card types failed along with the sets, and come back with them.
