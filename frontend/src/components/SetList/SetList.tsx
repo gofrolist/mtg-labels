@@ -2,6 +2,7 @@ import type { MTGSet } from '../../types'
 import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
 import { getSetTypeMeta } from '../../constants/setTypes'
 import { SetItem } from '../SetItem/SetItem'
+import { displaySetName, type SetNames } from '../../utils/setNames'
 
 interface SetListProps {
   groupedSets: Record<string, MTGSet[]>
@@ -15,6 +16,10 @@ interface SetListProps {
   onSelectGroup?: (groupName: string, setIds: string[]) => void
   /** Set id → icon data URI; undefined while the icons are loading. */
   setIconsMap?: Record<string, string>
+  /** The names the user gave sets. */
+  setNames: SetNames
+  onRenameSet: (set: MTGSet, text: string) => boolean
+  onResetSetName: (setId: string) => boolean
 }
 
 const setId = (set: MTGSet) => set.id
@@ -31,6 +36,9 @@ export function SetList({
   onToggleGroup,
   onSelectGroup,
   setIconsMap,
+  setNames,
+  onRenameSet,
+  onResetSetName,
 }: SetListProps) {
   return (
     <GroupedChecklist
@@ -44,6 +52,10 @@ export function SetList({
       renderItem={(set, isSelected) => (
         <SetItem
           set={set}
+          name={displaySetName(set, setNames)}
+          isEdited={setNames[set.id] !== undefined}
+          onRename={onRenameSet}
+          onResetName={onResetSetName}
           isSelected={isSelected}
           quantity={quantities[set.id] || 1}
           showQuantityInput={useCustomQuantity}

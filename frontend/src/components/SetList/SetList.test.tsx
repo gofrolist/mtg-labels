@@ -36,6 +36,9 @@ describe('SetList', () => {
         useCustomQuantity={false}
         onToggleSet={vi.fn()}
         onQuantityChange={vi.fn()}
+        setNames={{}}
+        onRenameSet={vi.fn()}
+        onResetSetName={vi.fn()}
         openGroups={new Set(['expansion'])}
         onToggleGroup={vi.fn()}
       />
@@ -53,6 +56,9 @@ describe('SetList', () => {
         useCustomQuantity={false}
         onToggleSet={vi.fn()}
         onQuantityChange={vi.fn()}
+        setNames={{}}
+        onRenameSet={vi.fn()}
+        onResetSetName={vi.fn()}
       />
     )
     expect(screen.getByText('Draft Innovation')).toBeInTheDocument()

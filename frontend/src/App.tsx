@@ -9,6 +9,7 @@ import { useCustomTemplates } from './hooks/useCustomTemplates'
 import { useLabelLayouts } from './hooks/useLabelLayouts'
 import type { LayoutSample } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
+import { useSetNames } from './hooks/useSetNames'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
 import { useTypeBrowser } from './hooks/useTypeBrowser'
@@ -79,6 +80,8 @@ function App() {
     setMinimumSetSize,
     reset: resetSetFilter,
   } = useSetFilterPreferences()
+  const setNamesApi = useSetNames()
+  const { setNames } = setNamesApi
   const customTemplatesApi = useCustomTemplates()
   const labelLayoutsApi = useLabelLayouts()
 
@@ -113,10 +116,12 @@ function App() {
   const setFilterPanel = useLazyPanel()
   const [viewMode, setViewMode] = useState<ViewMode>('sets')
 
-  const setBrowser = useSetBrowser(sets, deferredSearchQuery, {
-    ...selectionApi,
-    selectedSetIds: selection.selectedSetIds,
-  })
+  const setBrowser = useSetBrowser(
+    sets,
+    deferredSearchQuery,
+    { ...selectionApi, selectedSetIds: selection.selectedSetIds },
+    setNames
+  )
   const typeBrowser = useTypeBrowser(cardTypes, deferredSearchQuery, {
     ...typeSelectionApi,
     selectedTypeIds,
@@ -288,6 +293,9 @@ function App() {
         onToggleGroup={setBrowser.toggleGroup}
         onSelectGroup={setBrowser.selectGroup}
         setIconsMap={setIconsMap}
+        setNames={setNames}
+        onRenameSet={setNamesApi.renameSet}
+        onResetSetName={setNamesApi.resetSetName}
       />
     )
   }

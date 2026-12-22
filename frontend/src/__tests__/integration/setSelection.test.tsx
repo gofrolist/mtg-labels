@@ -57,6 +57,9 @@ function SetListWrapper({
       onQuantityChange={onQuantityChange}
       openGroups={openGroups}
       onToggleGroup={handleToggleGroup}
+      setNames={{}}
+      onRenameSet={vi.fn()}
+      onResetSetName={vi.fn()}
     />
   )
 }

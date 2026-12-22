@@ -239,4 +239,24 @@ describe('App', () => {
     await screen.findByText('expansion', { exact: false })
     expect(screen.getAllByText('Avery 5160/8460').length).toBeGreaterThan(0)
   })
+
+  it('renames a set, finds it by either name and resets it', async () => {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+
+    const search = searchBox()
+    for (const query of ['first', 'alpha']) {
+      await user.clear(search)
+      await user.type(search, query)
+      expect(await screen.findByText('(1 set found)')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: /First/ })).toBeInTheDocument()
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Reset First' }))
+    expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
+  })
 })
