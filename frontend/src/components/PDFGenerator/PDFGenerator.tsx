@@ -100,7 +100,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="animate-spin"
+              className="shrink-0 animate-spin"
               aria-hidden="true"
             >
               <path d="M21 12a9 9 0 1 1-6.219-8.56" />
@@ -115,6 +115,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
               height="16"
               fill="currentColor"
               viewBox="0 0 16 16"
+              className="shrink-0"
               aria-hidden
             >
               <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z" />

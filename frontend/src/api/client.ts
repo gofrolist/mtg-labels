@@ -12,6 +12,22 @@ export class ApiError extends Error {
   }
 }
 
+const UNREACHABLE = "Can't reach the server. Check your internet connection and try again."
+
+/**
+ * Run a request, with a readable error when the connection fails: `fetch` and reading a
+ * body then reject with a TypeError whose text ("Failed to fetch", "Load failed") only
+ * makes sense to developers. Anything else, an abort included, is passed on.
+ */
+async function overNetwork<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request()
+  } catch (error) {
+    if (error instanceof TypeError) throw new Error(UNREACHABLE, { cause: error })
+    throw error
+  }
+}
+
 /**
  * Pull the human-readable message out of an error response.
  *
@@ -32,12 +48,12 @@ async function readErrorDetail(response: Response, fallback: string): Promise<st
 }
 
 export async function customFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${url}`, init)
+  const response = await overNetwork(() => fetch(`${API_BASE_URL}${url}`, init))
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorDetail(response, 'Request failed'))
   }
 
-  const data = response.status === 204 ? undefined : await response.json()
+  const data = response.status === 204 ? undefined : await overNetwork(() => response.json())
 
   return {
     data,
@@ -117,14 +133,13 @@ export async function generatePDF({
     formData.append('label_layout', JSON.stringify(labelLayout))
   }
 
-  const response = await fetch(`${API_BASE_URL}/generate-pdf`, {
-    method: 'POST',
-    body: formData,
-  })
+  const response = await overNetwork(() =>
+    fetch(`${API_BASE_URL}/generate-pdf`, { method: 'POST', body: formData })
+  )
 
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorDetail(response, 'Failed to generate PDF'))
   }
 
-  return response.blob()
+  return overNetwork(() => response.blob())
 }
