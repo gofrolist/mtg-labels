@@ -94,6 +94,30 @@ describe('SetItem renaming', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
+  it('keeps the draft open when the window loses focus, not the field', async () => {
+    const { props, user } = renderItem()
+    await user.click(pencil())
+    await user.keyboard('Mi')
+    // Switching window or tab: blur and focus fire, but the field stays the active element.
+    fireEvent.blur(field())
+    expect(field()).toHaveFocus()
+    expect(props.onRename).not.toHaveBeenCalled()
+    const select = vi.spyOn(field() as HTMLInputElement, 'select')
+    fireEvent.focus(field())
+    expect(select).not.toHaveBeenCalled()
+    // Not selected again, so the next key adds to the draft.
+    await user.keyboard('ne{Enter}')
+    expect(props.onRename).toHaveBeenCalledExactlyOnceWith(mockSet, 'Mine')
+  })
+
+  it.each(['Enter', 'Escape'])('leaves %s to an input method (key code 229)', async key => {
+    const { props, user } = renderItem()
+    await user.click(pencil())
+    fireEvent.keyDown(field(), { key, keyCode: 229 })
+    expect(field()).toBeInTheDocument()
+    expect(props.onRename).not.toHaveBeenCalled()
+  })
+
   it('cancels with Escape', async () => {
     const { props, user } = renderItem()
     await user.click(pencil())

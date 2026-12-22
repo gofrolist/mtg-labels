@@ -358,7 +358,8 @@ function App() {
         )}
       </Suspense>
 
-      <main className="container mx-auto px-4 py-4 flex-1 min-h-[50vh]">
+      {/* Focusable so a row that a rename or reset hides can hand its focus here. */}
+      <main tabIndex={-1} className="container mx-auto px-4 py-4 flex-1 min-h-[50vh] outline-none">
         <ListToolbar
           viewMode={viewMode}
           onViewModeChange={setViewMode}

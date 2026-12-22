@@ -1,7 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { SetList } from './SetList'
+import { PencilIcon } from '../icons'
 import type { MTGSet } from '../../types'
+
+// Each row draws one pencil, so its calls count row renders without touching the rows.
+vi.mock('../icons', async importOriginal => ({
+  ...(await importOriginal<typeof import('../icons')>()),
+  PencilIcon: vi.fn(() => null),
+}))
 
 const mockSets: MTGSet[] = [
   {
@@ -62,5 +69,25 @@ describe('SetList', () => {
       />
     )
     expect(screen.getByText('Draft Innovation')).toBeInTheDocument()
+  })
+
+  it('re-renders only the row that was renamed', () => {
+    const props = {
+      groupedSets: { expansion: mockSets },
+      selectedSetIds: [],
+      quantities: {},
+      useCustomQuantity: false,
+      onToggleSet: vi.fn(),
+      onQuantityChange: vi.fn(),
+      openGroups: new Set(['expansion']),
+      onRenameSet: vi.fn(),
+      onResetSetName: vi.fn(),
+    }
+    const { rerender } = render(<SetList {...props} setNames={{}} />)
+    vi.mocked(PencilIcon).mockClear()
+
+    rerender(<SetList {...props} setNames={{ 'set-1': 'Mine' }} />)
+    expect(screen.getByText('Mine')).toBeInTheDocument()
+    expect(PencilIcon).toHaveBeenCalledTimes(1)
   })
 })

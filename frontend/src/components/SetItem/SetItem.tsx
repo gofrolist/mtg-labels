@@ -43,10 +43,26 @@ export const SetItem = memo(function SetItem({
       ? set.icon_svg_uri // icons loaded but this set wasn't cached — use fallback
       : undefined) // still loading — don't trigger Scryfall requests
 
-  const closeEditor = (refocus: boolean) => {
+  /** Renders an update made by a control that may go away, keeping focus close by. */
+  const updateAndRefocus = (update: () => boolean) => {
+    // Looked up first: the update can hide the whole row from a search, control and all.
+    const main = document.activeElement?.closest('main')
+    let done = false
     // The pencil has to be back on the page before it can take focus.
-    flushSync(() => setEditing(false))
-    if (refocus) pencilRef.current?.focus()
+    flushSync(() => {
+      done = update()
+    })
+    if (done) (pencilRef.current ?? main)?.focus()
+  }
+
+  const closeEditor = (refocus: boolean) => {
+    // Blur: focus has already gone where the user sent it.
+    if (!refocus) setEditing(false)
+    else
+      updateAndRefocus(() => {
+        setEditing(false)
+        return true
+      })
   }
 
   return (
@@ -54,7 +70,7 @@ export const SetItem = memo(function SetItem({
       id={set.id}
       inputId={`set-${set.id}`}
       name={name}
-      title={name === set.name ? name : set.name}
+      title={set.name}
       icon={
         iconSrc && (
           <img
@@ -90,10 +106,8 @@ export const SetItem = memo(function SetItem({
             {isEdited && (
               <button
                 type="button"
-                onClick={() => {
-                  // The button goes away with the edit.
-                  if (onResetName(set.id)) pencilRef.current?.focus()
-                }}
+                // The button goes away with the edit.
+                onClick={() => updateAndRefocus(() => onResetName(set.id))}
                 aria-label={`Reset ${name}`}
                 title="Reset to the default name"
                 className="btn btn-ghost size-7 shrink-0 px-0"

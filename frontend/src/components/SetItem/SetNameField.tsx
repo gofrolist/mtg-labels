@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { STORAGE_ERROR } from '../../hooks/useLabelLayouts'
 import { limitSetName } from '../../utils/setNames'
 
@@ -17,6 +17,7 @@ export function SetNameField({ officialName, name, onSave, onClose }: SetNameFie
   const [draft, setDraft] = useState(name)
   const [failed, setFailed] = useState(false)
   const errorId = useId()
+  const hasSelected = useRef(false)
 
   const save = (refocus: boolean) => {
     if (onSave(draft)) onClose(refocus)
@@ -29,13 +30,21 @@ export function SetNameField({ officialName, name, onSave, onClose }: SetNameFie
         type="text"
         // Opened by the pencil button: typing is what comes next.
         autoFocus
-        onFocus={e => e.target.select()}
+        onFocus={e => {
+          // Only at first: after a trip to another window, the next key mustn't replace the draft.
+          if (!hasSelected.current) e.target.select()
+          hasSelected.current = true
+        }}
         value={draft}
         onChange={e => setDraft(limitSetName(e.target.value))}
-        onBlur={() => save(false)}
+        onBlur={e => {
+          // Still the active element: the window lost focus, not the field.
+          if (document.activeElement !== e.currentTarget) save(false)
+        }}
         onKeyDown={e => {
           // While an input method composes, Enter and Escape are its own.
-          if (e.nativeEvent.isComposing) return
+          // Safari ends a composition with isComposing false, but still key code 229.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return
           if (e.key !== 'Enter' && e.key !== 'Escape') return
           // Closing moves focus to the pencil, which this same key press would then click.
           e.preventDefault()

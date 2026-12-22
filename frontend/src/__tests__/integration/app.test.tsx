@@ -259,4 +259,41 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Reset First' }))
     expect(screen.getByRole('checkbox', { name: 'Alpha Set' })).toBeInTheDocument()
   })
+
+  // A search that matches only the name the user gave, so changing it hides the row.
+  async function searchRenamedSet() {
+    stubApi()
+    const user = renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Expansion' }))
+    await user.click(screen.getByRole('button', { name: 'Rename Alpha Set' }))
+    await user.keyboard('First{Enter}')
+    await user.type(searchBox(), 'first')
+    await screen.findByText('(1 set found)')
+    return user
+  }
+  const row = () => screen.queryByRole('checkbox', { name: /First|Second/ })
+
+  it('moves focus to the page when a rename hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Rename First' }))
+    await user.keyboard('Second{Enter}')
+    expect(row()).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('moves focus to the page when a reset hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Reset First' }))
+    expect(row()).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('leaves focus where it went when saving by blur hides the row', async () => {
+    const user = await searchRenamedSet()
+    await user.click(screen.getByRole('button', { name: 'Rename First' }))
+    await user.keyboard('Second')
+    await user.click(searchBox())
+    expect(row()).not.toBeInTheDocument()
+    expect(searchBox()).toHaveFocus()
+  })
 })
