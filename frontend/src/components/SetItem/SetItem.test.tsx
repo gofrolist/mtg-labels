@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SetItem } from './SetItem'
+import { UNPRINTABLE_NAME } from './SetNameField'
 import type { MTGSet } from '../../types'
 import { STORAGE_ERROR } from '../../hooks/useLabelLayouts'
 
@@ -132,6 +133,25 @@ describe('SetItem renaming', () => {
     await user.keyboard('Mine{Enter}')
     expect(field()).toHaveValue('Mine')
     expect(screen.getByRole('alert')).toHaveTextContent(STORAGE_ERROR)
+  })
+
+  it('warns about characters labels cannot print, and still saves them', async () => {
+    const { props, user } = renderItem()
+    await user.click(pencil())
+    expect(field()).not.toHaveAccessibleDescription()
+    await user.keyboard('日本語セット')
+    expect(field()).toHaveAccessibleDescription(UNPRINTABLE_NAME)
+    expect(screen.getByRole('status')).toHaveTextContent(UNPRINTABLE_NAME)
+    await user.keyboard('{Enter}')
+    expect(props.onRename).toHaveBeenCalledExactlyOnceWith(mockSet, '日本語セット')
+  })
+
+  it('drops the warning once the name can be printed', async () => {
+    const { user } = renderItem({ name: 'My 🎴' })
+    await user.click(pencil())
+    expect(screen.getByRole('status')).toHaveTextContent(UNPRINTABLE_NAME)
+    await user.keyboard('Mine')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('stops at 64 characters', async () => {

@@ -1,6 +1,9 @@
 import { useId, useRef, useState } from 'react'
 import { STORAGE_ERROR } from '../../hooks/useLabelLayouts'
-import { limitSetName } from '../../utils/setNames'
+import { canPrintOnLabels } from '../../utils/printableText'
+import { cleanSetName, limitSetName } from '../../utils/setNames'
+
+export const UNPRINTABLE_NAME = "Some characters can't be printed on labels."
 
 interface SetNameFieldProps {
   /** Scryfall's name, which says what set the field is for. */
@@ -17,6 +20,9 @@ export function SetNameField({ officialName, name, onSave, onClose }: SetNameFie
   const [draft, setDraft] = useState(name)
   const [failed, setFailed] = useState(false)
   const errorId = useId()
+  const warningId = useId()
+  // Only a warning: the name is still saved, as the list can show it.
+  const unprintable = !canPrintOnLabels(cleanSetName(draft))
   const hasSelected = useRef(false)
 
   const save = (refocus: boolean) => {
@@ -53,9 +59,19 @@ export function SetNameField({ officialName, name, onSave, onClose }: SetNameFie
         }}
         aria-label={`Name for ${officialName}`}
         aria-invalid={failed}
-        aria-describedby={failed ? errorId : undefined}
+        aria-describedby={
+          [failed && errorId, unprintable && warningId].filter(Boolean).join(' ') || undefined
+        }
         className="field h-7 w-full px-1.5 py-0.5"
       />
+      {/* Always there while editing: screen readers announce only changes to a status. */}
+      <div role="status">
+        {unprintable && (
+          <p id={warningId} className="hint hint-warning mt-1">
+            {UNPRINTABLE_NAME}
+          </p>
+        )}
+      </div>
       {failed && (
         <p id={errorId} role="alert" className="hint hint-danger mt-1">
           {STORAGE_ERROR}

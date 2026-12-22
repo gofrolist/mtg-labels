@@ -38,6 +38,11 @@ defaults.
   removed.
 - Saving an empty name, or one equal to the default, removes the edit. Saving
   the official name of a set whose default differs is an edit.
+- While the field holds characters that Classic's title font doesn't have (emoji,
+  Chinese, Japanese, Korean), it warns "Some characters can't be printed on
+  labels." The name can still be saved. A custom layout's font may have fewer or
+  more characters; the warning doesn't look at it. The font's character list is
+  `frontend/src/constants/labelCharacters.ts`, checked by the contract test.
 - If the browser's storage refuses the write, the field stays open and shows the
   existing `STORAGE_ERROR` text.
 
