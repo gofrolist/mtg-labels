@@ -8,12 +8,12 @@ export type SetNames = Record<string, string>
 
 const COMMANDER_SUFFIX = ' Commander'
 
-/** The set's name until the user edits it. */
+/** The set's name until the user edits it, within the length limit. */
 export function defaultSetName(set: MTGSet): string {
   const builtIn = BUILT_IN_SET_NAMES.get(set.name)
   if (builtIn !== undefined) return builtIn
   if (set.set_type === 'commander' && set.name.endsWith(COMMANDER_SUFFIX)) {
-    return `CMDR ${set.name.slice(0, -COMMANDER_SUFFIX.length)}`
+    return limitSetName(`CMDR ${set.name.slice(0, -COMMANDER_SUFFIX.length)}`)
   }
   return set.name
 }
@@ -28,11 +28,15 @@ export function limitSetName(text: string): string {
   return Array.from(text).slice(0, MAX_SET_NAME_INPUT_LENGTH).join('')
 }
 
-/** A typed name as it is stored: single spaces, no control characters, not too long. */
+/**
+ * A typed name as it is stored: single spaces, no control characters or lone surrogates,
+ * not too long. Control characters go before whitespace is collapsed, so 'a\u0007b' does not
+ * become 'a b' while a tab between words still does.
+ */
 export function cleanSetName(text: string): string {
   const tidy = text
+    .replace(/(?!\s)[\p{Cc}\p{Cs}]/gu, '')
     .replace(/\s+/g, ' ')
-    .replace(/\p{Cc}/gu, '')
     .trim()
   return limitSetName(tidy).trim()
 }

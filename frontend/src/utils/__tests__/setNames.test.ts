@@ -20,6 +20,11 @@ describe('defaultSetName', () => {
     expect(defaultSetName(set(name))).toBe(expected)
   })
 
+  it('keeps a commander name within the length limit', () => {
+    const long = set('x'.repeat(80) + ' Commander')
+    expect(Array.from(defaultSetName(long))).toHaveLength(64)
+  })
+
   it('applies the commander rule to commander sets only', () => {
     expect(defaultSetName(set('Some Commander', 'expansion'))).toBe('Some Commander')
   })
@@ -45,6 +50,20 @@ describe('cleanSetName', () => {
     expect(cleanSetName('  My\t\n set\u0007 ')).toBe('My set')
     expect(cleanSetName('   ')).toBe('')
     expect(Array.from(cleanSetName('🎴'.repeat(70)))).toHaveLength(64)
+  })
+
+  it('removes lone surrogates, which the backend cannot read', () => {
+    expect(cleanSetName('\ud800')).toBe('')
+    expect(cleanSetName('a\ud800b')).toBe('ab')
+  })
+
+  it('removes control characters without merging the words around them', () => {
+    expect(cleanSetName('a \u0007 b')).toBe('a b')
+    expect(cleanSetName('a\tb')).toBe('a b')
+  })
+
+  it('keeps emoji, which are whole code points', () => {
+    expect(cleanSetName('🎴')).toBe('🎴')
   })
 })
 
