@@ -90,3 +90,21 @@ test('recovers from a lost connection', async ({ page, api }) => {
   await downloading
   await expect(unreachable).toBeHidden()
 })
+
+test('prints a set under the name the user gave it, also after a reload', async ({ page, api }) => {
+  await page.goto('/')
+  await button(page, 'Expansion').click()
+  await button(page, 'Rename Alpha Set').click()
+  await page.getByRole('textbox', { name: 'Name for Alpha Set' }).fill('My Alpha')
+  await page.keyboard.press('Enter')
+  await expect(button(page, 'Rename My Alpha')).toBeFocused()
+  await checkbox(page, 'My Alpha').check()
+
+  await page.reload()
+  await expect(checkbox(page, 'My Alpha')).toBeChecked()
+
+  const downloading = page.waitForEvent('download')
+  await button(page, 'PDF').click()
+  await downloading
+  expect(JSON.parse(String(api.pdfRequests[0].get('set_names')))).toEqual({ alp: 'My Alpha' })
+})
