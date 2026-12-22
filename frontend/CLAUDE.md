@@ -21,6 +21,7 @@ bun run build                    # Production build (tsc && vite build)
 bun run test                     # Run tests (Vitest)
 bun run lint                     # ESLint
 bun run test:coverage            # Tests with coverage
+bun run test:e2e                 # Browser tests (first time: bunx playwright install chromium)
 bun run api:gen                  # Generate API client via Orval
 ```
 
@@ -40,3 +41,5 @@ Styling: the app's building blocks are classes in `src/index.css`. Buttons (and 
 ## Testing
 
 Vitest + React Testing Library + jsdom. Tests co-located in `src/__tests__/`. Setup in `src/__tests__/setup.ts`.
+
+Playwright browser tests are in `e2e/` and run against a production build with a faked API (`e2e/fixtures.ts`), so they need neither the backend nor the internet. Keep them few: whole user journeys (select, download, reload, lose the connection) that jsdom can't show; everything else belongs in Vitest.

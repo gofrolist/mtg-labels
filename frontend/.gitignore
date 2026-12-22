@@ -33,6 +33,8 @@ dist-ssr
 # Testing
 coverage
 .nyc_output
+playwright-report
+test-results
 
 # Vercel
 .vercel

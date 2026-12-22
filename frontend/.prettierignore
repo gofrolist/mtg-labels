@@ -1,6 +1,8 @@
 # Build output
 dist
 coverage
+playwright-report
+test-results
 
 # OpenAPI spec consumed by Orval (has its own provenance/sync)
 openapi.json
