@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev test check format run clean pre-commit openapi-export layout-fixtures
+.PHONY: help install dev test check audit format run clean pre-commit openapi-export layout-fixtures
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -18,8 +18,14 @@ check: ## What CI checks: lint, format, types, dependency + security scans
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run pyright
-	uv run --locked pip-audit
+	$(MAKE) audit
 	uv run --locked bandit -q -r src
+
+# CVE-2026-137940: Pillow's ImageMath can crash on a crafted image. Nothing here
+# (nor ReportLab or svglib) uses ImageMath, and no fixed Pillow is released yet.
+# Remove the ignore once one is.
+audit: ## Check the locked dependencies for known vulnerabilities
+	uv run --locked pip-audit --ignore-vuln CVE-2026-137940
 
 format: ## Fix lint issues and format the code
 	uv run ruff check --fix .
