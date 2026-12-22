@@ -15,6 +15,7 @@ import { useTypeBrowser } from './hooks/useTypeBrowser'
 import { useLabelCounts } from './hooks/useLabelCounts'
 import { printJob, type PrintInputs } from './utils/printJob'
 import { applyFilters, isSetFilterModified } from './utils/filtering'
+import { knownSetIds, removeIds, setIds } from './utils/selection'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
@@ -22,6 +23,7 @@ import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
 import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
 import { ListToolbar } from './components/ListToolbar/ListToolbar'
+import { HiddenSetsNotice } from './components/HiddenSetsNotice/HiddenSetsNotice'
 const MatrixBuilder = lazy(() =>
   import('./components/MatrixBuilder/MatrixBuilder').then(m => ({ default: m.MatrixBuilder }))
 )
@@ -49,8 +51,9 @@ function App() {
   const { data: setIconsMap } = useSetIcons()
   const selectionApi = useSelection()
   const {
-    selection,
+    selection: storedSelection,
     toggleSetSelection,
+    deselectSets,
     setQuantity,
     setTemplate,
     setPlaceholders,
@@ -79,6 +82,16 @@ function App() {
   const sets: MTGSet[] = useMemo(
     () => applyFilters(rawSets, setFilterPreferences),
     [rawSets, setFilterPreferences]
+  )
+  // Everything below counts and prints this one: a stored set Scryfall no longer
+  // lists would be counted but never printed.
+  const selection = useMemo(() => {
+    const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, rawSets)
+    return { ...storedSelection, selectedSetIds }
+  }, [storedSelection, rawSets])
+  const hiddenSetIds = useMemo(
+    () => removeIds(selection.selectedSetIds, setIds(sets)),
+    [selection.selectedSetIds, sets]
   )
   const cardTypes: Record<string, string[]> = useMemo(
     () => typesResponse?.data ?? {},
@@ -338,6 +351,14 @@ function App() {
               : undefined
           }
         />
+
+        {/* The Sets and Matrix tabs print these too, though the list doesn't show them. */}
+        {viewMode !== 'types' && rawSets.length > 0 && hiddenSetIds.length > 0 && (
+          <HiddenSetsNotice
+            count={hiddenSetIds.length}
+            onDeselect={() => deselectSets(hiddenSetIds)}
+          />
+        )}
 
         {tabContent()}
       </main>

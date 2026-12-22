@@ -1,3 +1,4 @@
+import type { MTGSet } from '../types'
 import { isFiniteNumber, isRecord } from './guards'
 
 /** Copies of a label one selected set or type can ask for. */
@@ -37,4 +38,19 @@ export function addIds(ids: string[], added: string[]): string[] {
 export function removeIds(ids: string[], removed: string[]): string[] {
   const toRemove = new Set(removed)
   return ids.filter(id => !toRemove.has(id))
+}
+
+/** The ids of `sets`. */
+export function setIds(sets: MTGSet[]): string[] {
+  return sets.map(set => set.id)
+}
+
+/**
+ * The selected ids that are in `sets`: a stored selection can outlive a set Scryfall
+ * dropped. All of them while `sets` is empty, as it hasn't loaded then.
+ */
+export function knownSetIds(selectedIds: string[], sets: MTGSet[]): string[] {
+  if (sets.length === 0) return selectedIds
+  const known = new Set(setIds(sets))
+  return selectedIds.filter(id => known.has(id))
 }
