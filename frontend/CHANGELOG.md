@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.9.0...frontend-v0.10.0) (2026-12-22)
+
+
+### Features
+
+* let users rename sets and print their names ([#564](https://github.com/gofrolist/mtg-labels/issues/564)) ([c074a9d](https://github.com/gofrolist/mtg-labels/commit/c074a9d70fe2df76abfa18c7a263b9bb54ad8820))
+
 ## [0.9.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.8.0...frontend-v0.9.0) (2026-12-22)
 
 
