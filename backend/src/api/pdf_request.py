@@ -12,6 +12,7 @@ def build_label_items(
     letters: list[str] | None = None,
     divider_types: list[tuple[str, str]] | None = None,
     rarities: list[str] | None = None,
+    set_names: dict[str, str] | None = None,
 ) -> list[dict]:
     """Build the ordered list of label entries to render.
 
@@ -21,6 +22,7 @@ def build_label_items(
     type cross-product, ordered set-major, then rarity, then letter, then type.
     Rarity comes first because collections are usually split by rarity before
     anything else (rares and mythics in a binder, the bulk in a box).
+    ``set_names`` gives sets the name to print as ``short_name``.
     """
     items: list[dict] = [{"__placeholder__": True} for _ in range(placeholder_count)]
 
@@ -47,6 +49,10 @@ def build_label_items(
         if set_id not in sets_by_id:
             continue
         set_dict = sets_by_id[set_id]
+        short_name = (set_names or {}).get(set_id)
+        if short_name:
+            # A new dict: the cached set must keep no user's name.
+            set_dict = {**set_dict, "short_name": short_name}
         if not letters and not divider_types and not rarities:
             items.append(set_dict)
             continue

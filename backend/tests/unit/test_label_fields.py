@@ -107,9 +107,15 @@ class TestLabelFields:
             assert values[empty] == ""
         assert values["card_type"] == values["color"] == ""
 
-    def test_abbreviated_short_name(self):
-        values = label_fields({"name": "Final Fantasy Commander", "code": "fic"}, "sets")
-        assert values["short_name"] == "CMDR Final Fantasy"
+    def test_sent_short_name_is_not_cut(self):
+        long = "My very own and rather long name for this set"
+        values = label_fields({"name": "Final Fantasy Commander", "short_name": long}, "sets")
+        assert values["short_name"] == long
+        assert values["name"] == "Final Fantasy Commander"
+
+    def test_long_official_name_is_cut(self):
+        values = label_fields({"name": "The Extremely Long Fictional Set Name"}, "sets")
+        assert values["short_name"] == "The Extremely Long Fictional ..."
 
     def test_dividers(self):
         item = {

@@ -178,3 +178,27 @@ class TestBuildLabelItemsRarities:
         )
         assert len(items) == 1
         assert "rarity" not in items[0]
+
+
+class TestBuildLabelItemsSetNames:
+    """Tests for the names the user gave sets."""
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_names_only_the_sets_sent(self, mock_fetch):
+        mock_fetch.return_value = SAMPLE_SETS
+        items = build_label_items(
+            scryfall_client, "sets", ["s1", "s2"], None, 0, set_names={"s1": "Mine", "x": "Gone"}
+        )
+        assert [(i["name"], i.get("short_name")) for i in items] == [
+            ("Set One", "Mine"),
+            ("Set Two", None),
+        ]
+        assert "short_name" not in SAMPLE_SETS[0]
+
+    @patch("src.api.routes.scryfall_client.fetch_sets")
+    def test_names_every_divider(self, mock_fetch):
+        mock_fetch.return_value = SAMPLE_SETS
+        items = build_label_items(
+            scryfall_client, "sets", ["s1"], None, 0, ["A", "B"], set_names={"s1": "Mine"}
+        )
+        assert [i["short_name"] for i in items] == ["Mine", "Mine"]

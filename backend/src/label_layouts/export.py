@@ -10,7 +10,7 @@ from pathlib import Path
 
 from reportlab.pdfbase import pdfmetrics
 
-from src.config import ABBREVIATION_MAP, LABEL_TEMPLATES, MAX_SET_NAME_LENGTH
+from src.config import LABEL_TEMPLATES, MAX_SET_NAME_LENGTH
 from src.label_layouts.classic import classic_layout
 from src.label_layouts.fields import ICON_FIELDS, MAX_DATE_FORMAT_LENGTH, TEXT_FIELDS
 from src.label_layouts.fonts import FONTS, TAILED_CAPITALS, capital_bottom
@@ -78,7 +78,6 @@ def font_metrics_table() -> dict:
 def label_field_data() -> dict:
     """What the frontend needs to resolve fields and validate layouts like the backend."""
     return {
-        "abbreviations": dict(ABBREVIATION_MAP),
         "maxSetNameLength": MAX_SET_NAME_LENGTH,
         "textFields": sorted(TEXT_FIELDS),
         "iconFields": sorted(ICON_FIELDS),

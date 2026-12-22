@@ -20,6 +20,7 @@ from src.api.form_parsing import (
     parse_label_layout_field,
     parse_letters,
     parse_rarities,
+    parse_set_names,
     validate_id_list,
 )
 from src.api.middleware import install_middleware
@@ -309,6 +310,7 @@ def create_app(
         rarities: str | None = Form(None),
         crop_marks: bool = Form(False),
         label_layout: str | None = Form(None),
+        set_names: str | None = Form(None),
     ) -> Response:
         """
         Generate PDF with labels for selected sets or card types.
@@ -329,6 +331,8 @@ def create_app(
                 paper cut by hand
             label_layout: JSON label layout (blocks to draw on each label);
                 omitted prints Classic
+            set_names: JSON object of set ID to the name to print instead of
+                Scryfall's (sets view only)
 
         Returns:
             The PDF as an attachment
@@ -396,6 +400,7 @@ def create_app(
         parsed_letters = parse_letters(letters)
         parsed_divider_types = parse_divider_types(divider_types)
         parsed_rarities = parse_rarities(rarities)
+        parsed_set_names = parse_set_names(set_names)
 
         # Bound the set x rarity x letter x type cross-product to the same ceiling that
         # limits a plain label request, so divider expansion cannot amplify a
@@ -423,6 +428,7 @@ def create_app(
             parsed_letters,
             parsed_divider_types,
             parsed_rarities,
+            parsed_set_names,
         )
         if not selected_items_data:
             item_type = "card types" if view_mode == "types" else "sets"

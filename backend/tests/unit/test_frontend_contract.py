@@ -17,6 +17,7 @@ from src.config import (
     LABEL_TEMPLATES,
     MAX_INPUT_ITEMS,
     MAX_LABELS_PER_AXIS,
+    MAX_SET_NAME_INPUT_LENGTH,
     MAX_TEMPLATE_DIMENSION,
     RARITIES,
 )
@@ -54,6 +55,7 @@ def test_frontend_limits_match_the_backend_caps():
     assert _ts_number(limits, "MAX_LABEL_ITEMS") == MAX_INPUT_ITEMS
     assert _ts_number(limits, "MAX_LABELS_PER_AXIS") == MAX_LABELS_PER_AXIS
     assert _ts_number(limits, "MAX_TEMPLATE_DIMENSION_PT") == MAX_TEMPLATE_DIMENSION
+    assert _ts_number(limits, "MAX_SET_NAME_INPUT_LENGTH") == MAX_SET_NAME_INPUT_LENGTH
 
 
 def _ts_templates(source: str) -> dict[str, dict[str, float]]:

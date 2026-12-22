@@ -55,7 +55,7 @@ def test_exported_advances_are_exact():
 @pytest.mark.unit
 def test_label_field_data_lists_fields_and_limits():
     data = export.label_field_data()
-    assert data["abbreviations"]["Adventures in the Forgotten Realms"] == "Forgotten Realms"
+    assert "abbreviations" not in data
     assert data["maxSetNameLength"] == 32
     assert "short_name" in data["textFields"] and "set_symbol" not in data["textFields"]
     assert data["iconFields"] == ["mana_symbol", "set_symbol"]
