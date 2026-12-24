@@ -23,7 +23,7 @@
 # ============================================================================
 
 # uv binary as a pinned alias stage (copied into the builder below).
-FROM ghcr.io/astral-sh/uv:0.13.17@sha256:8378047194bd6f361220fb1a9af9cebb3f348ae967f2c7d5997d47fc3dd64fe9 AS uvbin
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uvbin
 
 # Shared, pinned Python base — one digest for both builder and runtime. Pulled
 # from Amazon's mirror of Docker's official images (same image, same digest):
