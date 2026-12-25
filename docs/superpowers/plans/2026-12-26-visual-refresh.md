@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **As built:** one PR, not two. The set symbols on groups (Task 6) and the new row style (Task 7) were built, then removed at the user's request. The spec describes the result.
+
 **Goal:** Restyle the frontend (warmer colours, EB Garamond headings, gold as the one action colour, informative group headers, visible selection) without changing layout, behaviour or PDFs.
 
 **Architecture:** Part 1 changes theme tokens and shared classes in `src/index.css`, plus the few call sites that need a different class, and ships as its own PR. Part 2 changes the toolbar, group headers and rows. Group symbols are computed by a pure helper in the Sets tab and passed down as an optional prop, so the grouped list knows nothing about sets.
