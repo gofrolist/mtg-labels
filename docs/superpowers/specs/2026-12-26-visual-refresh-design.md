@@ -130,5 +130,5 @@ the accent. Selection is never shown by colour alone: the checkbox remains. No n
 
 ## Delivery
 
-Two PRs, each from an updated `main`: part 1, then part 2. Both are `feat`, as users see them.
-`frontend/CLAUDE.md` (Styling) is updated in the PR that adds or changes a class.
+One `feat` PR with both parts, so that `main` is never half restyled. `frontend/CLAUDE.md` (Styling)
+covers the added and changed classes.

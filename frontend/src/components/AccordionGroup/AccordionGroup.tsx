@@ -36,11 +36,11 @@ export function AccordionGroup({
   return (
     <div className="card overflow-hidden p-0">
       {/* Heading row: toggle button + Select group */}
-      <div id={headingId} className="flex items-center">
+      <div id={headingId} className="flex min-h-[44px] items-center">
         <button
           type="button"
           onClick={onToggle}
-          className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-2 pr-2 pl-4 text-mtg-text hover:bg-mtg-hover-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text focus-visible:ring-inset"
+          className="flex min-w-0 flex-1 cursor-pointer self-stretch items-center gap-3 border-0 bg-transparent py-2 pr-2 pl-4 text-mtg-text hover:bg-mtg-hover-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text focus-visible:ring-inset"
           aria-expanded={isOpen}
           aria-controls={collapseId}
           // Its name is the title alone; the count comes after it, as a description.

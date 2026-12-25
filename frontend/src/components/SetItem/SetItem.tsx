@@ -80,7 +80,7 @@ export const SetItem = memo(function SetItem({
             width={22}
             height={22}
             loading="lazy"
-            className="set-icon size-5.5 mr-2.5 shrink-0"
+            className="set-icon size-5.5 mr-2 shrink-0"
           />
         )
       }

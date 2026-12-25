@@ -3,7 +3,7 @@ export function LoadingSkeleton() {
     <div className="flex flex-col gap-3 py-4" role="status" aria-label="Loading sets…">
       {Array.from({ length: 3 }).map((_, groupIdx) => (
         <div key={groupIdx} className="card overflow-hidden p-0">
-          <div className="flex min-h-13 items-center px-4">
+          <div className="flex min-h-[44px] items-center px-4">
             <div className="h-5 w-32 skeleton" />
           </div>
           <div className="p-2 border-t border-mtg-border">

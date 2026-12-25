@@ -42,7 +42,7 @@ export function CheckRow({
         onChange={onChange}
         // The label names it otherwise.
         aria-label={editor ? name : undefined}
-        className="checkbox mr-2.5"
+        className="checkbox mr-2"
       />
       {editor ?? (
         <label
@@ -51,7 +51,7 @@ export function CheckRow({
           title={title}
         >
           {icon}
-          <span className="truncate text-base">{name}</span>
+          <span className="truncate">{name}</span>
           {mark}
         </label>
       )}

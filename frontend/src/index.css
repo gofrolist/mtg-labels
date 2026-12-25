@@ -176,7 +176,7 @@
   }
   /* A checkbox and its label in a list, tinted while ticked where that says something. */
   .check-row {
-    @apply flex items-center rounded-lg px-2 py-1 transition-colors hover:bg-mtg-hover-bg;
+    @apply flex items-center rounded-lg px-2 py-1 text-base transition-colors hover:bg-mtg-hover-bg sm:text-[0.9375rem];
   }
   .check-row-selected {
     @apply bg-mtg-selected font-medium hover:bg-mtg-selected-hover;
