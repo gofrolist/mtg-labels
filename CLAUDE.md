@@ -17,7 +17,7 @@ MTG Label Generator — a web app for generating printable Avery label sheets fo
 
 **Frontend** (`frontend/`) — React 19 + Vite + TypeScript + Tailwind CSS 4. See `frontend/CLAUDE.md`.
 
-**Deployment** — Backend on Fly.io (Docker), frontend on Vercel. CI/CD via GitHub Actions (CI → Build → Deploy).
+**Deployment** — Backend on Fly.io (Docker), frontend on Vercel. CI/CD via GitHub Actions: CI, then on a release the backend image is built and deployed, and the frontend is deployed with the Vercel CLI.
 
 ## Repo-wide
 

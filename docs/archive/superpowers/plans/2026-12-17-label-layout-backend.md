@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.15, FastAPI, Pydantic 2.14, ReportLab, svglib, pytest, fontTools (one-off, via `uv run --with fonttools`).
 
-**Spec:** `docs/superpowers/specs/2026-12-17-label-layout-editor-design.md` (sections 1, 3, 4, 5; PR 1 of section 6).
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-label-layout-editor-design.md` (sections 1, 3, 4, 5; PR 1 of section 6).
 
 ## Global Constraints
 
