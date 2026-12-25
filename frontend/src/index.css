@@ -152,6 +152,13 @@
     @apply focus-visible:ring-mtg-accent;
   }
 
+  /* One choice of a segmented switch; the chosen one is `aria-pressed`. */
+  .tab {
+    @apply flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-mtg-text-muted transition-colors;
+    @apply hover:text-mtg-text aria-pressed:bg-mtg-selected aria-pressed:font-semibold aria-pressed:text-mtg-text;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
+  }
+
   /* Text fields, number fields and selects. */
   .field {
     @apply h-9 rounded-lg border border-mtg-border bg-mtg-input-bg px-2.5 py-1.5 text-sm text-mtg-text placeholder-mtg-text-muted;

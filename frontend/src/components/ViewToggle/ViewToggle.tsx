@@ -48,11 +48,7 @@ export function ViewToggle({ viewMode, onChange }: ViewToggleProps) {
           key={mode}
           type="button"
           onClick={() => onChange(mode)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
-            viewMode === mode
-              ? 'bg-mtg-hover-bg text-mtg-text'
-              : 'text-mtg-text-muted hover:text-mtg-text'
-          }`}
+          className="tab"
           aria-pressed={viewMode === mode}
         >
           <StrokeIcon>{icon}</StrokeIcon>
