@@ -25,6 +25,9 @@
   --color-mtg-danger-solid-hover: var(--mtg-danger-solid-hover);
   --color-mtg-warning: var(--mtg-warning);
 
+  /* The font Classic prints set names in. */
+  --font-heading: 'EBGaramondHeading', Georgia, 'Times New Roman', serif;
+
   /* Stronger than Tailwind's: what opens or appears starts fast. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -166,7 +169,7 @@
     @apply rounded-lg border border-mtg-border bg-mtg-section-bg p-4;
   }
   .card-title {
-    @apply flex items-center gap-2 text-sm font-semibold text-mtg-text;
+    @apply flex items-center gap-2 font-heading text-lg leading-tight font-bold text-mtg-text;
   }
   /* A dialog's backdrop (which holds its panel) fades in. */
   .modal {
@@ -184,7 +187,11 @@
     }
   }
   .modal-title {
-    @apply text-lg font-bold text-mtg-text;
+    @apply font-heading text-xl font-bold text-mtg-text;
+  }
+  /* The name of a folding group in a list. */
+  .group-title {
+    @apply font-heading text-xl leading-tight font-bold;
   }
   .link {
     @apply text-mtg-accent underline;
@@ -281,6 +288,7 @@ select {
 
 /* Navbar brand (also in the static header in index.html) */
 .navbar-brand {
+  font-family: var(--font-heading);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -315,6 +323,14 @@ select {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The app's headings: a subset of EB Garamond Bold (bun run layout:sync), preloaded in index.html. */
+@font-face {
+  font-family: 'EBGaramondHeading';
+  src: url('./assets/EBGaramond-Heading.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
 }
 
 /* Label layout fonts: the backend's fonts, which the PDF prints with, as WOFF2 (bun run layout:sync).

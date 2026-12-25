@@ -50,6 +50,14 @@
     </script>
     <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
     <link rel="dns-prefetch" href="%VITE_API_BASE_URL%" />
+    <!-- The brand and headings. Vite rewrites the path to the built file, the one the CSS uses. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/src/assets/EBGaramond-Heading.woff2"
+      crossorigin
+    />
     <title>MTG Label Generator</title>
     <script>
       // Apply the saved or system theme before first paint, so the static
@@ -100,7 +108,7 @@
             class="container mx-auto px-4 py-2 flex flex-wrap lg:not-has-[[role=alert]]:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-2 min-h-[40px]"
           >
             <div class="flex items-center gap-2 min-w-0 min-h-[40px]">
-              <a href="#" class="navbar-brand fw-bold text-xl text-mtg-accent shrink-0"
+              <a href="#" class="navbar-brand fw-bold text-2xl text-mtg-accent shrink-0"
                 >MTG Labels</a
               >
             </div>
@@ -116,7 +124,7 @@
     <footer class="border-t border-mtg-border bg-mtg-section-bg text-sm text-mtg-text-muted">
       <div class="container mx-auto px-4 py-6 leading-relaxed">
         <section aria-labelledby="about-title">
-          <h2 id="about-title" class="text-lg font-bold text-mtg-text">About MTG Labels</h2>
+          <h2 id="about-title" class="modal-title">About MTG Labels</h2>
           <p class="mt-2">
             MTG Labels is a free web app that makes printable label sheets for your Magic: The
             Gathering collection. Pick sets or card types, choose a label template and download a

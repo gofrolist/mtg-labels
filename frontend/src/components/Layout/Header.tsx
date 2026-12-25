@@ -97,7 +97,7 @@ export function Header({
             Only the download button's error message may wrap it. */}
         <div className="container mx-auto px-4 py-2 flex flex-wrap lg:not-has-[[role=alert]]:flex-nowrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-2 min-h-[40px]">
           <div className="flex items-center gap-2 min-w-0 min-h-[40px]">
-            <a href="#" className="navbar-brand fw-bold text-xl text-mtg-accent shrink-0">
+            <a href="#" className="navbar-brand fw-bold text-2xl text-mtg-accent shrink-0">
               MTG Labels
             </a>
             <ThemeToggle />
