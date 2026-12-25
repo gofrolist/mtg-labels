@@ -2,6 +2,7 @@ import type { MTGSet } from '../../types'
 import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
 import { getSetTypeMeta } from '../../constants/setTypes'
 import { SetItem } from '../SetItem/SetItem'
+import { groupSymbols } from '../../utils/groupSymbols'
 import { displaySetName, type SetNames } from '../../utils/setNames'
 
 interface SetListProps {
@@ -44,6 +45,7 @@ export function SetList({
     <GroupedChecklist
       groups={groupedSets}
       groupTitle={setTypeLabel}
+      groupSymbols={sets => groupSymbols(sets, setIconsMap)}
       getId={setId}
       selectedIds={selectedSetIds}
       openGroups={openGroups}

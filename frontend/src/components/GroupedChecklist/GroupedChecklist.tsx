@@ -6,6 +6,8 @@ interface GroupedChecklistProps<T> {
   groups: Record<string, T[]>
   /** A group's heading; its name by default. */
   groupTitle?: (groupName: string) => string
+  /** Images for a folded group's heading, from its items. */
+  groupSymbols?: (items: T[]) => readonly string[]
   getId: (item: T) => string
   selectedIds: string[]
   openGroups?: Set<string>
@@ -14,10 +16,11 @@ interface GroupedChecklistProps<T> {
   renderItem: (item: T, isSelected: boolean) => ReactNode
 }
 
-/** Collapsible groups of checkable items, each group with a Select Group button. */
+/** Collapsible groups of checkable items, each group with a Select group button. */
 export function GroupedChecklist<T>({
   groups,
   groupTitle = name => name,
+  groupSymbols,
   getId,
   selectedIds,
   openGroups = new Set(),
@@ -39,7 +42,8 @@ export function GroupedChecklist<T>({
               isOpen={openGroups.has(groupName)}
               onToggle={() => onToggleGroup(groupName)}
               onSelectGroup={onSelectGroup ? () => onSelectGroup(groupName, ids) : undefined}
-              isGroupSelected={ids.length > 0 && ids.every(id => selected.has(id))}
+              count={{ selected: ids.filter(id => selected.has(id)).length, total: ids.length }}
+              symbols={groupSymbols?.(items)}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
                 {items.map((item, i) => (
