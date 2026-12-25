@@ -91,8 +91,8 @@ describe('SetList', () => {
     expect(PencilIcon).toHaveBeenCalledTimes(1)
   })
 
-  it("shows a folded group's size, ticked sets and symbols", () => {
-    const { container } = render(
+  it("shows a folded group's size and ticked sets", () => {
+    render(
       <SetList
         groupedSets={{ expansion: mockSets }}
         selectedSetIds={['set-2']}
@@ -100,13 +100,11 @@ describe('SetList', () => {
         useCustomQuantity={false}
         onToggleSet={vi.fn()}
         onQuantityChange={vi.fn()}
-        setIconsMap={{ 'set-1': 'data:image/svg+xml,a', 'set-2': 'data:image/svg+xml,a' }}
         setNames={{}}
         onRenameSet={vi.fn()}
         onResetSetName={vi.fn()}
       />
     )
     expect(screen.getByRole('button', { name: 'Expansion' })).toHaveAccessibleDescription('1 of 2')
-    expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 })

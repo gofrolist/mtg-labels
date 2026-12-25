@@ -86,15 +86,11 @@ Colours stay in these classes and tokens; call sites add layout only.
 
 ### Group header (`AccordionGroup`, `GroupedChecklist`)
 
-From left to right: chevron, title, count, symbols, Select group.
+From left to right: chevron, title, count, Select group.
 
 - The count is the group's size ("120"), or "4 of 120" in `--mtg-accent-text` once some are ticked.
   During a search it counts the sets shown, which are also what Select group acts on.
-- A folded group in the Sets tab shows the first six different symbols of its sets. They are
-  decoration: hidden from screen readers, and hidden below 640px. While icons load the space is
-  empty; it must not shift the row. Missing symbols are skipped, with no request to Scryfall.
-- The Types tab has the count but no symbols. Groups take the symbols as an optional prop, so
-  `GroupedChecklist` stays unaware of sets.
+- Folded groups showed six set symbols in the mockup and the first build. The user had them removed.
 - The toggle button's accessible name stays the group's title; the count is its description.
   Existing tests and screen reader users find groups by that name.
 
@@ -119,8 +115,7 @@ the accent. Selection is never shown by colour alone: the checkbox remains. No n
 
 ## Testing
 
-- Vitest: count text with none, some and all ticked and during a search; symbols de-duplicated,
-  limited to six and absent in Types; group buttons still found by title; the tint only on ticked
+- Vitest: count text with none, some and all ticked and during a search; group buttons still found by title; the tint only on ticked
   list rows. Existing tests change where the wording does.
 - The font sources test covers the new subset.
 - Lint, format, type check, build and Playwright as in CI.

@@ -10,8 +10,6 @@ interface AccordionGroupProps {
   onSelectGroup?: () => void
   /** How many of its items are ticked, and how many it lists. */
   count?: { selected: number; total: number }
-  /** Images shown while it is folded, as decoration. */
-  symbols?: readonly string[]
   children: ReactNode
 }
 
@@ -23,7 +21,6 @@ export function AccordionGroup({
   onToggle,
   onSelectGroup,
   count,
-  symbols,
   children,
 }: AccordionGroupProps) {
   const [hasBeenOpened, setHasBeenOpened] = useState(isOpen)
@@ -59,23 +56,6 @@ export function AccordionGroup({
               }`}
             >
               {count.selected > 0 ? `${count.selected} of ${count.total}` : count.total}
-            </span>
-          )}
-          {!isOpen && symbols && (
-            <span
-              className="ml-auto hidden shrink-0 items-center gap-3 pr-2 opacity-60 sm:flex"
-              aria-hidden="true"
-            >
-              {symbols.map(src => (
-                <img
-                  key={src}
-                  src={src}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="set-icon size-5.5"
-                />
-              ))}
             </span>
           )}
         </button>

@@ -87,15 +87,5 @@ describe('AccordionGroup', () => {
       renderGroup({ onSelectGroup, count: { selected: 21, total: 21 } })
       expect(screen.getByRole('button', { name: 'Deselect group' })).toBeInTheDocument()
     })
-
-    it('shows symbols, as decoration, only while folded', () => {
-      const symbols = ['data:image/svg+xml,a', 'data:image/svg+xml,b']
-      const { container, unmount } = renderGroup({ symbols })
-      expect(container.querySelectorAll('img')).toHaveLength(2)
-      expect(screen.queryByRole('img')).not.toBeInTheDocument()
-      unmount()
-
-      expect(renderGroup({ symbols, isOpen: true }).container.querySelector('img')).toBeNull()
-    })
   })
 })
