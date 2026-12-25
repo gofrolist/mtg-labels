@@ -48,6 +48,15 @@ function makeProps(overrides: Partial<React.ComponentProps<typeof SetFilterCusto
 }
 
 describe('SetFilterCustomizer', () => {
+  it('does not tint ticked rows, as most are ticked by default', () => {
+    render(<SetFilterCustomizer {...makeProps()} />)
+    const ticked = screen.getAllByRole<HTMLInputElement>('checkbox').filter(box => box.checked)
+    expect(ticked.length).toBeGreaterThan(0)
+    for (const box of ticked) {
+      expect(box.closest('.check-row')).not.toHaveClass('check-row-selected')
+    }
+  })
+
   it('renders the three sections', () => {
     render(<SetFilterCustomizer {...makeProps()} />)
     expect(screen.getByRole('heading', { name: /set types/i })).toBeInTheDocument()

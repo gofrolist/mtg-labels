@@ -77,10 +77,10 @@ export const SetItem = memo(function SetItem({
           <img
             src={iconSrc}
             alt=""
-            width={20}
-            height={20}
+            width={22}
+            height={22}
             loading="lazy"
-            className="set-icon w-5 h-5 mr-1 flex-shrink-0"
+            className="set-icon size-5.5 mr-2.5 shrink-0"
           />
         )
       }
@@ -126,7 +126,7 @@ export const SetItem = memo(function SetItem({
               onClick={() => setEditing(true)}
               aria-label={`Rename ${name}`}
               title="Rename"
-              className="btn btn-ghost size-7 shrink-0 px-0"
+              className="btn btn-ghost check-row-action size-7 shrink-0 px-0"
             >
               <PencilIcon size={14} />
             </button>

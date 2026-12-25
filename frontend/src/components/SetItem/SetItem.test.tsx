@@ -37,6 +37,19 @@ function renderItem(overrides: Partial<ComponentProps<typeof SetItem>> = {}) {
 }
 
 describe('SetItem', () => {
+  it.each([true, false])('tints the row only while it is ticked (%s)', isSelected => {
+    renderItem({ isSelected })
+    const row = screen.getByRole('checkbox').closest('.check-row')
+    expect(row).toBeInTheDocument()
+    expect(row!.classList.contains('check-row-selected')).toBe(isSelected)
+  })
+
+  it('dims the pencil but not the reset button', () => {
+    renderItem({ isEdited: true })
+    expect(screen.getByRole('button', { name: /^Rename/ })).toHaveClass('check-row-action')
+    expect(screen.getByRole('button', { name: /^Reset/ })).not.toHaveClass('check-row-action')
+  })
+
   it('renders set name and code', () => {
     renderItem()
     expect(screen.getByText('Test Set')).toBeInTheDocument()

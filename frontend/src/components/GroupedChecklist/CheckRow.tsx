@@ -14,6 +14,8 @@ interface CheckRowProps {
   editor?: ReactNode
   checked: boolean
   onChange: () => void
+  /** Tints the row while it is ticked. */
+  highlighted?: boolean
   /** Drawn after the label. */
   children?: ReactNode
 }
@@ -28,10 +30,11 @@ export function CheckRow({
   editor,
   checked,
   onChange,
+  highlighted = false,
   children,
 }: CheckRowProps) {
   return (
-    <div className="flex items-center hover:bg-mtg-hover-bg rounded px-1 py-0.5 transition-colors">
+    <div className={`check-row ${highlighted && checked ? 'check-row-selected' : ''}`}>
       <input
         type="checkbox"
         id={inputId}
@@ -39,7 +42,7 @@ export function CheckRow({
         onChange={onChange}
         // The label names it otherwise.
         aria-label={editor ? name : undefined}
-        className="checkbox mr-2"
+        className="checkbox mr-2.5"
       />
       {editor ?? (
         <label
