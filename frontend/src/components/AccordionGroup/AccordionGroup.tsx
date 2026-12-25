@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { ChevronIcon } from '../icons'
 
 interface AccordionGroupProps {
@@ -8,7 +8,8 @@ interface AccordionGroupProps {
   isOpen: boolean
   onToggle: () => void
   onSelectGroup?: () => void
-  isGroupSelected?: boolean
+  /** How many of its items are ticked, and how many it lists. */
+  count?: { selected: number; total: number }
   children: ReactNode
 }
 
@@ -19,32 +20,49 @@ export function AccordionGroup({
   isOpen,
   onToggle,
   onSelectGroup,
-  isGroupSelected,
+  count,
   children,
 }: AccordionGroupProps) {
   const [hasBeenOpened, setHasBeenOpened] = useState(isOpen)
   if (isOpen && !hasBeenOpened) setHasBeenOpened(true)
+  // For the names below: a group's name can hold spaces, which `aria-labelledby` splits on.
+  const labelId = useId()
   const headingId = `heading-${id}`
   const collapseId = `collapse-${id}`
 
   return (
-    <div className="border border-mtg-border rounded-lg overflow-hidden">
-      {/* Heading row: toggle button + Select Group */}
-      <div id={headingId} className="flex justify-between items-center w-full bg-mtg-section-bg">
+    <div className="card overflow-hidden p-0">
+      {/* Heading row: toggle button + Select group */}
+      <div id={headingId} className="flex min-h-[44px] items-center">
         <button
           type="button"
           onClick={onToggle}
-          className="flex items-center min-w-0 flex-1 pl-4 pr-2 py-2 bg-transparent border-0 cursor-pointer text-mtg-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent focus-visible:ring-inset"
+          className="flex min-w-0 flex-1 cursor-pointer self-stretch items-center gap-3 border-0 bg-transparent py-2 pr-2 pl-4 text-mtg-text hover:bg-mtg-hover-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text focus-visible:ring-inset"
           aria-expanded={isOpen}
           aria-controls={collapseId}
+          // Its name is the title alone; the count comes after it, as a description.
+          aria-labelledby={`${labelId}-title`}
+          aria-describedby={count && `${labelId}-count`}
         >
-          <span className="font-medium truncate">{title}</span>
-          <ChevronIcon open={isOpen} size={14} className="mx-2 shrink-0" />
+          <ChevronIcon open={isOpen} size={14} className="shrink-0 text-mtg-text-muted" />
+          <span id={`${labelId}-title`} className="group-title truncate">
+            {title}
+          </span>
+          {count && (
+            <span
+              id={`${labelId}-count`}
+              className={`shrink-0 text-sm tabular-nums ${
+                count.selected > 0 ? 'font-semibold text-mtg-accent-text' : 'text-mtg-text-muted'
+              }`}
+            >
+              {count.selected > 0 ? `${count.selected} of ${count.total}` : count.total}
+            </span>
+          )}
         </button>
 
         {onSelectGroup && (
-          <button type="button" onClick={onSelectGroup} className="btn mr-2 shrink-0">
-            {isGroupSelected ? 'Deselect Group' : 'Select Group'}
+          <button type="button" onClick={onSelectGroup} className="btn btn-quiet mr-2 shrink-0">
+            {count && count.selected === count.total ? 'Deselect group' : 'Select group'}
           </button>
         )}
       </div>
@@ -58,7 +76,7 @@ export function AccordionGroup({
         inert={!isOpen}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="px-4 py-2 bg-mtg-card-bg border-t border-mtg-border">
+          <div className="px-4 py-2 border-t border-mtg-border">
             {hasBeenOpened ? children : null}
           </div>
         </div>

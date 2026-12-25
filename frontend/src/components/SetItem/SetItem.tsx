@@ -86,7 +86,11 @@ export const SetItem = memo(function SetItem({
       }
       mark={
         isEdited && (
-          <span role="img" aria-label="Edited name" className="ml-1.5 shrink-0 text-mtg-accent">
+          <span
+            role="img"
+            aria-label="Edited name"
+            className="ml-1.5 shrink-0 text-mtg-accent-text"
+          >
             <TagIcon size={14} />
           </span>
         )

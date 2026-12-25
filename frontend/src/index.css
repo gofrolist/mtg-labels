@@ -10,20 +10,22 @@
   --color-mtg-border: var(--mtg-border);
   --color-mtg-accent: var(--mtg-accent);
   --color-mtg-accent-hover: var(--mtg-accent-hover);
-  --color-mtg-nav-from: var(--mtg-nav-from);
-  --color-mtg-nav-to: var(--mtg-nav-to);
+  --color-mtg-accent-text: var(--mtg-accent-text);
+  --color-mtg-selected: var(--mtg-selected);
+  --color-mtg-nav: var(--mtg-nav);
   --color-mtg-section-bg: var(--mtg-section-bg);
   --color-mtg-section-header-bg: var(--mtg-section-header-bg);
   --color-mtg-input-bg: var(--mtg-input-bg);
   --color-mtg-hover-bg: var(--mtg-hover-bg);
   --color-mtg-on-accent: var(--mtg-on-accent);
   --color-mtg-switch-off: var(--mtg-switch-off);
-  --color-mtg-action: var(--mtg-action);
-  --color-mtg-action-hover: var(--mtg-action-hover);
   --color-mtg-danger: var(--mtg-danger);
   --color-mtg-danger-solid: var(--mtg-danger-solid);
   --color-mtg-danger-solid-hover: var(--mtg-danger-solid-hover);
   --color-mtg-warning: var(--mtg-warning);
+
+  /* The font Classic prints set names in. */
+  --font-heading: 'EBGaramondHeading', Georgia, 'Times New Roman', serif;
 
   /* Stronger than Tailwind's: what opens or appears starts fast. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -32,49 +34,52 @@
 :root {
   /* Native controls & scrollbars follow the app theme, not the OS one. */
   color-scheme: light;
-  --mtg-bg: #f8f9fa;
+  --mtg-bg: #f5f4f0;
   --mtg-card-bg: #ffffff;
-  --mtg-text: #212529;
-  --mtg-text-muted: #6c757d;
-  --mtg-border: #dee2e6;
+  --mtg-text: #201e1a;
+  --mtg-text-muted: #696459;
+  --mtg-border: #dedad0;
   --mtg-accent: #d4af37;
   --mtg-accent-hover: #c4a030;
-  --mtg-nav-from: #1a1a2e;
-  --mtg-nav-to: #16213e;
-  --mtg-section-bg: #f9fafb;
-  --mtg-section-header-bg: #f3f4f6;
+  /* Gold for text, icons and focus rings on a page or card, where the accent is too pale. */
+  --mtg-accent-text: #7a5b0c;
+  /* The chosen tab. */
+  --mtg-selected: rgba(212, 175, 55, 0.15);
+  --mtg-nav: #1a1c38;
+  --mtg-section-bg: #faf9f6;
+  --mtg-section-header-bg: #efede6;
   --mtg-input-bg: #ffffff;
-  --mtg-hover-bg: rgba(0, 0, 0, 0.04);
+  --mtg-hover-bg: rgba(60, 45, 10, 0.05);
   /* Text on the accent colour, the same in both themes (as are the solid buttons). */
-  --mtg-on-accent: #111827;
-  --mtg-switch-off: #4b5563;
-  --mtg-action: #2563eb;
-  --mtg-action-hover: #1d4ed8;
+  --mtg-on-accent: #1b1808;
+  --mtg-switch-off: #6b6659;
   --mtg-danger-solid: #dc2626;
   --mtg-danger-solid-hover: #b91c1c;
   --mtg-danger: #b91c1c;
   --mtg-warning: #b45309;
-  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696459' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
 }
 
 .dark {
   color-scheme: dark;
-  --mtg-bg: #121212;
-  --mtg-card-bg: #1e1e1e;
-  --mtg-text: #e0e0e0;
-  --mtg-text-muted: #9e9e9e;
-  --mtg-border: #333333;
+  --mtg-bg: #13141b;
+  --mtg-card-bg: #1b1d27;
+  --mtg-text: #ebe8e0;
+  --mtg-text-muted: #a6a295;
+  --mtg-border: #343745;
   --mtg-accent: #d4af37;
   --mtg-accent-hover: #e5c04a;
-  --mtg-nav-from: #0f0f1a;
-  --mtg-nav-to: #0d1526;
-  --mtg-section-bg: #2a2a2a;
-  --mtg-section-header-bg: #333333;
-  --mtg-input-bg: #1e1e1e;
+  --mtg-accent-text: #e0bd4e;
+  --mtg-selected: rgba(212, 175, 55, 0.14);
+  --mtg-nav: #0c0d18;
+  --mtg-section-bg: #21232e;
+  --mtg-section-header-bg: #2a2d3a;
+  --mtg-input-bg: #13141b;
   --mtg-hover-bg: rgba(255, 255, 255, 0.06);
+  --mtg-switch-off: #4b5060;
   --mtg-danger: #f87171;
   --mtg-warning: #fbbf24;
-  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a295' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
 }
 
 /* The app's building blocks. Utilities still win over them, so a call site can add layout
@@ -82,10 +87,10 @@
 @layer components {
   /* Every button, and a label or link that looks like one, plus a variant for its role. */
   .btn {
-    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded border border-mtg-border px-3 py-0 text-sm text-mtg-text;
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border border-mtg-border px-3 py-0 text-sm text-mtg-text;
     @apply hover:bg-mtg-hover-bg disabled:cursor-not-allowed disabled:opacity-50;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
-    @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
+    @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent-text;
     transition:
       color 150ms ease,
       background-color 150ms ease,
@@ -113,9 +118,13 @@
   .btn-primary {
     @apply border-transparent bg-mtg-accent font-medium text-mtg-on-accent hover:bg-mtg-accent-hover;
   }
-  /* The app's one main action: making the PDF. */
+  /* The app's one main action, in the top bar: making the PDF. */
   .btn-action {
-    @apply border-transparent bg-mtg-action font-medium text-white hover:bg-mtg-action-hover;
+    @apply border-transparent bg-mtg-accent font-semibold text-mtg-on-accent hover:bg-mtg-accent-hover;
+    /* Greyed out rather than faded: half-transparent gold on navy turns muddy. */
+    @apply disabled:bg-white/10 disabled:text-white/60 disabled:opacity-100;
+    /* A gold ring would vanish against the button. */
+    @apply focus-visible:ring-white;
   }
   /* Starts something destructive (Delete). */
   .btn-danger {
@@ -129,15 +138,28 @@
   .btn-ghost {
     @apply border-transparent text-mtg-text-muted hover:text-mtg-text;
   }
+  /* Text only, for an action repeated on every group. */
+  .btn-quiet {
+    @apply border-transparent font-medium text-mtg-accent-text;
+  }
   /* In the top bar, which is dark in both themes. */
   .btn-nav {
-    @apply border-white/20 bg-white/10 font-medium text-white hover:bg-white/20;
+    @apply border-transparent font-medium text-white/85 hover:bg-white/10 hover:text-white;
+    @apply aria-expanded:bg-white/15 aria-expanded:text-white;
+    @apply focus-visible:ring-mtg-accent;
+  }
+
+  /* One choice of a segmented switch; the chosen one is `aria-pressed`. */
+  .tab {
+    @apply flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-mtg-text-muted transition-colors;
+    @apply hover:text-mtg-text aria-pressed:bg-mtg-selected aria-pressed:font-semibold aria-pressed:text-mtg-text;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
   }
 
   /* Text fields, number fields and selects. */
   .field {
     @apply h-9 rounded-lg border border-mtg-border bg-mtg-input-bg px-2.5 py-1.5 text-sm text-mtg-text placeholder-mtg-text-muted;
-    @apply focus:outline-none focus:ring-2 focus:ring-mtg-accent;
+    @apply focus:outline-none focus:ring-2 focus:ring-mtg-accent-text;
   }
   .field-nav {
     @apply border-white/20 bg-white/10 text-white placeholder-white/60 focus:ring-white/50;
@@ -147,9 +169,8 @@
   }
   .checkbox {
     @apply size-4 shrink-0 cursor-pointer rounded accent-mtg-accent;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
   }
-
   /* Small print under or beside a control. */
   .hint {
     @apply text-xs text-mtg-text-muted;
@@ -163,10 +184,10 @@
 
   /* A titled box. */
   .card {
-    @apply rounded-lg border border-mtg-border bg-mtg-section-bg p-4;
+    @apply rounded-xl border border-mtg-border bg-mtg-card-bg p-4;
   }
   .card-title {
-    @apply flex items-center gap-2 text-sm font-semibold text-mtg-text;
+    @apply flex items-center gap-2 font-heading text-lg leading-tight font-bold text-mtg-text;
   }
   /* A dialog's backdrop (which holds its panel) fades in. */
   .modal {
@@ -184,10 +205,14 @@
     }
   }
   .modal-title {
-    @apply text-lg font-bold text-mtg-text;
+    @apply font-heading text-xl font-bold text-mtg-text;
+  }
+  /* The name of a folding group in a list. */
+  .group-title {
+    @apply font-heading text-xl leading-tight font-bold;
   }
   .link {
-    @apply text-mtg-accent underline;
+    @apply text-mtg-accent-text underline;
   }
   .skeleton {
     @apply animate-pulse rounded bg-mtg-border;
@@ -281,6 +306,7 @@ select {
 
 /* Navbar brand (also in the static header in index.html) */
 .navbar-brand {
+  font-family: var(--font-heading);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -315,6 +341,14 @@ select {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The app's headings: a subset of EB Garamond Bold (bun run layout:sync), preloaded in index.html. */
+@font-face {
+  font-family: 'EBGaramondHeading';
+  src: url('./assets/EBGaramond-Heading.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
 }
 
 /* Label layout fonts: the backend's fonts, which the PDF prints with, as WOFF2 (bun run layout:sync).
