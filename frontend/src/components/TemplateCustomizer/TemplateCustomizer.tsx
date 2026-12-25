@@ -189,7 +189,7 @@ export function TemplateCustomizer({
 
   return (
     <div
-      className="disclosure disclosure-enter bg-mtg-card-bg border-b border-mtg-border"
+      className="disclosure disclosure-enter bg-mtg-section-bg border-b border-mtg-border"
       // The collapsed panel stays in the DOM so it can animate open; inert folds it
       // and keeps its controls out of the tab order and accessibility tree.
       inert={!isOpen}
@@ -303,7 +303,7 @@ export function TemplateCustomizer({
                   </button>
                 </div>
                 {confirmOverwrite && (
-                  <div className="flex flex-wrap items-center gap-2 mt-2 px-3 py-2 bg-mtg-card-bg border border-mtg-border rounded-lg text-sm">
+                  <div className="flex flex-wrap items-center gap-2 mt-2 px-3 py-2 bg-mtg-section-bg border border-mtg-border rounded-lg text-sm">
                     <span className="text-mtg-text">
                       Overwrite &ldquo;{confirmOverwrite.name}&rdquo;?
                     </span>
