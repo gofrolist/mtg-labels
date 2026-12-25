@@ -20,8 +20,6 @@
   --color-mtg-hover-bg: var(--mtg-hover-bg);
   --color-mtg-on-accent: var(--mtg-on-accent);
   --color-mtg-switch-off: var(--mtg-switch-off);
-  --color-mtg-action: var(--mtg-action);
-  --color-mtg-action-hover: var(--mtg-action-hover);
   --color-mtg-danger: var(--mtg-danger);
   --color-mtg-danger-solid: var(--mtg-danger-solid);
   --color-mtg-danger-solid-hover: var(--mtg-danger-solid-hover);
@@ -57,8 +55,6 @@
   /* Text on the accent colour, the same in both themes (as are the solid buttons). */
   --mtg-on-accent: #1b1808;
   --mtg-switch-off: #6b6659;
-  --mtg-action: #2563eb;
-  --mtg-action-hover: #1d4ed8;
   --mtg-danger-solid: #dc2626;
   --mtg-danger-solid-hover: #b91c1c;
   --mtg-danger: #b91c1c;
@@ -94,10 +90,10 @@
 @layer components {
   /* Every button, and a label or link that looks like one, plus a variant for its role. */
   .btn {
-    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded border border-mtg-border px-3 py-0 text-sm text-mtg-text;
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg border border-mtg-border px-3 py-0 text-sm text-mtg-text;
     @apply hover:bg-mtg-hover-bg disabled:cursor-not-allowed disabled:opacity-50;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
-    @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
+    @apply has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mtg-accent-text;
     transition:
       color 150ms ease,
       background-color 150ms ease,
@@ -125,9 +121,13 @@
   .btn-primary {
     @apply border-transparent bg-mtg-accent font-medium text-mtg-on-accent hover:bg-mtg-accent-hover;
   }
-  /* The app's one main action: making the PDF. */
+  /* The app's one main action, in the top bar: making the PDF. */
   .btn-action {
-    @apply border-transparent bg-mtg-action font-medium text-white hover:bg-mtg-action-hover;
+    @apply border-transparent bg-mtg-accent font-semibold text-mtg-on-accent hover:bg-mtg-accent-hover;
+    /* Greyed out rather than faded: half-transparent gold on navy turns muddy. */
+    @apply disabled:bg-white/10 disabled:text-white/60 disabled:opacity-100;
+    /* A gold ring would vanish against the button. */
+    @apply focus-visible:ring-white;
   }
   /* Starts something destructive (Delete). */
   .btn-danger {
@@ -141,15 +141,21 @@
   .btn-ghost {
     @apply border-transparent text-mtg-text-muted hover:text-mtg-text;
   }
+  /* Text only, for an action repeated on every group. */
+  .btn-quiet {
+    @apply border-transparent font-medium text-mtg-accent-text;
+  }
   /* In the top bar, which is dark in both themes. */
   .btn-nav {
-    @apply border-white/20 bg-white/10 font-medium text-white hover:bg-white/20;
+    @apply border-transparent font-medium text-white/85 hover:bg-white/10 hover:text-white;
+    @apply aria-expanded:bg-white/15 aria-expanded:text-white;
+    @apply focus-visible:ring-mtg-accent;
   }
 
   /* Text fields, number fields and selects. */
   .field {
     @apply h-9 rounded-lg border border-mtg-border bg-mtg-input-bg px-2.5 py-1.5 text-sm text-mtg-text placeholder-mtg-text-muted;
-    @apply focus:outline-none focus:ring-2 focus:ring-mtg-accent;
+    @apply focus:outline-none focus:ring-2 focus:ring-mtg-accent-text;
   }
   .field-nav {
     @apply border-white/20 bg-white/10 text-white placeholder-white/60 focus:ring-white/50;
@@ -159,7 +165,7 @@
   }
   .checkbox {
     @apply size-4 shrink-0 cursor-pointer rounded accent-mtg-accent;
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
   }
 
   /* Small print under or beside a control. */
@@ -203,7 +209,7 @@
     @apply font-heading text-xl leading-tight font-bold;
   }
   .link {
-    @apply text-mtg-accent underline;
+    @apply text-mtg-accent-text underline;
   }
   .skeleton {
     @apply animate-pulse rounded bg-mtg-border;

@@ -297,7 +297,7 @@ export function TemplateCustomizer({
                   <button
                     onClick={handleSave}
                     disabled={!saveName.trim() || !useCustomTemplate}
-                    className="btn btn-primary shrink-0"
+                    className="btn shrink-0"
                   >
                     Save
                   </button>
@@ -516,7 +516,7 @@ export function TemplateCustomizer({
             <div className="card flex min-h-0 flex-col overflow-hidden p-0">
               <div className="flex items-center justify-between p-4 border-b border-mtg-border">
                 <h3 className="card-title">
-                  <StrokeIcon size={14} className="text-mtg-accent shrink-0">
+                  <StrokeIcon size={14} className="text-mtg-accent-text shrink-0">
                     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
                   </StrokeIcon>{' '}
@@ -525,7 +525,7 @@ export function TemplateCustomizer({
                 <button
                   type="button"
                   onClick={() => setShowFullPreview(true)}
-                  className="btn btn-primary hidden lg:flex"
+                  className="btn hidden lg:flex"
                 >
                   Fullscreen
                 </button>

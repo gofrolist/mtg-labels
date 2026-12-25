@@ -4,7 +4,7 @@ interface NavButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, '
   /** Give it `shrink-0 pointer-events-none`, like the label. */
   icon: ReactNode
   label: string
-  /** Small accent tag after the label, e.g. the active template's name. */
+  /** Small accent text after the label, e.g. the active template's name. */
   badge?: ReactNode
 }
 
@@ -15,7 +15,7 @@ export function NavButton({ icon, label, badge, ...buttonProps }: NavButtonProps
       {icon}
       <span className="pointer-events-none">{label}</span>
       {badge && (
-        <span className="bg-mtg-accent text-mtg-on-accent text-xs px-2 py-0.5 rounded font-bold shrink-0 max-w-32 truncate pointer-events-none">
+        <span className="text-mtg-accent text-xs shrink-0 max-w-32 truncate pointer-events-none">
           {badge}
         </span>
       )}

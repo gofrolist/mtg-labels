@@ -34,7 +34,7 @@ export function AccordionGroup({
         <button
           type="button"
           onClick={onToggle}
-          className="flex items-center min-w-0 flex-1 pl-4 pr-2 py-2 bg-transparent border-0 cursor-pointer text-mtg-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent focus-visible:ring-inset"
+          className="flex items-center min-w-0 flex-1 pl-4 pr-2 py-2 bg-transparent border-0 cursor-pointer text-mtg-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text focus-visible:ring-inset"
           aria-expanded={isOpen}
           aria-controls={collapseId}
         >

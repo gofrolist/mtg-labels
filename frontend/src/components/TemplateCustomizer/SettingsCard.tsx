@@ -14,7 +14,7 @@ export function SettingsCard({ icon, title, children }: SettingsCardProps) {
     <div className="card">
       <h3 className="card-title mb-3">
         {icon && (
-          <StrokeIcon size={14} className="text-mtg-accent shrink-0">
+          <StrokeIcon size={14} className="text-mtg-accent-text shrink-0">
             {icon}
           </StrokeIcon>
         )}
