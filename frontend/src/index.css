@@ -12,7 +12,6 @@
   --color-mtg-accent-hover: var(--mtg-accent-hover);
   --color-mtg-accent-text: var(--mtg-accent-text);
   --color-mtg-selected: var(--mtg-selected);
-  --color-mtg-selected-hover: var(--mtg-selected-hover);
   --color-mtg-nav: var(--mtg-nav);
   --color-mtg-section-bg: var(--mtg-section-bg);
   --color-mtg-section-header-bg: var(--mtg-section-header-bg);
@@ -44,9 +43,8 @@
   --mtg-accent-hover: #c4a030;
   /* Gold for text, icons and focus rings on a page or card, where the accent is too pale. */
   --mtg-accent-text: #7a5b0c;
-  /* A ticked row. */
+  /* The chosen tab. */
   --mtg-selected: rgba(212, 175, 55, 0.15);
-  --mtg-selected-hover: rgba(212, 175, 55, 0.25);
   --mtg-nav: #1a1c38;
   --mtg-section-bg: #faf9f6;
   --mtg-section-header-bg: #efede6;
@@ -73,7 +71,6 @@
   --mtg-accent-hover: #e5c04a;
   --mtg-accent-text: #e0bd4e;
   --mtg-selected: rgba(212, 175, 55, 0.14);
-  --mtg-selected-hover: rgba(212, 175, 55, 0.22);
   --mtg-nav: #0c0d18;
   --mtg-section-bg: #21232e;
   --mtg-section-header-bg: #2a2d3a;
@@ -174,20 +171,6 @@
     @apply size-4 shrink-0 cursor-pointer rounded accent-mtg-accent;
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mtg-accent-text;
   }
-  /* A checkbox and its label in a list, tinted while ticked where that says something. */
-  .check-row {
-    @apply flex items-center rounded-lg px-2 py-1 text-base transition-colors hover:bg-mtg-hover-bg sm:text-[0.9375rem];
-  }
-  .check-row-selected {
-    @apply bg-mtg-selected font-medium hover:bg-mtg-selected-hover;
-  }
-  /* A button repeated on every row: faint until it is wanted. Always plain to see on touch. */
-  @media (hover: hover) {
-    .check-row:not(:hover) .check-row-action:not(:focus-visible) {
-      opacity: 0.4;
-    }
-  }
-
   /* Small print under or beside a control. */
   .hint {
     @apply text-xs text-mtg-text-muted;

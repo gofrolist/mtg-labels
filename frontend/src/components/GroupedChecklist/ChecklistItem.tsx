@@ -53,7 +53,6 @@ export const ChecklistItem = memo(function ChecklistItem({
       editor={editor}
       checked={isSelected}
       onChange={() => onToggle(id)}
-      highlighted
     >
       {actions}
       {isSelected && showQuantityInput && (

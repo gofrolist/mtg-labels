@@ -76,7 +76,9 @@ export function AccordionGroup({
         inert={!isOpen}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="p-2 border-t border-mtg-border">{hasBeenOpened ? children : null}</div>
+          <div className="px-4 py-2 border-t border-mtg-border">
+            {hasBeenOpened ? children : null}
+          </div>
         </div>
       </div>
     </div>

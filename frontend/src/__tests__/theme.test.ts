@@ -75,9 +75,9 @@ describe.each(Object.entries(THEMES))('%s theme contrast', (_, theme) => {
     }
   )
 
-  it.each(['selected', 'selected-hover'])('text on a row tinted %s', tint => {
-    const row = paint(theme[tint], card)
-    expect(contrast(paint(theme.text, row), row)).toBeGreaterThanOrEqual(4.5)
+  it('text on the chosen tab', () => {
+    const tab = paint(theme.selected, card)
+    expect(contrast(paint(theme.text, tab), tab)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('accent on the top bar, and text on the accent', () => {

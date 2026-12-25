@@ -40,8 +40,7 @@ New tokens:
 
 - `--mtg-accent-text`: gold for text on a page or card. `#7a5b0c` light, `#e0bd4e` dark. The plain
   accent has only 2.1:1 on white, so it is not used for text or meaningful icons there.
-- `--mtg-selected` and `--mtg-selected-hover`: the tint of a ticked row. The accent at 15% and 25%
-  in light, 14% and 22% in dark.
+- `--mtg-selected`: the tint of the chosen tab. The accent at 15% in light, 14% in dark.
 - `--mtg-nav`: the top bar, `#1a1c38` light and `#0c0d18` dark. It replaces `--mtg-nav-from` and
   `--mtg-nav-to`, as the bar becomes a flat colour. `theme-color` in `index.html` follows it.
 
@@ -96,11 +95,8 @@ From left to right: chevron, title, count, Select group.
 
 ### Rows (`CheckRow`, `ChecklistItem`, `SetItem`)
 
-- A ticked row in the Sets and Types tabs gets the selected tint and medium-weight text. Checkbox
-  rows elsewhere, such as in the Filters panel, don't: most of them are ticked by default.
-- More room between checkbox, symbol and name. Symbols go from 20px to 22px.
-- On devices with hover, the pencil is faint until the row is hovered or the pencil has keyboard
-  focus. On touch it is always fully visible. The reset button and the edited-name tag are never faint.
+Unchanged. The first build tinted ticked rows, spaced them out and dimmed the pencils; the user
+preferred the old compact list.
 
 ### Toolbar (`ListToolbar`)
 
@@ -115,8 +111,7 @@ the accent. Selection is never shown by colour alone: the checkbox remains. No n
 
 ## Testing
 
-- Vitest: count text with none, some and all ticked and during a search; group buttons still found by title; the tint only on ticked
-  list rows. Existing tests change where the wording does.
+- Vitest: count text with none, some and all ticked and during a search; group buttons still found by title. Existing tests change where the wording does.
 - The font sources test covers the new subset.
 - Lint, format, type check, build and Playwright as in CI.
 - By eye, light and dark, at 1280px and 390px: each tab, the Template and Filters panels, every
