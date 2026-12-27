@@ -11,7 +11,7 @@ test('prints the ticked sets as a PDF', async ({ page, api }) => {
   await checkbox(page, 'Gamma Core').check()
   await button(page, 'Expansion').click()
   await checkbox(page, 'Alpha Set').check()
-  await expect(page.getByText('2 labels / 1 page')).toBeVisible()
+  await expect(page.getByText('2 labels on 1 page')).toBeVisible()
 
   const downloading = page.waitForEvent('download')
   await button(page, 'PDF').click()
@@ -33,14 +33,14 @@ test('prints on the template, skipped labels and crop marks chosen in the panel'
   api,
 }) => {
   await page.goto('/')
-  await button(page, 'Select All').click()
+  await button(page, 'Select all').click()
   await page.getByRole('button', { name: /^Template/ }).click()
   await page.getByRole('combobox', { name: 'Load template' }).selectOption('averyl7160')
   await page.getByRole('spinbutton', { name: /Number of labels to skip/ }).fill('20')
   // The switch's own checkbox is visually hidden: click its label, as a user does.
   await page.getByText('Print Crop Marks').click()
   // 3 sets after 20 skipped labels don't fit the 21 labels of an L7160 page.
-  await expect(page.getByText('3 labels / 2 pages')).toBeVisible()
+  await expect(page.getByText('3 labels on 2 pages')).toBeVisible()
 
   const downloading = page.waitForEvent('download')
   await button(page, 'PDF').click()
@@ -64,7 +64,7 @@ test('keeps the selection after a reload, and says when the filters hide it', as
   await page.getByRole('checkbox', { name: 'Expansion', exact: true }).uncheck()
   await expect(page.getByText('1 selected set is hidden by your filters')).toBeVisible()
   await button(page, 'Deselect it').click()
-  await expect(page.getByText('0 labels / 0 pages')).toBeVisible()
+  await expect(page.getByText('0 labels on 0 pages')).toBeVisible()
 })
 
 test('recovers from a lost connection', async ({ page, api }) => {

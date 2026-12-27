@@ -88,7 +88,7 @@ export function SetFilterCustomizer({
   return (
     <div
       id={SET_FILTER_PANEL_ID}
-      className="disclosure disclosure-enter bg-mtg-card-bg border-b border-mtg-border"
+      className="disclosure disclosure-enter bg-mtg-section-bg border-b border-mtg-border"
       // The collapsed panel stays in the DOM so it can animate open; inert folds it
       // and keeps its controls out of the tab order and accessibility tree.
       inert={!isOpen}

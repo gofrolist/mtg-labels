@@ -48,7 +48,7 @@ function renderApp() {
   return userEvent.setup()
 }
 
-const counter = () => screen.getByText(/labels? \/ \d+ pages?/)
+const counter = () => screen.getByText(/^labels? on pages?/)
 // The header renders its search box (and template badge) in both the desktop
 // and the mobile layout; either copy drives the same state.
 const searchBox = () => screen.getAllByRole('textbox', { name: 'Search sets' })[0]
@@ -65,13 +65,13 @@ describe('App', () => {
     stubApi()
     const user = renderApp()
     await screen.findByText('expansion', { exact: false })
-    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+    expect(counter()).toHaveTextContent('0 labels on 0 pages')
 
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('3 labels / 1 page')
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(counter()).toHaveTextContent('3 labels on 1 page')
 
-    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
-    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+    await user.click(screen.getByRole('button', { name: 'Deselect all' }))
+    expect(counter()).toHaveTextContent('0 labels on 0 pages')
   })
 
   it('searches sets and offers to clear a search with no results', async () => {
@@ -92,26 +92,26 @@ describe('App', () => {
     expect(screen.queryByText('No sets found')).not.toBeInTheDocument()
   })
 
-  it('Select All during a search adds the matches and keeps the rest of the selection', async () => {
+  it('Select all during a search adds the matches and keeps the rest of the selection', async () => {
     stubApi()
     const user = renderApp()
     await screen.findByText('expansion', { exact: false })
     const search = searchBox()
 
     await user.type(search, 'alp')
-    await user.click(await screen.findByRole('button', { name: 'Select All' }))
+    await user.click(await screen.findByRole('button', { name: 'Select all' }))
     await user.clear(search)
     await user.type(search, 'gam')
     await screen.findByText('(1 set found)')
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('2 labels / 1 page')
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(counter()).toHaveTextContent('2 labels on 1 page')
 
-    // Deselect All while searching removes only the matches.
-    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
-    expect(counter()).toHaveTextContent('1 label / 1 page')
+    // Deselect all while searching removes only the matches.
+    await user.click(screen.getByRole('button', { name: 'Deselect all' }))
+    expect(counter()).toHaveTextContent('1 label on 1 page')
   })
 
-  it('Select All on the Types tab acts on the search matches only', async () => {
+  it('Select all on the Types tab acts on the search matches only', async () => {
     stubApi()
     const user = renderApp()
     await screen.findByText('expansion', { exact: false })
@@ -121,18 +121,18 @@ describe('App', () => {
 
     await user.type(search, 'inst')
     await screen.findByText('(1 types found)')
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('1 label / 1 page')
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(counter()).toHaveTextContent('1 label on 1 page')
 
     await user.clear(search)
     await user.type(search, 'creature')
     await screen.findByText('(2 types found)')
-    expect(screen.getByRole('button', { name: 'Select All' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('3 labels / 1 page')
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(counter()).toHaveTextContent('3 labels on 1 page')
 
-    await user.click(screen.getByRole('button', { name: 'Deselect All' }))
-    expect(counter()).toHaveTextContent('1 label / 1 page')
+    await user.click(screen.getByRole('button', { name: 'Deselect all' }))
+    expect(counter()).toHaveTextContent('1 label on 1 page')
   })
 
   it('shows a reset action when the set filter hides every set', async () => {
@@ -148,11 +148,11 @@ describe('App', () => {
     await screen.findByText('expansion', { exact: false })
     await user.click(screen.getByRole('button', { name: /Types/ }))
     expect(await screen.findByText('White')).toBeInTheDocument()
-    expect(counter()).toHaveTextContent('0 labels / 0 pages')
+    expect(counter()).toHaveTextContent('0 labels on 0 pages')
 
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
-    expect(counter()).toHaveTextContent('3 labels / 1 page')
-    expect(screen.getByRole('button', { name: 'Deselect All' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(counter()).toHaveTextContent('3 labels on 1 page')
+    expect(screen.getByRole('button', { name: 'Deselect all' })).toBeInTheDocument()
 
     await user.type(searchBox(), 'zzz')
     expect(await screen.findByText('No types found')).toBeInTheDocument()
@@ -162,10 +162,10 @@ describe('App', () => {
     stubApi()
     const user = renderApp()
     await screen.findByText('expansion', { exact: false })
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
     await user.click(screen.getByRole('button', { name: /Matrix/ }))
-    expect(counter()).toHaveTextContent('3 labels / 1 page')
-    expect(screen.queryByRole('button', { name: 'Select All' })).not.toBeInTheDocument()
+    expect(counter()).toHaveTextContent('3 labels on 1 page')
+    expect(screen.queryByRole('button', { name: 'Select all' })).not.toBeInTheDocument()
   })
 
   it('shows selected sets the filters hide and deselects them', async () => {
@@ -173,11 +173,11 @@ describe('App', () => {
     storeSelection(['a', 'p'])
     const user = renderApp()
     const notice = await screen.findByText(/1 selected set is hidden by your filters/)
-    expect(counter()).toHaveTextContent('2 labels / 1 page')
+    expect(counter()).toHaveTextContent('2 labels on 1 page')
 
     await user.click(screen.getByRole('button', { name: 'Deselect it' }))
     expect(notice).not.toBeInTheDocument()
-    expect(counter()).toHaveTextContent('1 label / 1 page')
+    expect(counter()).toHaveTextContent('1 label on 1 page')
   })
 
   it('leaves out a stored set that no longer exists', async () => {
@@ -185,7 +185,7 @@ describe('App', () => {
     storeSelection(['gone', 'a'])
     renderApp()
     expect(await screen.findByRole('checkbox', { name: /Alpha Set/ })).toBeChecked()
-    expect(counter()).toHaveTextContent('1 label / 1 page')
+    expect(counter()).toHaveTextContent('1 label on 1 page')
     expect(screen.queryByText(/hidden by your filters/)).not.toBeInTheDocument()
   })
 
@@ -253,7 +253,7 @@ describe('App', () => {
     const user = renderApp()
     await user.click(screen.getByRole('button', { name: /Types/ }))
     await screen.findByText('White')
-    await user.click(screen.getByRole('button', { name: 'Select All' }))
+    await user.click(screen.getByRole('button', { name: 'Select all' }))
     await user.click(pdfButton())
 
     expect(pdfRequests()).toHaveLength(1)

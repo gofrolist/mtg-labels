@@ -90,4 +90,21 @@ describe('SetList', () => {
     expect(screen.getByText('Mine')).toBeInTheDocument()
     expect(PencilIcon).toHaveBeenCalledTimes(1)
   })
+
+  it("shows a folded group's size and ticked sets", () => {
+    render(
+      <SetList
+        groupedSets={{ expansion: mockSets }}
+        selectedSetIds={['set-2']}
+        quantities={{}}
+        useCustomQuantity={false}
+        onToggleSet={vi.fn()}
+        onQuantityChange={vi.fn()}
+        setNames={{}}
+        onRenameSet={vi.fn()}
+        onResetSetName={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('button', { name: 'Expansion' })).toHaveAccessibleDescription('1 of 2')
+  })
 })
