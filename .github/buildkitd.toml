@@ -1,0 +1,8 @@
+# Where CI's BuildKit pulls Docker Hub images from (the Python base image in
+# backend/Dockerfile). GitHub's shared runners hit the anonymous rate limits of
+# any single registry: Docker Hub on 2026-12-17, Amazon's mirror on 2026-12-27.
+# BuildKit tries these in order and moves on when one answers 429, ending at
+# Docker Hub itself. The image is pinned by digest, so every source has to serve
+# the same bytes.
+[registry."docker.io"]
+  mirrors = ["mirror.gcr.io", "public.ecr.aws/docker"]

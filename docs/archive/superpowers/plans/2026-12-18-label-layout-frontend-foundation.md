@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, TypeScript 6 (strict), Vite 8, Vitest 5 + Testing Library + jsdom, Tailwind 4, Bun. Backend side: Python 3.15, the existing `src/label_layouts/export.py`.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-label-layout-editor-design.md` (sections 1, 3 "Frontend modules" / "Renderer parity", 4, 5, 6 item 2). Backend PR #527 is merged; its code is the reference implementation.
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-label-layout-editor-design.md` (sections 1, 3 "Frontend modules" / "Renderer parity", 4, 5, 6 item 2). Backend PR #527 is merged; its code is the reference implementation.
 
 **About "complete code" in this plan:** Tasks 4–6 port existing, reviewed Python (`backend/src/label_layouts/text_fit.py`, `planner.py`, `classic.py`) to TypeScript. The Python source *is* the complete code: the task gives the exact TypeScript signatures, the porting rules that matter, and tests (the backend's parity fixtures plus exact values computed from the backend). Every other task has its full code here.
 
