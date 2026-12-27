@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.6.0...backend-v0.7.0) (2026-12-27)
+
+
+### Features
+
+* refresh the app's look ([#571](https://github.com/gofrolist/mtg-labels/issues/571)) ([3c5058e](https://github.com/gofrolist/mtg-labels/commit/3c5058e1f07f9a7e14bc83909e82517e6b9ff1af))
+
+
+### Dependencies
+
+* Bump astral-sh/uv in /backend in the docker group ([#568](https://github.com/gofrolist/mtg-labels/issues/568)) ([5b71f03](https://github.com/gofrolist/mtg-labels/commit/5b71f03307ff00e8e01d21bbf3836fd07f815222))
+
 ## [0.6.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.5.0...backend-v0.6.0) (2026-12-22)
 
 

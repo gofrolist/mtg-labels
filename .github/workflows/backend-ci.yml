@@ -11,6 +11,7 @@ on:
       - 'frontend/src/constants/**'
       - '.github/workflows/backend-ci.yml'
       - '.github/workflows/backend-build.yml'
+      - '.github/buildkitd.toml'
 
 permissions:
   contents: read
@@ -41,6 +42,7 @@ jobs:
               - 'frontend/src/constants/**'
               - '.github/workflows/backend-ci.yml'
               - '.github/workflows/backend-build.yml'
+              - '.github/buildkitd.toml'
 
   test:
     name: tests & lint
@@ -117,6 +119,8 @@ jobs:
         # BuildKit's image from Google's Docker Hub mirror rather than Docker Hub,
         # which rate-limits anonymous pulls from GitHub's shared runner IPs.
         driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+        # Mirrors for the base image, tried in turn when one rate-limits us.
+        buildkitd-config: .github/buildkitd.toml
 
     - name: Build image (load locally, no push)
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

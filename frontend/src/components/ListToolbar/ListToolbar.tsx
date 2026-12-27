@@ -8,13 +8,21 @@ interface ListToolbarProps {
   pageCount: number
   /** During a search, how many items match, e.g. "3 sets". */
   matches?: string
-  /** The Select All / Deselect All button; the Matrix tab has none. */
+  /** The Select all / Deselect all button; the Matrix tab has none. */
   selectAll?: { hidden: boolean; allSelected: boolean; onClick: () => void }
 }
 
-const plural = (n: number, noun: string) => `${n} ${n === 1 ? noun : `${noun}s`}`
+/** "5 labels", with the number standing out. */
+function Count({ n, noun }: { n: number; noun: string }) {
+  return (
+    <>
+      <strong className="text-base font-semibold tabular-nums text-mtg-text">{n}</strong>{' '}
+      {n === 1 ? noun : `${noun}s`}
+    </>
+  )
+}
 
-/** The row above the list: tab switcher, label/page counter, Select All. */
+/** The row above the list: tab switcher, label/page counter, Select all. */
 export function ListToolbar({
   viewMode,
   onViewModeChange,
@@ -28,7 +36,7 @@ export function ListToolbar({
       <div className="flex items-center gap-4">
         <ViewToggle viewMode={viewMode} onChange={onViewModeChange} />
         <span className="text-sm text-mtg-text-muted">
-          {plural(labelCount, 'label')} / {plural(pageCount, 'page')}
+          <Count n={labelCount} noun="label" /> on <Count n={pageCount} noun="page" />
           {matches && <span className="ml-2">({matches} found)</span>}
         </span>
       </div>
@@ -37,7 +45,7 @@ export function ListToolbar({
           onClick={selectAll.onClick}
           className={`btn ${selectAll.hidden ? 'invisible' : ''}`}
         >
-          {selectAll.allSelected ? 'Deselect All' : 'Select All'}
+          {selectAll.allSelected ? 'Deselect all' : 'Select all'}
         </button>
       )}
     </div>
