@@ -48,10 +48,11 @@ export function AccordionGroup({
           <span id={`${labelId}-title`} className="group-title truncate">
             {title}
           </span>
+          {/* A narrow screen has room only for the name. Hidden, the count still describes the button. */}
           {count && (
             <span
               id={`${labelId}-count`}
-              className={`shrink-0 text-sm tabular-nums ${
+              className={`hidden shrink-0 text-sm tabular-nums sm:inline ${
                 count.selected > 0 ? 'font-semibold text-mtg-accent-text' : 'text-mtg-text-muted'
               }`}
             >
