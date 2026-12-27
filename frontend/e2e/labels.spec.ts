@@ -108,3 +108,35 @@ test('prints a set under the name the user gave it, also after a reload', async 
   await downloading
   expect(JSON.parse(String(api.pdfRequests[0].get('set_names')))).toEqual({ alp: 'My Alpha' })
 })
+
+test('reloads without an error screen when a deploy has replaced a panel', async ({ page }) => {
+  // The page keeps the record itself: Playwright can't look at it while a reload is pending.
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes('Something went wrong'))
+        sessionStorage.setItem('saw-error-screen', 'yes')
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/')
+  await expect(button(page, 'Expansion')).toBeVisible()
+
+  // The old build's file is gone, and the reload takes a moment to arrive.
+  const panelChunk = /\/assets\/TemplateCustomizer-.*\.js/
+  await page.route(panelChunk, route => route.fulfill({ status: 404 }))
+  const reloaded = new Promise<void>(resolve => {
+    void page.route('/', async route => {
+      await new Promise(done => setTimeout(done, 500))
+      await page.unroute(panelChunk)
+      await route.continue()
+      resolve()
+    })
+  })
+  const openPanel = page.getByRole('button', { name: /^Template/ })
+  await openPanel.click()
+  await reloaded
+
+  await expect(button(page, 'Expansion')).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('saw-error-screen'))).toBeNull()
+  await openPanel.click()
+  await expect(page.getByRole('combobox', { name: 'Load template' })).toBeVisible()
+})

@@ -17,6 +17,24 @@ describe('PDFGenerator', () => {
     expect(pdfButton()).toBeInTheDocument()
   })
 
+  it('survives a browser translating the page', async () => {
+    vi.mocked(generatePDF).mockReturnValue(new Promise(() => {}))
+    renderPDFGenerator()
+    const button = pdfButton()
+    // Google Translate moves each text node into <font> elements of its own.
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+    const texts: Node[] = []
+    while (walker.nextNode()) texts.push(walker.currentNode)
+    for (const text of texts) {
+      const font = document.createElement('font')
+      text.parentNode!.replaceChild(font, text)
+      font.append(text)
+    }
+
+    fireEvent.click(button)
+    expect(await screen.findByText('Generating PDF…')).toBeInTheDocument()
+  })
+
   it('shows error when placeholders are invalid', async () => {
     renderPDFGenerator({ placeholders: 100 })
     fireEvent.click(pdfButton())

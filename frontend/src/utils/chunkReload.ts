@@ -1,3 +1,5 @@
+import { lazy, type ComponentType } from 'react'
+
 /**
  * Recover a tab that outlived a deploy.
  *
@@ -23,6 +25,20 @@ export async function loadOptionalChunk<T>(load: () => Promise<T>): Promise<T> {
   } finally {
     optionalLoads--
   }
+}
+
+/**
+ * `React.lazy` for a panel in its own chunk. When the handler below reloads the page,
+ * Vite resolves the failed import with `undefined`, which React can't render: it would
+ * show the error screen until the reload arrives. Wait for the reload instead.
+ */
+// `any`, as in React's own `lazy`: `unknown` props would reject every real component.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function lazyPanel<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    const module = (await load()) as { default: T } | undefined
+    return module ?? new Promise<never>(() => {})
+  })
 }
 
 export function installChunkReloadHandler(
