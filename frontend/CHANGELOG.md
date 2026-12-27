@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.0...frontend-v0.11.1) (2026-12-27)
+
+
+### Dependencies
+
+* Bump the frontend group in /frontend with 10 updates ([#567](https://github.com/gofrolist/mtg-labels/issues/567)) ([7b4027c](https://github.com/gofrolist/mtg-labels/commit/7b4027c9397df543364c772ba973f9be7aaefb52))
+
 ## [0.11.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.10.0...frontend-v0.11.0) (2026-12-27)
 
 
