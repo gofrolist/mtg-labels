@@ -82,6 +82,8 @@ jobs:
         # BuildKit's image from Google's Docker Hub mirror rather than Docker Hub,
         # which rate-limits anonymous pulls from GitHub's shared runner IPs.
         driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+        # Mirrors for the base image, tried in turn when one rate-limits us.
+        buildkitd-config: .github/buildkitd.toml
 
     - name: Determine image tag
       id: meta
