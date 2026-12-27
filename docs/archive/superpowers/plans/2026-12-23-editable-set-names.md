@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.15, FastAPI, ReportLab, pytest; React 19, TypeScript, Tailwind 4, Vitest, Playwright, Bun.
 
-**Spec:** `docs/superpowers/specs/2026-12-23-editable-set-names-design.md`
+**Spec:** `docs/archive/superpowers/specs/2026-12-23-editable-set-names-design.md`
 
 ## Global Constraints
 

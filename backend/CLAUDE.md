@@ -8,7 +8,7 @@ FastAPI app for generating printable Avery label sheets for Magic: The Gathering
 
 ## Architecture
 
-Layered: `src/api/` (`routes` app factory + endpoints, `middleware`, `form_parsing`, `pdf_request`, `rate_limit`, `dependencies` error handlers) → `src/services/` (scryfall_client, pdf_generator, helpers) → `src/models/` (set_data). `src/label_layouts/` (label layouts: fonts, model, fields, text fitting, planner, Classic builder, fixture export). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Error reporting in `src/monitoring.py` (Sentry). Entry point: `main.py`.
+Layered: `src/api/` (`routes` app factory + endpoints, `middleware`, `form_parsing`, `pdf_request`, `rate_limit`, `dependencies` error handlers) → `src/services/` (scryfall_client, pdf_generator, helpers, `icon_preload`, and `set_icons` / `json_payload` for the cached API payloads) → `src/models/` (set_data). `src/label_layouts/` (label layouts: fonts, model, fields, text fitting, planner, Classic builder, fixture export). Caching in `src/cache/cache_manager.py` (in-memory TTL + file-based SVG cache). Config centralized in `src/config.py` (env vars with defaults). Error reporting in `src/monitoring.py` (Sentry). Entry point: `main.py`.
 
 ## Commands
 
@@ -31,7 +31,7 @@ make test                        # Run all tests
 ## Environment
 
 - Python 3.15+ (`.python-version`)
-- `SENTRY_DSN` is optional and set only as a Fly secret. Without it errors are only logged; with it every ERROR log record is reported (`src/monitoring.py`), so keep ERROR for failures on our side
+- `SENTRY_DSN` is optional and set only as a Fly secret. Without it errors are only logged; with it ERROR log records are reported, repeats from the same line at most once per 15 minutes (`src/monitoring.py`), so keep ERROR for failures on our side
 - No system dependencies: SVG symbols render through svglib + ReportLab (pure Python / prebuilt wheels)
 
 ## Code Style

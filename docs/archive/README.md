@@ -16,3 +16,5 @@ New spec-kit features still start under `specs/` at the repo root (the
 | 2026-02 | Frontend simplification & UI/UX improvements | [design](plans/2026-02-18-frontend-simplification-design.md), [plan](plans/2026-02-18-frontend-simplification-plan.md) |
 | 2026-05 | Set filter preferences | [design](superpowers/specs/2026-05-10-set-filter-preferences-design.md), [plan](superpowers/plans/2026-05-10-set-filter-preferences.md) |
 | 2026-06 | Alphabet divider labels | [design](superpowers/specs/2026-06-15-alphabet-divider-labels-design.md), [plan](superpowers/plans/2026-06-15-alphabet-divider-labels.md) |
+| 2026-12 | Label layout editor | [design](superpowers/specs/2026-12-17-label-layout-editor-design.md), plans: [backend](superpowers/plans/2026-12-17-label-layout-backend.md), [frontend foundation](superpowers/plans/2026-12-18-label-layout-frontend-foundation.md), [editor](superpowers/plans/2026-12-18-label-layout-editor.md) |
+| 2026-12 | Editable set names | [design](superpowers/specs/2026-12-23-editable-set-names-design.md), [plan](superpowers/plans/2026-12-23-editable-set-names.md) |
