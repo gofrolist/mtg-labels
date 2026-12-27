@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.10.0...frontend-v0.11.0) (2026-12-27)
+
+
+### Features
+
+* refresh the app's look ([#571](https://github.com/gofrolist/mtg-labels/issues/571)) ([3c5058e](https://github.com/gofrolist/mtg-labels/commit/3c5058e1f07f9a7e14bc83909e82517e6b9ff1af))
+
 ## [0.10.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.9.0...frontend-v0.10.0) (2026-12-22)
 
 
