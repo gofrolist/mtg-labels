@@ -10,6 +10,7 @@ import { useLabelLayouts } from './hooks/useLabelLayouts'
 import type { LayoutSample } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
 import { useSetNames } from './hooks/useSetNames'
+import { useListNames } from './hooks/useListNames'
 import { useSetSort } from './hooks/useSetSort'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
@@ -85,6 +86,7 @@ function App() {
   } = useSetFilterPreferences()
   const setNamesApi = useSetNames()
   const { setNames } = setNamesApi
+  const listNames = useListNames(setNames)
   const { setSort, setSetSort } = useSetSort()
   const customTemplatesApi = useCustomTemplates()
   const labelLayoutsApi = useLabelLayouts()
@@ -98,13 +100,13 @@ function App() {
   // lists would be counted but never printed. In the list's order rather than the
   // order the boxes were ticked in, with the sets the filters hide at the end.
   const selection = useMemo(() => {
-    const listed = Object.values(groupSetsByType(sets, setSort, setNames)).flat()
+    const listed = Object.values(groupSetsByType(sets, setSort, listNames)).flat()
     const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, [
       ...listed,
-      ...sortSets(rawSets, setSort, setNames),
+      ...sortSets(rawSets, setSort, listNames),
     ])
     return { ...storedSelection, selectedSetIds }
-  }, [storedSelection, sets, rawSets, setSort, setNames])
+  }, [storedSelection, sets, rawSets, setSort, listNames])
   const hiddenSetIds = useMemo(
     () => removeIds(selection.selectedSetIds, setIds(sets)),
     [selection.selectedSetIds, sets]
@@ -127,7 +129,7 @@ function App() {
     sets,
     deferredSearchQuery,
     { ...selectionApi, selectedSetIds: selection.selectedSetIds },
-    setNames,
+    listNames,
     setSort
   )
   const typeBrowser = useTypeBrowser(cardTypes, deferredSearchQuery, {
