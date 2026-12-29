@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.2...frontend-v0.12.0) (2026-12-29)
+
+
+### Features
+
+* choose the order sets are listed and printed in ([#578](https://github.com/gofrolist/mtg-labels/issues/578)) ([23ed097](https://github.com/gofrolist/mtg-labels/commit/23ed097e904e429b373cfe333acac979ba4a5e83))
+
 ## [0.11.2](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.1...frontend-v0.11.2) (2026-12-27)
 
 
