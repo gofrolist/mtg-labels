@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/gofrolist/mtg-labels/compare/backend-v0.7.0...backend-v0.7.1) (2026-12-27)
+
+
+### Dependencies
+
+* Bump the backend group across 1 directory with 8 updates ([#572](https://github.com/gofrolist/mtg-labels/issues/572)) ([ae6d4e1](https://github.com/gofrolist/mtg-labels/commit/ae6d4e1c3cb0d7be0a6623185327a388e0c43111))
+
 ## [0.7.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.6.0...backend-v0.7.0) (2026-12-27)
 
 

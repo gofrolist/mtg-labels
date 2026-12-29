@@ -1,11 +1,12 @@
-import { useState, lazy, Suspense, type ReactNode } from 'react'
+import { useState, Suspense, type ReactNode } from 'react'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 import { SearchBar } from '../SearchBar/SearchBar'
 import { NavButton } from './NavButton'
 import { ChevronIcon, StrokeIcon, XIcon } from '../icons'
 import { SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
+import { lazyPanel } from '../../utils/chunkReload'
 
-const FeedbackModal = lazy(() =>
+const FeedbackModal = lazyPanel(() =>
   import('../FeedbackModal').then(m => ({ default: m.FeedbackModal }))
 )
 

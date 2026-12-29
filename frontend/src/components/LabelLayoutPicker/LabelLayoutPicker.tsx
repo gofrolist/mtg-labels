@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
 import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
+import { lazyPanel } from '../../utils/chunkReload'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { sampleLabel } from '../LabelLayoutEditor/samples'
@@ -12,7 +13,7 @@ import type { PrintJob } from '../../utils/printJob'
 import type { PdfTemplate } from '../LabelLayoutEditor/LabelLayoutEditor'
 
 // The editor (and its drag libraries) loads only when it is opened.
-const LabelLayoutEditor = lazy(() =>
+const LabelLayoutEditor = lazyPanel(() =>
   import('../LabelLayoutEditor/LabelLayoutEditor').then(m => ({ default: m.LabelLayoutEditor }))
 )
 

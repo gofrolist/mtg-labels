@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.2](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.1...frontend-v0.11.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **frontend:** stop crashes after a deploy and on translated pages ([#575](https://github.com/gofrolist/mtg-labels/issues/575)) ([6003f4a](https://github.com/gofrolist/mtg-labels/commit/6003f4a9d9a4d34ce7331beb1e5c73f24a1c7215))
+
+## [0.11.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.0...frontend-v0.11.1) (2026-12-27)
+
+
+### Dependencies
+
+* Bump the frontend group in /frontend with 10 updates ([#567](https://github.com/gofrolist/mtg-labels/issues/567)) ([7b4027c](https://github.com/gofrolist/mtg-labels/commit/7b4027c9397df543364c772ba973f9be7aaefb52))
+
 ## [0.11.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.10.0...frontend-v0.11.0) (2026-12-27)
 
 

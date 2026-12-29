@@ -88,9 +88,10 @@ export const getSets = async ( options?: Parameters<typeof customFetch>[1]): Pro
 
 
 export const getGetSetsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/sets`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSets>>, unknown>;
     }
 
 
@@ -109,7 +110,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> }
 }
 
 export type GetSetsQueryResult = NonNullable<Awaited<ReturnType<typeof getSets>>>
@@ -132,7 +133,7 @@ export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> }
 /**
  * API endpoint to get filtered sets.
  *
@@ -149,7 +150,7 @@ export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> }
 /**
  * API endpoint to get filtered sets.
  *
@@ -160,7 +161,7 @@ export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError =
 export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> }
 /**
  * API endpoint to get filtered sets.
  *
@@ -171,11 +172,11 @@ export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError =
 export function useGetSets<TData = Awaited<ReturnType<typeof getSets>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> } {
 
   const queryOptions = getGetSetsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -228,9 +229,10 @@ export const getCardTypes = async ( options?: Parameters<typeof customFetch>[1])
 
 
 export const getGetCardTypesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/card-types`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCardTypes>>, unknown>;
     }
 
 
@@ -249,7 +251,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCardTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCardTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> }
 }
 
 export type GetCardTypesQueryResult = NonNullable<Awaited<ReturnType<typeof getCardTypes>>>
@@ -272,7 +274,7 @@ export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> }
 /**
  * API endpoint to get card types organized by color.
  *
@@ -289,7 +291,7 @@ export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> }
 /**
  * API endpoint to get card types organized by color.
  *
@@ -300,7 +302,7 @@ export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>
 export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardTypes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> }
 /**
  * API endpoint to get card types organized by color.
  *
@@ -311,11 +313,11 @@ export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>
 export function useGetCardTypes<TData = Awaited<ReturnType<typeof getCardTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCardTypes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> } {
 
   const queryOptions = getGetCardTypesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCardTypes>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

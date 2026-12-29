@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, TypeScript 6 (strict, lib ES2020), Vite 8, Tailwind 4, Vitest + Testing Library (jsdom), Bun; react-moveable 0.56, react-selecto 1.26. Backend: FastAPI/Pydantic (only the schema export in Task 1).
 
-**Spec:** `docs/superpowers/specs/2026-12-17-label-layout-editor-design.md`, section 2 (Editor UI) and section 6 item 3. PR 1 (#527, backend) and PR 2 (#529, frontend foundation) are merged.
+**Spec:** `docs/archive/superpowers/specs/2026-12-17-label-layout-editor-design.md`, section 2 (Editor UI) and section 6 item 3. PR 1 (#527, backend) and PR 2 (#529, frontend foundation) are merged.
 
 ## Global Constraints
 

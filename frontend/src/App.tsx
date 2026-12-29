@@ -1,4 +1,4 @@
-import { useState, useMemo, useDeferredValue, lazy, Suspense } from 'react'
+import { useState, useMemo, useDeferredValue, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { useGetSets, useGetCardTypes } from './api/queries/default/default'
@@ -16,6 +16,7 @@ import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
 import { useTypeBrowser } from './hooks/useTypeBrowser'
 import { useLabelCounts } from './hooks/useLabelCounts'
+import { lazyPanel } from './utils/chunkReload'
 import { printJob, type PrintInputs } from './utils/printJob'
 import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { groupSetsByType } from './utils/grouping'
@@ -30,15 +31,15 @@ import { SetList } from './components/SetList/SetList'
 import { TypeList } from './components/TypeList/TypeList'
 import { ListToolbar } from './components/ListToolbar/ListToolbar'
 import { HiddenSetsNotice } from './components/HiddenSetsNotice/HiddenSetsNotice'
-const MatrixBuilder = lazy(() =>
+const MatrixBuilder = lazyPanel(() =>
   import('./components/MatrixBuilder/MatrixBuilder').then(m => ({ default: m.MatrixBuilder }))
 )
-const TemplateCustomizer = lazy(() =>
+const TemplateCustomizer = lazyPanel(() =>
   import('./components/TemplateCustomizer/TemplateCustomizer').then(m => ({
     default: m.TemplateCustomizer,
   }))
 )
-const SetFilterCustomizer = lazy(() =>
+const SetFilterCustomizer = lazyPanel(() =>
   import('./components/SetFilterCustomizer/SetFilterCustomizer').then(m => ({
     default: m.SetFilterCustomizer,
   }))
