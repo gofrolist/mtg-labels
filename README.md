@@ -10,7 +10,7 @@ the [Scryfall API](https://scryfall.com/docs/api).
 - Labels for MTG sets (name, code, release date, set icon) or for card types by color
 - Divider labels: each set crossed with rarities, A–Z letters and/or card types (Matrix tab); rarity labels print the set symbol in the rarity's color
 - Avery presets (5160, L7160, L7157, J8158, 94208, 64x30-R) and a custom template editor with live preview and saved templates
-- Set filters (set types, ignored sets, minimum size), search, per-item quantities, placeholder offsets
+- Set filters (set types, ignored sets, minimum size), search, sorting by date, name or code, per-item quantities, placeholder offsets
 - Selections, templates and filters persist in the browser
 
 ## Repository layout

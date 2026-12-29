@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { DEFAULT_SET_SORT, type SetSort } from '../constants/setSorts'
 import type { MTGSet } from '../types'
 import { filterSetsByQuery, groupSetsByType } from '../utils/grouping'
 import type { SetNames } from '../utils/setNames'
@@ -24,7 +25,8 @@ export function useSetBrowser(
   sets: MTGSet[],
   query: string,
   actions: SetSelectionActions,
-  setNames: SetNames = NO_EDITS
+  setNames: SetNames = NO_EDITS,
+  sort: SetSort = DEFAULT_SET_SORT
 ) {
   const {
     selectedSetIds,
@@ -38,7 +40,10 @@ export function useSetBrowser(
     () => filterSetsByQuery(sets, query, setNames),
     [sets, query, setNames]
   )
-  const groupedSets = useMemo(() => groupSetsByType(filteredSets), [filteredSets])
+  const groupedSets = useMemo(
+    () => groupSetsByType(filteredSets, sort, setNames),
+    [filteredSets, sort, setNames]
+  )
   const allGroupedSets = useMemo(() => groupSetsByType(sets), [sets])
   const { openGroups, toggleGroup, resetManualGroups } = useOpenGroups(
     query,

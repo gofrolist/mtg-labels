@@ -14,6 +14,8 @@ Label layouts: `src/types/labelLayout.ts` (model), `src/utils/layoutEngine/` (Ty
 
 Set names: a set shows and prints the user's own name (`useSetNames`, localStorage, edits only), else its default from `defaultSetName` (`src/utils/setNames.ts`): the built-in map in `src/constants/setNames.ts`, then "X Commander" → "CMDR X" (sets of type `commander` only), then Scryfall's name. The PDF request sends, as `set_names`, the names the user edited plus the defaults that differ from Scryfall's (the backend cuts an unsent name over 32 characters); layouts print them as `{short_name}`, while `{name}` stays Scryfall's. The name field warns about characters Classic's title font lacks (`src/utils/printableText.ts`; the list in `src/constants/labelCharacters.ts` is checked by backend CI).
 
+Set order: `useSetSort` (localStorage) holds the sort chosen in the Sets tab; `sortSets` applies it inside each set type, and the groups keep Scryfall's order. The PDF prints the selected sets in the list's order, since the backend keeps the order of `set_ids`.
+
 ## Commands
 
 ```bash
