@@ -1,10 +1,17 @@
+import { DEFAULT_SET_SORT, type SetSort } from '../constants/setSorts'
 import type { MTGSet } from '../types'
 import { displaySetName, type SetNames } from './setNames'
+import { sortSets } from './setSort'
 
 /**
- * Group sets by their set_type.
+ * Group sets by their set_type, each group in the chosen order. The groups themselves
+ * keep the order of `sets`, so they stay put when the sort changes.
  */
-export function groupSetsByType(sets: MTGSet[]): Record<string, MTGSet[]> {
+export function groupSetsByType(
+  sets: MTGSet[],
+  sort: SetSort = DEFAULT_SET_SORT,
+  edits: SetNames = {}
+): Record<string, MTGSet[]> {
   const grouped: Record<string, MTGSet[]> = {}
 
   for (const set of sets) {
@@ -13,6 +20,9 @@ export function groupSetsByType(sets: MTGSet[]): Record<string, MTGSet[]> {
       grouped[type] = []
     }
     grouped[type].push(set)
+  }
+  for (const type of Object.keys(grouped)) {
+    grouped[type] = sortSets(grouped[type], sort, edits)
   }
 
   return grouped

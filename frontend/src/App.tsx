@@ -10,6 +10,8 @@ import { useLabelLayouts } from './hooks/useLabelLayouts'
 import type { LayoutSample } from './types/labelLayout'
 import { useSetFilterPreferences } from './hooks/useSetFilterPreferences'
 import { useSetNames } from './hooks/useSetNames'
+import { useListNames } from './hooks/useListNames'
+import { useSetSort } from './hooks/useSetSort'
 import { useLazyPanel } from './hooks/useLazyPanel'
 import { useSetBrowser } from './hooks/useSetBrowser'
 import { useTypeBrowser } from './hooks/useTypeBrowser'
@@ -19,6 +21,7 @@ import { printJob, type PrintInputs } from './utils/printJob'
 import { applyFilters, isSetFilterModified } from './utils/filtering'
 import { groupSetsByType } from './utils/grouping'
 import { knownSetIds, removeIds, setIds } from './utils/selection'
+import { sortSets } from './utils/setSort'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { displaySetName, printedSetNames } from './utils/setNames'
 import { templateBadgeLabel } from './utils/templateUtils'
@@ -84,6 +87,8 @@ function App() {
   } = useSetFilterPreferences()
   const setNamesApi = useSetNames()
   const { setNames } = setNamesApi
+  const listNames = useListNames(setNames)
+  const { setSort, setSetSort } = useSetSort()
   const customTemplatesApi = useCustomTemplates()
   const labelLayoutsApi = useLabelLayouts()
 
@@ -96,10 +101,13 @@ function App() {
   // lists would be counted but never printed. In the list's order rather than the
   // order the boxes were ticked in, with the sets the filters hide at the end.
   const selection = useMemo(() => {
-    const listed = Object.values(groupSetsByType(sets)).flat()
-    const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, [...listed, ...rawSets])
+    const listed = Object.values(groupSetsByType(sets, setSort, listNames)).flat()
+    const selectedSetIds = knownSetIds(storedSelection.selectedSetIds, [
+      ...listed,
+      ...sortSets(rawSets, setSort, listNames),
+    ])
     return { ...storedSelection, selectedSetIds }
-  }, [storedSelection, sets, rawSets])
+  }, [storedSelection, sets, rawSets, setSort, listNames])
   const hiddenSetIds = useMemo(
     () => removeIds(selection.selectedSetIds, setIds(sets)),
     [selection.selectedSetIds, sets]
@@ -122,7 +130,8 @@ function App() {
     sets,
     deferredSearchQuery,
     { ...selectionApi, selectedSetIds: selection.selectedSetIds },
-    setNames
+    listNames,
+    setSort
   )
   const typeBrowser = useTypeBrowser(cardTypes, deferredSearchQuery, {
     ...typeSelectionApi,
@@ -387,6 +396,7 @@ function App() {
           labelCount={viewMode === 'types' ? counts.totalTypeLabels : counts.totalLabels}
           pageCount={viewMode === 'types' ? counts.typePageCount : counts.pageCount}
           matches={isSearching && listed ? `${listed.count} ${listed.noun}` : undefined}
+          sort={viewMode === 'sets' ? { value: setSort, onChange: setSetSort } : undefined}
           selectAll={
             listed
               ? {

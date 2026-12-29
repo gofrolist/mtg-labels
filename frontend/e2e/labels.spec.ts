@@ -109,6 +109,33 @@ test('prints a set under the name the user gave it, also after a reload', async 
   expect(JSON.parse(String(api.pdfRequests[0].get('set_names')))).toEqual({ alp: 'My Alpha' })
 })
 
+test('a click that ends a rename still lands when the rename moves the rows', async ({
+  page,
+  api,
+}) => {
+  await page.goto('/')
+  await button(page, 'Expansion').click()
+  await page.getByRole('combobox', { name: 'Sort sets' }).selectOption('Name A–Z')
+  await button(page, 'Rename Beta Set').click()
+  await page.keyboard.type('Aardvark')
+  await checkbox(page, 'Alpha Set').click()
+  await expect(checkbox(page, 'Alpha Set')).toBeChecked()
+  await expect(page.getByRole('checkbox').first()).toHaveAccessibleName(/Aardvark/)
+
+  // The PDF button gets the new name and order from the same click.
+  await checkbox(page, 'Aardvark').check()
+  await button(page, 'Rename Alpha Set').click()
+  await page.keyboard.type('AAA')
+  const downloading = page.waitForEvent('download')
+  await button(page, 'PDF').click()
+  await downloading
+  expect(api.pdfRequests[0].getAll('set_ids')).toEqual(['alp', 'bet'])
+  expect(JSON.parse(String(api.pdfRequests[0].get('set_names')))).toEqual({
+    alp: 'AAA',
+    bet: 'Aardvark',
+  })
+})
+
 test('reloads without an error screen when a deploy has replaced a panel', async ({ page }) => {
   // The page keeps the record itself: Playwright can't look at it while a reload is pending.
   await page.addInitScript(() => {

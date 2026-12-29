@@ -4,7 +4,7 @@
  * and helpers without changing what renders.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../../App'
@@ -198,6 +198,28 @@ describe('App', () => {
 
     const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/generate-pdf'))
     expect((call?.[1]?.body as FormData).getAll('set_ids')).toEqual(['a', 'b', 'c'])
+  })
+
+  it('lists and prints sets in the chosen order, and remembers it', async () => {
+    stubApi()
+    storeSelection(['a', 'b', 'c'])
+    const user = renderApp()
+    await screen.findByRole('checkbox', { name: /Alpha Set/ })
+    const sort = screen.getByRole('combobox', { name: 'Sort sets' })
+    expect(sort).toHaveDisplayValue('Newest first')
+    await user.selectOptions(sort, 'Name Z–A')
+
+    // The set types stay where they were.
+    const names = screen.getAllByRole('checkbox').map(box => box.id)
+    expect(names).toEqual(['set-b', 'set-a', 'set-c'])
+
+    await user.click(screen.getAllByRole('button', { name: 'PDF' })[0])
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('/generate-pdf'))
+    expect((call?.[1]?.body as FormData).getAll('set_ids')).toEqual(['b', 'a', 'c'])
+
+    cleanup()
+    renderApp()
+    expect(screen.getByRole('combobox', { name: 'Sort sets' })).toHaveDisplayValue('Name Z–A')
   })
 
   it('sends the edited and default set names with the PDF request', async () => {
