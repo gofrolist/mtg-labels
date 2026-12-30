@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.7.1...backend-v0.8.0) (2026-12-30)
+
+
+### Features
+
+* add sticky sheet templates for A4 and Letter ([#583](https://github.com/gofrolist/mtg-labels/issues/583)) ([bbe4d37](https://github.com/gofrolist/mtg-labels/commit/bbe4d37a016d5a7825e03376dc315d7ae98b83c2))
+
 ## [0.7.1](https://github.com/gofrolist/mtg-labels/compare/backend-v0.7.0...backend-v0.7.1) (2026-12-27)
 
 
