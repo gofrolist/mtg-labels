@@ -62,13 +62,16 @@ describe('Content-Security-Policy', () => {
 })
 
 describe('Content-Security-Policy sources', () => {
-  it('lets the app reach the production API', () => {
+  it("lets each game's app reach its production API", () => {
     // Read from source: vite.config.ts belongs to the node tsconfig project.
-    const apiBaseUrl = /\bmtg: '([^']+)'/.exec(viteConfigSource)?.[1]
-    expect(apiBaseUrl).toBeDefined()
-    // Moving the backend (or changing the default URL) without updating
-    // connect-src would block every API call in production, silently.
-    expect(cspDirectives().get('connect-src')).toContain(new URL(apiBaseUrl!).origin)
+    const block = /DEFAULT_API_BASE_URLS[^{]*\{([^}]*)\}/.exec(viteConfigSource)?.[1] ?? ''
+    const urls = [...block.matchAll(/(\w+): '([^']+)'/g)]
+    expect(urls.map(([, game]) => game)).toEqual(['mtg', 'pokemon'])
+    // Moving a backend (or changing a default URL) without updating connect-src
+    // would block every API call in production, silently.
+    for (const [, , url] of urls) {
+      expect(cspDirectives().get('connect-src')).toContain(new URL(url).origin)
+    }
   })
 
   it('lets usage statistics reach PostHog', () => {
