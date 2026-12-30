@@ -1,10 +1,10 @@
 """Turn a validated ``/generate-pdf`` request into what PDFGenerator renders."""
 
-from src.services.scryfall_client import ScryfallClient
+from src.services.set_source import SetSource
 
 
 def build_label_items(
-    scryfall_client: ScryfallClient,
+    set_source: SetSource,
     view_mode: str,
     set_ids: list[str] | None,
     card_type_ids: list[str] | None,
@@ -42,8 +42,8 @@ def build_label_items(
         return items
 
     # Sets (default): resolve each requested ID against the non-digital sets.
-    all_sets = scryfall_client.fetch_sets()
-    filtered = scryfall_client.filter_non_digital(all_sets)
+    all_sets = set_source.fetch_sets()
+    filtered = set_source.filter_non_digital(all_sets)
     sets_by_id: dict[str, dict] = {s["id"]: s for s in filtered if isinstance(s.get("id"), str)}
     for set_id in set_ids or []:
         if set_id not in sets_by_id:

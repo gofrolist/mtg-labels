@@ -211,7 +211,8 @@ def get_symbol_file(set_data: dict) -> str | None:
     Never waits on the network for an icon that is already on disk: when only
     an older version is cached (Scryfall rolled its version query), that copy is
     returned at once and a background refresh is requested. Only a set with no
-    icon on disk at all (a brand-new set) is downloaded here.
+    icon on disk at all (a brand-new set) is downloaded here. A set without a
+    symbol URL has only what is on disk.
 
     Args:
         set_data: Dictionary containing set data with 'icon_svg_uri' and 'id'
@@ -219,17 +220,16 @@ def get_symbol_file(set_data: dict) -> str | None:
     Returns:
         Local file path to symbol file, or None if unavailable
     """
-    symbol_url = set_data.get("icon_svg_uri")
-    if not symbol_url:
-        logger.debug(f"No symbol URL for set '{set_data.get('name')}'")
-        return None
-
     set_id = set_data.get("id")
     if not set_id:
         logger.warning("Set data missing 'id' field")
         return None
 
     cache_manager = get_cache_manager()
+    symbol_url = set_data.get("icon_svg_uri")
+    if not symbol_url:
+        return cache_manager.get_symbol(set_id)
+
     current = cache_manager.get_symbol(set_id, cache_manager.symbol_version(symbol_url))
     if current:
         return current
