@@ -1,3 +1,5 @@
+import { whenIdle } from './whenIdle'
+
 type SentryModule = typeof import('./sentrySdk')
 
 const dsn = import.meta.env.VITE_SENTRY_DSN
@@ -39,16 +41,12 @@ export function loadSentry(): Promise<SentryModule> {
  */
 export function initSentry(): void {
   if (!dsn) return
-  // Wait for the browser to go idle, so the SDK chunk doesn't compete with the
-  // app's own chunks and API responses for bandwidth during first load.
-  // (Errors are already unreported until it loads; this widens that window.)
-  const load = () => {
+  // Errors are already unreported until the SDK loads; waiting widens that window.
+  whenIdle(() => {
     loadSentry().catch(() => {
       // Chunk failed to load (offline, blocked by an ad blocker): run without it.
     })
-  }
-  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 3000 })
-  else setTimeout(load, 1000)
+  })
 }
 
 function initWith(Sentry: SentryModule, dsn: string): void {

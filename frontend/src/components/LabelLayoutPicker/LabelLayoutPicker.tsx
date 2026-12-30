@@ -186,6 +186,7 @@ export function LabelLayoutPicker({
                       type="file"
                       accept=".json,application/json"
                       aria-label="Import layout file"
+                      data-track="layout-import"
                       className="sr-only"
                       onChange={e => {
                         void handleImport(e.target.files?.[0])
@@ -196,6 +197,7 @@ export function LabelLayoutPicker({
                   <button
                     type="button"
                     onClick={() => layout && downloadLayout(layout)}
+                    data-track="layout-export"
                     disabled={!layout}
                     className="btn flex-auto px-2"
                   >
@@ -207,6 +209,7 @@ export function LabelLayoutPicker({
                       setConfirmingDeleteId(null)
                       setEditing(true)
                     }}
+                    data-track="layout-editor"
                     disabled={!validGeometry}
                     className="btn flex-auto px-2"
                   >

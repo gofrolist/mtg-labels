@@ -48,6 +48,7 @@ export function ViewToggle({ viewMode, onChange }: ViewToggleProps) {
           key={mode}
           type="button"
           onClick={() => onChange(mode)}
+          data-track={`tab-${mode}`}
           className="tab"
           aria-pressed={viewMode === mode}
         >

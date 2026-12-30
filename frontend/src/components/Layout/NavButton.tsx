@@ -6,6 +6,8 @@ interface NavButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, '
   label: string
   /** Small accent text after the label, e.g. the active template's name. */
   badge?: ReactNode
+  /** The button's name in the usage statistics. */
+  'data-track': string
 }
 
 /** A button in the top bar (Template, Filters, Feedback). */

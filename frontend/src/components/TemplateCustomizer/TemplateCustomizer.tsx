@@ -296,6 +296,7 @@ export function TemplateCustomizer({
                   />
                   <button
                     onClick={handleSave}
+                    data-track="template-save"
                     disabled={!saveName.trim() || !useCustomTemplate}
                     className="btn shrink-0"
                   >
@@ -525,6 +526,7 @@ export function TemplateCustomizer({
                 <button
                   type="button"
                   onClick={() => setShowFullPreview(true)}
+                  data-track="template-fullscreen"
                   className="btn hidden lg:flex"
                 >
                   Fullscreen

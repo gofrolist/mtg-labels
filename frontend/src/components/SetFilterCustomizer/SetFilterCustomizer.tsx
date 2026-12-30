@@ -162,7 +162,7 @@ export function SetFilterCustomizer({
           </div>
 
           <div className="mt-4">
-            <button type="button" onClick={onReset} className="btn">
+            <button type="button" onClick={onReset} data-track="filters-reset" className="btn">
               Reset to defaults
             </button>
           </div>

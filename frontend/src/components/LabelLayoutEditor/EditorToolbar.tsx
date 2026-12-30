@@ -187,6 +187,7 @@ export function EditorToolbar({
             disabled={!dirty || saveBlocker !== null || nameError !== null}
             title={saveBlocker ?? undefined}
             onClick={onSave}
+            data-track="layout-save"
           >
             Save
           </button>
@@ -225,6 +226,7 @@ export function EditorToolbar({
             type="file"
             accept=".json,application/json"
             aria-label="Import layout file"
+            data-track="layout-import"
             disabled={frozen}
             className="sr-only"
             onChange={e => {
@@ -240,6 +242,7 @@ export function EditorToolbar({
           disabled={saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={onExport}
+          data-track="layout-export"
         >
           Export
         </button>
@@ -249,6 +252,7 @@ export function EditorToolbar({
           disabled={previewBlocker !== null}
           title={previewBlocker ?? undefined}
           onClick={onPreview}
+          data-track="layout-preview-pdf"
         >
           Preview PDF
         </button>
@@ -279,7 +283,7 @@ export function EditorToolbar({
             onChange={e => setSaveAs({ sourceId, name: e.target.value })}
             className="field w-56"
           />
-          <button type="submit" disabled={frozen} className="btn">
+          <button type="submit" disabled={frozen} className="btn" data-track="layout-save-copy">
             Save copy
           </button>
           <button type="button" disabled={frozen} className="btn" onClick={closeSaveAs}>

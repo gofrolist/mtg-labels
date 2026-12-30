@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import vercelJson from '../../vercel.json'
+import { POSTHOG_HOST } from '../utils/analytics'
 import viteConfigSource from '../../vite.config.ts?raw'
 
 function cspDirectives(): Map<string, string[]> {
@@ -68,6 +69,10 @@ describe('Content-Security-Policy sources', () => {
     // Moving the backend (or changing the default URL) without updating
     // connect-src would block every API call in production, silently.
     expect(cspDirectives().get('connect-src')).toContain(new URL(DEFAULT_API_BASE_URL!).origin)
+  })
+
+  it('lets usage statistics reach PostHog', () => {
+    expect(cspDirectives().get('connect-src')).toContain(POSTHOG_HOST)
   })
 
   it('allows the Scryfall icon CDN as an image source', () => {
