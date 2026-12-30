@@ -17,6 +17,22 @@ const canonical = /<link rel="canonical" href="([^"]+)"/.exec(indexHtml)?.[1] ??
 const og = (name: string) =>
   new RegExp(`<meta\\s+property="og:${name}"\\s+content="([^"]+)"`).exec(indexHtml)?.[1]
 
+describe('page text', () => {
+  it('has every part of the game filled in', () => {
+    expect(indexHtml).not.toMatch(/<!-- @game [\w.]+ -->/)
+  })
+
+  it('is kept out of the page that all games share', () => {
+    const shared = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+    expect(shared).not.toMatch(/magic|mtg label|scryfall|wizards|vercel\.app/i)
+  })
+
+  it('has one title, the one link previews show', () => {
+    const titles = [...indexHtml.matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1])
+    expect(titles).toEqual([og('title')])
+  })
+})
+
 describe('link preview', () => {
   it('points at this site, by absolute URL', () => {
     expect(canonical).toMatch(/^https:\/\/.+\/$/)

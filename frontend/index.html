@@ -9,45 +9,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
     />
     <meta name="theme-color" content="#1a1c38" />
-    <meta
-      name="description"
-      content="Generate printable Avery label sheets for your Magic: The Gathering collection. Select sets, customize templates, and download ready-to-print PDFs."
-    />
-    <link rel="canonical" href="https://mtg-labels.vercel.app/" />
-    <!-- The card shown when the site is linked (Reddit, Discord, …). Image URLs must be absolute. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://mtg-labels.vercel.app/" />
-    <meta property="og:site_name" content="MTG Labels" />
-    <meta property="og:title" content="MTG Label Generator" />
-    <meta
-      property="og:description"
-      content="Free printable label sheets for your Magic: The Gathering collection. Pick sets, choose an Avery template and download a PDF."
-    />
-    <meta property="og:image" content="https://mtg-labels.vercel.app/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="A printed sheet of Magic: The Gathering set labels with names, dates and set symbols"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <!-- What the app is, for search engines (schema.org). Data, not code: the CSP doesn't apply. -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "MTG Label Generator",
-        "alternateName": "MTG Labels",
-        "url": "https://mtg-labels.vercel.app/",
-        "image": "https://mtg-labels.vercel.app/og-image.png",
-        "description": "Free web app that makes printable label sheets for Magic: The Gathering collections, as PDFs for Avery and custom label templates.",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires JavaScript",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-      }
-    </script>
+    <!-- @game meta.html -->
     <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
     <link rel="dns-prefetch" href="%VITE_API_BASE_URL%" />
     <!-- The brand and headings. Vite rewrites the path to the built file, the one the CSS uses. -->
@@ -58,7 +20,6 @@
       href="/src/assets/EBGaramond-Heading.woff2"
       crossorigin
     />
-    <title>MTG Label Generator</title>
     <script>
       // Apply the saved or system theme before first paint, so the static
       // header below (and React's first render) don't flash light mode.
@@ -107,7 +68,7 @@
           >
             <div class="flex items-center gap-2 min-w-0 min-h-[40px]">
               <a href="#" class="navbar-brand fw-bold text-2xl text-mtg-accent shrink-0"
-                >MTG Labels</a
+                ><!-- @game brand.html --></a
               >
             </div>
           </div>
@@ -121,68 +82,14 @@
     -->
     <footer class="border-t border-mtg-border bg-mtg-section-bg text-sm text-mtg-text-muted">
       <div class="container mx-auto px-4 py-6 leading-relaxed">
-        <section aria-labelledby="about-title">
-          <h2 id="about-title" class="modal-title">About MTG Labels</h2>
-          <p class="mt-2">
-            MTG Labels is a free web app that makes printable label sheets for your Magic: The
-            Gathering collection. Pick sets or card types, choose a label template and download a
-            PDF that is ready to print. No account needed.
-          </p>
-          <div class="mt-4 grid gap-4 md:grid-cols-3 md:gap-8">
-            <div>
-              <h3 class="font-semibold text-mtg-text">What you can label</h3>
-              <p class="mt-1">
-                Magic sets, with their name, code, release date and set symbol, or card types by
-                color. Combine sets with rarities, card types or the letters A–Z to make dividers
-                for your boxes.
-              </p>
-            </div>
-            <div>
-              <h3 class="font-semibold text-mtg-text">Label sheets</h3>
-              <p class="mt-1">
-                Avery 5160/8460, L7160, 64x30-R, J8158, L7157 and 94208, plain sticky sheets in A4
-                and Letter size, or a custom template with your own sizes. Crop marks help you cut
-                plain sticker paper by hand.
-              </p>
-            </div>
-            <div>
-              <h3 class="font-semibold text-mtg-text">Your own design</h3>
-              <p class="mt-1">
-                Rename any set to suit your collection. The layout editor lets you move, resize and
-                restyle everything on the label. Your selections, names, templates and layouts are
-                saved in your browser.
-              </p>
-            </div>
-          </div>
-        </section>
+        <!-- @game about.html -->
         <p id="privacy" class="mt-6 border-t border-mtg-border pt-4">
           <strong class="text-mtg-text">Privacy:</strong> this site counts visits, clicks and made
           PDFs with PostHog and Vercel, to see which features are used and from which countries. It
           sets no tracking cookies, and the names you type are never part of these statistics.
           Errors are reported to Sentry so they can be fixed.
         </p>
-        <p class="mt-4 text-center">
-          MTG Printable Label Generator is unofficial Fan Content permitted under the
-          <a
-            href="https://company.wizards.com/en/legal/fancontentpolicy"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link"
-            >Fan Content Policy</a
-          >. Not approved/endorsed by Wizards. Portions of the materials used are property of
-          Wizards of the Coast. &copy;Wizards of the Coast LLC. Set information provided by
-          <a href="https://scryfall.com/" target="_blank" rel="noopener noreferrer" class="link"
-            >Scryfall</a
-          >
-          per their
-          <a
-            href="https://scryfall.com/docs/api#use-of-scryfall-data"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link"
-            >usage guidelines</a
-          >.
-        </p>
+        <!-- @game legal.html -->
       </div>
     </footer>
     <script type="module" src="/src/main.tsx"></script>
