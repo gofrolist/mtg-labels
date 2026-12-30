@@ -50,6 +50,8 @@ export interface SavedCustomTemplate {
   id: string
   name: string
   template: CustomTemplateDimensions
+  /** Whether it prints crop marks. Missing on templates saved before this was stored. */
+  cropMarks?: boolean
 }
 
 // Alphabet divider labels

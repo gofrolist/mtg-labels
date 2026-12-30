@@ -7,6 +7,7 @@ import type { CustomTemplatesApi } from './useCustomTemplates'
 export interface TemplateEditorOptions {
   customTemplate: CustomTemplateDimensions | null
   templateId: string | null
+  cropMarks: boolean
   customTemplatesApi: CustomTemplatesApi
   onCustomTemplateChange: (template: CustomTemplateDimensions | null) => void
   onUseCustomTemplateChange: (value: boolean) => void
@@ -23,6 +24,7 @@ export interface TemplateEditorOptions {
 export function useTemplateEditor({
   customTemplate,
   templateId,
+  cropMarks,
   customTemplatesApi,
   onCustomTemplateChange,
   onUseCustomTemplateChange,
@@ -46,6 +48,15 @@ export function useTemplateEditor({
   const template =
     customTemplate ?? presetToCustom(effectivePresetId, getPresetUnit(effectivePresetId))
 
+  const isSavedTemplateSelected = templateId?.startsWith('saved:') ?? false
+  const selectedSavedId = isSavedTemplateSelected ? templateId!.slice(6) : null
+
+  /** The crop marks a saved template was saved with; an older one has none and changes nothing. */
+  const restoreCropMarks = (savedId: string) => {
+    const saved = loadTemplate(savedId)?.cropMarks
+    if (typeof saved === 'boolean') onCropMarksChange(saved)
+  }
+
   const handleToggle = (checked: boolean) => {
     if (checked && !customTemplate) {
       onCustomTemplateChange(presetToCustom(effectivePresetId, getPresetUnit(effectivePresetId)))
@@ -54,6 +65,7 @@ export function useTemplateEditor({
     // Off an edited or saved template, the sheet becomes the default preset: match its crop marks.
     const preset = presetTemplate(templateId)
     if (!checked && preset.id !== templateId) onCropMarksChange(preset.crop_marks ?? false)
+    if (checked && selectedSavedId) restoreCropMarks(selectedSavedId)
   }
 
   const update = (partial: Partial<CustomTemplateDimensions>) => {
@@ -101,14 +113,14 @@ export function useTemplateEditor({
       setConfirmOverwrite({ id: existing.id, name: existing.name })
       return
     }
-    const saved = saveTemplate(name, template)
+    const saved = saveTemplate(name, template, cropMarks)
     onTemplateChange('saved:' + saved.id)
     setSaveName('')
   }
 
   const handleConfirmOverwrite = () => {
     if (!confirmOverwrite) return
-    updateTemplate(confirmOverwrite.id, template)
+    updateTemplate(confirmOverwrite.id, template, cropMarks)
     onTemplateChange('saved:' + confirmOverwrite.id)
     setSaveName('')
     setConfirmOverwrite(null)
@@ -117,9 +129,10 @@ export function useTemplateEditor({
   const handleLoadSaved = (id: string) => {
     const loaded = loadTemplate(id)
     if (loaded) {
-      onCustomTemplateChange(loaded)
+      onCustomTemplateChange(loaded.template)
       onUseCustomTemplateChange(true)
       onTemplateChange('saved:' + id)
+      restoreCropMarks(id)
     }
   }
 
@@ -143,9 +156,6 @@ export function useTemplateEditor({
       setConfirmingDeleteId(id)
     }
   }
-
-  const isSavedTemplateSelected = templateId?.startsWith('saved:') ?? false
-  const selectedSavedId = isSavedTemplateSelected ? templateId!.slice(6) : null
 
   return {
     template,

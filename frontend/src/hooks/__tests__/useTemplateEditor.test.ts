@@ -9,18 +9,22 @@ const PRESET = presetToCustom('avery5160', 'in')
 
 function setup(
   overrides: Partial<TemplateEditorOptions> = {},
-  saved: { id: string; name: string }[] = []
+  saved: { id: string; name: string; cropMarks?: boolean }[] = []
 ) {
   const api = {
     templates: saved.map(s => ({ ...s, template: PRESET })),
-    saveTemplate: vi.fn((name: string, template: CustomTemplateDimensions) => ({
+    saveTemplate: vi.fn((name: string, template: CustomTemplateDimensions, cropMarks: boolean) => ({
       id: 'new',
       name,
       template,
+      cropMarks,
     })),
     updateTemplate: vi.fn(),
     deleteTemplate: vi.fn(),
-    loadTemplate: vi.fn((id: string) => (saved.some(s => s.id === id) ? PRESET : null)),
+    loadTemplate: vi.fn((id: string) => {
+      const found = saved.find(s => s.id === id)
+      return found ? { ...found, template: PRESET } : null
+    }),
   } satisfies CustomTemplatesApi
   const onCustomTemplateChange = vi.fn<(t: CustomTemplateDimensions | null) => void>()
   const onUseCustomTemplateChange = vi.fn<(v: boolean) => void>()
@@ -29,6 +33,7 @@ function setup(
   const opts: TemplateEditorOptions = {
     customTemplate: null,
     templateId: 'avery5160',
+    cropMarks: false,
     customTemplatesApi: api,
     onCustomTemplateChange,
     onUseCustomTemplateChange,
@@ -80,7 +85,31 @@ describe('useTemplateEditor', () => {
     expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(false)
   })
 
-  it('loading a saved template leaves crop marks alone', () => {
+  it.each([true, false])('a saved template brings back its crop marks: %s', cropMarks => {
+    const saved = [{ id: 's1', name: 'Mine', cropMarks }]
+    const loading = setup({ cropMarks: !cropMarks }, saved)
+    act(() => loading.result.current.handleTemplateSelect('saved:s1'))
+    expect(loading.onCropMarksChange).toHaveBeenCalledExactlyOnceWith(cropMarks)
+
+    // Also when "Use Custom Template" goes back on, which had set the default preset's.
+    const toggling = setup({ templateId: 'saved:s1', customTemplate: PRESET }, saved)
+    act(() => toggling.result.current.handleToggle(true))
+    expect(toggling.onCropMarksChange).toHaveBeenCalledExactlyOnceWith(cropMarks)
+  })
+
+  it('saving and overwriting a template store the crop marks setting', () => {
+    const { result, api } = setup({ cropMarks: true }, [{ id: 's1', name: 'Mine' }])
+    act(() => result.current.setSaveName('Fresh'))
+    act(() => result.current.handleSave())
+    expect(api.saveTemplate).toHaveBeenCalledWith('Fresh', PRESET, true)
+
+    act(() => result.current.setSaveName('Mine'))
+    act(() => result.current.handleSave())
+    act(() => result.current.handleConfirmOverwrite())
+    expect(api.updateTemplate).toHaveBeenCalledWith('s1', PRESET, true)
+  })
+
+  it('a template saved before crop marks were stored leaves them alone', () => {
     const { result, onCropMarksChange } = setup({}, [{ id: 's1', name: 'Mine' }])
     act(() => result.current.handleTemplateSelect('saved:s1'))
     expect(onCropMarksChange).not.toHaveBeenCalled()
@@ -147,7 +176,7 @@ describe('useTemplateEditor', () => {
     expect(result.current.confirmOverwrite).toEqual({ id: 's1', name: 'Mine' })
 
     act(() => result.current.handleConfirmOverwrite())
-    expect(api.updateTemplate).toHaveBeenCalledWith('s1', PRESET)
+    expect(api.updateTemplate).toHaveBeenCalledWith('s1', PRESET, false)
     expect(onTemplateChange).toHaveBeenCalledWith('saved:s1')
     expect(result.current.confirmOverwrite).toBeNull()
   })
@@ -156,7 +185,7 @@ describe('useTemplateEditor', () => {
     const { result, api, onTemplateChange } = setup()
     act(() => result.current.setSaveName('  Fresh '))
     act(() => result.current.handleSave())
-    expect(api.saveTemplate).toHaveBeenCalledWith('Fresh', PRESET)
+    expect(api.saveTemplate).toHaveBeenCalledWith('Fresh', PRESET, false)
     expect(onTemplateChange).toHaveBeenCalledWith('saved:new')
     expect(result.current.saveName).toBe('')
   })

@@ -114,6 +114,7 @@ export function TemplateCustomizer({
   } = useTemplateEditor({
     customTemplate,
     templateId,
+    cropMarks,
     customTemplatesApi,
     onCustomTemplateChange,
     onUseCustomTemplateChange,
@@ -208,7 +209,7 @@ export function TemplateCustomizer({
             </ToggleSwitch>
             <ToggleSwitch checked={cropMarks} onChange={onCropMarksChange}>
               Print Crop Marks
-              <HelpTip text="For plain sticker paper you cut yourself: prints guide lines in the page margins, in line with every label edge, and a small + on every label corner." />
+              <HelpTip text="For plain sticker paper you cut yourself: prints guide lines in the page margins, in line with every label edge, and a small + on every label corner. Saved with a template." />
             </ToggleSwitch>
           </div>
 

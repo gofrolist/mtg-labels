@@ -32,12 +32,22 @@ describe('useCustomTemplates', () => {
     const { result } = renderHook(() => useCustomTemplates())
     let id = ''
     act(() => {
-      id = result.current.saveTemplate('Letter', LETTER).id
+      id = result.current.saveTemplate('Letter', LETTER, true).id
     })
     expect(storedNames()).toEqual(['Letter'])
 
-    act(() => result.current.updateTemplate(id, { ...LETTER, rows: 9 }))
-    expect(result.current.loadTemplate(id)?.rows).toBe(9)
+    expect(renderHook(() => useCustomTemplates()).result.current.loadTemplate(id)).toEqual({
+      id,
+      name: 'Letter',
+      template: LETTER,
+      cropMarks: true,
+    })
+
+    act(() => result.current.updateTemplate(id, { ...LETTER, rows: 9 }, false))
+    expect(result.current.loadTemplate(id)).toMatchObject({
+      template: { rows: 9 },
+      cropMarks: false,
+    })
 
     act(() => result.current.deleteTemplate(id))
     expect(result.current.templates).toEqual([])
@@ -50,10 +60,10 @@ describe('useCustomTemplates', () => {
     const tabB = renderHook(() => useCustomTemplates())
 
     act(() => {
-      tabA.result.current.saveTemplate('From A', LETTER)
+      tabA.result.current.saveTemplate('From A', LETTER, false)
     })
     act(() => {
-      tabB.result.current.saveTemplate('From B', LETTER)
+      tabB.result.current.saveTemplate('From B', LETTER, false)
     })
 
     expect(storedNames()).toEqual(['From A', 'From B'])

@@ -40,11 +40,12 @@ export function useCustomTemplates() {
   }, [])
 
   const saveTemplate = useCallback(
-    (name: string, template: CustomTemplateDimensions) => {
+    (name: string, template: CustomTemplateDimensions, cropMarks: boolean) => {
       const newTemplate: SavedCustomTemplate = {
         id: crypto.randomUUID(),
         name,
         template,
+        cropMarks,
       }
       change(current => [...current, newTemplate])
       return newTemplate
@@ -53,8 +54,8 @@ export function useCustomTemplates() {
   )
 
   const updateTemplate = useCallback(
-    (id: string, template: CustomTemplateDimensions) => {
-      change(current => current.map(t => (t.id === id ? { ...t, template } : t)))
+    (id: string, template: CustomTemplateDimensions, cropMarks: boolean) => {
+      change(current => current.map(t => (t.id === id ? { ...t, template, cropMarks } : t)))
     },
     [change]
   )
@@ -67,10 +68,7 @@ export function useCustomTemplates() {
   )
 
   const loadTemplate = useCallback(
-    (id: string): CustomTemplateDimensions | null => {
-      const found = templates.find(t => t.id === id)
-      return found?.template ?? null
-    },
+    (id: string): SavedCustomTemplate | null => templates.find(t => t.id === id) ?? null,
     [templates]
   )
 
