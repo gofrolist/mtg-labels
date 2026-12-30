@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { GAME } from '@game'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
-import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { lazyPanel } from '../../utils/chunkReload'
 import { classicLayout } from '../../utils/layoutEngine/classic'
@@ -25,7 +25,7 @@ const PREVIEW_HEIGHT_PX = 84
 interface LabelLayoutPickerProps {
   api: LabelLayoutsApi
   geometry: LabelGeometry
-  /** Sets to preview; the first is shown, or DEFAULT_LAYOUT_SAMPLE when there are none. */
+  /** Sets to preview; the first is shown, or the game's own sample when there are none. */
   samples: LayoutSample[]
   /** The template the editor's PDF preview prints a sample label on. */
   pdfTemplate: PdfTemplate
@@ -84,7 +84,7 @@ export function LabelLayoutPicker({
     if (focusAfter === 'delete') deleteRef.current?.focus()
     if (focusAfter === 'select') selectRef.current?.focus()
   }, [focusAfter])
-  const sample = samples[0] ?? DEFAULT_LAYOUT_SAMPLE
+  const sample = samples[0] ?? GAME.samples.layout
   const { values, icons } = useMemo(() => sampleLabel(sample, 'set'), [sample])
 
   const handleImport = async (file: File | undefined) => {
@@ -249,7 +249,7 @@ export function LabelLayoutPicker({
           <LabelLayoutEditor
             api={api}
             geometry={geometry}
-            samples={samples.length > 0 ? samples : [DEFAULT_LAYOUT_SAMPLE]}
+            samples={samples.length > 0 ? samples : [GAME.samples.layout]}
             pdfTemplate={pdfTemplate}
             printJob={printJob}
             unit={unit}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { GAME } from '@game'
 import type { ViewMode } from '../../types'
 import { StrokeIcon } from '../icons'
 
@@ -7,7 +8,7 @@ interface ViewToggleProps {
   onChange: (mode: ViewMode) => void
 }
 
-const TABS: readonly { mode: ViewMode; label: string; icon: ReactNode }[] = [
+const ALL_TABS: readonly { mode: ViewMode; label: string; icon: ReactNode }[] = [
   {
     mode: 'sets',
     label: 'Sets',
@@ -39,6 +40,8 @@ const TABS: readonly { mode: ViewMode; label: string; icon: ReactNode }[] = [
     ),
   },
 ]
+
+const TABS = ALL_TABS.filter(tab => tab.mode !== 'types' || GAME.hasCardTypes)
 
 export function ViewToggle({ viewMode, onChange }: ViewToggleProps) {
   return (

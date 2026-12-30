@@ -13,6 +13,8 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    /* Vite picks the game (VITE_GAME); every profile has the same type */
+    "paths": { "@game": ["./src/games/mtg/index.ts"] },
 
     /* Linting */
     "strict": true,

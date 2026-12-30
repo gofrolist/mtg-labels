@@ -24,6 +24,11 @@ export default defineConfig({
     // Set here, they win over .env. `.invalid` never resolves, so a request the
     // tests forgot to fake can't reach a real server; an empty DSN and key
     // turn Sentry and PostHog off.
-    env: { VITE_API_BASE_URL: 'https://api.invalid', VITE_SENTRY_DSN: '', VITE_POSTHOG_KEY: '' },
+    env: {
+      VITE_GAME: 'mtg',
+      VITE_API_BASE_URL: 'https://api.invalid',
+      VITE_SENTRY_DSN: '',
+      VITE_POSTHOG_KEY: '',
+    },
   },
 })

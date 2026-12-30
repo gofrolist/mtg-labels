@@ -84,12 +84,14 @@ def test_frontend_templates_match_the_backend():
 
 @pytest.mark.unit
 def test_frontend_rarities_match_the_backend():
-    """The Matrix tab offers the rarities the backend accepts, in its order and colors."""
-    source = _read("src/constants/rarities.ts")
-    entries = re.findall(r"\{ id: '(\w+)', label: '([^']+)', color: '(#[0-9A-Fa-f]{6})' \}", source)
-    assert entries, "no rarities found in frontend/src/constants/rarities.ts"
-    assert [(key, label, color.upper()) for key, label, color in entries] == [
-        (key, rarity.name, rarity.symbol_color) for key, rarity in RARITIES.items()
+    """The Matrix tab offers the rarities the backend accepts, in its order, codes and colors."""
+    source = _read("src/games/mtg/rarities.ts")
+    entries = re.findall(
+        r"\{ id: '(\w+)', label: '([^']+)', code: '(\w+)', color: '(#[0-9A-Fa-f]{6})' \}", source
+    )
+    assert entries, "no rarities found in frontend/src/games/mtg/rarities.ts"
+    assert [(key, label, code, color.upper()) for key, label, code, color in entries] == [
+        (key, rarity.name, rarity.code, rarity.symbol_color) for key, rarity in RARITIES.items()
     ]
 
 

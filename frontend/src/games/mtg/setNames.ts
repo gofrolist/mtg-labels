@@ -1,7 +1,7 @@
 /**
  * The names the app gives sets until the user renames them, by Scryfall's name. Most are
  * shortened to fit a label. "X Commander" sets need no entry unless their name is special:
- * `defaultSetName` calls them "CMDR X".
+ * `shortSetName` in the profile calls them "CMDR X".
  */
 export const BUILT_IN_SET_NAMES: ReadonlyMap<string, string> = new Map([
   ['Adventures in the Forgotten Realms', 'Forgotten Realms'],

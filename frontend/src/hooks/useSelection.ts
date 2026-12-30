@@ -11,7 +11,7 @@ import {
 } from '../utils/guards'
 import { addIds, clampQuantity, parseQuantities, removeIds, toggleId } from '../utils/selection'
 import { DEFAULT_TEMPLATE_ID } from '../constants/templates'
-import { RARITY_IDS, sortRarities } from '../constants/rarities'
+import { RARITY_IDS, sortRarities } from '../utils/rarities'
 import { labelsPerPage } from '../utils/templateUtils'
 
 const SELECTION_STORAGE_KEY = 'selection-state'

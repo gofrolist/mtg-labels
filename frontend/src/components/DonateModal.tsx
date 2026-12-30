@@ -1,5 +1,6 @@
 // Inlined, not fetched: on iOS the PDF opens in place of this page as soon as the
 // modal shows, which cancels image requests and leaves them broken on the way back.
+import { GAME } from '@game'
 import paypalDonate from '../assets/donate/paypal-donate.gif?inline'
 import venmoQr from '../assets/donate/venmo-qr.webp?inline'
 import { useModalDialog } from '../hooks/useModalDialog'
@@ -62,7 +63,7 @@ export function DonateModal({ onClose, onDonate }: DonateModalProps) {
           >
             <input type="hidden" name="business" value="3ABRQKUCLUGXN" />
             <input type="hidden" name="no_recurring" value="0" />
-            <input type="hidden" name="item_name" value="for buying more MTG cards :)" />
+            <input type="hidden" name="item_name" value={GAME.donationItem} />
             <input type="hidden" name="currency_code" value="USD" />
             <button type="submit" className="border-0 bg-transparent p-0 cursor-pointer">
               <img

@@ -1,13 +1,9 @@
+import type { SetTypeMeta } from '../types'
+
 // Master list of known Scryfall set_type values with human-readable
 // labels and short descriptions. Used by SetFilterCustomizer.
 // Unknown set_types from the API still render — they fall back to the
 // raw string for the label and an empty description.
-
-export interface SetTypeMeta {
-  key: string
-  label: string
-  description: string
-}
 
 export const KNOWN_SET_TYPES: readonly SetTypeMeta[] = [
   { key: 'core', label: 'Core', description: 'Yearly Magic core set (Tenth Edition, etc.)' },
@@ -50,11 +46,3 @@ export const KNOWN_SET_TYPES: readonly SetTypeMeta[] = [
   },
   { key: 'minigame', label: 'Minigame', description: 'Minigame card inserts from booster packs' },
 ] as const
-
-const META_BY_KEY: Record<string, SetTypeMeta> = Object.fromEntries(
-  KNOWN_SET_TYPES.map(t => [t.key, t])
-)
-
-export function getSetTypeMeta(key: string): SetTypeMeta {
-  return META_BY_KEY[key] ?? { key, label: key, description: '' }
-}

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { RARITIES } from '../../constants/rarities'
+import { GAME } from '@game'
 import type { AlphabetSelection, Rarity } from '../../types'
 import { formatDividerTypeLabel, sortDividerTypeIds } from '../../utils/dividerTypes'
 import { parseLetterSpec, resolveLetters } from '../../utils/letters'
@@ -76,11 +76,15 @@ export function MatrixBuilder({
   // The hardcoded sample only stands in for an empty selection. A selection we
   // cannot resolve must not be dressed up as a set the user never picked.
   const sampleSetName =
-    sampleSet?.name ?? (selectedSetCount === 0 ? 'Secrets of Strixhaven' : 'Selected set')
+    sampleSet?.name ?? (selectedSetCount === 0 ? GAME.samples.matrix.name : 'Selected set')
   const sampleTypeLine =
     orderedTypeIds.length > 0 ? formatDividerTypeLabel(orderedTypeIds[0]) : null
-  const sampleRarity = RARITIES.find(r => r.id === rarities[0]) ?? null
-  const sampleCode = sampleSet ? sampleSet.code.toUpperCase() : selectedSetCount === 0 ? 'STX' : ''
+  const sampleRarity = GAME.rarities.find(r => r.id === rarities[0]) ?? null
+  const sampleCode = sampleSet
+    ? sampleSet.code.toUpperCase()
+    : selectedSetCount === 0
+      ? GAME.samples.matrix.code
+      : ''
   // Like the PDF: a type takes the second line; otherwise the rarity, then the
   // release date, follows the set code.
   const sampleCodeLine = [
@@ -90,7 +94,7 @@ export function MatrixBuilder({
       : sampleSet
         ? formatReleaseDate(sampleSet.releasedAt)
         : selectedSetCount === 0
-          ? 'April 2021'
+          ? GAME.samples.matrix.released
           : '',
   ]
     .filter(Boolean)
@@ -103,8 +107,9 @@ export function MatrixBuilder({
       <div className="card">
         <h2 className="card-title mb-1">Matrix</h2>
         <p className="text-sm text-mtg-text-muted mb-4">
-          Every selected set is printed once per rarity, type and letter. Leave an axis empty to
-          drop it from the matrix.
+          Every selected set is printed once per{' '}
+          {GAME.hasCardTypes ? 'rarity, type and letter' : 'rarity and letter'}. Leave an axis empty
+          to drop it from the matrix.
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -129,36 +134,40 @@ export function MatrixBuilder({
           </div>
 
           {/* Types axis — owned by the Types tab, summarized here. */}
-          <div className="flex flex-col gap-2">
-            <span className="text-sm text-mtg-text flex items-center gap-1">
-              Types
-              <HelpTip text="Print one label per color and card type for each selected set, e.g. White - Creature. Pick the types in the Types tab." />
-            </span>
-            <button
-              type="button"
-              onClick={onGoToTypes}
-              aria-label="Edit the type selection in the Types tab"
-              className="btn justify-between"
-            >
-              <span className="truncate">
-                {orderedTypeIds.length === 0
-                  ? 'None'
-                  : orderedTypeIds.length === 1
-                    ? formatDividerTypeLabel(orderedTypeIds[0])
-                    : `${orderedTypeIds.length} selected`}
+          {GAME.hasCardTypes && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm text-mtg-text flex items-center gap-1">
+                Types
+                <HelpTip text="Print one label per color and card type for each selected set, e.g. White - Creature. Pick the types in the Types tab." />
               </span>
-              <span className="hint shrink-0">Edit in Types</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={onGoToTypes}
+                aria-label="Edit the type selection in the Types tab"
+                className="btn justify-between"
+              >
+                <span className="truncate">
+                  {orderedTypeIds.length === 0
+                    ? 'None'
+                    : orderedTypeIds.length === 1
+                      ? formatDividerTypeLabel(orderedTypeIds[0])
+                      : `${orderedTypeIds.length} selected`}
+                </span>
+                <span className="hint shrink-0">Edit in Types</span>
+              </button>
+            </div>
+          )}
 
           {/* Rarities axis */}
           <fieldset className="flex flex-col gap-2 min-w-0">
             <legend className="text-sm text-mtg-text flex items-center gap-1 mb-2">
               Rarities
-              <HelpTip text="Print one label per rarity for each selected set, e.g. STX - Rare. The set symbol prints in the rarity's color." />
+              <HelpTip
+                text={`Print one label per rarity for each selected set, e.g. ${GAME.samples.matrix.code} - Rare. The set symbol prints in the rarity's color.`}
+              />
             </legend>
             <div className="flex flex-wrap gap-2">
-              {RARITIES.map(rarity => (
+              {GAME.rarities.map(rarity => (
                 <label
                   key={rarity.id}
                   className="btn gap-1.5 px-2 has-[:checked]:border-mtg-accent"
@@ -276,7 +285,8 @@ export function MatrixBuilder({
         <p className="hint mt-2">
           {sampleTypeLine
             ? 'The type replaces the set code and release date, and puts the color’s mana symbol on the left.'
-            : 'Pick types in the Types tab to replace the set code and release date with a color and card type.'}
+            : GAME.hasCardTypes &&
+              'Pick types in the Types tab to replace the set code and release date with a color and card type.'}
           {sampleRarity &&
             (sampleTypeLine
               ? ' The set symbol takes the rarity’s color.'

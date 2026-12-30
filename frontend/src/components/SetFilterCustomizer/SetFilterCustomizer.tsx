@@ -1,7 +1,8 @@
 import { useId, useMemo } from 'react'
+import { GAME } from '@game'
 import type { MTGSet, SetFilterPreferences } from '../../types'
 import type { SetNames } from '../../utils/setNames'
-import { KNOWN_SET_TYPES, getSetTypeMeta } from '../../constants/setTypes'
+import { getSetTypeMeta } from '../../utils/setTypes'
 import { DEFAULT_IGNORED_SET_CODES, SET_FILTER_PANEL_ID } from '../../constants/setFilterDefaults'
 import { NumberInput } from '../NumberInput/NumberInput'
 import { CheckRow } from '../GroupedChecklist/CheckRow'
@@ -40,7 +41,7 @@ export function SetFilterCustomizer({
 
   // Union of known set types and any set_type observed in the data.
   const setTypeKeys = useMemo(() => {
-    const keys = new Set<string>(KNOWN_SET_TYPES.map(t => t.key))
+    const keys = new Set<string>(GAME.setTypes.map(t => t.key))
     for (const s of allSets) keys.add(s.set_type)
     return [...keys].sort()
   }, [allSets])

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { BUILT_IN_SET_NAMES } from '../../constants/setNames'
+import { BUILT_IN_SET_NAMES } from '../../games/mtg/setNames'
 import { canPrintOnLabels } from '../printableText'
 
 describe('canPrintOnLabels', () => {
