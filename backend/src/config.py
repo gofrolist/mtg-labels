@@ -8,20 +8,24 @@ import logging
 import os
 from pathlib import Path
 
+from src.games import get_game
+
 # Determine backend directory (where this config file is located)
 # config.py is in backend/src/, so backend root is 2 levels up
 _BACKEND_ROOT = Path(__file__).parent.parent.resolve()
 _PROJECT_ROOT = _BACKEND_ROOT.parent.resolve()
 
+# --- Game ---
+# The card game this deployment serves (src/games.py). Its profile gives the
+# defaults of some settings below.
+GAME = get_game(os.getenv("GAME", "mtg"))
+
 # --- CORS Configuration ---
 # Default CORS origins for development and production
-# Includes localhost for development and Vercel frontend URL for production
+# Includes localhost for development and the game's site for production
 # Override with CORS_ORIGINS environment variable if needed
 _DEFAULT_CORS_ORIGINS = (
-    "http://localhost:5173,"
-    "http://localhost:3000,"
-    "http://localhost:8080,"
-    "https://mtg-labels.vercel.app"
+    f"http://localhost:5173,http://localhost:3000,http://localhost:8080,{GAME.frontend_url}"
 )
 CORS_ORIGINS_STR = os.getenv("CORS_ORIGINS", _DEFAULT_CORS_ORIGINS)
 CORS_ORIGINS = [origin.strip() for origin in CORS_ORIGINS_STR.split(",") if origin.strip()]
@@ -29,7 +33,7 @@ CORS_ORIGINS = [origin.strip() for origin in CORS_ORIGINS_STR.split(",") if orig
 # --- Frontend Redirect Configuration ---
 # URL to redirect root path (/) to when frontend is hosted separately (e.g., on Vercel)
 # Set this to your Vercel deployment URL in production
-VERCEL_FRONTEND_URL = os.getenv("VERCEL_FRONTEND_URL", "https://mtg-labels.vercel.app")
+VERCEL_FRONTEND_URL = os.getenv("VERCEL_FRONTEND_URL", GAME.frontend_url)
 
 # --- Error Reporting ---
 # Sentry project DSN (a Fly secret in production). Unset: errors are only logged.
@@ -211,22 +215,15 @@ CROP_MARK_CROSS_LINE_WIDTH = 0.3
 LETTER_FONT_SIZE = 36.0
 
 # --- Rarity Dividers ---
-# Rarities the matrix can split a set into, in the order they print, with the
-# name the label shows and the color its set symbol is tinted (the colors
-# Keyrune, the set-symbol font, uses for the symbol on a card).
-RARITIES: dict[str, tuple[str, str]] = {
-    "common": ("Common", "#1A1718"),
-    "uncommon": ("Uncommon", "#707883"),
-    "rare": ("Rare", "#A58E4A"),
-    "mythic": ("Mythic", "#BF4427"),
-}
+# Rarities the matrix can split a set into, in the order they print.
+RARITIES = GAME.rarities
 
 # --- Current Template Selection ---
 # The template used when a request names none (or an unknown one): a LABEL_TEMPLATES key.
 CURRENT_LABEL_TEMPLATE = os.getenv("CURRENT_LABEL_TEMPLATE", "avery5160")
 
 # --- Application Settings ---
-APP_NAME = os.getenv("APP_NAME", "MTG Label Generator")
+APP_NAME = os.getenv("APP_NAME", GAME.app_name)
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 

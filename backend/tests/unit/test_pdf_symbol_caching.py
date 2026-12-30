@@ -199,8 +199,8 @@ def test_rarity_tints_the_set_icon(icons):
     items = [{**_sets(["a"])[0], "rarity": rarity} for rarity in RARITIES]
     pdf = _render(items, lambda _: icon)
     colors = _fill_colors(pdf)
-    for _, hex_color in RARITIES.values():
-        assert _rgb(hex_color) in colors
+    for rarity in RARITIES.values():
+        assert rarity.symbol_color and _rgb(rarity.symbol_color) in colors
 
 
 @pytest.mark.unit
@@ -236,3 +236,18 @@ def test_rarity_tints_an_icon_drawn_with_lines(tmp_path):
     )
     pdf = _render([{**_sets(["a"])[0], "rarity": "rare"}], lambda _: str(path))
     assert _rgb("#A58E4A") in _fill_colors(pdf)
+
+
+@pytest.mark.unit
+def test_a_rarity_without_a_color_leaves_the_icon_as_it_is(icons, monkeypatch):
+    """Its labels also share one icon, whatever their rarity."""
+    from src.games import Rarity
+
+    rarities = {"common": Rarity("Common", "C"), "rare": Rarity("Rare", "R")}
+    monkeypatch.setattr("src.services.pdf_generator.RARITIES", rarities)
+    monkeypatch.setattr("src.label_layouts.fields.RARITIES", rarities)
+    icon = icons("a")
+    base = _sets(["a"])[0]
+    split = _render([{**base, "rarity": r} for r in rarities], lambda _: icon)
+    assert _fill_colors(split) == _fill_colors(_render([base, base], lambda _: icon))
+    assert _icon_forms(split) == 1

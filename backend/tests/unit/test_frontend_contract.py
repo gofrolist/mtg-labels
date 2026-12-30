@@ -89,7 +89,7 @@ def test_frontend_rarities_match_the_backend():
     entries = re.findall(r"\{ id: '(\w+)', label: '([^']+)', color: '(#[0-9A-Fa-f]{6})' \}", source)
     assert entries, "no rarities found in frontend/src/constants/rarities.ts"
     assert [(key, label, color.upper()) for key, label, color in entries] == [
-        (key, label, color.upper()) for key, (label, color) in RARITIES.items()
+        (key, rarity.name, rarity.symbol_color) for key, rarity in RARITIES.items()
     ]
 
 

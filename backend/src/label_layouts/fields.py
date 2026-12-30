@@ -175,8 +175,8 @@ def label_fields(item: dict, view_mode: str) -> dict[str, str]:
         values["card_count"] = str(card_count)
     rarity = rarity_key(item, view_mode)
     if rarity:
-        values["rarity"] = RARITIES[rarity][0]
-        values["rarity_code"] = RARITIES[rarity][0][0]
+        values["rarity"] = RARITIES[rarity].name
+        values["rarity_code"] = RARITIES[rarity].code
     values["letter"] = item.get("letter") or ""
     values["divider_color"] = item.get("divider_color") or ""
     values["divider_type"] = item.get("divider_type") or ""

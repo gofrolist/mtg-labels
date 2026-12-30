@@ -67,6 +67,12 @@ def _icon_key(local_file: str, rarity: str | None) -> str:
     return f"{local_file}#{rarity}" if rarity else local_file
 
 
+def _tint(rarity: str | None) -> str | None:
+    """``rarity`` if set icons are tinted for it, else None."""
+    known = RARITIES.get(rarity) if rarity else None
+    return rarity if known and known.symbol_color else None
+
+
 def _tinted(node: Any, color: Any) -> Any:
     """A copy of ``node`` with every fill and stroke in ``color``.
 
@@ -288,7 +294,7 @@ class PDFGenerator:
         # different icon, so a set's labels are counted per rarity.
         self._set_label_counts: defaultdict[str, Counter[str | None]] = defaultdict(Counter)
         for item in selected_sets:
-            self._set_label_counts[item.get("id") or ""][item.get("rarity")] += 1
+            self._set_label_counts[item.get("id") or ""][_tint(item.get("rarity"))] += 1
         self._color_label_counts = Counter(
             item.get("color" if view_mode == "types" else "divider_color") or ""
             for item in selected_sets
@@ -399,7 +405,9 @@ class PDFGenerator:
         if "set_symbol" in self._icon_sources and self.view_mode == "sets":
             symbol_file = self._set_symbol_file(set_data)
             if symbol_file:
-                icon = self._load_icon(symbol_file, rarity_key(set_data, self.view_mode), name)
+                icon = self._load_icon(
+                    symbol_file, _tint(rarity_key(set_data, self.view_mode)), name
+                )
                 if icon:
                     icons["set_symbol"] = icon
         color = mana_color(set_data, self.view_mode)
@@ -529,10 +537,11 @@ class PDFGenerator:
             return None
 
         icon_key = _icon_key(local_file, rarity)
-        if rarity:
+        color = RARITIES[rarity].symbol_color if rarity else None
+        if color:
             tinted = self._tinted_drawings.get(icon_key)
             if tinted is None:
-                tinted = _tinted(drawing, HexColor(RARITIES[rarity][1]))
+                tinted = _tinted(drawing, HexColor(color))
                 self._tinted_drawings[icon_key] = tinted
             drawing = tinted
 

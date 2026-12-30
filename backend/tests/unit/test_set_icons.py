@@ -53,7 +53,7 @@ def get_icons(client):
 
     def _get(cache, sets, headers=None, url="/api/set-icons?v=2"):
         with (
-            patch("src.api.routes.scryfall_client") as mock_client,
+            patch("src.api.routes.set_source") as mock_client,
             patch("src.api.routes.get_cache_manager", return_value=cache),
         ):
             mock_client.fetch_sets.return_value = sets

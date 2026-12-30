@@ -50,8 +50,10 @@ from src.services.json_payload import JsonPayload, SetsPayloadCache
 from src.services.pdf_generator import PDFGenerator
 from src.services.scryfall_client import get_scryfall_client
 from src.services.set_icons import SetIconsCache
+from src.services.set_source import get_set_source
 
-# Global Scryfall client instance
+# Where the sets come from, and the Scryfall client for the card types
+set_source = get_set_source()
 scryfall_client = get_scryfall_client()
 
 # Browser caching for the read-only Scryfall-derived endpoints. Set data changes
@@ -102,7 +104,7 @@ def _preload_icon_cache() -> None:
     See ``src.services.icon_preload`` for what gets fetched.
     """
     try:
-        run_icon_refresh(scryfall_client)
+        run_icon_refresh(set_source)
     except Exception as e:
         logger.error(f"Icon cache preload failed: {e}")
 
@@ -256,7 +258,7 @@ def create_app(
         """
         # Serialized once per set-list refresh, not per request; sent with an
         # ETag and gzipped when the client accepts it.
-        payload = sets_payload_cache.get(scryfall_client.fetch_sets())
+        payload = sets_payload_cache.get(set_source.fetch_sets())
         # An HTTPException from fetch_sets builds a fresh response in the error
         # handler, so failures never carry the cache headers.
         return _json_payload_response(request, payload)
@@ -290,8 +292,8 @@ def create_app(
             JSON ``{"icons": [svg, ...], "sets": {set_id: index}}`` (``v=2``) or
             ``{set_id: svg}``, gzipped when the client accepts it, with an ETag
         """
-        all_sets = scryfall_client.fetch_sets()
-        filtered = scryfall_client.filter_non_digital(all_sets)
+        all_sets = set_source.fetch_sets()
+        filtered = set_source.filter_non_digital(all_sets)
         payloads = set_icons_cache.get(get_cache_manager(), filtered)
         payload = payloads.deduped if v >= 2 else payloads.legacy
 
@@ -420,7 +422,7 @@ def create_app(
         # threads; the validation above is cheap and stays on the event loop.
         selected_items_data = await run_in_threadpool(
             build_label_items,
-            scryfall_client,
+            set_source,
             view_mode,
             set_ids,
             card_type_ids,

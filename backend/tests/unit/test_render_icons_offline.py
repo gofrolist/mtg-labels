@@ -84,7 +84,7 @@ class TestRequestIconRefresh:
     def test_a_failing_background_refresh_is_logged_not_raised(self):
         with (
             patch.object(icon_preload, "preload_icon_cache", side_effect=RuntimeError("down")),
-            patch.object(icon_preload, "ScryfallClient"),
+            patch.object(icon_preload, "get_set_source"),
             patch.object(icon_preload, "logger") as log,
         ):
             icon_preload._background_refresh()

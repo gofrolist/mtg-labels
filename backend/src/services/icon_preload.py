@@ -19,11 +19,11 @@ import time
 from src.cache.cache_manager import CacheManager, get_cache_manager
 from src.config import ICON_REFRESH_MIN_INTERVAL_SECONDS, logger
 from src.services.helpers import fetch_symbol
-from src.services.scryfall_client import ScryfallClient, get_scryfall_client
+from src.services.set_source import SetSource, get_set_source
 
 
 def preload_icon_cache(
-    scryfall_client: ScryfallClient, cache_manager: CacheManager | None = None
+    set_source: SetSource, cache_manager: CacheManager | None = None
 ) -> dict[str, int]:
     """Fetch every non-digital set's icon that isn't cached at its current version.
 
@@ -35,7 +35,7 @@ def preload_icon_cache(
         Whatever ``fetch_sets`` raises when the set list can't be loaded.
     """
     cache_manager = cache_manager or get_cache_manager()
-    sets = scryfall_client.filter_non_digital(scryfall_client.fetch_sets())
+    sets = set_source.filter_non_digital(set_source.fetch_sets())
 
     counts = {"cached": 0, "revalidated": 0, "downloaded": 0, "failed": 0}
     # Coalesce the many per-fetch manifest writes into a single flush.
@@ -62,7 +62,7 @@ _request_lock = threading.Lock()
 _last_requested = float("-inf")
 
 
-def run_icon_refresh(scryfall_client: ScryfallClient) -> dict[str, int] | None:
+def run_icon_refresh(set_source: SetSource) -> dict[str, int] | None:
     """Run :func:`preload_icon_cache` unless a refresh is already running.
 
     Returns:
@@ -71,7 +71,7 @@ def run_icon_refresh(scryfall_client: ScryfallClient) -> dict[str, int] | None:
     if not _run_lock.acquire(blocking=False):
         return None
     try:
-        return preload_icon_cache(scryfall_client)
+        return preload_icon_cache(set_source)
     finally:
         _run_lock.release()
 
@@ -98,7 +98,7 @@ def request_icon_refresh() -> bool:
 
 def _background_refresh() -> None:
     try:
-        counts = run_icon_refresh(get_scryfall_client())
+        counts = run_icon_refresh(get_set_source())
     except Exception as e:
         logger.warning(f"Background icon refresh failed: {e}")
         return
@@ -116,7 +116,7 @@ def summarize(counts: dict[str, int]) -> str:
 def main() -> int:
     """CLI entry point: refresh the cache, print the counts, exit 1 on failure."""
     try:
-        counts = preload_icon_cache(get_scryfall_client())
+        counts = preload_icon_cache(get_set_source())
     except Exception as e:
         print(f"Icon cache refresh failed: {e}", file=sys.stderr)
         return 1
