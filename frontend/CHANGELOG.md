@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.13.0...frontend-v0.14.0) (2026-12-30)
+
+
+### Features
+
+* add sticky sheet templates for A4 and Letter ([#583](https://github.com/gofrolist/mtg-labels/issues/583)) ([bbe4d37](https://github.com/gofrolist/mtg-labels/commit/bbe4d37a016d5a7825e03376dc315d7ae98b83c2))
+
 ## [0.13.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.12.0...frontend-v0.13.0) (2026-12-30)
 
 
