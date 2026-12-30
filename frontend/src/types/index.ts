@@ -20,6 +20,8 @@ export interface LabelTemplate {
   top_margin: number
   horizontal_gap: number
   vertical_gap: number
+  /** A plain sheet cut by hand: selecting it turns crop marks on, any other preset off. */
+  crop_marks?: boolean
 }
 
 // The tabs of the main view: sets, card types, or sets × types (matrix)
@@ -48,6 +50,8 @@ export interface SavedCustomTemplate {
   id: string
   name: string
   template: CustomTemplateDimensions
+  /** Whether it prints crop marks. Missing on templates saved before this was stored. */
+  cropMarks?: boolean
 }
 
 // Alphabet divider labels

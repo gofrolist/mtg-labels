@@ -151,6 +151,36 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "horizontal_gap": 21.6,  # (612 - 2*21.6 - 4*126) / 3
         "vertical_gap": 0,  # rows touch: 15 x 48 points
     },
+    # Plain sticker paper, cut by hand along the crop marks (the frontend turns
+    # them on for these and off for the rest), so the labels touch on every side.
+    "sticky-a4": {
+        "page_width": 595.276,  # 210mm
+        "page_height": 841.89,  # 297mm
+        "labels_per_row": 3,
+        "label_rows": 19,  # 3 columns x 19 rows = 57 labels
+        "label_width": 189.071,  # 66.7mm
+        "label_height": 42.52,  # 15mm
+        "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 0.1 * 72,  # label top to content top
+        "left_margin": 14.173,  # 5mm
+        "top_margin": 14.173,  # 5mm
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
+    "sticky-letter": {
+        "page_width": 612,  # 8.5 inches
+        "page_height": 792,  # 11 inches
+        "labels_per_row": 3,
+        "label_rows": 18,  # 3 columns x 18 rows = 54 labels
+        "label_width": 187.2,  # 2.6 inches
+        "label_height": 42.48,  # 0.59 inch
+        "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 0.1 * 72,  # label top to content top
+        "left_margin": 25.2,  # 0.35 inch
+        "top_margin": 14.4,  # 0.2 inch
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
 }
 
 # --- Maximum Symbol Width ---

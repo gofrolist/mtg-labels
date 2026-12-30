@@ -50,8 +50,18 @@ describe('About section', () => {
   // Outside #root, which React replaces: it is there without JavaScript.
   const footer = indexHtml.slice(indexHtml.indexOf('<footer'), indexHtml.indexOf('</footer>'))
 
-  it.each(Object.values(LABEL_TEMPLATES).map(t => t.name))('names the %s template', name => {
+  const names = Object.values(LABEL_TEMPLATES).map(t => t.name)
+
+  it.each(names.filter(n => n.startsWith('Avery ')))('names the %s template', name => {
     expect(footer).toContain(name.replace('Avery ', ''))
+  })
+
+  it('names the sticky sheets', () => {
+    expect(names.filter(n => !n.startsWith('Avery '))).toEqual([
+      'Sticky sheets (A4)',
+      'Sticky sheets (Letter)',
+    ])
+    expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
   })
 
   it('keeps the Fan Content notice and the Scryfall credit', () => {
