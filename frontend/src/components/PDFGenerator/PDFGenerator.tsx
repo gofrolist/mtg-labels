@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { generatePDF } from '../../api/client'
+import { ApiError, generatePDF } from '../../api/client'
 import { useDonatePrompt } from '../../hooks/useDonatePrompt'
+import { track, type PdfProperties } from '../../utils/analytics'
 import { printJob, type PrintInputs } from '../../utils/printJob'
 import type { LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
@@ -12,9 +13,15 @@ const DONATE_MODAL_WAIT_MS = 1000
 interface PDFGeneratorProps extends PrintInputs {
   /** The layout labels print with; null or absent prints Classic. */
   labelLayout?: LabelLayout | null
+  /** How many selected sets have a name the user gave them, for the statistics. */
+  renamedSetCount?: number
 }
 
-export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProps) {
+export function PDFGenerator({
+  labelLayout = null,
+  renamedSetCount = 0,
+  ...inputs
+}: PDFGeneratorProps) {
   const [loading, setLoading] = useState(false)
   // After a successful download, ask for a donation.
   const { DonateModal, ...donatePrompt } = useDonatePrompt()
@@ -22,7 +29,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
   // once the selection, template or placeholders change, it no longer applies.
   const [failure, setFailure] = useState<{ message: string; inputsKey: string } | null>(null)
 
-  const { request, problem } = printJob(inputs)
+  const { request, problem, labelCount } = printJob(inputs)
 
   // The kind too: a set list that arrives may change nothing else.
   const inputsKey = JSON.stringify([request, labelLayout, problem?.kind])
@@ -39,12 +46,29 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
     setError(null)
     setLoading(true)
 
+    const { viewMode: tab = 'sets', selectedSetIds, selectedTypeIds = [] } = inputs
+    const statistics: PdfProperties = {
+      tab,
+      label_count: labelCount,
+      selected_count: tab === 'types' ? selectedTypeIds.length : selectedSetIds.length,
+      template: request.customTemplate ? 'custom' : request.template,
+      custom_template: request.customTemplate !== undefined,
+      custom_layout: labelLayout !== null,
+      renamed_set_count: tab === 'types' ? 0 : renamedSetCount,
+      custom_quantity: inputs.useCustomQuantity,
+      crop_marks: request.cropMarks ?? false,
+      letter_count: request.letters?.length ?? 0,
+      divider_type_count: request.dividerTypes?.length ?? 0,
+      rarity_count: request.rarities?.length ?? 0,
+    }
+
     // Load the donate modal while the PDF is generated: once the download starts, a
     // mobile browser may leave the page and cancel it. Without it, just skip the modal.
     const showDonateModal = donatePrompt.prepare()
 
     try {
       const blob = await generatePDF({ ...request, labelLayout })
+      track('pdf_generated', statistics)
 
       // A slow modal must not hold up the PDF; it then shows once it has loaded.
       await Promise.race([
@@ -65,6 +89,7 @@ export function PDFGenerator({ labelLayout = null, ...inputs }: PDFGeneratorProp
         setTimeout(() => URL.revokeObjectURL(url), 5000)
       }, 300)
     } catch (err) {
+      track('pdf_failed', { ...statistics, status: err instanceof ApiError ? err.status : null })
       setError(err instanceof Error ? err.message : 'Failed to generate PDF. Please try again.')
     } finally {
       setLoading(false)

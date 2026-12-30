@@ -98,6 +98,9 @@ Errors are reported to Sentry when a DSN is set: `VITE_SENTRY_DSN` in Vercel for
 the frontend, and for the backend a Fly secret
 (`fly secrets set SENTRY_DSN=<dsn> -a mtg-labels`).
 
+Usage statistics go to PostHog when `VITE_POSTHOG_KEY` is set in Vercel. The
+events are listed in `frontend/src/utils/analytics.ts`.
+
 ### Rolling back
 
 The backend deploy checks `https://mtg-labels.fly.dev/healthz` afterwards and

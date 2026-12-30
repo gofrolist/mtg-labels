@@ -35,6 +35,9 @@ bun run api:gen                  # Generate API client via Orval
 - Copy `.env.example` to `.env` and set `VITE_API_BASE_URL=http://localhost:8080` for local dev
 - `VITE_SENTRY_DSN` is optional and set only in Vercel. Without it, Sentry stays
   inert and the feedback modal logs its payload to the console instead of sending.
+- `VITE_POSTHOG_KEY` is the same for usage statistics (`src/utils/analytics.ts`). Give a new
+  button worth counting a fixed `data-track` name, and never send text the user typed: that is
+  why PostHog's autocapture is off. Keep the footer's privacy note true.
 
 ## Code Style
 

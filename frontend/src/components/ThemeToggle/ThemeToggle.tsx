@@ -7,6 +7,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
+      data-track="theme"
       className="btn btn-nav w-9 shrink-0 px-0"
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState, type ComponentType } from 'react'
 import { loadOptionalChunk } from '../utils/chunkReload'
+import { track, type DonateMethod } from '../utils/analytics'
 import { STORAGE_PREFIX } from '../utils/localStorage'
 
-type DonateModalComponent = ComponentType<{ onClose: () => void; onDonate: () => void }>
+type DonateModalComponent = ComponentType<{
+  onClose: () => void
+  onDonate: (method: DonateMethod) => void
+}>
 
 const loadDonateModal = () =>
   loadOptionalChunk(() => import('../components/DonateModal')).then(
@@ -55,6 +59,7 @@ export function useDonatePrompt() {
     return async () => {
       setPending(true)
       const component = await loaded
+      if (component) track('donate_prompt_shown', {})
       setDonateModal(() => component)
     }
   }, [])
@@ -65,7 +70,10 @@ export function useDonatePrompt() {
   }, [])
 
   /** Don't ask again, but leave the modal open: closing it could cancel the form's submit. */
-  const donated = useCallback(() => setPending(false), [])
+  const donated = useCallback((method: DonateMethod) => {
+    track('donate_clicked', { method })
+    setPending(false)
+  }, [])
 
   return { DonateModal, prepare, close, donated }
 }

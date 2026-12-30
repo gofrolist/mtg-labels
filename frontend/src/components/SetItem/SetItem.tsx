@@ -124,6 +124,7 @@ export const SetItem = memo(function SetItem({
               ref={pencilRef}
               type="button"
               onClick={() => setEditing(true)}
+              data-track="rename-set"
               aria-label={`Rename ${name}`}
               title="Rename"
               className="btn btn-ghost size-7 shrink-0 px-0"

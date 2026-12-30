@@ -62,7 +62,12 @@ export function AccordionGroup({
         </button>
 
         {onSelectGroup && (
-          <button type="button" onClick={onSelectGroup} className="btn btn-quiet mr-2 shrink-0">
+          <button
+            type="button"
+            onClick={onSelectGroup}
+            data-track="select-group"
+            className="btn btn-quiet mr-2 shrink-0"
+          >
             {count && count.selected === count.total ? 'Deselect group' : 'Select group'}
           </button>
         )}

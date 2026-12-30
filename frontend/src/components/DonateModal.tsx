@@ -3,12 +3,13 @@
 import paypalDonate from '../assets/donate/paypal-donate.gif?inline'
 import venmoQr from '../assets/donate/venmo-qr.webp?inline'
 import { useModalDialog } from '../hooks/useModalDialog'
+import type { DonateMethod } from '../utils/analytics'
 import { CloseIconButton, MODAL_PANEL_CLASS, ModalFrame } from './Modal/ModalFrame'
 
 interface DonateModalProps {
   onClose: () => void
   /** The user left for Venmo or PayPal. */
-  onDonate: () => void
+  onDonate: (method: DonateMethod) => void
 }
 
 export function DonateModal({ onClose, onDonate }: DonateModalProps) {
@@ -39,7 +40,7 @@ export function DonateModal({ onClose, onDonate }: DonateModalProps) {
             target="_blank"
             rel="noopener noreferrer"
             className="block"
-            onClick={onDonate}
+            onClick={() => onDonate('venmo')}
           >
             <img
               src={venmoQr}
@@ -57,7 +58,7 @@ export function DonateModal({ onClose, onDonate }: DonateModalProps) {
             action="https://www.paypal.com/donate"
             method="post"
             target="_top"
-            onSubmit={onDonate}
+            onSubmit={() => onDonate('paypal')}
           >
             <input type="hidden" name="business" value="3ABRQKUCLUGXN" />
             <input type="hidden" name="no_recurring" value="0" />

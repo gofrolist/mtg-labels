@@ -22,7 +22,8 @@ export default defineConfig({
     // Never another server on this port: it could serve an old build or the real API.
     reuseExistingServer: false,
     // Set here, they win over .env. `.invalid` never resolves, so a request the
-    // tests forgot to fake can't reach a real server; an empty DSN turns Sentry off.
-    env: { VITE_API_BASE_URL: 'https://api.invalid', VITE_SENTRY_DSN: '' },
+    // tests forgot to fake can't reach a real server; an empty DSN and key
+    // turn Sentry and PostHog off.
+    env: { VITE_API_BASE_URL: 'https://api.invalid', VITE_SENTRY_DSN: '', VITE_POSTHOG_KEY: '' },
   },
 })

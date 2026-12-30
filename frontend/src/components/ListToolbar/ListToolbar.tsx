@@ -63,6 +63,7 @@ export function ListToolbar({
         {selectAll && (
           <button
             onClick={selectAll.onClick}
+            data-track={selectAll.allSelected ? 'deselect-all' : 'select-all'}
             className={`btn ${selectAll.hidden ? 'invisible' : ''}`}
           >
             {selectAll.allSelected ? 'Deselect all' : 'Select all'}

@@ -42,7 +42,8 @@ VITE_API_BASE_URL=http://localhost:8080
 
 `VITE_SENTRY_DSN` is optional and normally set only for deployments. Leave it
 empty locally: Sentry stays inert and the **Feedback** button logs its payload
-to the console instead of sending it.
+to the console instead of sending it. `VITE_POSTHOG_KEY` works the same way:
+without it, no usage statistics are sent.
 
 ### Running Locally
 

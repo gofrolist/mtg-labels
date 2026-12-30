@@ -46,6 +46,7 @@ export function Header({
   const navButtons = [
     <NavButton
       key="template"
+      data-track="template"
       onClick={onTemplateToggle}
       aria-expanded={templateCustomizerOpen}
       icon={
@@ -60,6 +61,7 @@ export function Header({
     />,
     <NavButton
       key="filters"
+      data-track="filters"
       onClick={onSetFilterToggle}
       aria-expanded={setFilterOpen}
       aria-controls={SET_FILTER_PANEL_ID}
@@ -76,6 +78,7 @@ export function Header({
     />,
     <NavButton
       key="feedback"
+      data-track="feedback"
       onClick={openFeedback}
       aria-haspopup="dialog"
       aria-expanded={showFeedbackModal}

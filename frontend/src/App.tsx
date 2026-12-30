@@ -343,7 +343,11 @@ function App() {
         onSetFilterToggle={setFilterPanel.toggle}
         setFilterModified={setFilterModified}
         downloadButton={
-          <PDFGenerator {...printInputs} labelLayout={labelLayoutsApi.selectedLayout} />
+          <PDFGenerator
+            {...printInputs}
+            labelLayout={labelLayoutsApi.selectedLayout}
+            renamedSetCount={selection.selectedSetIds.filter(id => id in setNames).length}
+          />
         }
       />
 
