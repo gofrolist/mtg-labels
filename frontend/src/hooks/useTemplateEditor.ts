@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CustomTemplateDimensions, TemplateMeasurementUnit } from '../types'
-import { DEFAULT_TEMPLATE_ID, PAGE_SIZES } from '../constants/templates'
+import { DEFAULT_TEMPLATE_ID, PAGE_SIZES, presetTemplate } from '../constants/templates'
 import { convertTemplateUnit, getPresetUnit, presetToCustom } from '../utils/templateUtils'
 import type { CustomTemplatesApi } from './useCustomTemplates'
 
@@ -11,6 +11,7 @@ export interface TemplateEditorOptions {
   onCustomTemplateChange: (template: CustomTemplateDimensions | null) => void
   onUseCustomTemplateChange: (value: boolean) => void
   onTemplateChange: (templateId: string | null) => void
+  onCropMarksChange: (value: boolean) => void
 }
 
 /**
@@ -26,6 +27,7 @@ export function useTemplateEditor({
   onCustomTemplateChange,
   onUseCustomTemplateChange,
   onTemplateChange,
+  onCropMarksChange,
 }: TemplateEditorOptions) {
   const [saveName, setSaveName] = useState('')
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
@@ -84,6 +86,8 @@ export function useTemplateEditor({
     onCustomTemplateChange(null)
     onUseCustomTemplateChange(false)
     onTemplateChange(presetId)
+    // On for a sheet cut by hand, off for a pre-cut one: they would print on its labels.
+    onCropMarksChange(presetTemplate(presetId).crop_marks ?? false)
   }
 
   const handleSave = () => {
@@ -130,9 +134,7 @@ export function useTemplateEditor({
       deleteTemplate(id)
       setConfirmingDeleteId(null)
       if (templateId === 'saved:' + id) {
-        onCustomTemplateChange(null)
-        onUseCustomTemplateChange(false)
-        onTemplateChange(DEFAULT_TEMPLATE_ID)
+        handlePresetLoad(DEFAULT_TEMPLATE_ID)
       }
     } else {
       setConfirmingDeleteId(id)

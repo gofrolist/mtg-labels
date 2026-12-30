@@ -118,6 +118,7 @@ export function TemplateCustomizer({
     onCustomTemplateChange,
     onUseCustomTemplateChange,
     onTemplateChange,
+    onCropMarksChange,
   })
 
   useEffect(() => {

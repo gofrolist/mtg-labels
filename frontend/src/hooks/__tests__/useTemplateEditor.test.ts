@@ -25,6 +25,7 @@ function setup(
   const onCustomTemplateChange = vi.fn<(t: CustomTemplateDimensions | null) => void>()
   const onUseCustomTemplateChange = vi.fn<(v: boolean) => void>()
   const onTemplateChange = vi.fn<(id: string | null) => void>()
+  const onCropMarksChange = vi.fn<(v: boolean) => void>()
   const opts: TemplateEditorOptions = {
     customTemplate: null,
     templateId: 'avery5160',
@@ -32,10 +33,18 @@ function setup(
     onCustomTemplateChange,
     onUseCustomTemplateChange,
     onTemplateChange,
+    onCropMarksChange,
     ...overrides,
   }
   const { result } = renderHook(() => useTemplateEditor(opts))
-  return { result, api, onCustomTemplateChange, onUseCustomTemplateChange, onTemplateChange }
+  return {
+    result,
+    api,
+    onCustomTemplateChange,
+    onUseCustomTemplateChange,
+    onTemplateChange,
+    onCropMarksChange,
+  }
 }
 
 describe('useTemplateEditor', () => {
@@ -56,6 +65,51 @@ describe('useTemplateEditor', () => {
     act(() => result.current.update({ columns: 4 }))
     expect(onCustomTemplateChange).toHaveBeenCalledWith({ ...PRESET, columns: 4 })
     expect(onTemplateChange).toHaveBeenCalledWith(null)
+  })
+
+  it.each(['sticky-a4', 'sticky-letter'])('selecting %s turns crop marks on', id => {
+    const { result, onTemplateChange, onCropMarksChange } = setup()
+    act(() => result.current.handleTemplateSelect(id))
+    expect(onTemplateChange).toHaveBeenCalledWith(id)
+    expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(true)
+  })
+
+  it('selecting a pre-cut sheet turns crop marks off', () => {
+    const { result, onCropMarksChange } = setup()
+    act(() => result.current.handleTemplateSelect('averyl7160'))
+    expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('loading a saved template leaves crop marks alone', () => {
+    const { result, onCropMarksChange } = setup({}, [{ id: 's1', name: 'Mine' }])
+    act(() => result.current.handleTemplateSelect('saved:s1'))
+    expect(onCropMarksChange).not.toHaveBeenCalled()
+  })
+
+  it('the sticky sheets open in the editor with their round sizes', () => {
+    const grid = { columns: 3, horizontalGap: 0, verticalGap: 0 }
+    expect(setup({ templateId: 'sticky-a4' }).result.current.template).toEqual({
+      ...grid,
+      unit: 'mm',
+      pageWidth: 210,
+      pageHeight: 297,
+      rows: 19,
+      marginTop: 5,
+      marginLeft: 5,
+      labelWidth: 66.7,
+      labelHeight: 15,
+    })
+    expect(setup({ templateId: 'sticky-letter' }).result.current.template).toEqual({
+      ...grid,
+      unit: 'in',
+      pageWidth: 8.5,
+      pageHeight: 11,
+      rows: 18,
+      marginTop: 0.2,
+      marginLeft: 0.35,
+      labelWidth: 2.6,
+      labelHeight: 0.59,
+    })
   })
 
   it('a page size in another unit converts the rest of the template', () => {
