@@ -14,6 +14,7 @@ from typing import Literal
 from src.config import (
     FONT_SIZE_ROW1,
     FONT_SIZE_ROW2,
+    GAME,
     LETTER_FONT_SIZE,
     SET_SYMBOL_MAX_WIDTH,
 )
@@ -32,17 +33,24 @@ LETTER_MIN_ROOM = 18.5  # the widest letter, W, at that size
 _MIN_FRACTION = 0.01
 
 
-def classic_layout(template: Mapping[str, float]) -> LabelLayout:
+def classic_layout(
+    template: Mapping[str, float], rarity_symbols: bool = GAME.has_rarity_symbols
+) -> LabelLayout:
+    """Classic for a label template.
+
+    With ``rarity_symbols``, for a game whose rarities have their own, a rarity's
+    symbol goes where the mana symbol is otherwise.
+    """
     width = template["label_width"]
     height = template["label_height"]
     margin_x = template["label_margin_x"]
     margin_y = template["label_margin_y"]
-    blocks = _classic_blocks(width, height, margin_x, margin_y)
+    blocks = _classic_blocks(width, height, margin_x, margin_y, rarity_symbols)
     if not blocks:
         # Margins ate the label: the legacy renderer still printed, so print
         # edge to edge instead of failing on an empty layout.
         margin_x = margin_y = 0.0
-        blocks = _classic_blocks(width, height, margin_x, margin_y)
+        blocks = _classic_blocks(width, height, margin_x, margin_y, rarity_symbols)
     narrow = width < NARROW_LABEL_WIDTH
     return LabelLayout(
         version=2,
@@ -58,7 +66,7 @@ def classic_layout(template: Mapping[str, float]) -> LabelLayout:
 
 
 def _classic_blocks(
-    width: float, height: float, margin_x: float, margin_y: float
+    width: float, height: float, margin_x: float, margin_y: float, rarity_symbols: bool
 ) -> list[TextBlock | IconBlock]:
 
     narrow = width < NARROW_LABEL_WIDTH
@@ -138,7 +146,7 @@ def _classic_blocks(
 
     def icon(
         block_id: str,
-        source: Literal["set_symbol", "mana_symbol"],
+        source: Literal["set_symbol", "mana_symbol", "rarity_symbol"],
         x0: float,
         icon_w: float,
         pin_x: Literal["left", "right"],
@@ -187,6 +195,8 @@ def _classic_blocks(
             symbol_area_start,
             baseline2,
             *row2,
+            # Beside a symbol there is less room, and some of these names are long.
+            fallbacks=("{rarity}", "{code} - {rarity_code}") if rarity_symbols else (),
             show_when=(has_rarity, no_divider),
         ),
         text_line(
@@ -209,7 +219,11 @@ def _classic_blocks(
     mana_w = min(symbol_w, symbol_h)
     mana_room = margin_x + mana_w + gap
     mana_on_sets = mana_room < symbol_area_start
-    if mana_on_sets:
+    if rarity_symbols:
+        # Only set labels have one, so there is none where only types labels have room.
+        if mana_on_sets:
+            blocks.append(icon("rarity-symbol", "rarity_symbol", margin_x, mana_w, "left"))
+    elif mana_on_sets:
         blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left"))
     elif mana_room < right_margin:
         types_only = (Condition(field="card_type", present=True),)

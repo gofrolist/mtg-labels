@@ -205,7 +205,7 @@ describe('validateLayout', () => {
     [layout([{ ...text, uppercase: 'yes' }]), 'Block 1: uppercase must be true or false'],
     [
       layout([{ id: 'i', type: 'icon', x: 0, y: 0, w: 1, h: 1, source: 'logo' }]),
-      'Block 1: source must be set_symbol or mana_symbol',
+      'Block 1: source must be one of set_symbol, mana_symbol, rarity_symbol',
     ],
     [
       layout([{ ...text, fallbacks: null }]),

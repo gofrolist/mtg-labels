@@ -1,0 +1,29 @@
+[
+  {
+    "id": "aa1",
+    "name": "Alpha Meadow",
+    "code": "AAM",
+    "release_date": "1999-01-09",
+    "series": "EX",
+    "card_count": 110,
+    "symbol": "symbols/aa1.svg"
+  },
+  {
+    "id": "bb1",
+    "name": "Beta Harbor",
+    "code": null,
+    "release_date": "2014-02-05",
+    "series": "XY",
+    "card_count": 146,
+    "symbol": "symbols/bb1.svg"
+  },
+  {
+    "id": "cc1",
+    "name": "Gamma Summit & Friends",
+    "code": "GSF",
+    "release_date": "2025-03-28",
+    "series": "Scarlet & Violet",
+    "card_count": 190,
+    "symbol": "symbols/cc1.svg"
+  }
+]

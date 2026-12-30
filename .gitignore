@@ -107,3 +107,6 @@ coverage/
 .worktrees/
 .security-key
 logs/security/
+
+# A game's set data and symbols, kept outside this repo (GAME_DATA_DIR)
+backend/game-data/

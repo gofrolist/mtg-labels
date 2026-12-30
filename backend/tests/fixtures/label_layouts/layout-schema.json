@@ -83,7 +83,8 @@
     "source": {
      "enum": [
       "set_symbol",
-      "mana_symbol"
+      "mana_symbol",
+      "rarity_symbol"
      ],
      "title": "Source",
      "type": "string"

@@ -58,7 +58,7 @@ def test_settings_override_the_profile():
 def test_an_unknown_game_stops_startup():
     result = _load_config(GAME="chess")
     assert result.returncode != 0
-    assert "Unknown GAME 'chess'. Use one of: mtg" in result.stderr
+    assert "Unknown GAME 'chess'. Use one of: mtg, pokemon" in result.stderr
 
 
 def test_mtg_sets_come_from_the_shared_scryfall_client():

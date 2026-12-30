@@ -37,7 +37,7 @@ export const TEXT_FIELD_IDS = [
 ] as const
 export type TextFieldId = (typeof TEXT_FIELD_IDS)[number]
 
-export const ICON_FIELD_IDS = ['set_symbol', 'mana_symbol'] as const
+export const ICON_FIELD_IDS = ['set_symbol', 'mana_symbol', 'rarity_symbol'] as const
 export type IconFieldId = (typeof ICON_FIELD_IDS)[number]
 
 export type FieldId = TextFieldId | IconFieldId

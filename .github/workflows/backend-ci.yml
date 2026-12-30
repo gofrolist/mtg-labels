@@ -128,6 +128,7 @@ jobs:
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
         context: ./backend
+        target: mtg
         load: true
         tags: mtg-labels:ci
         cache-from: type=gha
@@ -162,3 +163,37 @@ jobs:
         print(f'PDF render OK ({len(pdf)} bytes)')
         "
         docker rm -f mtg-ci
+
+    # The other game's image, with the made-up sets the tests use for data.
+    - name: Build the Pokémon image
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: ./backend
+        target: pokemon
+        build-contexts: game-data=./backend/tests/fixtures/pokemon-data
+        load: true
+        tags: poke-labels:ci
+
+    - name: Smoke test the Pokémon image (its sets, icons and a PDF)
+      run: |
+        set -euo pipefail
+        docker run -d --name poke-ci --network none poke-labels:ci
+        for _ in $(seq 1 30); do
+          hstat="$(docker inspect -f '{{.State.Health.Status}}' poke-ci)"
+          echo "health: $hstat"
+          [ "$hstat" = "healthy" ] && break
+          sleep 2
+        done
+        [ "$hstat" = "healthy" ] || { docker logs poke-ci; exit 1; }
+        docker exec poke-ci python -c "
+        import json, os, urllib.parse as p, urllib.request as u
+        get = lambda path, data=None: u.urlopen('http://localhost:8080' + path, data, 60).read()
+        sets = json.loads(get('/api/sets'))
+        icons = json.loads(get('/api/set-icons?v=2'))
+        assert sets and len(icons['sets']) == len(sets), (len(sets), len(icons['sets']))
+        body = p.urlencode({'set_ids': sets[0]['id'], 'rarities': 'common', 'letters': 'A'})
+        assert get('/generate-pdf', body.encode()).startswith(b'%PDF')
+        assert not os.path.exists('/app/static'), 'has the Magic icons'
+        print(f'{len(sets)} sets, PDF OK')
+        "
+        docker rm -f poke-ci

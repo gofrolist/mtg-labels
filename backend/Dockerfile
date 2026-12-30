@@ -9,6 +9,7 @@
 #             Python), so no compiler toolchain is installed.
 #   runtime : minimal Alpine image carrying only the prebuilt virtualenv and
 #             the application assets. Runs non-root.
+#   mtg, pokemon : the runtime for one game. mtg is the default target.
 #
 # Base images are pinned by literal tag + immutable @sha256 digest, so builds
 # are reproducible and supply-chain-safe. The tags are LITERAL (not built from
@@ -77,9 +78,7 @@ RUN python -m compileall -q --invalidation-mode unchecked-hash /app/src
 # ---------------------------------------------------------------------------
 FROM pybase AS runtime
 
-LABEL org.opencontainers.image.title="mtg-labels" \
-      org.opencontainers.image.source="https://github.com/gofrolist/mtg-labels" \
-      org.opencontainers.image.description="Printable Avery label sheet generator for Magic: The Gathering sets"
+LABEL org.opencontainers.image.source="https://github.com/gofrolist/mtg-labels"
 
 # Unprivileged user to run the app.
 RUN addgroup -g 1000 -S appgroup \
@@ -93,7 +92,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Code and dependencies stay owned by root, so the app user can't modify them.
-# Only static/ is the app's: it downloads set icons into static/images at runtime.
+# (The mtg stage adds one folder that is the app's own.)
 # Virtualenv first — changes only when dependencies change.
 COPY --from=builder /app/.venv ./.venv
 
@@ -103,7 +102,6 @@ COPY --from=builder /app/main.py ./main.py
 COPY --from=builder /app/pyproject.toml ./pyproject.toml
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/fonts ./fonts
-COPY --from=builder --chown=appuser:appgroup /app/static ./static
 
 USER appuser
 
@@ -115,3 +113,28 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8080/healthz', timeout=5)" || exit 1
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
+
+# ---------------------------------------------------------------------------
+# One image per game (GAME, src/games.py). The last one is the default.
+# ---------------------------------------------------------------------------
+# Built with its data folder (sets.json, symbols/, rarities/) as a named context,
+# which only this image gets:
+#   docker build --target pokemon --build-context game-data=<folder> backend
+FROM runtime AS pokemon
+
+LABEL org.opencontainers.image.title="poke-labels" \
+      org.opencontainers.image.description="Printable Avery label sheet generator for Pokémon TCG sets"
+
+ENV GAME=pokemon
+
+COPY --from=game-data sets.json ./game-data/sets.json
+COPY --from=game-data symbols ./game-data/symbols
+COPY --from=game-data rarities ./game-data/rarities
+
+FROM runtime AS mtg
+
+LABEL org.opencontainers.image.title="mtg-labels" \
+      org.opencontainers.image.description="Printable Avery label sheet generator for Magic: The Gathering sets"
+
+# The app user's: it downloads new set icons into static/images at runtime.
+COPY --from=builder --chown=appuser:appgroup /app/static ./static

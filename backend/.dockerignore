@@ -98,6 +98,9 @@ Makefile
 *.tmp
 *.bak
 
+# --- Another game's data: its image gets it as a build context ---
+game-data/
+
 # --- Docker (the build recipe itself doesn't belong inside the image) ---
 Dockerfile*
 .dockerignore

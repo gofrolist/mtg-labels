@@ -1,6 +1,7 @@
 import {
   ALIGNS,
   FONT_IDS,
+  ICON_FIELD_IDS,
   OVERFLOWS,
   PINS_X,
   PINS_Y,
@@ -226,8 +227,8 @@ function block(value: unknown, label: { width: number; height: number } | null):
     locked: bool(value.locked, LAYOUT_DEFAULTS.locked, 'locked'),
   }
   if (value.type === 'icon') {
-    if (value.source !== 'set_symbol' && value.source !== 'mana_symbol') {
-      fail('source must be set_symbol or mana_symbol')
+    if (typeof value.source !== 'string' || !isIconField(value.source)) {
+      fail(`source must be one of ${ICON_FIELD_IDS.join(', ')}`)
     }
     return { ...base, type: 'icon', source: value.source } satisfies IconBlock
   }

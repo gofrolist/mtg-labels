@@ -31,6 +31,7 @@ from src.config import (
     APP_NAME,
     CURRENT_LABEL_TEMPLATE,
     DEBUG,
+    GAME,
     LABEL_TEMPLATES,
     MAX_INPUT_ITEMS,
     MAX_REQUEST_BODY_BYTES,
@@ -271,7 +272,7 @@ def create_app(
         Returns:
             Dictionary mapping color names to lists of card types
         """
-        types = scryfall_client.get_card_types_by_color()
+        types = scryfall_client.get_card_types_by_color() if GAME.has_card_types else {}
         response.headers["Cache-Control"] = API_CACHE_CONTROL
         return types
 
@@ -347,6 +348,9 @@ def create_app(
             raise HTTPException(
                 status_code=400, detail="Invalid view_mode. Must be 'sets' or 'types'."
             )
+
+        if not GAME.has_card_types and (view_mode == "types" or divider_types):
+            raise HTTPException(status_code=400, detail="This game has no card types.")
 
         # Bound input list sizes and per-item lengths to prevent abuse.
         validate_id_list(set_ids, "Set ID", "set IDs")
@@ -468,7 +472,7 @@ def create_app(
         return Response(
             content=pdf_bytes,
             media_type="application/pdf",
-            headers={"Content-Disposition": "attachment;filename=mtg_labels.pdf"},
+            headers={"Content-Disposition": f"attachment;filename={GAME.pdf_file_name}"},
         )
 
     return app

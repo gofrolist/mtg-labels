@@ -167,11 +167,15 @@ def parse_divider_types(raw: str | None) -> list[tuple[str, str]]:
     return pairs
 
 
+# Room for every rarity of a game (Pokémon's 16 take 212 characters).
+_MAX_RARITIES_LENGTH = 500
+
+
 def parse_rarities(raw: str | None) -> list[str]:
     """Parse the ``rarities`` form value into rarity keys, in print order.
 
-    The value is a comma-separated list of ``RARITIES`` keys (``common``,
-    ``uncommon``, ``rare``, ``mythic``), case-insensitive. The result follows
+    The value is a comma-separated list of ``RARITIES`` keys (for MTG ``common``,
+    ``uncommon``, ``rare`` and ``mythic``), case-insensitive. The result follows
     ``RARITIES`` order whatever order they were sent in, so a set's rarity
     dividers always print common first.
 
@@ -186,7 +190,7 @@ def parse_rarities(raw: str | None) -> list[str]:
     """
     if not raw:
         return []
-    if len(raw) > 200:
+    if len(raw) > _MAX_RARITIES_LENGTH:
         raise HTTPException(status_code=400, detail="Rarities value too long.")
     requested: set[str] = set()
     for raw_token in raw.split(","):
