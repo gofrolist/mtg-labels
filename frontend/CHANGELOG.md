@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.12.0...frontend-v0.13.0) (2026-12-30)
+
+
+### Features
+
+* **frontend:** count visits, clicks and PDFs with PostHog ([#580](https://github.com/gofrolist/mtg-labels/issues/580)) ([d447a37](https://github.com/gofrolist/mtg-labels/commit/d447a3722cb2ff1be5a884e68373fbafc75db8ef))
+
+
+### Bug Fixes
+
+* **frontend:** don't reload the page when PostHog or Sentry is blocked ([#582](https://github.com/gofrolist/mtg-labels/issues/582)) ([9378e29](https://github.com/gofrolist/mtg-labels/commit/9378e29d286ae02117ebbbcffaf131f27e10184a))
+
 ## [0.12.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.11.2...frontend-v0.12.0) (2026-12-29)
 
 
