@@ -12,7 +12,7 @@
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:pokemon": "VITE_GAME=pokemon vitest run src/__tests__/siteMetadata.test.ts src/__tests__/staticShell.test.tsx src/games/pokemon",
+    "test:pokemon": "VITE_GAME=pokemon vitest run src/__tests__/siteMetadata.test.ts src/__tests__/otherGames.test.ts src/__tests__/staticShell.test.tsx src/games/pokemon",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",

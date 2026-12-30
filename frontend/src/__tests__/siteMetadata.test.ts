@@ -13,17 +13,11 @@ import vercelJson from '../../vercel.json'
 import { LABEL_TEMPLATES } from '../constants/templates'
 
 const GAME_ID = process.env.VITE_GAME || 'mtg'
-/** Credits and notices each game's page must show, and what it must not mention. */
-const { credits, others } = {
-  mtg: {
-    credits: ['https://company.wizards.com/en/legal/fancontentpolicy', 'https://scryfall.com/'],
-    others: /pok[eé]/i,
-  },
-  pokemon: {
-    credits: ['not affiliated with', 'The Pokémon Company', 'hexcalibur01000 and SilphGhost'],
-    others: /\bmagic\b|\bmtg\b|scryfall|wizards/i,
-  },
-}[GAME_ID]!
+/** Credits and notices each game's page must show. */
+const CREDITS: Record<string, string[]> = {
+  mtg: ['https://company.wizards.com/en/legal/fancontentpolicy', 'https://scryfall.com/'],
+  pokemon: ['not affiliated with', 'The Pokémon Company', 'hexcalibur01000 and SilphGhost'],
+}
 
 const publicFile = (path: string) =>
   fileURLToPath(new URL(`../games/${GAME_ID}/public/${path}`, import.meta.url))
@@ -39,17 +33,6 @@ describe('page text', () => {
   it('is kept out of the page that all games share', () => {
     const shared = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     expect(shared).not.toMatch(/magic|mtg label|scryfall|wizards|vercel\.app/i)
-  })
-
-  it('mentions no other game', () => {
-    // As a visitor or crawler reads it: without comments, scripts that run and class names.
-    const text = indexHtml
-      .replace(/<!--[\s\S]*?-->|<script>[\s\S]*?<\/script>/g, '')
-      .replace(/ class="[^"]*"/g, '')
-    expect(text).not.toMatch(others)
-    for (const file of ['404.html', 'robots.txt', 'sitemap.xml']) {
-      expect(readFileSync(publicFile(file), 'utf8')).not.toMatch(others)
-    }
   })
 
   it('has one title, the one link previews show', () => {
@@ -105,7 +88,7 @@ describe('About section', () => {
     expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
   })
 
-  it.each(credits)('keeps the notice or credit "%s"', credit => {
+  it.each(CREDITS[GAME_ID])('keeps the notice or credit "%s"', credit => {
     expect(footer.replace(/\s+/g, ' ')).toContain(credit)
   })
 })
