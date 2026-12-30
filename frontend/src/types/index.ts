@@ -63,8 +63,9 @@ export interface AlphabetSelection {
   customInput: string
 }
 
-// Rarity divider labels: each set printed once per chosen rarity (Matrix tab)
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'mythic'
+// Rarity divider labels: each set printed once per chosen rarity (Matrix tab).
+// The id of one of the game's rarities (GAME.rarities)
+export type Rarity = string
 
 // Selection State
 export interface SelectionState {

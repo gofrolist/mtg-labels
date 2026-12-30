@@ -3,6 +3,7 @@
  * label the app prints, so every showWhen case and fallback can be seen, and the
  * /generate-pdf options that print that same label.
  */
+import { GAME } from '@game'
 import type { GeneratePDFOptions } from '../../api/client'
 import type { LabelItem, LabelValues, LabelViewMode, LayoutSample } from '../../types/labelLayout'
 import { iconFromUri, manaIcon, type LabelIcons } from '../../utils/labelIcons'
@@ -10,7 +11,7 @@ import { labelFields, manaColor } from '../../utils/layoutEngine/fields'
 
 export type SampleKind = 'set' | 'rarity' | 'letter' | 'typeDivider' | 'types'
 
-export const SAMPLE_KINDS: readonly { id: SampleKind; label: string }[] = [
+const ALL_KINDS: readonly { id: SampleKind; label: string }[] = [
   { id: 'set', label: 'Set' },
   { id: 'rarity', label: 'Rarity divider' },
   { id: 'letter', label: 'Letter divider' },
@@ -18,8 +19,13 @@ export const SAMPLE_KINDS: readonly { id: SampleKind; label: string }[] = [
   { id: 'types', label: 'Types tab' },
 ]
 
-// Mythic tints the set icon; Multicolor has the tall mana symbol (54 × 100).
-const RARITY = 'mythic'
+/** The kinds of label the game has. */
+export const SAMPLE_KINDS = ALL_KINDS.filter(
+  kind => GAME.hasCardTypes || (kind.id !== 'typeDivider' && kind.id !== 'types')
+)
+
+const RARITY = GAME.samples.rarity
+// Multicolor has the tall mana symbol (54 × 100).
 const LETTER = 'A'
 const DIVIDER = { color: 'Multicolor', type: 'Creature' }
 const CARD_TYPE = { color: 'Blue', type: 'Instant' }

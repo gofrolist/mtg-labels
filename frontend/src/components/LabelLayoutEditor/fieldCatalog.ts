@@ -1,4 +1,5 @@
 /** What the editor calls each field, font and overflow mode, and how new blocks start. */
+import { GAME } from '@game'
 import type { Block, FieldId, FontId, IconFieldId, Overflow } from '../../types/labelLayout'
 import { isIconField, isTextField } from '../../utils/layoutEngine/template'
 import { frameAt, type Point, type Size } from './geometry'
@@ -25,7 +26,18 @@ export const FIELD_LABELS: Record<FieldId, string> = {
   mana_symbol: 'Mana symbol',
 }
 
-export const PALETTE_GROUPS: readonly { title: string; fields: readonly PaletteFieldId[] }[] = [
+/** The fields only labels with a card type have. */
+const CARD_TYPE_FIELDS: ReadonlySet<PaletteFieldId> = new Set([
+  'divider_color',
+  'divider_type',
+  'card_type',
+  'color',
+  'mana_symbol',
+])
+
+const isOffered = (id: PaletteFieldId) => GAME.hasCardTypes || !CARD_TYPE_FIELDS.has(id)
+
+const ALL_GROUPS: readonly { title: string; fields: readonly PaletteFieldId[] }[] = [
   { title: 'Set', fields: ['name', 'short_name', 'code', 'released', 'set_type', 'card_count'] },
   {
     title: 'Divider',
@@ -35,6 +47,22 @@ export const PALETTE_GROUPS: readonly { title: string; fields: readonly PaletteF
   { title: 'Icon', fields: ['set_symbol', 'mana_symbol'] },
   { title: 'Other', fields: [FREE_TEXT] },
 ]
+
+/** The fields the editor offers: those the game's labels can have. */
+export const PALETTE_GROUPS = ALL_GROUPS.map(group => ({
+  ...group,
+  fields: group.fields.filter(isOffered),
+})).filter(group => group.fields.length > 0)
+
+/**
+ * The choices of a field menu, out of `ids`. A field the game's labels never have is
+ * listed only while it is `current`: Classic has some, and so does a copy of it.
+ */
+export function fieldOptions<T extends FieldId>(ids: readonly T[], current: T) {
+  return ids
+    .filter(id => isOffered(id) || id === current)
+    .map(value => ({ value, label: FIELD_LABELS[value] }))
+}
 
 export function paletteLabel(id: PaletteFieldId): string {
   return id === FREE_TEXT ? 'Free text' : FIELD_LABELS[id]

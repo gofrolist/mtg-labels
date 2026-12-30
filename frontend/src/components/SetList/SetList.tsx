@@ -1,6 +1,6 @@
 import type { MTGSet } from '../../types'
 import { GroupedChecklist } from '../GroupedChecklist/GroupedChecklist'
-import { getSetTypeMeta } from '../../constants/setTypes'
+import { getSetTypeMeta } from '../../utils/setTypes'
 import { SetItem } from '../SetItem/SetItem'
 import { displaySetName, type SetNames } from '../../utils/setNames'
 

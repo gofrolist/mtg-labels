@@ -1,5 +1,5 @@
+import { GAME } from '@game'
 import labelFieldData from '../../data/label-fields.json'
-import { RARITIES } from '../../constants/rarities'
 import type { Rarity } from '../../types'
 import {
   TEXT_FIELD_IDS,
@@ -26,7 +26,7 @@ function title(text: string): string {
 
 export function rarityKey(item: LabelItem, viewMode: LabelViewMode): Rarity | null {
   const rarity = viewMode === 'sets' ? item.rarity : null
-  return RARITIES.find(r => r.id === rarity)?.id ?? null
+  return GAME.rarities.find(r => r.id === rarity)?.id ?? null
 }
 
 export function manaColor(item: LabelItem, viewMode: LabelViewMode): string | null {
@@ -56,9 +56,9 @@ export function labelFields(item: LabelItem, viewMode: LabelViewMode): Record<Te
   }
   const rarity = rarityKey(item, viewMode)
   if (rarity) {
-    const label = RARITIES.find(r => r.id === rarity)!.label
+    const { label, code } = GAME.rarities.find(r => r.id === rarity)!
     values.rarity = label
-    values.rarity_code = label[0]
+    values.rarity_code = code
   }
   values.letter = item.letter || ''
   values.divider_color = item.divider_color || ''

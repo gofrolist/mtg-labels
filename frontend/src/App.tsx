@@ -1,3 +1,4 @@
+import { GAME } from '@game'
 import { useState, useMemo, useDeferredValue, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
@@ -54,7 +55,7 @@ const MAX_LAYOUT_SAMPLES = 20
 
 function App() {
   const setsQuery = useGetSets()
-  const typesQuery = useGetCardTypes()
+  const typesQuery = useGetCardTypes({ query: { enabled: GAME.hasCardTypes } })
   const iconsQuery = useSetIcons()
   const { data: setsResponse, isLoading: setsLoading, error: setsError } = setsQuery
   const { data: typesResponse, isLoading: typesLoading, error: typesError } = typesQuery

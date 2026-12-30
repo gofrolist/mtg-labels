@@ -1,21 +1,17 @@
 /** What a set is called in the list and on labels. */
+import { GAME } from '@game'
 import { MAX_SET_NAME_INPUT_LENGTH } from '../constants/limits'
-import { BUILT_IN_SET_NAMES } from '../constants/setNames'
 import type { MTGSet } from '../types'
 
 /** Set id → name. */
 export type SetNames = Record<string, string>
 
-const COMMANDER_SUFFIX = ' Commander'
-
-/** The set's name until the user edits it. Only a "CMDR X" result is cut to the length limit. */
+/** The set's name until the user edits it. Only a name the game's rule makes is cut to the length limit. */
 export function defaultSetName(set: MTGSet): string {
-  const builtIn = BUILT_IN_SET_NAMES.get(set.name)
+  const builtIn = GAME.setNames.get(set.name)
   if (builtIn !== undefined) return builtIn
-  if (set.set_type === 'commander' && set.name.endsWith(COMMANDER_SUFFIX)) {
-    return limitSetName(`CMDR ${set.name.slice(0, -COMMANDER_SUFFIX.length)}`)
-  }
-  return set.name
+  const short = GAME.shortSetName(set)
+  return short === null ? set.name : limitSetName(short)
 }
 
 /** The user's name for the set, else its default. */

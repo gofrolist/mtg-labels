@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ComponentProps } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { GAME } from '@game'
 import { SampleBar } from './SampleBar'
-import { DEFAULT_LAYOUT_SAMPLE } from '../../constants/layoutSample'
 
 function setup(overrides: Partial<ComponentProps<typeof SampleBar>> = {}) {
   const props: ComponentProps<typeof SampleBar> = {
-    samples: [DEFAULT_LAYOUT_SAMPLE],
+    samples: [GAME.samples.layout],
     sampleIndex: 0,
     onSampleChange: vi.fn(),
     kind: 'set',

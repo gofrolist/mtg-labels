@@ -16,7 +16,7 @@ import { fromPoints, toPoints } from '../../utils/unitConversion'
 import { LAYOUT_BOUNDS } from '../../utils/layoutValidation'
 import { ButtonGroup, CheckboxField, IconButton, NumberField, SelectField } from './controls'
 import type { BlockPatch, EditorAction } from './editorState'
-import { FIELD_LABELS } from './fieldCatalog'
+import { fieldOptions } from './fieldCatalog'
 import type { InsertTarget } from './FieldPalette'
 import { MIN_SIDE, clampFrame, frameOf, type Frame } from './geometry'
 import { TextProperties } from './TextProperties'
@@ -29,11 +29,7 @@ const PIN_X_LABELS = { left: 'Left', center: 'Center', right: 'Right', stretch: 
 const PIN_Y_LABELS = { top: 'Top', middle: 'Middle', bottom: 'Bottom', stretch: 'Stretch' } as const
 const PIN_X_OPTIONS = PINS_X.map(value => ({ value, label: PIN_X_LABELS[value] }))
 const PIN_Y_OPTIONS = PINS_Y.map(value => ({ value, label: PIN_Y_LABELS[value] }))
-const ICON_OPTIONS = ICON_FIELD_IDS.map(value => ({ value, label: FIELD_LABELS[value] }))
-const FIELD_OPTIONS = [...TEXT_FIELD_IDS, ...ICON_FIELD_IDS].map(value => ({
-  value,
-  label: FIELD_LABELS[value],
-}))
+const FIELD_IDS: readonly FieldId[] = [...TEXT_FIELD_IDS, ...ICON_FIELD_IDS]
 const PRESENT_OPTIONS = [
   { value: 'true', label: 'has a value' },
   { value: 'false', label: 'is empty' },
@@ -127,7 +123,7 @@ export function BlockProperties({
         <SelectField<IconFieldId>
           label="Icon"
           value={block.source}
-          options={ICON_OPTIONS}
+          options={fieldOptions(ICON_FIELD_IDS, block.source)}
           onChange={source => patch({ source })}
         />
       )}
@@ -187,7 +183,7 @@ export function BlockProperties({
               <SelectField<FieldId>
                 label={`Condition ${i + 1} field`}
                 value={condition.field}
-                options={FIELD_OPTIONS}
+                options={fieldOptions(FIELD_IDS, condition.field)}
                 onChange={field =>
                   setConditions(block.showWhen.map((c, j) => (j === i ? { ...c, field } : c)))
                 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { GAME } from '@game'
 import { ApiError, generatePDF } from '../../api/client'
 import { useDonatePrompt } from '../../hooks/useDonatePrompt'
 import { track, type PdfProperties } from '../../utils/analytics'
@@ -81,7 +82,7 @@ export function PDFGenerator({
       setTimeout(() => {
         const link = document.createElement('a')
         link.href = url
-        link.download = 'mtg_labels.pdf'
+        link.download = GAME.pdfFileName
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)

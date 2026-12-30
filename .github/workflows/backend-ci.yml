@@ -9,6 +9,7 @@ on:
       # Checked against the backend by tests/unit/test_frontend_contract.py.
       - 'frontend/openapi.json'
       - 'frontend/src/constants/**'
+      - 'frontend/src/games/**'
       - '.github/workflows/backend-ci.yml'
       - '.github/workflows/backend-build.yml'
       - '.github/buildkitd.toml'
@@ -40,6 +41,7 @@ jobs:
               - 'backend/**'
               - 'frontend/openapi.json'
               - 'frontend/src/constants/**'
+              - 'frontend/src/games/**'
               - '.github/workflows/backend-ci.yml'
               - '.github/workflows/backend-build.yml'
               - '.github/buildkitd.toml'

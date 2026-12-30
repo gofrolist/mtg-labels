@@ -2,6 +2,7 @@
  * What the PDF button prints for the current tab, selection and template. The label layout
  * editor's preview uses the same job, so it shows the same sheets.
  */
+import { GAME } from '@game'
 import type { GeneratePDFOptions } from '../api/client'
 import { MAX_LABEL_ITEMS } from '../constants/limits'
 import { presetTemplate } from '../constants/templates'
@@ -12,6 +13,10 @@ import type { SetNames } from './setNames'
 import { customTemplateError } from './templateValidation'
 import { labelsPerPage } from './templateUtils'
 import { customTemplateToBackendFormat } from './unitConversion'
+
+const MATRIX_AXES = GAME.hasCardTypes
+  ? 'sets, rarities, types or divider letters'
+  : 'sets, rarities or divider letters'
 
 export interface PrintInputs {
   selectedSetIds: string[]
@@ -83,7 +88,7 @@ export function printJob({
   // Anything the backend would answer with a 400 is found here, to explain it up front.
   const findProblem = (): PrintProblem | null => {
     if (labelCount > MAX_LABEL_ITEMS) {
-      const axes = isMatrix ? 'sets, rarities, types or divider letters' : viewMode
+      const axes = isMatrix ? MATRIX_AXES : viewMode
       return {
         kind: 'tooMany',
         message:
