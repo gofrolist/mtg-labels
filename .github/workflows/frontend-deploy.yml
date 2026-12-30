@@ -30,6 +30,7 @@ jobs:
       contents: read
     outputs:
       deploy: ${{ steps.check.outputs.deploy }}
+      games: ${{ vars.DEPLOY_POKEMON == 'true' && '["mtg", "pokemon"]' || '["mtg"]' }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -49,12 +50,18 @@ jobs:
     if: needs.release-check.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The Vercel secrets live in this environment, limited to main.
-    environment: Production
+    # Each game is a Vercel project of its own. The Pokémon site joins once the
+    # repository variable DEPLOY_POKEMON is "true". One failing doesn't stop the other.
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.release-check.outputs.games) }}
+    # Each game's environment has its own Vercel secrets. Both are limited to main.
+    environment: ${{ matrix.game == 'mtg' && 'Production' || 'Pokemon' }}
     # Job-level, so a run whose job is skipped can't cancel a deploy in
     # progress; a newer pending deploy still supersedes an older pending one.
     concurrency:
-      group: frontend-deploy
+      group: frontend-deploy-${{ matrix.game }}
       cancel-in-progress: false
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,7 +96,15 @@ jobs:
       env:
         VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
         VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        VITE_GAME: ${{ matrix.game }}
       run: vercel build --prod
+
+    # Last check before it goes live: the build is this game's, and the project
+    # it is about to replace isn't the other game's.
+    - name: Check the build and the project are this game's
+      env:
+        GAME: ${{ matrix.game }}
+      run: .github/scripts/check-site.sh "$GAME"
 
     - name: Deploy Project Artifacts to Vercel
       env:
