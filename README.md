@@ -79,8 +79,8 @@ Per-side commands (single tests, API client generation, …) are in
   to Fly.io by digest; the frontend is built and deployed with the Vercel CLI
   (`git.deploymentEnabled: false` in `frontend/vercel.json`: Vercel creates no
   deployments for Git pushes, which would count toward the Hobby plan's 100
-  deployments a day even when cancelled). Both deploy jobs run in the
-  `Production` environment. To deploy `main` without a release, run
+  deployments a day even when cancelled). Magic's deploy jobs run in the
+  `Production` environment, the Pokémon site's in `Pokemon`. To deploy `main` without a release, run
   **Backend CI** or **Frontend CI** by hand on `main` (Actions → Run workflow).
 - **Dependabot** opens grouped weekly updates (7-day cooldown; security updates
   immediately), auto-merged once the required checks pass. Updates to what runs
@@ -92,11 +92,24 @@ Per-side commands (single tests, API client generation, …) are in
   Scryfall and opens a PR when anything changed.
 
 Secrets: `FLY_API_TOKEN`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
-(Actions), and `DEPENDABOT_AUTOMERGE_TOKEN` (Dependabot).
+(in each environment), and `DEPENDABOT_AUTOMERGE_TOKEN` (Dependabot).
+
+### The Pokémon site
+
+The same releases deploy a second site, `poke-labels`, with its own Vercel
+project and Fly app (`backend/fly.pokemon.toml`). It is off until the repository
+variable `DEPLOY_POKEMON` is `true`. Either site's deploy can fail without
+stopping the other's.
+
+Its backend image contains set data from a separate repository, at the commit in
+`backend/pokemon-data.ref`; the `Pokemon` environment's `DATA_DEPLOY_KEY` is a
+read-only deploy key for it. To ship new sets, change that commit in a
+`feat(backend)` PR and merge the release. The image goes to Fly's private
+registry, not GHCR.
 
 Errors are reported to Sentry when a DSN is set: `VITE_SENTRY_DSN` in Vercel for
 the frontend, and for the backend a Fly secret
-(`fly secrets set SENTRY_DSN=<dsn> -a mtg-labels`).
+(`fly secrets set SENTRY_DSN=<dsn> -a mtg-labels`, or `-a poke-labels`).
 
 Usage statistics go to PostHog when `VITE_POSTHOG_KEY` is set in Vercel. The
 events are listed in `frontend/src/utils/analytics.ts`.
@@ -112,6 +125,9 @@ cd backend
 fly releases --image                          # find the image of a good release
 fly deploy --image ghcr.io/gofrolist/mtg-labels@sha256:<digest>
 ```
+
+For the Pokémon site add `--config fly.pokemon.toml` to both commands and use the
+`registry.fly.io/poke-labels@sha256:<digest>` image.
 
 Avoid a plain `fly deploy`: it builds locally and skips CI and GHCR.
 

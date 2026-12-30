@@ -131,40 +131,88 @@ jobs:
         # Pinned: this binary runs with the deploy token.
         version: 0.5.35
 
-    # The app runs on one machine with the rolling strategy, so a release that
-    # fails its health checks would stay live. Check the public /healthz after
-    # the deploy; if the deploy or that check fails, redeploy the image that was
-    # live before and still fail the job.
     - name: Deploy to Fly (rolls back if unhealthy)
       env:
         FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         IMAGE: ${{ needs.docker.outputs.image }}
-        HEALTH_URL: https://mtg-labels.fly.dev/healthz
+      run: ../.github/scripts/fly-deploy.sh "$IMAGE" https://mtg-labels.fly.dev/healthz
+
+  # The Pokémon site's backend, apart from Magic's jobs so that neither can stop
+  # the other. Runs once the repository variable DEPLOY_POKEMON is "true".
+  #
+  # Its image holds data from a private repository, so nothing of the build may
+  # end up public: it goes to Fly's private registry instead of GHCR, and there
+  # is no build cache or build record (anyone can read those of a public repo).
+  pokemon:
+    needs: release-check
+    if: needs.release-check.outputs.deploy == 'true' && vars.DEPLOY_POKEMON == 'true'
+    runs-on: ubuntu-latest
+    # Has its own FLY_API_TOKEN and DATA_DEPLOY_KEY. Limited to main.
+    environment: Pokemon
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: backend-deploy-pokemon
+      cancel-in-progress: false
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.workflow_run.head_sha }}
+        persist-credentials: false
+
+    - name: Read which commit of the set data to ship
+      id: data
       run: |
-        set -euo pipefail
-        prev="$(flyctl releases --json | jq -r '[.[] | select(.Status == "complete")][0].ImageRef // empty')"
-        echo "Live image before this deploy: ${prev:-unknown}"
+        ref="$(cat backend/pokemon-data.ref)"
+        [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Not a commit: $ref"; exit 1; }
+        echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
-        healthy() {
-          # The machine may be suspended; the first request wakes it.
-          for _ in $(seq 1 12); do
-            curl -fsS --max-time 10 -o /dev/null "$HEALTH_URL" && return 0
-            sleep 5
-          done
-          return 1
-        }
+    - name: Check out the set data
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: gofrolist/pokemon-labels
+        ref: ${{ steps.data.outputs.ref }}
+        # A read-only deploy key of that repository.
+        ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
+        path: pokemon-data
+        persist-credentials: false
 
-        if flyctl deploy --image "$IMAGE" && healthy; then
-          echo "Deployed $IMAGE and $HEALTH_URL is healthy"
-          exit 0
-        fi
+    - name: Install Flyctl
+      uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1
+      with:
+        # Pinned: this binary runs with the deploy token.
+        version: 0.5.35
 
-        echo "::error::Deploy of $IMAGE failed or $HEALTH_URL stayed unhealthy"
-        if [ -n "$prev" ] && [ "$prev" != "$IMAGE" ]; then
-          echo "Rolling back to $prev"
-          flyctl deploy --image "$prev"
-          healthy || echo "::error::Still unhealthy after rolling back to $prev"
-        else
-          echo "::error::No earlier image to roll back to"
-        fi
-        exit 1
+    - name: Login to Fly's registry
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      run: flyctl auth docker
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      with:
+        # As in the docker job above.
+        driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+        buildkitd-config: .github/buildkitd.toml
+
+    - name: Build & push image
+      id: build
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      env:
+        DOCKER_BUILD_SUMMARY: false
+        DOCKER_BUILD_RECORD_UPLOAD: false
+      with:
+        context: ./backend
+        target: pokemon
+        build-contexts: game-data=./pokemon-data
+        push: true
+        provenance: false
+        tags: registry.fly.io/poke-labels:${{ github.event.workflow_run.head_sha }}
+
+    - name: Deploy to Fly (rolls back if unhealthy)
+      working-directory: backend
+      env:
+        FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        IMAGE: registry.fly.io/poke-labels@${{ steps.build.outputs.digest }}
+      run: ../.github/scripts/fly-deploy.sh "$IMAGE" https://poke-labels.fly.dev/healthz fly.pokemon.toml

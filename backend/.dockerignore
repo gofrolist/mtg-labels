@@ -80,7 +80,8 @@ specs/
 
 # --- CI/CD & deploy config (not needed in the image) ---
 .github/
-fly.toml
+fly*.toml
+pokemon-data.ref
 Makefile
 
 # --- Tooling config ---
