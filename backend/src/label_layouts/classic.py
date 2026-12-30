@@ -30,6 +30,9 @@ NARROW_LABEL_WIDTH = 60.0
 LETTER_BOX_WIDTH = 36.8
 LETTER_MIN_SIZE = 18.0
 LETTER_MIN_ROOM = 18.5  # the widest letter, W, at that size
+# The least text room a rarity symbol may leave: enough for any rarity code (such
+# as BWR) and the start of a name.
+RARITY_TEXT_MIN_ROOM = 30.0
 _MIN_FRACTION = 0.01
 
 
@@ -196,7 +199,9 @@ def _classic_blocks(
             baseline2,
             *row2,
             # Beside a symbol there is less room, and some of these names are long.
-            fallbacks=("{rarity}", "{code} - {rarity_code}") if rarity_symbols else (),
+            fallbacks=("{rarity}", "{code} - {rarity_code}", "{rarity_code}")
+            if rarity_symbols
+            else (),
             show_when=(has_rarity, no_divider),
         ),
         text_line(
@@ -220,9 +225,17 @@ def _classic_blocks(
     mana_room = margin_x + mana_w + gap
     mana_on_sets = mana_room < symbol_area_start
     if rarity_symbols:
-        # Only set labels have one, so there is none where only types labels have room.
-        if mana_on_sets:
-            blocks.append(icon("rarity-symbol", "rarity_symbol", margin_x, mana_w, "left"))
+        # Only set labels have one. Text says the rarity too, so where the symbol would
+        # crowd it out, the symbol goes: on the whole label, or beside a letter.
+        text_room = symbol_area_start - mana_room
+        beside_letter = text_room - LETTER_BOX_WIDTH - gap >= RARITY_TEXT_MIN_ROOM
+        if text_room >= RARITY_TEXT_MIN_ROOM:
+            unless_letter = () if beside_letter else (Condition(field="letter", present=False),)
+            blocks.append(
+                icon("rarity-symbol", "rarity_symbol", margin_x, mana_w, "left", unless_letter)
+            )
+        # The letter keeps clear of the symbol only where the two print together.
+        mana_on_sets = beside_letter
     elif mana_on_sets:
         blocks.append(icon("mana-symbol", "mana_symbol", margin_x, mana_w, "left"))
     elif mana_room < right_margin:
