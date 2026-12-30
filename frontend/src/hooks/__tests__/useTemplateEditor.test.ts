@@ -86,6 +86,19 @@ describe('useTemplateEditor', () => {
     expect(onCropMarksChange).not.toHaveBeenCalled()
   })
 
+  it.each([null, 'saved:s1'])('leaving custom template %s turns crop marks off', templateId => {
+    const { result, onCropMarksChange } = setup({ templateId })
+    act(() => result.current.handleToggle(false))
+    expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('toggling custom on, or off an unedited preset, leaves crop marks alone', () => {
+    const { result, onCropMarksChange } = setup({ templateId: 'sticky-a4' })
+    act(() => result.current.handleToggle(true))
+    act(() => result.current.handleToggle(false))
+    expect(onCropMarksChange).not.toHaveBeenCalled()
+  })
+
   it('the sticky sheets open in the editor with their round sizes', () => {
     const grid = { columns: 3, horizontalGap: 0, verticalGap: 0 }
     expect(setup({ templateId: 'sticky-a4' }).result.current.template).toEqual({

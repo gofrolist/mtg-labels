@@ -51,6 +51,9 @@ export function useTemplateEditor({
       onCustomTemplateChange(presetToCustom(effectivePresetId, getPresetUnit(effectivePresetId)))
     }
     onUseCustomTemplateChange(checked)
+    // Off an edited or saved template, the sheet becomes the default preset: match its crop marks.
+    const preset = presetTemplate(templateId)
+    if (!checked && preset.id !== templateId) onCropMarksChange(preset.crop_marks ?? false)
   }
 
   const update = (partial: Partial<CustomTemplateDimensions>) => {
