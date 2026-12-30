@@ -4,6 +4,7 @@
  * (set, template and layout names, searches).
  */
 import type { ViewMode } from '../types'
+import { loadOptionalChunk } from './chunkReload'
 import { whenIdle } from './whenIdle'
 
 /** Where events go. vercel.json's connect-src must allow it. */
@@ -47,7 +48,7 @@ type PostHog = (typeof import('./posthogSdk'))['posthog']
 let client: Promise<PostHog> | undefined
 
 function loadPostHog(token: string): Promise<PostHog> {
-  client ??= import('./posthogSdk')
+  client ??= loadOptionalChunk(() => import('./posthogSdk'))
     .then(({ posthog }) => {
       posthog.init(token, {
         api_host: POSTHOG_HOST,
