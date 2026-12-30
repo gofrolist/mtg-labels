@@ -17,4 +17,4 @@ CHANGELOG.md
 
 # Copies of backend label-layout data (bun run layout:sync); compared byte-for-byte
 src/data/*.json
-public/mana
+src/games/mtg/public/mana

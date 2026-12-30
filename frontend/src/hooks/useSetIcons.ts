@@ -46,10 +46,21 @@ export function toSetIconsMap(body: unknown): SetIconsMap {
   return map
 }
 
-async function fetchSetIcons(): Promise<SetIconsMap> {
+/** Rarity id → `data:` URI of its symbol, from the same body: only some games send them. */
+export function toRarityIconsMap(body: unknown): SetIconsMap {
+  return isRecord(body) && isRecord(body.rarities) ? toSetIconsMap(body.rarities) : {}
+}
+
+interface Icons {
+  sets: SetIconsMap
+  rarities: SetIconsMap
+}
+
+async function fetchSetIcons(): Promise<Icons> {
   const response = await fetch(`${API_BASE_URL}/api/set-icons?v=2`)
-  if (!response.ok) return {}
-  return toSetIconsMap(await response.json())
+  if (!response.ok) return { sets: {}, rarities: {} }
+  const body: unknown = await response.json()
+  return { sets: toSetIconsMap(body), rarities: toRarityIconsMap(body) }
 }
 
 export function useSetIcons() {

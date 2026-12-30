@@ -131,13 +131,13 @@ frontend/
 ├── src/
 │   ├── api/            # Generated API client (orval)
 │   ├── components/     # React components
+│   ├── games/          # What differs per game: profile, page text, static files
 │   ├── hooks/          # Custom React hooks
 │   ├── utils/          # Utility functions
 │   ├── types/          # TypeScript types
 │   ├── constants/      # Constants and configuration
 │   ├── App.tsx         # Main app component
 │   └── main.tsx        # Entry point
-├── public/             # Static assets
 ├── dist/               # Build output
 ├── openapi.json        # OpenAPI spec (generated from backend)
 ├── orval.config.ts     # Orval code generation config

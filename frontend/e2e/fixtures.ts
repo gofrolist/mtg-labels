@@ -11,7 +11,22 @@ const set = (id: string, name: string, set_type: string) => ({
   scryfall_uri: null,
 })
 
-const RESPONSES: Record<string, unknown> = {
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0h1v1z"/></svg>'
+
+/** What the Pokémon backend answers, for its made-up sets. It has no card types to ask for. */
+const POKEMON_RESPONSES: Record<string, unknown> = {
+  '/api/sets': [
+    { ...set('new', 'New Set', 'Scarlet & Violet'), code: 'NEW' },
+    { ...set('kit', 'Tiny Kit', 'Other'), code: 'KIT', card_count: 5 },
+  ],
+  '/api/set-icons': {
+    icons: [SVG],
+    sets: { new: 0, kit: 0 },
+    rarities: { common: SVG, 'ultra-rare': SVG },
+  },
+}
+
+const MTG_RESPONSES: Record<string, unknown> = {
   '/api/sets': [
     set('alp', 'Alpha Set', 'expansion'),
     set('bet', 'Beta Set', 'expansion'),
@@ -30,6 +45,8 @@ export class FakeApi {
   /** The form fields of each PDF request that got through. */
   readonly pdfRequests: FormData[] = []
 
+  constructor(private readonly responses: Record<string, unknown>) {}
+
   async install(page: Page) {
     await page.context().route('https://api.invalid/**', async route => {
       if (this.down) return route.abort('internetdisconnected')
@@ -40,7 +57,7 @@ export class FakeApi {
         this.pdfRequests.push(await formData(route.request()))
         return route.fulfill({ headers, contentType: 'application/pdf', body: PDF_BODY })
       }
-      const json = RESPONSES[pathname]
+      const json = this.responses[pathname]
       return json ? route.fulfill({ headers, json }) : route.fulfill({ headers, status: 404 })
     })
   }
@@ -55,8 +72,9 @@ async function formData(request: Request): Promise<FormData> {
 export const test = base.extend<{ api: FakeApi }>({
   // Every test gets it, even one that doesn't ask for it.
   api: [
-    async ({ page }, use) => {
-      const api = new FakeApi()
+    async ({ page }, use, testInfo) => {
+      const pokemon = testInfo.project.name === 'pokemon'
+      const api = new FakeApi(pokemon ? POKEMON_RESPONSES : MTG_RESPONSES)
       await api.install(page)
       await use(api)
     },

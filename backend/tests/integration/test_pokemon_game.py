@@ -91,6 +91,7 @@ def test_lists_the_shipped_sets_newest_first(pokemon):
 def test_serves_the_shipped_symbols(pokemon):
     assert sorted(pokemon["icons"]["sets"]) == ["aa1", "bb1", "cc1"]
     assert all(svg.startswith("<svg") for svg in pokemon["icons"]["icons"])
+    assert sorted(pokemon["icons"]["rarities"]) == ["common", "special-illustration-rare"]
 
 
 def test_visitors_are_sent_to_this_games_site(pokemon):

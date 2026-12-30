@@ -2,7 +2,7 @@
 /**
  * What crawlers and link previews read: the Open Graph card, structured data, the
  * About text, robots.txt and the sitemap. They must name the same site, only files
- * that exist, and what the app really offers.
+ * that exist, and what the app really offers. `bun run test:pokemon` checks the Pokémon site.
  */
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,15 @@ import indexHtml from '../../index.html?raw'
 import vercelJson from '../../vercel.json'
 import { LABEL_TEMPLATES } from '../constants/templates'
 
-const publicFile = (path: string) => fileURLToPath(new URL(`../../public/${path}`, import.meta.url))
+const GAME_ID = process.env.VITE_GAME || 'mtg'
+/** Credits and notices each game's page must show. */
+const CREDITS: Record<string, string[]> = {
+  mtg: ['https://company.wizards.com/en/legal/fancontentpolicy', 'https://scryfall.com/'],
+  pokemon: ['not affiliated with', 'The Pokémon Company', 'hexcalibur01000 and SilphGhost'],
+}
+
+const publicFile = (path: string) =>
+  fileURLToPath(new URL(`../games/${GAME_ID}/public/${path}`, import.meta.url))
 const canonical = /<link rel="canonical" href="([^"]+)"/.exec(indexHtml)?.[1] ?? ''
 const og = (name: string) =>
   new RegExp(`<meta\\s+property="og:${name}"\\s+content="([^"]+)"`).exec(indexHtml)?.[1]
@@ -80,9 +88,8 @@ describe('About section', () => {
     expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
   })
 
-  it('keeps the Fan Content notice and the Scryfall credit', () => {
-    expect(footer).toContain('https://company.wizards.com/en/legal/fancontentpolicy')
-    expect(footer).toContain('https://scryfall.com/')
+  it.each(CREDITS[GAME_ID])('keeps the notice or credit "%s"', credit => {
+    expect(footer.replace(/\s+/g, ' ')).toContain(credit)
   })
 })
 

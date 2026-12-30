@@ -102,6 +102,10 @@ jobs:
     - name: Run tests
       run: bun run test:coverage
 
+    # The tests that differ per game, run for the other one.
+    - name: Run the Pokémon site's tests
+      run: bun run test:pokemon
+
     - name: Build
       run: bun run build
 

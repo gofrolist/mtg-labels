@@ -45,14 +45,14 @@ describe('label layout assets match the backend', () => {
     expect(woff2.subarray(0, 4).toString('latin1')).toBe('wOF2')
   })
 
-  it.each(licenseFiles)('public/fonts/%s', file => {
-    expect(readFileSync(frontend(`public/fonts/${file}`))).toEqual(
+  it.each(licenseFiles)('src/assets/fonts/%s', file => {
+    expect(readFileSync(frontend(`src/assets/fonts/${file}`))).toEqual(
       readFileSync(backend(`fonts/${file}`))
     )
   })
 
-  it.each(manaFiles)('public/mana/%s', file => {
-    expect(readFileSync(frontend(`public/mana/${file}`))).toEqual(
+  it.each(manaFiles)('the Magic site has mana/%s', file => {
+    expect(readFileSync(frontend(`src/games/mtg/public/mana/${file}`))).toEqual(
       readFileSync(backend(`static/images/${file}`))
     )
   })

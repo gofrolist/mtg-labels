@@ -1,5 +1,5 @@
 // @vitest-environment node
-/** The theme in src/index.css: the heading font it ships, and text that stays readable. */
+/** The theme in src/index.css and each game's own colors: the heading font it ships, and text that stays readable. */
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -28,8 +28,9 @@ describe('heading font', () => {
 type Rgb = [number, number, number]
 
 /** The `--mtg-*` colours a rule sets. */
-function tokens(selector: string): Record<string, string> {
+function tokens(selector: string, css: string): Record<string, string> {
   const start = css.indexOf(`\n${selector} {`)
+  if (start < 0) throw new Error(`No ${selector} rule`)
   const block = css.slice(start, css.indexOf('\n}', start))
   return Object.fromEntries(
     [...block.matchAll(/--mtg-([\w-]+): (#[0-9a-f]{6}|rgba\([^)]*\));/g)].map(m => [m[1], m[2]])
@@ -58,9 +59,18 @@ function contrast(a: Rgb, b: Rgb): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-const light = tokens(':root')
+const light = tokens(':root', css)
+const dark = tokens('.dark', css)
+const pokemonCss = read('src/games/pokemon/theme.css').toString('utf8')
+const pokemonLight = tokens(':root:root', pokemonCss)
 // The dark theme inherits what it doesn't set.
-const THEMES = { light, dark: { ...light, ...tokens('.dark') } }
+const THEMES = {
+  light,
+  dark: { ...light, ...dark },
+  'Pokémon light': { ...light, ...pokemonLight },
+  // In the order the selectors win: the game's light rule is stronger than .dark.
+  'Pokémon dark': { ...light, ...dark, ...pokemonLight, ...tokens(':root.dark', pokemonCss) },
+}
 const SURFACES = ['bg', 'card-bg', 'section-bg', 'input-bg']
 const TEXTS = ['text', 'text-muted', 'accent-text', 'danger', 'warning']
 
@@ -85,4 +95,8 @@ describe.each(Object.entries(THEMES))('%s theme contrast', (_, theme) => {
     expect(contrast(accent, paint(theme.nav, card))).toBeGreaterThanOrEqual(4.5)
     expect(contrast(paint(theme['on-accent'], accent), accent)).toBeGreaterThanOrEqual(4.5)
   })
+})
+
+it('the dark rule of a game sets every colour its light rule does', () => {
+  expect(Object.keys(tokens(':root.dark', pokemonCss))).toEqual(Object.keys(pokemonLight))
 })

@@ -58,6 +58,9 @@ export function sampleLabel(sample: LayoutSample, kind: SampleKind): SampleLabel
   const item = sampleItem(sample, kind)
   const icons: LabelIcons = {}
   if (viewMode === 'sets' && sample.iconUri) icons.set_symbol = iconFromUri(sample.iconUri)
+  if (item.rarity && sample.rarityIconUri) {
+    icons.rarity_symbol = iconFromUri(sample.rarityIconUri)
+  }
   const color = manaColor(item, viewMode)
   const mana = color ? manaIcon(color) : undefined
   if (mana) icons.mana_symbol = mana

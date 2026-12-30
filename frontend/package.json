@@ -12,12 +12,13 @@
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:pokemon": "VITE_GAME=pokemon vitest run src/__tests__/siteMetadata.test.ts src/__tests__/otherGames.test.ts src/__tests__/staticShell.test.tsx src/games/pokemon",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "api:gen": "orval",
     "api:gen:watch": "orval --watch",
-    "layout:sync": "mkdir -p public/fonts public/mana src/data && uv run --no-project --with 'fonttools[woff]==4.69.1' python ../backend/scripts/web_fonts.py && cp ../backend/fonts/*.txt public/fonts/ && cp ../backend/static/images/mana_*.svg public/mana/ && cp ../backend/tests/fixtures/label_layouts/font-metrics.json ../backend/tests/fixtures/label_layouts/label-fields.json src/data/"
+    "layout:sync": "mkdir -p src/assets/fonts src/games/mtg/public/mana src/data && uv run --no-project --with 'fonttools[woff]==4.69.1' python ../backend/scripts/web_fonts.py && cp ../backend/fonts/*.txt src/assets/fonts/ && cp ../backend/static/images/mana_*.svg src/games/mtg/public/mana/ && cp ../backend/tests/fixtures/label_layouts/font-metrics.json ../backend/tests/fixtures/label_layouts/label-fields.json src/data/"
   },
   "dependencies": {
     "@sentry/react": "^11.27.0",
