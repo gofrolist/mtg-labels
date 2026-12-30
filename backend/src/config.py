@@ -19,6 +19,8 @@ _PROJECT_ROOT = _BACKEND_ROOT.parent.resolve()
 # The card game this deployment serves (src/games.py). Its profile gives the
 # defaults of some settings below.
 GAME = get_game(os.getenv("GAME", "mtg"))
+# The data of a game that ships its own (GAME.ships_data); see file_set_source.py.
+GAME_DATA_DIR = Path(os.getenv("GAME_DATA_DIR", str(_BACKEND_ROOT / "game-data")))
 
 # --- CORS Configuration ---
 # Default CORS origins for development and production
@@ -285,7 +287,9 @@ COLD_FETCH_FAILURE_SECONDS = float(os.getenv("COLD_FETCH_FAILURE_SECONDS", "30")
 # for a background icon refresh; refreshes start at most this often.
 ICON_REFRESH_MIN_INTERVAL_SECONDS = float(os.getenv("ICON_REFRESH_MIN_INTERVAL_SECONDS", "600"))
 # Symbol cache is in backend/static/images/
-_DEFAULT_SYMBOL_CACHE_DIR = _BACKEND_ROOT / "static" / "images"
+_DEFAULT_SYMBOL_CACHE_DIR = (
+    GAME_DATA_DIR / "symbols" if GAME.ships_data else _BACKEND_ROOT / "static" / "images"
+)
 SYMBOL_CACHE_DIR = Path(os.getenv("SYMBOL_CACHE_DIR", str(_DEFAULT_SYMBOL_CACHE_DIR)))
 # Parsed SVG drawings kept in memory (about 15 KB each). Holds every icon of a
 # maximum-size PDF (MAX_INPUT_ITEMS labels), so a big PDF parses each icon once.

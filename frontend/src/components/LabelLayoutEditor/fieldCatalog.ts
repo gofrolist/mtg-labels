@@ -24,6 +24,7 @@ export const FIELD_LABELS: Record<FieldId, string> = {
   color: 'Color',
   set_symbol: 'Set symbol',
   mana_symbol: 'Mana symbol',
+  rarity_symbol: 'Rarity symbol',
 }
 
 /** The fields only labels with a card type have. */
@@ -35,7 +36,8 @@ const CARD_TYPE_FIELDS: ReadonlySet<PaletteFieldId> = new Set([
   'mana_symbol',
 ])
 
-const isOffered = (id: PaletteFieldId) => GAME.hasCardTypes || !CARD_TYPE_FIELDS.has(id)
+const isOffered = (id: PaletteFieldId) =>
+  id === 'rarity_symbol' ? GAME.hasRaritySymbols : GAME.hasCardTypes || !CARD_TYPE_FIELDS.has(id)
 
 const ALL_GROUPS: readonly { title: string; fields: readonly PaletteFieldId[] }[] = [
   { title: 'Set', fields: ['name', 'short_name', 'code', 'released', 'set_type', 'card_count'] },
@@ -44,7 +46,7 @@ const ALL_GROUPS: readonly { title: string; fields: readonly PaletteFieldId[] }[
     fields: ['rarity', 'rarity_code', 'letter', 'divider_color', 'divider_type'],
   },
   { title: 'Card type', fields: ['card_type', 'color'] },
-  { title: 'Icon', fields: ['set_symbol', 'mana_symbol'] },
+  { title: 'Icon', fields: ['set_symbol', 'mana_symbol', 'rarity_symbol'] },
   { title: 'Other', fields: [FREE_TEXT] },
 ]
 

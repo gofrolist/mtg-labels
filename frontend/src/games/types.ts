@@ -29,6 +29,8 @@ export interface GameProfile {
    * tab, type divider or mana symbol.
    */
   hasCardTypes: boolean
+  /** Whether a rarity has a symbol of its own, which its labels print. */
+  hasRaritySymbols: boolean
   /** The rarities the Matrix tab can split a set into, in the order they print. */
   rarities: readonly RarityOption[]
   /** The set types the filter panel offers. One that isn't here shows as its raw key. */

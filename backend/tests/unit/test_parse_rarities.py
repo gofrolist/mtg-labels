@@ -37,5 +37,5 @@ class TestParseRarities:
 
     def test_rejects_over_long_value(self):
         with pytest.raises(HTTPException) as exc:
-            parse_rarities("common," * 40)
+            parse_rarities("common," * 80)
         assert exc.value.status_code == 400

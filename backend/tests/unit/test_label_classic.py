@@ -4,6 +4,7 @@ from string import ascii_uppercase
 import pytest
 
 from src.config import LABEL_TEMPLATES
+from src.games import get_game
 from src.label_layouts.classic import classic_layout
 from src.label_layouts.fonts import capitals_tail, font_metrics, string_width
 from src.label_layouts.model import IconBlock, LabelLayout, TextBlock
@@ -242,3 +243,40 @@ def test_every_letter_stays_on_a_label_of_the_minimum_height():
         sizes[letter] = op.size
     assert {letter for letter, size in sizes.items() if size < 36} == {"J", "Q"}
     assert min(sizes.values()) >= 30
+
+
+@pytest.mark.parametrize("letter", ["", "A", "W"])
+@pytest.mark.parametrize("code", ["OBF", "PR-SV", "TK5A"])
+@pytest.mark.parametrize("template_id", list(LABEL_TEMPLATES))
+def test_a_rarity_symbol_never_crowds_out_the_rarity(template_id, code, letter):
+    template = LABEL_TEMPLATES[template_id]
+    layout = classic_layout(template, rarity_symbols=True)
+    for rarity in get_game("pokemon").rarities.values():
+        ops = plan_label(
+            layout,
+            template["label_width"],
+            template["label_height"],
+            {
+                "short_name": "Obsidian Flames",
+                "code": code,
+                "rarity": rarity.name,
+                "rarity_code": rarity.code,
+                "letter": letter,
+            },
+            {"set_symbol": (200, 100), "rarity_symbol": (100, 100)},
+        )
+        texts = {op.block_id: op.text for op in ops if isinstance(op, TextOp)}
+        assert texts["subtitle-rarity"].endswith((rarity.name, rarity.code)), texts
+        assert len(texts["title"]) > len("O...")
+        assert texts.get("letter", "") == letter
+
+
+def test_a_narrow_label_prints_a_letter_instead_of_the_rarity_symbol():
+    def symbol(template_id: str) -> IconBlock:
+        layout = classic_layout(LABEL_TEMPLATES[template_id], rarity_symbols=True)
+        block = next(b for b in layout.blocks if b.id == "rarity-symbol")
+        assert isinstance(block, IconBlock)
+        return block
+
+    assert [(c.field, c.present) for c in symbol("avery94208").show_when] == [("letter", False)]
+    assert symbol("avery5160").show_when == []

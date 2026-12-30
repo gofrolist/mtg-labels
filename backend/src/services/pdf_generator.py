@@ -26,6 +26,7 @@ from src.config import (
     CROP_MARK_MIN_LENGTH,
     CROP_MARK_OFFSET,
     CURRENT_LABEL_TEMPLATE,
+    GAME_DATA_DIR,
     LABEL_TEMPLATES,
     RARITIES,
     SVG_DRAWING_CACHE_MAX_SIZE,
@@ -299,6 +300,7 @@ class PDFGenerator:
             item.get("color" if view_mode == "types" else "divider_color") or ""
             for item in selected_sets
         )
+        self._rarity_label_counts = Counter(item.get("rarity") for item in selected_sets)
         self._svg_repeated: set[str] = set()
         self._svg_drawn_once: set[str] = set()
         self._svg_forms: dict[str, str] = {}
@@ -417,6 +419,13 @@ class PDFGenerator:
                 icon = self._load_icon(mana_file, None, f"{color} {name}")
                 if icon:
                     icons["mana_symbol"] = icon
+        rarity = rarity_key(set_data, self.view_mode)
+        if "rarity_symbol" in self._icon_sources and rarity:
+            rarity_file = self._rarity_symbol_file(rarity)
+            if rarity_file:
+                icon = self._load_icon(rarity_file, None, f"{rarity} {name}")
+                if icon:
+                    icons["rarity_symbol"] = icon
         return icons
 
     def _get_mana_symbol_file(self, color: str) -> str | None:
@@ -481,6 +490,15 @@ class PDFGenerator:
             if symbol_file and self._color_label_counts[color] > 1:
                 self._svg_repeated.add(symbol_file)
         return self._mana_symbol_files[color]
+
+    def _rarity_symbol_file(self, rarity: str) -> str | None:
+        """The rarity's own symbol, or None if it has none (MTG tints the set's instead)."""
+        path = GAME_DATA_DIR / "rarities" / f"{rarity}.svg"
+        if not path.is_file():
+            return None
+        if self._rarity_label_counts[rarity] > 1:
+            self._svg_repeated.add(str(path))
+        return str(path)
 
     def _get_scryfall_client(self) -> ScryfallClient:
         """The process-wide Scryfall client used for the symbology fetch."""

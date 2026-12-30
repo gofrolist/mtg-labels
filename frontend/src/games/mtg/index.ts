@@ -9,6 +9,7 @@ export const GAME: GameProfile = {
   siteName: 'MTG Labels',
   pdfFileName: 'mtg_labels.pdf',
   hasCardTypes: true,
+  hasRaritySymbols: false,
   rarities: RARITIES,
   setTypes: KNOWN_SET_TYPES,
   filterDefaults: {

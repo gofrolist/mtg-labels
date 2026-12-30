@@ -1,6 +1,7 @@
 {
  "iconFields": [
   "mana_symbol",
+  "rarity_symbol",
   "set_symbol"
  ],
  "limits": {

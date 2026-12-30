@@ -19,9 +19,15 @@ export function truncateSetName(name: string): string {
   return name
 }
 
-/** Python's `str.title()` for set types: each run of letters capitalised. */
+/**
+ * Python's `str.title()` for Scryfall's lowercase set types: each run of letters
+ * capitalised. A name that already has capitals, such as XY, stays as it is.
+ */
 function title(text: string): string {
-  return text.replace(/\p{L}+/gu, word => word[0].toUpperCase() + word.slice(1).toLowerCase())
+  if (text !== text.toLowerCase()) return text
+  return text
+    .replace(/_/g, ' ')
+    .replace(/\p{L}+/gu, word => word[0].toUpperCase() + word.slice(1).toLowerCase())
 }
 
 export function rarityKey(item: LabelItem, viewMode: LabelViewMode): Rarity | null {
@@ -50,7 +56,7 @@ export function labelFields(item: LabelItem, viewMode: LabelViewMode): Record<Te
   values.short_name = item.short_name || truncateSetName(name)
   values.code = (item.code || '').toUpperCase()
   values.released = item.released_at || ''
-  values.set_type = title((item.set_type || '').replace(/_/g, ' '))
+  values.set_type = title(item.set_type || '')
   if (typeof item.card_count === 'number' && Number.isInteger(item.card_count)) {
     values.card_count = String(item.card_count)
   }

@@ -37,7 +37,7 @@ TEXT_FIELDS = frozenset(
         "color",
     }
 )
-ICON_FIELDS = frozenset({"set_symbol", "mana_symbol"})
+ICON_FIELDS = frozenset({"set_symbol", "mana_symbol", "rarity_symbol"})
 ALL_FIELDS = TEXT_FIELDS | ICON_FIELDS
 
 DEFAULT_DATE_FORMAT = "MMMM yyyy"
@@ -169,7 +169,8 @@ def label_fields(item: dict, view_mode: str) -> dict[str, str]:
     values["code"] = (item.get("code") or "").upper()
     values["released"] = item.get("released_at") or ""
     set_type = item.get("set_type") or ""
-    values["set_type"] = set_type.replace("_", " ").title()
+    # Scryfall's are lowercase keys (draft_innovation); a series is a name already (XY).
+    values["set_type"] = set_type.replace("_", " ").title() if set_type.islower() else set_type
     card_count = item.get("card_count")
     if isinstance(card_count, int) and not isinstance(card_count, bool):
         values["card_count"] = str(card_count)

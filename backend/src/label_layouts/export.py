@@ -105,7 +105,7 @@ def classic_layouts() -> dict:
     return {
         "templates": templates,
         "layouts": {
-            template_id: classic_layout(template).model_dump(mode="json")
+            template_id: classic_layout(template, rarity_symbols=False).model_dump(mode="json")
             for template_id, template in templates.items()
         },
     }
@@ -296,7 +296,7 @@ def _op_json(op: TextOp | IconOp) -> dict:
 
 def planner_cases() -> list[dict]:
     cases: list[dict] = []
-    copy = classic_layout(_templates()["avery5160"])
+    copy = classic_layout(_templates()["avery5160"], rarity_symbols=False)
     labels = [
         (
             template_id,
@@ -304,7 +304,7 @@ def planner_cases() -> list[dict]:
             template["label_height"],
             (template["label_margin_x"], template["label_margin_y"]),
             [
-                ("classic", classic_layout(template)),
+                ("classic", classic_layout(template, rarity_symbols=False)),
                 ("classic-copy", copy),
                 ("features", _FEATURE_LAYOUT),
             ],

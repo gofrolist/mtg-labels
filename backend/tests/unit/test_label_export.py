@@ -58,5 +58,5 @@ def test_label_field_data_lists_fields_and_limits():
     assert "abbreviations" not in data
     assert data["maxSetNameLength"] == 32
     assert "short_name" in data["textFields"] and "set_symbol" not in data["textFields"]
-    assert data["iconFields"] == ["mana_symbol", "set_symbol"]
+    assert data["iconFields"] == ["mana_symbol", "rarity_symbol", "set_symbol"]
     assert data["limits"]["maxLayoutJsonLength"] == 64_000

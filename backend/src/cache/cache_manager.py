@@ -21,6 +21,7 @@ from src.config import (
     CACHE_MAX_SIZE,
     CACHE_TTL_SECONDS,
     COLD_FETCH_FAILURE_SECONDS,
+    GAME,
     STALE_REFRESH_RETRY_SECONDS,
     SYMBOL_CACHE_DIR,
     logger,
@@ -422,6 +423,11 @@ class CacheManager:
 
         if not symbol_file.exists():
             return None
+
+        # Files a game ships are its data, not a cache: they are checked at startup
+        # (FileSetSource) and never deleted.
+        if GAME.ships_data:
+            return str(symbol_file)
 
         # Version check: a stale/missing manifest entry is a miss, triggering
         # a re-download of the current icon.

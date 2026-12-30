@@ -13,8 +13,10 @@ import { validateLayout } from '../../utils/layoutValidation'
 
 describe('field catalog', () => {
   it('lists every field once, plus free text', () => {
+    // Magic's rarities have no symbol of their own.
+    const fields = [...TEXT_FIELD_IDS, ...ICON_FIELD_IDS].filter(id => id !== 'rarity_symbol')
     const listed = PALETTE_GROUPS.flatMap(g => g.fields)
-    expect([...listed].sort()).toEqual([...TEXT_FIELD_IDS, ...ICON_FIELD_IDS, FREE_TEXT].sort())
+    expect([...listed].sort()).toEqual([...fields, FREE_TEXT].sort())
     expect(PALETTE_GROUPS.map(g => g.title)).toEqual([
       'Set',
       'Divider',

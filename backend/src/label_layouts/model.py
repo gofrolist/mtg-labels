@@ -122,7 +122,7 @@ class TextBlock(_BlockBase):
 
 class IconBlock(_BlockBase):
     type: Literal["icon"]
-    source: Literal["set_symbol", "mana_symbol"]
+    source: Literal["set_symbol", "mana_symbol", "rarity_symbol"]
 
 
 Block = Annotated[TextBlock | IconBlock, Field(discriminator="type")]
