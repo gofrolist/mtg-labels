@@ -1,3 +1,4 @@
+import { loadOptionalChunk } from './chunkReload'
 import { whenIdle } from './whenIdle'
 
 type SentryModule = typeof import('./sentrySdk')
@@ -18,7 +19,7 @@ let sentryModule: Promise<SentryModule> | undefined
  * this after checking `sentryEnabled`.
  */
 export function loadSentry(): Promise<SentryModule> {
-  sentryModule ??= import('./sentrySdk')
+  sentryModule ??= loadOptionalChunk(() => import('./sentrySdk'))
     .then(Sentry => {
       // Init on the first successful load, wherever it happens, so a later
       // retry (e.g. from the feedback modal) still gets an initialized client.
