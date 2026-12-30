@@ -18,6 +18,8 @@ interface MatrixBuilderProps {
   selectedTypeIds: string[]
   groupedTypes: Record<string, string[]>
   alphabet: AlphabetSelection
+  /** Rarity id → its symbol's URI, in a game whose rarities have them. */
+  rarityIcons?: Record<string, string>
   /** Chosen rarities, in print order. */
   rarities: Rarity[]
   dividersPerSet: number
@@ -42,6 +44,15 @@ function formatReleaseDate(releasedAt: string | null | undefined): string {
     : parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 }
 
+/** A rarity's own symbol, on white as it prints. Its room is kept while it loads. */
+function RaritySymbol({ uri }: { uri: string | undefined }) {
+  return (
+    <span aria-hidden="true" className="inline-flex size-5 shrink-0 rounded-sm bg-white p-0.5">
+      {uri && <img src={uri} alt="" className="size-full object-contain" />}
+    </span>
+  )
+}
+
 /**
  * Builds the label matrix: the sets picked in the Sets tab crossed with
  * rarities, the types picked in the Types tab and/or alphabet letters. Each
@@ -58,6 +69,7 @@ export function MatrixBuilder({
   selectedTypeIds,
   groupedTypes,
   alphabet,
+  rarityIcons = {},
   rarities,
   dividersPerSet,
   setLabelCount,
@@ -163,7 +175,11 @@ export function MatrixBuilder({
             <legend className="text-sm text-mtg-text flex items-center gap-1 mb-2">
               Rarities
               <HelpTip
-                text={`Print one label per rarity for each selected set, e.g. ${GAME.samples.matrix.code} - Rare. The set symbol prints in the rarity's color.`}
+                text={`Print one label per rarity for each selected set, e.g. ${GAME.samples.matrix.code} - Rare. ${
+                  GAME.hasRaritySymbols
+                    ? "The rarity's symbol prints on the left."
+                    : "The set symbol prints in the rarity's color."
+                }`}
               />
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -179,13 +195,17 @@ export function MatrixBuilder({
                     className="checkbox focus-visible:ring-0"
                   />
                   {/* On white, as it prints: the common tint is near black. */}
-                  <span
-                    aria-hidden="true"
-                    className="rounded-sm bg-white px-0.5 leading-none"
-                    style={{ color: rarity.color }}
-                  >
-                    ✦
-                  </span>
+                  {GAME.hasRaritySymbols ? (
+                    <RaritySymbol uri={rarityIcons[rarity.id]} />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="rounded-sm bg-white px-0.5 leading-none"
+                      style={{ color: rarity.color }}
+                    >
+                      ✦
+                    </span>
+                  )}
                   {rarity.label}
                 </label>
               ))}
@@ -265,6 +285,9 @@ export function MatrixBuilder({
         <h3 className="card-title mb-3">Label preview</h3>
         <div className="rounded border border-mtg-border bg-white text-black px-3 py-2 flex items-start gap-2">
           {sampleTypeLine && <span className="text-lg leading-none shrink-0">◉</span>}
+          {sampleRarity && GAME.hasRaritySymbols && (
+            <RaritySymbol uri={rarityIcons[sampleRarity.id]} />
+          )}
           <div className="min-w-0 flex-1">
             <p className="font-serif font-bold text-sm truncate">{sampleSetName}</p>
             <p className="text-xs truncate">{sampleTypeLine ?? sampleCodeLine}</p>
@@ -288,6 +311,10 @@ export function MatrixBuilder({
             : GAME.hasCardTypes &&
               'Pick types in the Types tab to replace the set code and release date with a color and card type.'}
           {sampleRarity &&
+            GAME.hasRaritySymbols &&
+            'The rarity replaces the release date, and its symbol prints on the left.'}
+          {sampleRarity &&
+            !GAME.hasRaritySymbols &&
             (sampleTypeLine
               ? ' The set symbol takes the rarity’s color.'
               : ' The rarity replaces the release date, and the set symbol takes its color.')}

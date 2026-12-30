@@ -64,11 +64,11 @@ describe('Content-Security-Policy', () => {
 describe('Content-Security-Policy sources', () => {
   it('lets the app reach the production API', () => {
     // Read from source: vite.config.ts belongs to the node tsconfig project.
-    const DEFAULT_API_BASE_URL = /DEFAULT_API_BASE_URL = '([^']+)'/.exec(viteConfigSource)?.[1]
-    expect(DEFAULT_API_BASE_URL).toBeDefined()
+    const apiBaseUrl = /\bmtg: '([^']+)'/.exec(viteConfigSource)?.[1]
+    expect(apiBaseUrl).toBeDefined()
     // Moving the backend (or changing the default URL) without updating
     // connect-src would block every API call in production, silently.
-    expect(cspDirectives().get('connect-src')).toContain(new URL(DEFAULT_API_BASE_URL!).origin)
+    expect(cspDirectives().get('connect-src')).toContain(new URL(apiBaseUrl!).origin)
   })
 
   it('lets usage statistics reach PostHog', () => {

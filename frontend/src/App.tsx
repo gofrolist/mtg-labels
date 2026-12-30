@@ -59,7 +59,8 @@ function App() {
   const iconsQuery = useSetIcons()
   const { data: setsResponse, isLoading: setsLoading, error: setsError } = setsQuery
   const { data: typesResponse, isLoading: typesLoading, error: typesError } = typesQuery
-  const { data: setIconsMap } = iconsQuery
+  const setIconsMap = iconsQuery.data?.sets
+  const rarityIcons = iconsQuery.data?.rarities
   const selectionApi = useSelection()
   const {
     selection: storedSelection,
@@ -208,6 +209,7 @@ function App() {
       id: s.id,
       item: { ...s, short_name: printedSetNames([s], setNames)[s.id] },
       iconUri: setIconsMap?.[s.id] ?? s.icon_svg_uri ?? undefined,
+      rarityIconUri: rarityIcons?.[GAME.samples.rarity],
     })
     const samples = selection.selectedSetIds.slice(0, MAX_LAYOUT_SAMPLES).flatMap(id => {
       const set = byId.get(id)
@@ -222,7 +224,7 @@ function App() {
     )
     if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))
     return samples
-  }, [rawSets, selection.selectedSetIds, setIconsMap, setNames])
+  }, [rawSets, selection.selectedSetIds, setIconsMap, rarityIcons, setNames])
 
   // An outage usually fails all three requests, so load again whatever is missing.
   const retryFailed = () => {
@@ -264,6 +266,7 @@ function App() {
             selectedTypeIds={selectedTypeIds}
             groupedTypes={cardTypes}
             alphabet={selection.alphabet}
+            rarityIcons={rarityIcons}
             rarities={selection.rarities}
             dividersPerSet={counts.dividersPerSet}
             setLabelCount={counts.setLabelCount}

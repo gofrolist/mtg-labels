@@ -10,6 +10,9 @@ That format is served at ``/api/set-icons?v=2``. The bare URL keeps the older
 flat ``{"<set_id>": "<svg ...>"}`` format for browser tabs still running a
 frontend bundle from before the change; it can go once those are gone.
 
+A game whose rarities have their own symbols (``GAME.has_rarity_symbols``) adds
+them to ``?v=2`` as ``"rarities": {"<rarity key>": "<svg ...>"}``.
+
 Building it means reading every cached file, serializing ~700 KB of JSON and
 gzipping it, which is too much work to repeat per request on a small VM. The
 result is kept in memory with its gzip encoding and ETag, and rebuilt only when
@@ -21,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.cache.cache_manager import CacheManager
-from src.config import logger
+from src.config import GAME, GAME_DATA_DIR, RARITIES, logger
 from src.services.json_payload import JsonPayload, serialize_payload
 
 
@@ -41,6 +44,13 @@ class _Entry:
     generation: int
     set_ids: tuple[str, ...]
     payloads: SetIconsPayloads
+
+
+def _rarity_symbols() -> dict[str, str]:
+    """The rarities' own symbols, which a game ships beside its sets."""
+    folder = GAME_DATA_DIR / "rarities"
+    files = {key: folder / f"{key}.svg" for key in RARITIES}
+    return {key: path.read_text(encoding="utf-8") for key, path in files.items() if path.is_file()}
 
 
 def build_set_icons_payloads(cache_manager: CacheManager, sets: list[dict]) -> SetIconsPayloads:
@@ -78,8 +88,11 @@ def build_set_icons_payloads(cache_manager: CacheManager, sets: list[dict]) -> S
         set_index[set_id] = index
         flat[set_id] = svg
 
+    deduped: dict = {"icons": icons, "sets": set_index}
+    if GAME.has_rarity_symbols:
+        deduped["rarities"] = _rarity_symbols()
     return SetIconsPayloads(
-        deduped=serialize_payload({"icons": icons, "sets": set_index}),
+        deduped=serialize_payload(deduped),
         legacy=serialize_payload(flat),
     )
 

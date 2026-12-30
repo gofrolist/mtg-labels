@@ -2,7 +2,7 @@
 /**
  * What crawlers and link previews read: the Open Graph card, structured data, the
  * About text, robots.txt and the sitemap. They must name the same site, only files
- * that exist, and what the app really offers.
+ * that exist, and what the app really offers. `bun run test:pokemon` checks the Pokémon site.
  */
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,21 @@ import indexHtml from '../../index.html?raw'
 import vercelJson from '../../vercel.json'
 import { LABEL_TEMPLATES } from '../constants/templates'
 
-const publicFile = (path: string) => fileURLToPath(new URL(`../../public/${path}`, import.meta.url))
+const GAME_ID = process.env.VITE_GAME || 'mtg'
+/** Credits and notices each game's page must show, and what it must not mention. */
+const { credits, others } = {
+  mtg: {
+    credits: ['https://company.wizards.com/en/legal/fancontentpolicy', 'https://scryfall.com/'],
+    others: /pok[eé]/i,
+  },
+  pokemon: {
+    credits: ['not affiliated with', 'The Pokémon Company', 'hexcalibur01000 and SilphGhost'],
+    others: /\bmagic\b|\bmtg\b|scryfall|wizards/i,
+  },
+}[GAME_ID]!
+
+const publicFile = (path: string) =>
+  fileURLToPath(new URL(`../games/${GAME_ID}/public/${path}`, import.meta.url))
 const canonical = /<link rel="canonical" href="([^"]+)"/.exec(indexHtml)?.[1] ?? ''
 const og = (name: string) =>
   new RegExp(`<meta\\s+property="og:${name}"\\s+content="([^"]+)"`).exec(indexHtml)?.[1]
@@ -25,6 +39,17 @@ describe('page text', () => {
   it('is kept out of the page that all games share', () => {
     const shared = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
     expect(shared).not.toMatch(/magic|mtg label|scryfall|wizards|vercel\.app/i)
+  })
+
+  it('mentions no other game', () => {
+    // As a visitor or crawler reads it: without comments, scripts that run and class names.
+    const text = indexHtml
+      .replace(/<!--[\s\S]*?-->|<script>[\s\S]*?<\/script>/g, '')
+      .replace(/ class="[^"]*"/g, '')
+    expect(text).not.toMatch(others)
+    for (const file of ['404.html', 'robots.txt', 'sitemap.xml']) {
+      expect(readFileSync(publicFile(file), 'utf8')).not.toMatch(others)
+    }
   })
 
   it('has one title, the one link previews show', () => {
@@ -80,9 +105,8 @@ describe('About section', () => {
     expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
   })
 
-  it('keeps the Fan Content notice and the Scryfall credit', () => {
-    expect(footer).toContain('https://company.wizards.com/en/legal/fancontentpolicy')
-    expect(footer).toContain('https://scryfall.com/')
+  it.each(credits)('keeps the notice or credit "%s"', credit => {
+    expect(footer.replace(/\s+/g, ' ')).toContain(credit)
   })
 })
 

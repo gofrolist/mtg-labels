@@ -1,15 +1,18 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Production API, used when VITE_API_BASE_URL isn't set (no local .env, or a
-// deploy without it). This is the only place the default lives: setting it on
+// Each game's production API, used when VITE_API_BASE_URL isn't set (no local
+// .env, or a deploy without it). These are the only place the defaults live: setting one on
 // process.env makes it reach both import.meta.env in code (src/api/baseUrl.ts)
 // and %VITE_API_BASE_URL% in index.html, which Vite would otherwise leave as
 // literal text.
-const DEFAULT_API_BASE_URL = 'https://mtg-labels.fly.dev'
+const DEFAULT_API_BASE_URLS: Record<string, string> = {
+  mtg: 'https://mtg-labels.fly.dev',
+  pokemon: 'https://poke-labels.fly.dev',
+}
 
 /** The profile `@game` stands for, so a build holds the one game `VITE_GAME` names. */
 function gameProfile(game: string): string {
@@ -50,15 +53,35 @@ function gamePage(profile: string): Plugin {
   }
 }
 
+/** Serves the fonts' licenses from `/fonts/`, as their terms ask, next to no game's files. */
+function fontLicenses(): Plugin {
+  const fonts = resolve(import.meta.dirname, 'src/assets/fonts')
+  return {
+    name: 'font-licenses',
+    apply: 'build',
+    generateBundle() {
+      for (const file of readdirSync(fonts).filter(f => f.endsWith('.txt'))) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `fonts/${file}`,
+          source: readFileSync(resolve(fonts, file)),
+        })
+      }
+    },
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  process.env.VITE_API_BASE_URL = env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
-
-  const profile = gameProfile(env.VITE_GAME || 'mtg')
+  const game = env.VITE_GAME || 'mtg'
+  const profile = gameProfile(game)
+  process.env.VITE_API_BASE_URL = env.VITE_API_BASE_URL || DEFAULT_API_BASE_URLS[game]
 
   return {
-    plugins: [react(), gamePage(profile)],
+    plugins: [react(), gamePage(profile), fontLicenses()],
+    // The icon, preview image, 404 page and crawler files are the game's own.
+    publicDir: resolve(dirname(profile), 'public'),
     resolve: { alias: { '@game': profile } },
     server: {
       port: 5173,

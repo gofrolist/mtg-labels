@@ -46,12 +46,14 @@ export const GAME: GameProfile = {
       'sis',
       'cst',
     ],
+    minimumSetSize: 10,
   },
   setNames: BUILT_IN_SET_NAMES,
   shortSetName: set =>
     set.set_type === 'commander' && set.name.endsWith(COMMANDER_SUFFIX)
       ? `CMDR ${set.name.slice(0, -COMMANDER_SUFFIX.length)}`
       : null,
+  wording: { setType: 'Set type', setTypes: 'Set Types', rarityCode: 'Rarity letter' },
   donationItem: 'for buying more MTG cards :)',
   samples: {
     layout: {

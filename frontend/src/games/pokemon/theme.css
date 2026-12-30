@@ -1,0 +1,43 @@
+/*
+ * This game's colors, in place of those in src/index.css. That file may load after this one, so
+ * the selectors here are stronger; the light ones beat its .dark too, so .dark repeats each.
+ */
+:root:root {
+  --mtg-bg: #f3f5f8;
+  --mtg-card-bg: #ffffff;
+  --mtg-text: #1a1f29;
+  --mtg-text-muted: #5b6472;
+  --mtg-border: #d8dde6;
+  --mtg-accent: #5aa9f0;
+  --mtg-accent-hover: #4499e4;
+  --mtg-accent-text: #1b5e9e;
+  --mtg-selected: rgba(90, 169, 240, 0.18);
+  --mtg-nav: #14304f;
+  --mtg-section-bg: #f8fafc;
+  --mtg-section-header-bg: #e9eef4;
+  --mtg-input-bg: #ffffff;
+  --mtg-hover-bg: rgba(15, 40, 70, 0.05);
+  --mtg-on-accent: #06182b;
+  --mtg-switch-off: #667080;
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6472' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+}
+
+:root.dark {
+  --mtg-bg: #0f151d;
+  --mtg-card-bg: #17202b;
+  --mtg-text: #e6ebf2;
+  --mtg-text-muted: #9aa6b5;
+  --mtg-border: #2c3848;
+  --mtg-accent: #5aa9f0;
+  --mtg-accent-hover: #78bbf5;
+  --mtg-accent-text: #7cbdf6;
+  --mtg-selected: rgba(90, 169, 240, 0.16);
+  --mtg-nav: #0a1420;
+  --mtg-section-bg: #1c2734;
+  --mtg-section-header-bg: #243140;
+  --mtg-input-bg: #0f151d;
+  --mtg-hover-bg: rgba(255, 255, 255, 0.06);
+  --mtg-on-accent: #06182b;
+  --mtg-switch-off: #46546a;
+  --mtg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa6b5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+}

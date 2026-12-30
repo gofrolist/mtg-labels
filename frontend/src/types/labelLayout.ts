@@ -179,4 +179,6 @@ export interface LayoutSample {
   id?: string
   item: LabelItem
   iconUri?: string
+  /** The symbol of the rarity previewed, in a game whose rarities have them. */
+  rarityIconUri?: string
 }

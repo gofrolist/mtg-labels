@@ -20,8 +20,8 @@ from src.config import (
     MAX_LABELS_PER_AXIS,
     MAX_SET_NAME_INPUT_LENGTH,
     MAX_TEMPLATE_DIMENSION,
-    RARITIES,
 )
+from src.games import GAMES
 from src.label_layouts.classic import TITLE_FONT
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend"
@@ -83,15 +83,18 @@ def test_frontend_templates_match_the_backend():
 
 
 @pytest.mark.unit
-def test_frontend_rarities_match_the_backend():
+@pytest.mark.parametrize("game", GAMES)
+def test_frontend_rarities_match_the_backend(game):
     """The Matrix tab offers the rarities the backend accepts, in its order, codes and colors."""
-    source = _read("src/games/mtg/rarities.ts")
+    path = f"src/games/{game}/rarities.ts"
     entries = re.findall(
-        r"\{ id: '(\w+)', label: '([^']+)', code: '(\w+)', color: '(#[0-9A-Fa-f]{6})' \}", source
+        r"\{ id: '([\w-]+)', label: '([^']+)', code: '(\w+)'(?:, color: '(#[0-9A-Fa-f]{6})')? \}",
+        _read(path),
     )
-    assert entries, "no rarities found in frontend/src/games/mtg/rarities.ts"
+    assert entries, f"no rarities found in frontend/{path}"
     assert [(key, label, code, color.upper()) for key, label, code, color in entries] == [
-        (key, rarity.name, rarity.code, rarity.symbol_color) for key, rarity in RARITIES.items()
+        (key, rarity.name, rarity.code, rarity.symbol_color or "")
+        for key, rarity in GAMES[game].rarities.items()
     ]
 
 

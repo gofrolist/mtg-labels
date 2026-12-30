@@ -98,7 +98,7 @@ export function SetFilterCustomizer({
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col gap-4">
             {/* Set Types */}
-            <SettingsCard title="Set Types">
+            <SettingsCard title={GAME.wording.setTypes}>
               <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
                 {setTypeKeys.map(key => {
                   const meta = getSetTypeMeta(key)
@@ -120,28 +120,30 @@ export function SetFilterCustomizer({
             </SettingsCard>
 
             {/* Ignored Sets */}
-            <SettingsCard title="Ignored Sets">
-              <p className="hint mb-3">Uncheck a row to include that set in the list.</p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
-                {ignoredCodeRows.map(code => {
-                  const checked = ignoredCodeSet.has(code.toLowerCase())
-                  const set = setByCode[code.toLowerCase()]
-                  const name = set ? set.name : code.toUpperCase()
-                  const inputId = `ignored-set-${code}`
-                  return (
-                    <li key={code}>
-                      <CheckRow
-                        inputId={inputId}
-                        name={name}
-                        title={`${name} (${code})`}
-                        checked={checked}
-                        onChange={() => toggleIgnoredCode(code)}
-                      />
-                    </li>
-                  )
-                })}
-              </ul>
-            </SettingsCard>
+            {ignoredCodeRows.length > 0 && (
+              <SettingsCard title="Ignored Sets">
+                <p className="hint mb-3">Uncheck a row to include that set in the list.</p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1">
+                  {ignoredCodeRows.map(code => {
+                    const checked = ignoredCodeSet.has(code.toLowerCase())
+                    const set = setByCode[code.toLowerCase()]
+                    const name = set ? set.name : code.toUpperCase()
+                    const inputId = `ignored-set-${code}`
+                    return (
+                      <li key={code}>
+                        <CheckRow
+                          inputId={inputId}
+                          name={name}
+                          title={`${name} (${code})`}
+                          checked={checked}
+                          onChange={() => toggleIgnoredCode(code)}
+                        />
+                      </li>
+                    )
+                  })}
+                </ul>
+              </SettingsCard>
+            )}
           </div>
 
           {/* Minimum Set Size */}

@@ -108,6 +108,10 @@ def classic_layouts() -> dict:
             template_id: classic_layout(template, rarity_symbols=False).model_dump(mode="json")
             for template_id, template in templates.items()
         },
+        "raritySymbolLayouts": {
+            template_id: classic_layout(template, rarity_symbols=True).model_dump(mode="json")
+            for template_id, template in templates.items()
+        },
     }
 
 

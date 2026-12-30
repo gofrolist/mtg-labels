@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { svgDataUri, toSetIconsMap } from '../useSetIcons'
+import { svgDataUri, toRarityIconsMap, toSetIconsMap } from '../useSetIcons'
 
 const CIRCLE = '<svg><circle/></svg>'
 const RECT = '<svg><rect/></svg>'
@@ -36,5 +36,17 @@ describe('toSetIconsMap', () => {
 
   it.each([null, undefined, 'oops', 42, [CIRCLE]])('returns an empty map for %j', body => {
     expect(toSetIconsMap(body)).toEqual({})
+  })
+})
+
+describe('toRarityIconsMap', () => {
+  it('reads the symbols of a game whose rarities have them', () => {
+    expect(toRarityIconsMap({ icons: [], sets: {}, rarities: { common: CIRCLE } })).toEqual({
+      common: CIRCLE_URI,
+    })
+  })
+
+  it.each([null, { icons: [], sets: {} }, { rarities: 'oops' }])('is empty for %j', body => {
+    expect(toRarityIconsMap(body)).toEqual({})
   })
 })

@@ -3,6 +3,7 @@
  * that keep a copy of it close to Classic on other templates.
  * Port of backend/src/label_layouts/classic.py — keep the arithmetic order.
  */
+import { GAME } from '@game'
 import {
   CLASSIC_ID,
   type Block,
@@ -30,18 +31,27 @@ const TITLE_FONT: FontId = 'EBGaramondBold'
 const SUBTITLE_FONT: FontId = 'SourceSansProRegular'
 const LINE_GAP = 4
 const NARROW_LABEL_WIDTH = 60
+// The least text room a rarity symbol may leave.
+const RARITY_TEXT_MIN_ROOM = 30
 const MIN_FRACTION = 0.01
 
-export function classicLayout(template: LabelGeometry): LabelLayout {
+/**
+ * With `raritySymbols`, for a game whose rarities have their own, a rarity's symbol goes
+ * where the mana symbol is otherwise.
+ */
+export function classicLayout(
+  template: LabelGeometry,
+  raritySymbols: boolean = GAME.hasRaritySymbols
+): LabelLayout {
   const width = template.label_width
   const height = template.label_height
   let marginX = template.label_margin_x
   let marginY = template.label_margin_y
-  let blocks = classicBlocks(width, height, marginX, marginY)
+  let blocks = classicBlocks(width, height, marginX, marginY, raritySymbols)
   if (blocks.length === 0) {
     // Margins ate the label: print edge to edge instead of an empty layout.
     marginX = marginY = 0
-    blocks = classicBlocks(width, height, marginX, marginY)
+    blocks = classicBlocks(width, height, marginX, marginY, raritySymbols)
   }
   const narrow = width < NARROW_LABEL_WIDTH
   return {
@@ -57,7 +67,13 @@ export function classicLayout(template: LabelGeometry): LabelLayout {
   }
 }
 
-function classicBlocks(width: number, height: number, marginX: number, marginY: number): Block[] {
+function classicBlocks(
+  width: number,
+  height: number,
+  marginX: number,
+  marginY: number,
+  raritySymbols: boolean
+): Block[] {
   const narrow = width < NARROW_LABEL_WIDTH
   const symbolW = narrow ? Math.min(SET_SYMBOL_MAX_WIDTH, width * 0.4) : SET_SYMBOL_MAX_WIDTH
   const gap = narrow ? 3 : 5
@@ -194,7 +210,7 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
       symbolAreaStart,
       baseline2,
       ...row2,
-      [],
+      raritySymbols ? ['{rarity}', '{code} - {rarity_code}', '{rarity_code}'] : [],
       [hasRarity, noDivider]
     ),
     textLine(
@@ -212,8 +228,27 @@ function classicBlocks(width: number, height: number, marginX: number, marginY: 
   // where that leaves no room for text, the legacy renderer left it out.
   const manaW = Math.min(symbolW, symbolH)
   const manaRoom = marginX + manaW + gap
-  const manaOnSets = manaRoom < symbolAreaStart
-  if (manaOnSets) {
+  let manaOnSets = manaRoom < symbolAreaStart
+  if (raritySymbols) {
+    // Only set labels have one. Text says the rarity too, so where the symbol would
+    // crowd it out, the symbol goes: on the whole label, or beside a letter.
+    const textRoom = symbolAreaStart - manaRoom
+    const besideLetter = textRoom - LETTER_BOX_WIDTH - gap >= RARITY_TEXT_MIN_ROOM
+    if (textRoom >= RARITY_TEXT_MIN_ROOM) {
+      blocks.push(
+        icon(
+          'rarity-symbol',
+          'rarity_symbol',
+          marginX,
+          manaW,
+          'left',
+          besideLetter ? [] : [{ field: 'letter', present: false }]
+        )
+      )
+    }
+    // The letter keeps clear of the symbol only where the two print together.
+    manaOnSets = besideLetter
+  } else if (manaOnSets) {
     blocks.push(icon('mana-symbol', 'mana_symbol', marginX, manaW, 'left'))
   } else if (manaRoom < rightMargin) {
     blocks.push(

@@ -5,14 +5,16 @@ import { classicLayout } from '../classic'
 import { backendFixture, expectClose } from './fixtures'
 import { validateLayout } from '../../layoutValidation'
 
-const { templates, layouts } = backendFixture<{
+const { templates, layouts, raritySymbolLayouts } = backendFixture<{
   templates: Record<string, LabelGeometry>
   layouts: Record<string, LabelLayout>
+  raritySymbolLayouts: Record<string, LabelLayout>
 }>('classic-layouts.json')
 
 describe('classicLayout matches the backend', () => {
   it.each(Object.keys(templates))('%s', id => {
-    expectClose(classicLayout(templates[id]), layouts[id], 1e-9)
+    expectClose(classicLayout(templates[id], false), layouts[id], 1e-9)
+    expectClose(classicLayout(templates[id], true), raritySymbolLayouts[id], 1e-9)
   })
 })
 

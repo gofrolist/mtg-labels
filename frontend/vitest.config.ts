@@ -3,6 +3,9 @@ import viteConfig from './vite.config'
 
 // Extends vite.config.ts, so tests share its plugins and env defaults
 // (e.g. VITE_API_BASE_URL).
+// Tests of a game's own profile run only for that game: `bun run test:pokemon`.
+const OTHER_GAMES = ['mtg', 'pokemon'].filter(game => game !== (process.env.VITE_GAME || 'mtg'))
+
 export default defineConfig(configEnv =>
   mergeConfig(
     viteConfig(configEnv),
@@ -11,6 +14,7 @@ export default defineConfig(configEnv =>
         environment: 'jsdom',
         // Not e2e/, whose specs run in Playwright.
         include: ['src/**/*.test.{ts,tsx}'],
+        exclude: OTHER_GAMES.map(game => `src/games/${game}/**`),
         // One jsdom environment per worker, with a fresh window per test file.
         // The default pool rebuilt jsdom for each file, about 2/3 of the run.
         pool: 'vmThreads',
