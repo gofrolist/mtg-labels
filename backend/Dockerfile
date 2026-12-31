@@ -29,7 +29,7 @@ FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada
 # Shared, pinned Python base — one digest for both builder and runtime. CI pulls
 # it through mirrors of Docker Hub, as registries rate-limit GitHub's shared
 # runners: see .github/buildkitd.toml.
-FROM python:3.15-alpine3.24@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd AS pybase
+FROM python:3.15-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1 AS pybase
 
 # ---------------------------------------------------------------------------
 # Build stage
