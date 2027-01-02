@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.8.1...backend-v0.9.0) (2027-01-02)
+
+
+### Features
+
+* add card-sized dividers ([#604](https://github.com/gofrolist/mtg-labels/issues/604)) ([4bc3c54](https://github.com/gofrolist/mtg-labels/commit/4bc3c541cd2ef880f065b0e678d58c9d6698b6b8))
+
 ## [0.8.1](https://github.com/gofrolist/mtg-labels/compare/backend-v0.8.0...backend-v0.8.1) (2027-01-02)
 
 
