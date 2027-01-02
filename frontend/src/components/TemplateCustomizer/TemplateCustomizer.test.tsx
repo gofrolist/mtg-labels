@@ -137,6 +137,32 @@ describe('TemplateCustomizer', () => {
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
   })
 
+  it.each([
+    ['dymo-30252', true],
+    ['avery5160', false],
+  ])('says how to print a label printer roll: %s', (id, shown) => {
+    const templates = renderHook(() => useCustomTemplates()).result.current
+    render(
+      <TemplateCustomizer
+        isOpen
+        customTemplate={null}
+        useCustomTemplate={false}
+        useCustomQuantity={false}
+        cropMarks={false}
+        templateId={id}
+        placeholders={0}
+        customTemplatesApi={templates}
+        onCustomTemplateChange={vi.fn()}
+        onUseCustomTemplateChange={vi.fn()}
+        onUseCustomQuantityChange={vi.fn()}
+        onCropMarksChange={vi.fn()}
+        onPlaceholdersChange={vi.fn()}
+        onTemplateChange={vi.fn()}
+      />
+    )
+    expect(screen.queryAllByText(/One label per page/)).toHaveLength(shown ? 1 : 0)
+  })
+
   it.each(Object.keys(LABEL_TEMPLATES))('shows one minimum for Classic and its copy: %s', id => {
     const templates = renderHook(() => useCustomTemplates()).result.current
     const layouts = renderHook(() => useLabelLayouts()).result.current

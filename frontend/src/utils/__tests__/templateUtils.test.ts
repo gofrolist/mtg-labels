@@ -25,6 +25,11 @@ describe('getPresetUnit', () => {
     expect(getPresetUnit('averyl7160')).toBe('mm')
   })
 
+  it('returns mm for label printer rolls, also those sold in inches', () => {
+    expect(getPresetUnit('dymo-30252')).toBe('mm')
+    expect(getPresetUnit('roll-50x30')).toBe('mm')
+  })
+
   it('defaults to avery5160 for unknown IDs', () => {
     expect(getPresetUnit('nonexistent')).toBe('in')
   })

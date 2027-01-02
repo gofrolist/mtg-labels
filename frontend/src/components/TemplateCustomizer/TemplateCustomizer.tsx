@@ -63,6 +63,12 @@ function describeProblems(problems: HeightProblem[]): string {
   return [...said].join(', ')
 }
 
+const PRESETS = Object.values(LABEL_TEMPLATES)
+const PRESET_GROUPS = [
+  { label: 'Sheets', presets: PRESETS.filter(t => !t.roll) },
+  { label: 'Label printer rolls', presets: PRESETS.filter(t => t.roll) },
+]
+
 /** A label height (points) Classic has room for all its rows on, whatever the template. */
 const CLASSIC_FULL_HEIGHT_PT = 100
 
@@ -238,13 +244,15 @@ export function TemplateCustomizer({
                     <option value="" disabled>
                       Select a template…
                     </option>
-                    <optgroup label="Presets">
-                      {Object.values(LABEL_TEMPLATES).map(t => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </optgroup>
+                    {PRESET_GROUPS.map(({ label, presets }) => (
+                      <optgroup key={label} label={label}>
+                        {presets.map(t => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
                     {savedTemplates.length > 0 && (
                       <optgroup label="Saved">
                         {savedTemplates.map(t => (
@@ -285,6 +293,12 @@ export function TemplateCustomizer({
                       </button>
                     ))}
                 </div>
+                {!useCustomTemplate && presetTemplate(templateId).roll && (
+                  <p className="hint mt-2">
+                    One label per page. When printing, pick this label as the paper size and set the
+                    scale to 100%.
+                  </p>
+                )}
                 <div className="flex gap-2 mt-3">
                   <input
                     type="text"

@@ -30,9 +30,13 @@ export function pageSizeKey(
   return null
 }
 
-/** The unit a preset is edited in: mm for an A4 sheet, inches otherwise. */
+/**
+ * The unit a preset is edited in: mm for an A4 sheet, and for a roll, whose inch sizes
+ * (1-1/8") don't fit two decimals; inches otherwise.
+ */
 export function getPresetUnit(presetId: string): TemplateMeasurementUnit {
   const t = presetTemplate(presetId)
+  if (t.roll) return 'mm'
   const a4 = pageSizeKey(fromPoints(t.page_width, 'mm'), fromPoints(t.page_height, 'mm'), 'mm', 0.1)
   return a4 ? 'mm' : 'in'
 }
