@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.14.1...frontend-v0.15.0) (2027-01-02)
+
+
+### Features
+
+* add card-sized dividers ([#604](https://github.com/gofrolist/mtg-labels/issues/604)) ([4bc3c54](https://github.com/gofrolist/mtg-labels/commit/4bc3c541cd2ef880f065b0e678d58c9d6698b6b8))
+
 ## [0.14.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.14.0...frontend-v0.14.1) (2027-01-02)
 
 
