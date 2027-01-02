@@ -22,6 +22,8 @@ export interface LabelTemplate {
   vertical_gap: number
   /** A plain sheet cut by hand: selecting it turns crop marks on, any other preset off. */
   crop_marks?: boolean
+  /** A label printer's roll: each page is one label. */
+  roll?: boolean
 }
 
 // The tabs of the main view: sets, card types, or sets × types (matrix)

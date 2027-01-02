@@ -187,6 +187,66 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "horizontal_gap": 0,
         "vertical_gap": 0,
     },
+    # Label printer rolls: the page is one label, lying the way it is read. The
+    # margins keep the content off the strips these printers can't print on
+    # (DYMO: 14.9 points at both ends in feed direction, 2 on the sides, from the
+    # CUPS driver; Brother QL: 3mm and 1.5mm, from its raster command reference).
+    "dymo-30252": {
+        "page_width": 252,  # 3.5 inches
+        "page_height": 81,  # 1.125 inches
+        "labels_per_row": 1,
+        "label_rows": 1,
+        "label_width": 252,
+        "label_height": 81,
+        "label_margin_x": 16,  # the printer can't reach the first and last 14.9 points
+        "label_margin_y": 8,  # label top to content top
+        "left_margin": 0,
+        "top_margin": 0,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
+    "dymo-30334": {
+        "page_width": 162,  # 2.25 inches
+        "page_height": 90,  # 1.25 inches
+        "labels_per_row": 1,
+        "label_rows": 1,
+        "label_width": 162,
+        "label_height": 90,
+        "label_margin_x": 7.2,  # 0.1 inch internal margin
+        "label_margin_y": 16,  # the feed runs top to bottom here: 14.9 points can't print
+        "left_margin": 0,
+        "top_margin": 0,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
+    "brother-dk1201": {
+        "page_width": 255.118,  # 90mm
+        "page_height": 82.205,  # 29mm
+        "labels_per_row": 1,
+        "label_rows": 1,
+        "label_width": 255.118,
+        "label_height": 82.205,
+        "label_margin_x": 10,  # the printer can't reach the first and last 3mm
+        "label_margin_y": 8,  # label top to content top
+        "left_margin": 0,
+        "top_margin": 0,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
+    "roll-50x30": {
+        "page_width": 141.732,  # 50mm
+        "page_height": 85.039,  # 30mm
+        "labels_per_row": 1,
+        "label_rows": 1,
+        "label_width": 141.732,
+        "label_height": 85.039,
+        "label_margin_x": 7.2,  # 0.1 inch: many print heads are only 48mm wide
+        "label_margin_y": 8,  # label top to content top
+        "left_margin": 0,
+        "top_margin": 0,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
 }
 
 # --- Maximum Symbol Width ---

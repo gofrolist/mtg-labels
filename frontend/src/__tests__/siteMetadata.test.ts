@@ -81,11 +81,23 @@ describe('About section', () => {
   })
 
   it('names the sticky sheets', () => {
-    expect(names.filter(n => !n.startsWith('Avery '))).toEqual([
+    expect(names.filter(n => n.startsWith('Sticky '))).toEqual([
       'Sticky sheets (A4)',
       'Sticky sheets (Letter)',
     ])
     expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
+  })
+
+  it.each(
+    Object.values(LABEL_TEMPLATES)
+      .filter(t => t.roll)
+      .map(t => t.name)
+  )('names the %s', name => {
+    const text = footer.replace(/\s+/g, ' ')
+    // "DYMO 30252 and 30334": the number is enough once the brand is there.
+    const [brand, ...rest] = name.replace(/ roll$/, '').split(' ')
+    expect(text).toContain(brand)
+    expect(text).toContain(rest.join(' '))
   })
 
   it.each(CREDITS[GAME_ID])('keeps the notice or credit "%s"', credit => {

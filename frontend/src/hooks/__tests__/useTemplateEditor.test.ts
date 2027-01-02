@@ -154,6 +154,22 @@ describe('useTemplateEditor', () => {
     })
   })
 
+  it('a roll opens in the editor as a page of one label', () => {
+    expect(setup({ templateId: 'roll-50x30' }).result.current.template).toEqual({
+      unit: 'mm',
+      pageWidth: 50,
+      pageHeight: 30,
+      columns: 1,
+      rows: 1,
+      horizontalGap: 0,
+      verticalGap: 0,
+      marginTop: 0,
+      marginLeft: 0,
+      labelWidth: 50,
+      labelHeight: 30,
+    })
+  })
+
   it('a page size in another unit converts the rest of the template', () => {
     const { result, onCustomTemplateChange } = setup()
     act(() => result.current.handlePageSize('a4'))
