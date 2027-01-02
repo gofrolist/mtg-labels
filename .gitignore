@@ -97,6 +97,9 @@ coverage/
 # Superpowers brainstorm artifacts
 .superpowers/
 
+# Working plans stay local; finished ones are archived in docs/archive/
+docs/superpowers/plans/
+
 # Auto Claude data directory
 .auto-claude/
 
