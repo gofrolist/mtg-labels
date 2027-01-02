@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.1](https://github.com/gofrolist/mtg-labels/compare/backend-v0.8.0...backend-v0.8.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* correct Pokémon set data and add 12 sets ([#600](https://github.com/gofrolist/mtg-labels/issues/600)) ([0688137](https://github.com/gofrolist/mtg-labels/commit/0688137a838a2aba16c617e1f3afc2aaf73f9dad))
+
+
+### Dependencies
+
+* Bump python in /backend in the docker group ([#597](https://github.com/gofrolist/mtg-labels/issues/597)) ([3502d86](https://github.com/gofrolist/mtg-labels/commit/3502d86025d09aee1c293609a613a7557882b102))
+* Bump the backend group in /backend with 2 updates ([#594](https://github.com/gofrolist/mtg-labels/issues/594)) ([f2bf9df](https://github.com/gofrolist/mtg-labels/commit/f2bf9dfec2acddc7c3759dbd40aafb154681848b))
+
 ## [0.8.0](https://github.com/gofrolist/mtg-labels/compare/backend-v0.7.1...backend-v0.8.0) (2026-12-30)
 
 
