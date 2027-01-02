@@ -8,6 +8,20 @@ help: ## Show available commands
 install: ## Install dependencies (from uv.lock, as CI does)
 	uv sync --locked
 
+# The app downloads new Magic icons while it runs. Locally they go to an ignored
+# copy of static/images, so running the app leaves the committed icons alone; the
+# refresh-set-icons workflow updates those. Copied again when they change.
+# Other games ship their own icons (GAME_DATA_DIR) and download none.
+ifeq ($(or $(GAME),mtg),mtg)
+DEV_ICONS := .cache/set-icons
+dev run: export SYMBOL_CACHE_DIR ?= $(DEV_ICONS)
+dev run: $(DEV_ICONS)/versions.json
+
+$(DEV_ICONS)/versions.json: static/images/versions.json
+	mkdir -p $(@D)
+	cp static/images/* $(@D)/
+endif
+
 dev: ## Start dev server with hot reload
 	uv run uvicorn main:app --host 0.0.0.0 --port 8080 --reload
 
