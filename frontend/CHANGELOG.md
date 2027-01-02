@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.1](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.14.0...frontend-v0.14.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **frontend:** say what the Pokémon site really counts ([#599](https://github.com/gofrolist/mtg-labels/issues/599)) ([a7ae8a1](https://github.com/gofrolist/mtg-labels/commit/a7ae8a10febb04b7dcf95f2606b0288292b36777))
+
+
+### Dependencies
+
+* Bump the frontend group in /frontend with 9 updates ([#596](https://github.com/gofrolist/mtg-labels/issues/596)) ([90cbc48](https://github.com/gofrolist/mtg-labels/commit/90cbc488e2e0d6b6626807c2dc1719a6f14b1135))
+
 ## [0.14.0](https://github.com/gofrolist/mtg-labels/compare/frontend-v0.13.0...frontend-v0.14.0) (2026-12-30)
 
 
