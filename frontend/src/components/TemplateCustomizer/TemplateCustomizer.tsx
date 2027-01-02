@@ -8,6 +8,7 @@ import type { LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { LabelLayoutPicker } from '../LabelLayoutPicker/LabelLayoutPicker'
 import { labelGeometry, pageSizeKey } from '../../utils/templateUtils'
 import { customTemplateToBackendFormat, toPoints } from '../../utils/unitConversion'
+import { cardDividerLayout } from '../../utils/layoutEngine/cardDivider'
 import { classicLayout } from '../../utils/layoutEngine/classic'
 import {
   heightProblems,
@@ -62,6 +63,8 @@ function describeProblems(problems: HeightProblem[]): string {
   }
   return [...said].join(', ')
 }
+
+const PRESETS = Object.values(LABEL_TEMPLATES)
 
 /** A label height (points) Classic has room for all its rows on, whatever the template. */
 const CLASSIC_FULL_HEIGHT_PT = 100
@@ -138,14 +141,11 @@ export function TemplateCustomizer({
   }, [isOpen])
 
   // What the PDF prints: the same inputs as PDFGenerator, not the editor's working copy.
-  const { label_width, label_height, label_margin_x, label_margin_y } = labelGeometry(
-    templateId,
-    useCustomTemplate,
-    customTemplate
-  )
+  const { label_width, label_height, label_margin_x, label_margin_y, card_dividers } =
+    labelGeometry(templateId, useCustomTemplate, customTemplate)
   const geometry = useMemo(
-    () => ({ label_width, label_height, label_margin_x, label_margin_y }),
-    [label_width, label_height, label_margin_x, label_margin_y]
+    () => ({ label_width, label_height, label_margin_x, label_margin_y, card_dividers }),
+    [label_width, label_height, label_margin_x, label_margin_y, card_dividers]
   )
   // What the editor's PDF preview prints a sample label on: the template the PDF button sends.
   const pdfTemplate = useMemo(
@@ -165,7 +165,10 @@ export function TemplateCustomizer({
   // one with room for all of it: its rows hang from the top at any height.
   const savedLayout = labelLayoutsApi?.selectedLayout ?? null
   const layout = useMemo(
-    () => savedLayout ?? classicLayout({ ...geometry, label_height: CLASSIC_FULL_HEIGHT_PT }),
+    () =>
+      savedLayout ??
+      cardDividerLayout(geometry) ??
+      classicLayout({ ...geometry, label_height: CLASSIC_FULL_HEIGHT_PT }),
     [savedLayout, geometry]
   )
   const margins = useMemo(
@@ -239,7 +242,14 @@ export function TemplateCustomizer({
                       Select a template…
                     </option>
                     <optgroup label="Presets">
-                      {Object.values(LABEL_TEMPLATES).map(t => (
+                      {PRESETS.filter(t => !t.card_dividers).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Card-sized (63 x 88 mm)">
+                      {PRESETS.filter(t => t.card_dividers).map(t => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>

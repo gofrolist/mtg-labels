@@ -42,8 +42,12 @@ export type IconFieldId = (typeof ICON_FIELD_IDS)[number]
 
 export type FieldId = TextFieldId | IconFieldId
 
-/** The id of the built-in layout, Classic (built per template, never stored). */
+/**
+ * The id of the built-in layout, Classic (built per template, never stored). As a selection it
+ * means "no saved layout": card sheets then print Card divider instead (see builtInLayout).
+ */
 export const CLASSIC_ID = 'classic'
+export const CARD_DIVIDER_ID = 'card-divider'
 
 export const ALIGNS = ['left', 'center', 'right'] as const
 export type Align = (typeof ALIGNS)[number]
@@ -119,6 +123,8 @@ export interface LabelGeometry {
   label_height: number
   label_margin_x: number
   label_margin_y: number
+  /** A card sheet: its built-in layout is Card divider. */
+  card_dividers?: boolean
 }
 
 /** A line of text: label-local points, origin top-left, y down; `baseline` is its y. */

@@ -187,6 +187,37 @@ LABEL_TEMPLATES: dict[str, dict[str, float]] = {
         "horizontal_gap": 0,
         "vertical_gap": 0,
     },
+    # Cards to cut by hand, the size of a trading card (63 x 88 mm), for sleeves,
+    # binder pockets and boxes. The frontend prints them with its Card divider
+    # layout; a request without a layout gets Classic here too.
+    "cards-a4": {
+        "page_width": 595.276,  # 210mm
+        "page_height": 841.89,  # 297mm
+        "labels_per_row": 3,
+        "label_rows": 3,  # 3 columns x 3 rows = 9 cards
+        "label_width": 178.583,  # 63mm
+        "label_height": 249.449,  # 88mm
+        "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 0.1 * 72,  # label top to content top
+        "left_margin": 29.763,  # labels centred on the page
+        "top_margin": 46.772,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
+    "cards-letter": {
+        "page_width": 612,  # 8.5 inches
+        "page_height": 792,  # 11 inches
+        "labels_per_row": 3,
+        "label_rows": 3,  # 3 columns x 3 rows = 9 cards
+        "label_width": 178.583,  # 63mm
+        "label_height": 249.449,  # 88mm
+        "label_margin_x": 0.1 * 72,  # 0.1 inch internal margin
+        "label_margin_y": 0.1 * 72,  # label top to content top
+        "left_margin": 38.125,  # labels centred on the page
+        "top_margin": 21.827,
+        "horizontal_gap": 0,
+        "vertical_gap": 0,
+    },
 }
 
 # --- Maximum Symbol Width ---

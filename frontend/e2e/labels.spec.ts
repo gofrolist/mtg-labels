@@ -52,6 +52,24 @@ test('prints on the template, skipped labels and crop marks chosen in the panel'
   expect(request.get('crop_marks')).toBe('true')
 })
 
+test('prints card dividers with their own layout', async ({ page, api }) => {
+  await page.goto('/')
+  await button(page, 'Select all').click()
+  await page.getByRole('button', { name: /^Template/ }).click()
+  await page.getByRole('combobox', { name: 'Load template' }).selectOption('cards-letter')
+  const layouts = page.getByRole('combobox', { name: 'Label layout' })
+  await expect(layouts.getByRole('option', { name: 'Card divider' })).toBeAttached()
+
+  const downloading = page.waitForEvent('download')
+  await button(page, 'PDF').click()
+  await downloading
+
+  const [request] = api.pdfRequests
+  expect(request.get('template')).toBe('cards-letter')
+  expect(request.get('crop_marks')).toBe('true')
+  expect(JSON.parse(String(request.get('label_layout')))).toMatchObject({ id: 'card-divider' })
+})
+
 test('keeps the selection after a reload, and says when the filters hide it', async ({ page }) => {
   await page.goto('/')
   await button(page, 'Expansion').click()

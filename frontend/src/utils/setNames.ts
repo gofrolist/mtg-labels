@@ -2,6 +2,7 @@
 import { GAME } from '@game'
 import { MAX_SET_NAME_INPUT_LENGTH } from '../constants/limits'
 import type { MTGSet } from '../types'
+import { truncateSetName } from './layoutEngine/fields'
 
 /** Set id → name. */
 export type SetNames = Record<string, string>
@@ -39,13 +40,17 @@ export function cleanSetName(text: string): string {
 
 /**
  * The names a PDF must be told: those the user edited and those that differ from Scryfall's.
- * An edit equal to Scryfall's counts, as the backend cuts an unsent long name.
+ * An edit equal to Scryfall's counts, as the backend cuts an unsent long name. With
+ * `wholeNames`, for labels with room for them, so do the long names it would cut.
  */
-export function printedSetNames(sets: MTGSet[], edits: SetNames): SetNames {
+export function printedSetNames(sets: MTGSet[], edits: SetNames, wholeNames = false): SetNames {
   const names: SetNames = {}
   for (const set of sets) {
     const name = displaySetName(set, edits)
-    if (edits[set.id] !== undefined || name !== set.name) names[set.id] = name
+    const cut = wholeNames && truncateSetName(set.name) !== set.name
+    if (edits[set.id] !== undefined || name !== set.name || cut) {
+      names[set.id] = limitSetName(name)
+    }
   }
   return names
 }

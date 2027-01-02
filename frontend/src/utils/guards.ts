@@ -30,7 +30,7 @@ export function isOneOf<const T extends string>(value: unknown, options: readonl
   return typeof value === 'string' && (options as readonly string[]).includes(value)
 }
 
-type TemplateNumberField = Exclude<keyof CustomTemplateDimensions, 'unit'>
+type TemplateNumberField = Exclude<keyof CustomTemplateDimensions, 'unit' | 'cardDividers'>
 
 // Keyed by every numeric field of CustomTemplateDimensions: the compiler rejects
 // this object if a field is added to or removed from the type and not here.
@@ -51,6 +51,7 @@ export function isCustomTemplateDimensions(value: unknown): value is CustomTempl
   return (
     isRecord(value) &&
     isOneOf(value.unit, UNITS) &&
+    (value.cardDividers === undefined || typeof value.cardDividers === 'boolean') &&
     Object.keys(TEMPLATE_NUMBER_FIELDS).every(field => isFiniteNumber(value[field]))
   )
 }

@@ -137,7 +137,9 @@ describe('TemplateCustomizer', () => {
     expect(onUseCustomQuantityChange).toHaveBeenCalledWith(true)
   })
 
-  it.each(Object.keys(LABEL_TEMPLATES))('shows one minimum for Classic and its copy: %s', id => {
+  // Card sheets print Card divider instead of Classic.
+  const classicSheets = Object.values(LABEL_TEMPLATES).filter(t => !t.card_dividers)
+  it.each(classicSheets.map(t => t.id))('shows one minimum for Classic and its copy: %s', id => {
     const templates = renderHook(() => useCustomTemplates()).result.current
     const layouts = renderHook(() => useLabelLayouts()).result.current
     const copy = { ...classicLayout(LABEL_TEMPLATES.avery5160), id: 'copy', name: 'Copy' }

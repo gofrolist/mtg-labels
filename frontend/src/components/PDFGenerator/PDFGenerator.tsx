@@ -5,7 +5,7 @@ import { ApiError, generatePDF } from '../../api/client'
 import { useDonatePrompt } from '../../hooks/useDonatePrompt'
 import { track, type PdfProperties } from '../../utils/analytics'
 import { printJob, type PrintInputs } from '../../utils/printJob'
-import type { LabelLayout } from '../../types/labelLayout'
+import { CARD_DIVIDER_ID, type LabelLayout } from '../../types/labelLayout'
 import { ErrorDisplay } from '../ErrorDisplay'
 
 /** How long a finished PDF waits for the donate modal before downloading anyway. */
@@ -54,7 +54,7 @@ export function PDFGenerator({
       selected_count: tab === 'types' ? selectedTypeIds.length : selectedSetIds.length,
       template: request.customTemplate ? 'custom' : request.template,
       custom_template: request.customTemplate !== undefined,
-      custom_layout: labelLayout !== null,
+      custom_layout: labelLayout !== null && labelLayout.id !== CARD_DIVIDER_ID,
       renamed_set_count: tab === 'types' ? 0 : renamedSetCount,
       custom_quantity: inputs.useCustomQuantity,
       crop_marks: request.cropMarks ?? false,

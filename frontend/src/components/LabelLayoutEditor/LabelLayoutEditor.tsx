@@ -11,7 +11,7 @@ import {
   type LayoutSample,
 } from '../../types/labelLayout'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
-import { classicLayout } from '../../utils/layoutEngine/classic'
+import { builtInLayout } from '../../utils/layoutEngine/builtIn'
 import { fitLayout } from '../../utils/layoutEngine/fitLayout'
 import {
   LAYOUT_BOUNDS,
@@ -48,7 +48,7 @@ export interface LabelLayoutEditorProps {
   onClose: () => void
 }
 
-/** The layout being edited: CLASSIC_ID or a saved layout's id, and its saved version. */
+/** The layout being edited: CLASSIC_ID (the built-in one) or a saved layout's id, and its saved version. */
 interface Source {
   id: string
   layout: LabelLayout
@@ -84,7 +84,7 @@ export function LabelLayoutEditor({
   onClose,
 }: LabelLayoutEditorProps) {
   const titleId = useId()
-  const classic = useMemo(() => classicLayout(geometry), [geometry])
+  const builtIn = useMemo(() => builtInLayout(geometry), [geometry])
   const labelSize = { width: geometry.label_width, height: geometry.label_height }
   // A layout is edited on this template's label: one drawn on another size comes in where its
   // pins put it here, and is saved as drawn here.
@@ -95,7 +95,7 @@ export function LabelLayoutEditor({
   const [source, setSource] = useState<Source>(() =>
     api.selectedLayout
       ? sourceOf(api.selectedLayout.id, api.selectedLayout)
-      : sourceOf(CLASSIC_ID, classic)
+      : sourceOf(CLASSIC_ID, builtIn)
   )
   const [state, dispatch] = useReducer(editorReducer, source.layout, initEditorState)
   const [sampleIndex, setSampleIndex] = useState(0)
@@ -225,7 +225,7 @@ export function LabelLayoutEditor({
 
   const pick = (id: string) =>
     guard('Open another layout and discard unsaved changes?', () => {
-      const layout = id === CLASSIC_ID ? classic : api.layouts.find(l => l.id === id)
+      const layout = id === CLASSIC_ID ? builtIn : api.layouts.find(l => l.id === id)
       if (!layout) return
       showNotice(selectForPrinting(id))
       open(id, layout)
@@ -250,9 +250,9 @@ export function LabelLayoutEditor({
 
   const remove = () => {
     if (!api.deleteLayout(source.id)) return showNotice(`Can't delete: ${STORAGE_ERROR}`)
-    // Deleting the layout in use already falls back to Classic; this covers the rest.
+    // Deleting the layout in use already falls back to the built-in one; this covers the rest.
     showNotice(selectForPrinting(CLASSIC_ID))
-    open(CLASSIC_ID, classic)
+    open(CLASSIC_ID, builtIn)
     // The Delete button goes away with the saved layout.
     layoutSelectRef.current?.focus()
   }
@@ -308,6 +308,7 @@ export function LabelLayoutEditor({
         titleId={titleId}
         closeRef={initialFocusRef}
         layoutSelectRef={layoutSelectRef}
+        builtInName={builtIn.name}
         layouts={api.layouts}
         sourceId={source.id}
         onPick={pick}

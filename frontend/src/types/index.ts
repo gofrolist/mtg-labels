@@ -22,6 +22,8 @@ export interface LabelTemplate {
   vertical_gap: number
   /** A plain sheet cut by hand: selecting it turns crop marks on, any other preset off. */
   crop_marks?: boolean
+  /** Labels the size of a trading card, which print Card divider instead of Classic. */
+  card_dividers?: boolean
 }
 
 // The tabs of the main view: sets, card types, or sets × types (matrix)
@@ -43,6 +45,8 @@ export interface CustomTemplateDimensions {
   verticalGap: number
   labelWidth: number
   labelHeight: number
+  /** Made from a card sheet, so it prints Card divider too. */
+  cardDividers?: boolean
 }
 
 // Saved custom template

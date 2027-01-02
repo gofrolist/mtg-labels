@@ -68,6 +68,7 @@ export function presetToCustom(
     verticalGap: round2(fromPoints(t.vertical_gap, unit)),
     labelWidth: round2(fromPoints(t.label_width, unit)),
     labelHeight: round2(fromPoints(t.label_height, unit)),
+    ...(t.card_dividers && { cardDividers: true }),
   }
 }
 
@@ -121,6 +122,17 @@ export function convertTemplateUnit(
   return converted
 }
 
+/** Whether this template choice prints card-sized dividers. */
+export function isCardSheet(
+  templateId: string | null,
+  useCustomTemplate: boolean,
+  customTemplate: CustomTemplateDimensions | null
+): boolean {
+  return useCustomTemplate && customTemplate
+    ? (customTemplate.cardDividers ?? false)
+    : (presetTemplate(templateId).card_dividers ?? false)
+}
+
 /** The label size and inner margins (points) the PDF uses for this template choice. */
 export function labelGeometry(
   templateId: string | null,
@@ -136,5 +148,6 @@ export function labelGeometry(
     label_height: t.label_height,
     label_margin_x: t.label_margin_x,
     label_margin_y: t.label_margin_y,
+    card_dividers: isCardSheet(templateId, useCustomTemplate, customTemplate),
   }
 }
