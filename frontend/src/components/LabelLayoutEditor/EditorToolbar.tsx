@@ -16,6 +16,8 @@ interface EditorToolbarProps {
   closeRef: RefObject<HTMLButtonElement | null>
   /** The Layout select, for the editor to move focus to (after a delete, say). */
   layoutSelectRef?: Ref<HTMLSelectElement>
+  /** The built-in layout's name on this template: Classic or Card divider. */
+  builtInName: string
   layouts: LabelLayout[]
   sourceId: string
   onPick: (id: string) => void
@@ -44,6 +46,7 @@ export function EditorToolbar({
   titleId,
   closeRef,
   layoutSelectRef,
+  builtInName,
   layouts,
   sourceId,
   onPick,
@@ -79,7 +82,7 @@ export function EditorToolbar({
   const keepRef = useRef<HTMLButtonElement>(null)
   const saveAsErrorId = useId()
   const confirmTextId = useId()
-  const isClassic = sourceId === CLASSIC_ID
+  const isBuiltIn = sourceId === CLASSIC_ID
   const nameError = layoutNameError(name)
   if (saveAs !== null && saveAs.sourceId !== sourceId) {
     setSaveAs(null)
@@ -88,7 +91,7 @@ export function EditorToolbar({
   if (deleteFor !== null && deleteFor !== sourceId) setDeleteFor(null)
   const saveAsName = saveAs?.sourceId === sourceId ? saveAs.name : null
   const savedLayout = layouts.find(layout => layout.id === sourceId)
-  const confirmingDelete = deleteFor === sourceId && !isClassic && savedLayout !== undefined
+  const confirmingDelete = deleteFor === sourceId && !isBuiltIn && savedLayout !== undefined
 
   useEffect(() => {
     if (confirmingDelete) keepRef.current?.focus()
@@ -139,14 +142,14 @@ export function EditorToolbar({
           onChange={e => onPick(e.target.value)}
           className="field min-w-[160px] max-w-[220px]"
         >
-          <option value={CLASSIC_ID}>Classic</option>
+          <option value={CLASSIC_ID}>{builtInName}</option>
           {layouts.map(layout => (
             <option key={layout.id} value={layout.id}>
               {layout.name}
             </option>
           ))}
         </select>
-        {!isClassic && (
+        {!isBuiltIn && (
           <div className="flex flex-col">
             <label htmlFor={nameId} className="sr-only">
               Layout name
@@ -180,7 +183,7 @@ export function EditorToolbar({
         <button type="button" className="btn" disabled={frozen || !canRedo} onClick={onRedo}>
           Redo
         </button>
-        {!isClassic && (
+        {!isBuiltIn && (
           <button
             type="button"
             className="btn"
@@ -199,7 +202,7 @@ export function EditorToolbar({
           disabled={frozen || saveBlocker !== null}
           title={saveBlocker ?? undefined}
           onClick={() => {
-            setSaveAs({ sourceId, name: isClassic ? 'My layout' : `${name} copy` })
+            setSaveAs({ sourceId, name: isBuiltIn ? 'My layout' : `${name} copy` })
             setSaveAsError(null)
           }}
         >
@@ -208,7 +211,7 @@ export function EditorToolbar({
         <button type="button" className="btn" disabled={frozen || !dirty} onClick={onReset}>
           Reset
         </button>
-        {!isClassic && (
+        {!isBuiltIn && (
           <button
             type="button"
             ref={deleteButtonRef}
@@ -258,7 +261,9 @@ export function EditorToolbar({
         </button>
       </div>
 
-      {isClassic && <p className="hint">Classic is built in: save your changes as a new layout.</p>}
+      {isBuiltIn && (
+        <p className="hint">{builtInName} is built in: save your changes as a new layout.</p>
+      )}
 
       {saveAsName !== null && (
         <form

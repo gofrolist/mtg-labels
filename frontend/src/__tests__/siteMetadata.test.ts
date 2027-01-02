@@ -80,12 +80,16 @@ describe('About section', () => {
     expect(footer).toContain(name.replace('Avery ', ''))
   })
 
-  it('names the sticky sheets', () => {
+  it('names the sheets cut by hand', () => {
     expect(names.filter(n => !n.startsWith('Avery '))).toEqual([
       'Sticky sheets (A4)',
       'Sticky sheets (Letter)',
+      'Card dividers (A4)',
+      'Card dividers (Letter)',
     ])
-    expect(footer.replace(/\s+/g, ' ')).toContain('plain sticky sheets in A4 and Letter size')
+    const text = footer.replace(/\s+/g, ' ')
+    expect(text).toContain('plain sticky sheets in A4 and Letter size')
+    expect(text).toContain('card-sized dividers (63 x 88 mm)')
   })
 
   it.each(CREDITS[GAME_ID])('keeps the notice or credit "%s"', credit => {

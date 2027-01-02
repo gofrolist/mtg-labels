@@ -72,12 +72,15 @@ describe('useTemplateEditor', () => {
     expect(onTemplateChange).toHaveBeenCalledWith(null)
   })
 
-  it.each(['sticky-a4', 'sticky-letter'])('selecting %s turns crop marks on', id => {
-    const { result, onTemplateChange, onCropMarksChange } = setup()
-    act(() => result.current.handleTemplateSelect(id))
-    expect(onTemplateChange).toHaveBeenCalledWith(id)
-    expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(true)
-  })
+  it.each(['sticky-a4', 'sticky-letter', 'cards-a4', 'cards-letter'])(
+    'selecting %s turns crop marks on',
+    id => {
+      const { result, onTemplateChange, onCropMarksChange } = setup()
+      act(() => result.current.handleTemplateSelect(id))
+      expect(onTemplateChange).toHaveBeenCalledWith(id)
+      expect(onCropMarksChange).toHaveBeenCalledExactlyOnceWith(true)
+    }
+  )
 
   it('selecting a pre-cut sheet turns crop marks off', () => {
     const { result, onCropMarksChange } = setup()

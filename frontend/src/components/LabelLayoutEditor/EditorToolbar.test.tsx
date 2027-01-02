@@ -11,6 +11,7 @@ function setup(overrides: Partial<ComponentProps<typeof EditorToolbar>> = {}) {
   const props: ComponentProps<typeof EditorToolbar> = {
     titleId: 't',
     closeRef: createRef(),
+    builtInName: 'Classic',
     layouts: [saved],
     sourceId: 'mine',
     onPick: vi.fn(),

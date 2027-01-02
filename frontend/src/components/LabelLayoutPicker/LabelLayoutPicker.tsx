@@ -3,7 +3,7 @@ import { GAME } from '@game'
 import { CLASSIC_ID, type LabelGeometry, type LayoutSample } from '../../types/labelLayout'
 import { STORAGE_ERROR, type LabelLayoutsApi } from '../../hooks/useLabelLayouts'
 import { lazyPanel } from '../../utils/chunkReload'
-import { classicLayout } from '../../utils/layoutEngine/classic'
+import { builtInLayout } from '../../utils/layoutEngine/builtIn'
 import { downloadLayout, readLayoutFile } from '../../utils/layoutFile'
 import { sampleLabel } from '../LabelLayoutEditor/samples'
 import { LabelRender } from '../LabelRender/LabelRender'
@@ -36,7 +36,7 @@ interface LabelLayoutPickerProps {
 }
 
 /**
- * Pick the layout labels print with (Classic or a saved one), open it in the editor,
+ * Pick the layout labels print with (the built-in or a saved one), open it in the editor,
  * import and export layouts as JSON, and preview a sample label with the current template.
  */
 export function LabelLayoutPicker({
@@ -57,20 +57,26 @@ export function LabelLayoutPicker({
   // Where focus goes after the confirmation closes (its buttons disappear).
   const [focusAfter, setFocusAfter] = useState<'delete' | 'select' | null>(null)
 
-  const { label_width, label_height, label_margin_x, label_margin_y } = geometry
+  const { label_width, label_height, label_margin_x, label_margin_y, card_dividers } = geometry
   const validGeometry =
     Number.isFinite(label_width) &&
     Number.isFinite(label_height) &&
     label_width > 0 &&
     label_height > 0
-  const classic = useMemo(
+  const builtIn = useMemo(
     () =>
       validGeometry
-        ? classicLayout({ label_width, label_height, label_margin_x, label_margin_y })
+        ? builtInLayout({
+            label_width,
+            label_height,
+            label_margin_x,
+            label_margin_y,
+            card_dividers,
+          })
         : null,
-    [validGeometry, label_width, label_height, label_margin_x, label_margin_y]
+    [validGeometry, label_width, label_height, label_margin_x, label_margin_y, card_dividers]
   )
-  const layout = api.selectedLayout ?? classic
+  const layout = api.selectedLayout ?? builtIn
   // A selection changed elsewhere (another tab, the editor) cancels the confirmation:
   // it must not come back when that layout is selected again.
   if (confirmingDeleteId !== null && confirmingDeleteId !== api.selectedId) {
@@ -133,7 +139,7 @@ export function LabelLayoutPicker({
                 }}
                 className="field min-w-0 flex-1"
               >
-                <option value={CLASSIC_ID}>Classic</option>
+                <option value={CLASSIC_ID}>{builtIn?.name ?? 'Classic'}</option>
                 {api.layouts.map(l => (
                   <option key={l.id} value={l.id}>
                     {l.name}

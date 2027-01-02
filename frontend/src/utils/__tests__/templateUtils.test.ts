@@ -82,7 +82,17 @@ describe('labelGeometry', () => {
       label_height: 72,
       label_margin_x: 7.2,
       label_margin_y: 8,
+      card_dividers: false,
     })
+  })
+
+  it('knows a card sheet, and a custom template made from one', () => {
+    expect(labelGeometry('cards-letter', false, null).card_dividers).toBe(true)
+    const custom = presetToCustom('cards-letter', 'in')
+    expect(labelGeometry(null, true, custom).card_dividers).toBe(true)
+    expect(labelGeometry(null, true, presetToCustom('sticky-letter', 'in')).card_dividers).toBe(
+      false
+    )
   })
 
   it('converts a custom template like the PDF request does', () => {
@@ -104,6 +114,7 @@ describe('labelGeometry', () => {
       label_height: 72,
       label_margin_x: 7.2,
       label_margin_y: 7.2,
+      card_dividers: false,
     })
   })
 })

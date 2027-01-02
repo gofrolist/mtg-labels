@@ -39,6 +39,8 @@ describe('guards', () => {
   it('isCustomTemplateDimensions requires every numeric field and a known unit', () => {
     expect(isCustomTemplateDimensions(dims)).toBe(true)
     expect(isCustomTemplateDimensions({ ...dims, unit: 'px' })).toBe(false)
+    expect(isCustomTemplateDimensions({ ...dims, cardDividers: true })).toBe(true)
+    expect(isCustomTemplateDimensions({ ...dims, cardDividers: 'yes' })).toBe(false)
     expect(isCustomTemplateDimensions({ ...dims, rows: '10' })).toBe(false)
     const missing: Partial<CustomTemplateDimensions> = { ...dims }
     delete missing.labelHeight

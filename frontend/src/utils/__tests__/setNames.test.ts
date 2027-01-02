@@ -87,4 +87,11 @@ describe('printedSetNames', () => {
     const sets = [set(name, 'commander', 'ltx')]
     expect(printedSetNames(sets, { ltx: name })).toEqual({ ltx: name })
   })
+
+  it('with whole names, adds the long official names the backend would cut', () => {
+    const name = 'A Made-up Set With Quite a Long Name'
+    const sets = [set(name, 'expansion', 'ltr'), set('Bloomburrow', 'expansion', 'blb')]
+    expect(printedSetNames(sets, {})).toEqual({})
+    expect(printedSetNames(sets, {}, true)).toEqual({ ltr: name })
+  })
 })

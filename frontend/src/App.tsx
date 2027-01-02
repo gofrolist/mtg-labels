@@ -25,7 +25,8 @@ import { knownSetIds, removeIds, setIds } from './utils/selection'
 import { sortSets } from './utils/setSort'
 import { sortDividerTypeIds } from './utils/dividerTypes'
 import { displaySetName, printedSetNames } from './utils/setNames'
-import { templateBadgeLabel } from './utils/templateUtils'
+import { cardDividerLayout } from './utils/layoutEngine/cardDivider'
+import { isCardSheet, labelGeometry, templateBadgeLabel } from './utils/templateUtils'
 import { Header } from './components/Layout/Header'
 import { PDFGenerator } from './components/PDFGenerator/PDFGenerator'
 import { SetList } from './components/SetList/SetList'
@@ -148,14 +149,25 @@ function App() {
     [selectedTypeIds, cardTypes]
   )
 
+  const { templateId, useCustomTemplate, customTemplate } = selection
+  const cardSheet = isCardSheet(templateId, useCustomTemplate, customTemplate)
+  // Null prints Classic, which the backend builds itself.
+  const printedLayout = useMemo(
+    () =>
+      labelLayoutsApi.selectedLayout ??
+      cardDividerLayout(labelGeometry(templateId, useCustomTemplate, customTemplate)),
+    [labelLayoutsApi.selectedLayout, templateId, useCustomTemplate, customTemplate]
+  )
+
   // Only the edited names and those that differ from Scryfall's, which the backend has.
   const selectedSetNames = useMemo(() => {
     const selected = new Set(selection.selectedSetIds)
     return printedSetNames(
       rawSets.filter(s => selected.has(s.id)),
-      setNames
+      setNames,
+      cardSheet
     )
-  }, [rawSets, selection.selectedSetIds, setNames])
+  }, [rawSets, selection.selectedSetIds, setNames, cardSheet])
 
   // The PDF button prints this, and the layout editor previews it.
   const printInputs: PrintInputs = {
@@ -207,7 +219,7 @@ function App() {
     const byId = new Map(rawSets.map(s => [s.id, s]))
     const toSample = (s: MTGSet): LayoutSample => ({
       id: s.id,
-      item: { ...s, short_name: printedSetNames([s], setNames)[s.id] },
+      item: { ...s, short_name: printedSetNames([s], setNames, cardSheet)[s.id] },
       iconUri: setIconsMap?.[s.id] ?? s.icon_svg_uri ?? undefined,
       rarityIconUri: rarityIcons?.[GAME.samples.rarity],
     })
@@ -224,7 +236,7 @@ function App() {
     )
     if (longest && !samples.some(s => s.id === longest.id)) samples.push(toSample(longest))
     return samples
-  }, [rawSets, selection.selectedSetIds, setIconsMap, rarityIcons, setNames])
+  }, [rawSets, selection.selectedSetIds, setIconsMap, rarityIcons, setNames, cardSheet])
 
   // An outage usually fails all three requests, so load again whatever is missing.
   const retryFailed = () => {
@@ -349,7 +361,7 @@ function App() {
         downloadButton={
           <PDFGenerator
             {...printInputs}
-            labelLayout={labelLayoutsApi.selectedLayout}
+            labelLayout={printedLayout}
             renamedSetCount={selection.selectedSetIds.filter(id => id in setNames).length}
           />
         }
